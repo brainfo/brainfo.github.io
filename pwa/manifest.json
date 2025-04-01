@@ -1,15 +1,15 @@
 {
-  "name": "Hux Blog",
-  "short_name": "Hux Blog",
+  "name": "Ruby Blog",
+  "short_name": "Ruby Blog",
   "description": "About a bioinformatician.",
   "icons": [{
-    "src": "icons/128.png",
+    "src": "../img/favicon.ico",
     "sizes": "128x128",
-    "type": "image/png"
+    "type": "image/ico"
   }, {
-    "src": "icons/512.png",
+    "src": "../img/business_card.jpeg",
     "sizes": "512x512",
-    "type": "image/png"
+    "type": "image/jpeg"
   }],
   "background_color": "#fff",
   "theme_color": "#000",
