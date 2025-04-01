@@ -12,12 +12,10 @@ future: true
 
 # SNS settings
 RSS: false
-#weibo_username:     huxpro
-#zhihu_username:     huxpro
 github_username:    brainfo
 twitter_username:   Ruby_Devinfo
 lofter_username:    scilavisher
-#facebook_username:  huxpro
+# facebook_username:  Hong Jiang
 linkedin_username:  hong-jiang-183b5b236
 
 
