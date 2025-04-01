@@ -1,0 +1,8 @@
+.codegpt
+.DS_Store
+_site/
+*.swp
+*~
+*.bak
+*.tmp
+*.temp
