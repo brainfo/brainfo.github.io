@@ -13,7 +13,7 @@ future: true
 # SNS settings
 RSS: false
 github_username:    brainfo
-twitter_username:   Ruby_Devinfo
+twitter_username:   brainfopen
 lofter_username:    scilavisher
 # facebook_username:  Hong Jiang
 linkedin_username:  hong-jiang-183b5b236
@@ -91,6 +91,8 @@ service-worker: true
 friends: [
     {title: "梁昊(Hao Liang)",
     href: "http://www.lifesequence.co/"},
+    {title: "章小明(Xiaoming Zhang)",
+    href: "https://zhangxm2312.github.io/"},
     {title: "超理论坛(chaoli)",
     href: "http://www.chaoli.club/"}
 ]
