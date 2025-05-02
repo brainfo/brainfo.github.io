@@ -2,12 +2,20 @@
 
 PhD candidate | Developmental reprogramming, Karolinska Institutet | (+46) 722649650 | hong.jiang@ki.se
 
+I like creativity and innovation more than discovery.
+
+I am good at characterizing biological system with omics and multi-layer molecular mechanisms. (with prior/relation to medical impacts).
+
+theoretical biology, evolution, synthetic biology, and simulation are the four fields that never cease to allure me.
+
+​being open and resilience, and live with the flow of science life cycle, better to move a bit before it. 
+
 ## EDUCATION
 
 | Karolinska Institutet (KI), PhD: Medical Sciences|2021.11-Expected 2025.11 |
 | The Swedish National Graduate School in Medical Bioinformatics | 2022.03-Expected 2025.03 |
 | University of Science and Technology of China (USTC), Master: Bioinformatics | 2018.09-2021.06|
-| Nanjing University (NJU), Student Internship Program | 2017.03-2017.10 |
+| Nanjing University (NJU), Biophysics | 2017.03-2017.10 |
 | China Pharmaceutical University (CPU), Bachelor: Pharmacy (National Base of Biology and Technology Education), Pharmacy Top-Notch Student Honored | 2014.09-2018.06 | 
 
 ## MOTIVATION
