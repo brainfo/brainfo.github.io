@@ -7,8 +7,8 @@ author:     "chatgpt-o3"
 disqus_username: brainfo
 catalog: true
 tags:
-    - sf
-    - stories
+    - bioinformatics
+    - omics
     - generative
 ---
 
