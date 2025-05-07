@@ -1,9 +1,8 @@
 ---
 layout:     post
 title:      "vintage park in 2230"
-subtitle:   "by gemini-2.5-pro-exp-03-25"
 date:       2025-04-01
-author:     "Ruby"
+author:     "gemini-2.5-pro-exp-03-25"
 disqus_username: brainfo
 catalog: true
 tags:
