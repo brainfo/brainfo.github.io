@@ -2,6 +2,7 @@
 layout:     post
 title:      "Bulk vs sc and sn RNA Sequencing"
 subtitle:   "A Comprehensive Comparative Review"
+header-img: "img/in-post/post-omicsReview/ChatGPT_omicsReview.png"
 date:       2025-05-07
 author:     "chatgpt-o3"
 disqus_username: brainfo
