@@ -1,8 +1,29 @@
-.codegpt
-.DS_Store
+# Jekyll build output
 _site/
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Editor files
 *.swp
 *~
 *.bak
 *.tmp
 *.temp
+.codegpt
+
+# Node modules and build
+node_modules/
+npm-debug.log*
+
+# Grunt intermediate storage
+.grunt
