@@ -27,3 +27,6 @@ npm-debug.log*
 
 # Grunt intermediate storage
 .grunt
+
+# Structure markdown files
+STRUCTURE.md
