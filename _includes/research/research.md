@@ -11,8 +11,12 @@ Here you find the collection of my production
   <img height="600px" class="center-block" src="images/deNBI_Hong_poster.png">
   </div>
   <div class="col-md-4" markdown="1">
-  <!-- ![Alt Text](../img/folder/blah.jpg) -->
+  <img height="600px" class="center-block" src="images/deNBI_Hong_poster.png">
+  <figcaption style="text-align:center;">Concept kept, preliminary CCC</figcaption>
+  </div>
+  <div class="col-md-4" markdown="1">
   <img height="600px" class="center-block" src="images/WomensDay.png">
+  <figcaption style="text-align:center;">Popular science</figcaption>
   </div>
 </div>
 

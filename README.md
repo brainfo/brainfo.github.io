@@ -1,3 +1,3 @@
 # Ruby Blog
 
-Pulled from Hux blog template.
+Cloned from Hux blog template.
