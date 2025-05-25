@@ -8,11 +8,11 @@ Here you find the collection of my production
 ## Posters
 <div class="row">
   <div class="col-md-4" markdown="1">
-  <img height="600px" class="center-block" src="images/concepts.png">
+  <img height="600px" class="center-block" src="/content/images/concepts.png">
   <figcaption style="text-align:center;">Placenta adaptation concepts</figcaption>
   </div>
   <div class="col-md-4" markdown="1">
-  <img height="600px" class="center-block" src="images/SRP.png">
+  <img height="600px" class="center-block" src="/content/images/SRP.png">
   <figcaption style="text-align:center;">Concepts instantiation in result, ppi with compartments</figcaption>
   </div>
   <div class="col-md-4" markdown="1">
@@ -23,11 +23,11 @@ Here you find the collection of my production
 
 <div class="row">
   <div class="col-md-4" markdown="1">
-  <img height="600px" class="center-block" src="images/scverse.png">
+  <img height="600px" class="center-block" src="/content/images/scverse.png">
   <figcaption style="text-align:center;">Dev and spatial featured</figcaption>
   </div>
   <div class="col-md-4" markdown="1">
-  <img height="600px" class="center-block" src="images/su.png">
+  <img height="600px" class="center-block" src="/content/images/su.png">
   <figcaption style="text-align:center;">Final</figcaption>
   </div>
   <div class="col-md-4" markdown="1">
@@ -39,11 +39,11 @@ Here you find the collection of my production
 ## Stickers
 <div class="row">
   <div class="col-md-3" markdown="1">
-  <img height="300px" class="center-block" src="images/scpolarity_solar.png">
+  <img height="300px" class="center-block" src="/content/images/scpolarity_solar.png">
   <figcaption style="text-align:center;">scPolar solar</figcaption>
   </div>
   <div class="col-md-3" markdown="1">
-  <img height="300px" class="center-block" src="images/scpolarity.png">
+  <img height="300px" class="center-block" src="/content/images/scpolarity.png">
   <figcaption style="text-align:center;">scPolar ship</figcaption>
   </div>
 </div>
