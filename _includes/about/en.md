@@ -12,23 +12,38 @@ theoretical biology, evolution, synthetic biology, and simulation are the four f
 
 ## EDUCATION
 
-| Karolinska Institutet (KI), PhD: Medical Sciences|2021.11-Expected 2025.11 |
-| The Swedish National Graduate School in Medical Bioinformatics | 2022.03-Expected 2025.03 |
+| Karolinska Institutet (KI), PhD: Medical Sciences|2021.10- 2026.04 |
+| The Swedish National Graduate School in Medical Bioinformatics | 2022.03- 2025.03 |
 | University of Science and Technology of China (USTC), Master: Bioinformatics | 2018.09-2021.06|
 | Nanjing University (NJU), Biophysics | 2017.03-2017.10 |
 | China Pharmaceutical University (CPU), Bachelor: Pharmacy (National Base of Biology and Technology Education), Pharmacy Top-Notch Student Honored | 2014.09-2018.06 | 
 
 ## MOTIVATION
 
-Understand the mechanisms of development and epigenetic inheritance
+Integrate multi-omics data to model molecular and cellular processes and unravel the mechanisms of intergenerational inheritance
 
 ## RESEARCH EXPERIENCES
 
 ### PhD. Projects, KI                                                                                                              2021.11-Expected 2025.11
 
 Supervisor: AP. Qiaolin Deng, AP. Claudia Kutter and Prof. Elisabet Stener-Victorin
+- Revealing cell type-specific transcriptional signatures of the placenta in disease
+- Meta-analysis, databases and web interfaces of placental transcriptomics in physiological conditions
+- Metrics to compare comparisons
+- Proposed ridge regression for ligand receptor inferences in a niche
+- Infrastructure and data process management; working with high performance clusters
 
-- Revealing cell type-specific transcriptional signatures of the placenta in disease and its role in fetal programming
+### Visiting PhD. Projects, Helmholtz Munich                                                                                      2025.08 – 2025.11
+Supervisor: Carsten Marr
+- Fine-tuning a Perceiver aggregator and a MIL for classifying whole slide images of cutaneous squamous cell carcinoma and basal cell carcinoma
+
+### Collaborative Projects
+- Single-cell and spatial profiling of novel drug effects on colon of ulcerative colitis mouse model and human patients 
+- Single-cell RNA profiling of photodynamics treatment of pigmented villonodular synovitis
+- Proteomics of photodynamics treatment of squamous-cell carcinoma mouse model
+- Single-cell and spatial profiling of WFS1-deficient mouse brain to validate neurodegenerative hypothesis
+- Brouillon microscopy imaging analysis, specifically, cell segmentation
+- Molecular design of compound 16a as a novel TGFβR1 inhibitor.
 
 ### Bioinformatician, KeyMed	2018.3-2018.9
 
@@ -67,3 +82,10 @@ Supervisor: AP. Qiaolin Deng, AP. Claudia Kutter and Prof. Elisabet Stener-Victo
 
 1. Hong, Jiang. “Integrated and Annotated Human Placenta scRNA-Seq Matrices.” Zenodo, May 2, [2024.](https://doi.org/10.5281/ZENODO.11103744).
 2. Hong, Jiang, and Song Xiaoyuan. “Subtypes of Chromatin Topologically Associated Domains in Mouse Embryonic Stem Cell.” Zenodo, [2024.](https://doi.org/10.5281/ZENODO.12571070).
+
+## CONFERENCE&GRANT
+1.	Travel grant from International Society for Computational Biology for presenting at European Conference of Computational Biology 2024 
+2.	DMM conference travel grant for presenting at European Placenta Group 2024
+3.	Attending the scverse Conference 2024
+4.	Presenting at the Society for the Study of Reproduction conference 2024
+5.	Svenska Sällskapet för Medicinsk Forskning travel grant for visiting research project at HelmHoltz
