@@ -5,12 +5,15 @@ Here you find the collection of my production
 * TOC
 {:toc}
 
+## Abstracts
+<div class="row">
+  <div class="col-md-1" markdown="1">
+  <img height="300px" class="center-block" src="/content/images/ToC.png">
+  <figcaption style="text-align:center;">Obesity abstract</figcaption>
+</div>
+
 ## Posters
 <div class="row">
-  <div class="col-md-4" markdown="1">
-  <img height="600px" class="center-block" src="/content/images/concepts.png">
-  <figcaption style="text-align:center;">Placenta adaptation concepts</figcaption>
-  </div>
   <div class="col-md-4" markdown="1">
   <img height="600px" class="center-block" src="/content/images/SRP.png">
   <figcaption style="text-align:center;">Concepts instantiation in result, ppi with compartments</figcaption>
