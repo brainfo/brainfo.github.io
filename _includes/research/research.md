@@ -7,9 +7,10 @@ Here you find the collection of my production
 
 ## Abstracts
 <div class="row">
-  <div class="col-md-1" markdown="1">
+  <div class="col-md-8" markdown="1">
   <img height="300px" class="center-block" src="/content/images/ToC.png">
   <figcaption style="text-align:center;">Obesity abstract</figcaption>
+  </div>
 </div>
 
 ## Posters
