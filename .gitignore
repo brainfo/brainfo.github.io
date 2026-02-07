@@ -23,6 +23,9 @@ Thumbs.db
 
 # Node modules and build
 node_modules/
+
+# Ruby vendor bundle
+vendor/
 npm-debug.log*
 
 # Grunt intermediate storage
