@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Piary - Visual Event Diary</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      color: #111;
+      background: #fafafa;
+    }
+    h1 {
+      margin: 0 0 4px 0;
+      font-weight: 700;
+    }
+    .subtitle {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+    .timeline {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .timeline li {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #eee;
+      transition: background 0.15s ease;
+    }
+    .timeline li:hover {
+      background: #f0f0f0;
+    }
+    .timeline a {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      width: 100%;
+    }
+    .event-id {
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: #999;
+      flex-shrink: 0;
+      width: 48px;
+    }
+    .event-date {
+      font-size: 13px;
+      color: #888;
+      flex-shrink: 0;
+      width: 90px;
+    }
+    .event-title {
+      font-size: 15px;
+      color: #333;
+    }
+    .back {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #888;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .back:hover {
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <a class="back" href="../">&larr; Back to Artefacts</a>
+  <h1>Piary</h1>
+  <p class="subtitle">Visual event diary — a photo-driven record of moments</p>
+
+  <ul class="timeline">
+    <li>
+      <a href="event_E0001.html">
+        <span class="event-id">E0001</span>
+        <span class="event-date">2025-01-05</span>
+        <span class="event-title">A Serene Winter Evening in a City by the Lake</span>
+      </a>
+    </li>
+    <li>
+      <a href="event_E0002.html">
+        <span class="event-id">E0002</span>
+        <span class="event-date">2025-02-01</span>
+        <span class="event-title">A Romantic Sunset Dinner in the City</span>
+      </a>
+    </li>
+    <li>
+      <a href="event_E0003.html">
+        <span class="event-id">E0003</span>
+        <span class="event-date">2025-02-22</span>
+        <span class="event-title">A Modern Access Control Panel on a Concrete Wall</span>
+      </a>
+    </li>
+    <li>
+      <a href="event_E0004.html">
+        <span class="event-id">E0004</span>
+        <span class="event-date">2025-02-28</span>
+        <span class="event-title">A Blend of Urban and Natural Scenes</span>
+      </a>
+    </li>
+    <li>
+      <a href="event_E0005.html">
+        <span class="event-id">E0005</span>
+        <span class="event-date">2025-03-09</span>
+        <span class="event-title">A Nutritious and Delicious Breakfast or Snack Time at Home</span>
+      </a>
+    </li>
+    <li>
+      <a href="event_E0006.html">
+        <span class="event-id">E0006</span>
+        <span class="event-date">2025-03-16</span>
+        <span class="event-title">A Quiet Afternoon in a Modern Restaurant with a Panoramic View of the City</span>
+      </a>
+    </li>
+    <li>
+      <a href="event_E0007.html">
+        <span class="event-id">E0007</span>
+        <span class="event-date">2025-03-20</span>
+        <span class="event-title">A Cozy Home Cooking Experience</span>
+      </a>
+    </li>
+    <li>
+      <a href="event_E0008.html">
+        <span class="event-id">E0008</span>
+        <span class="event-date">2025-03-22</span>
+        <span class="event-title">An Evening of Sharing Memories and Celebrating Friendship</span>
+      </a>
+    </li>
+    <li>
+      <a href="event_E0009.html">
+        <span class="event-id">E0009</span>
+        <span class="event-date">2025-03-23</span>
+        <span class="event-title">A Day of Leisure and Creativity</span>
+      </a>
+    </li>
+    <li>
+      <a href="event_E0010.html">
+        <span class="event-id">E0010</span>
+        <span class="event-date">2025-03-30</span>
+        <span class="event-title">Friends Enjoying a Casual Meal and Catching Up</span>
+      </a>
+    </li>
+  </ul>
+</body>
+</html>

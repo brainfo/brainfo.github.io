@@ -1,0 +1,112 @@
+---
+layout: page
+title: "Artefacts"
+description: "A collection of AI-assisted creative projects"
+<!-- header-img: "img/business_card.jpeg" -->
+---
+
+<div class="post-container">
+  <style>
+    .artefact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    .artefact-card {
+      border: 1px solid #e8e8e8;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+      background: #fff;
+    }
+
+    .artefact-card:hover {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .artefact-card a {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      padding: 24px;
+    }
+
+    .artefact-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 1.2em;
+      color: #333;
+    }
+
+    .artefact-card p {
+      margin: 0;
+      color: #666;
+      font-size: 0.9em;
+      line-height: 1.5;
+    }
+
+    .artefact-card .badge {
+      display: inline-block;
+      background: #f0f0f0;
+      color: #555;
+      font-size: 0.75em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 12px;
+    }
+  </style>
+
+  <div class="artefact-grid">
+
+    <div class="artefact-card">
+      <a href="{{ site.baseurl }}/ai-artefact/forecast/">
+        <h3>Forecast+</h3>
+        <p>A stylish weather app with outfit suggestions powered by open-meteo API.</p>
+        <span class="badge">React</span>
+      </a>
+    </div>
+
+    <div class="artefact-card">
+      <a href="{{ site.baseurl }}/ai-artefact/nonogram/">
+        <h3>Nonogram from Image</h3>
+        <p>Generate and solve nonogram puzzles from any uploaded image.</p>
+        <span class="badge">JavaScript</span>
+      </a>
+    </div>
+
+    <div class="artefact-card">
+      <a href="{{ site.baseurl }}/ai-artefact/where2eat/">
+        <h3>Where2Eat</h3>
+        <p>Discover a random restaurant nearby using Google Maps.</p>
+        <span class="badge">JavaScript</span>
+      </a>
+    </div>
+
+    <div class="artefact-card">
+      <a href="{{ site.baseurl }}/ai-artefact/cherrytree/minecraft_cherry_tree.html">
+        <h3>Minecraft Cherry Tree</h3>
+        <p>A 3D cherry blossom tree with hand-gesture camera control via webcam.</p>
+        <span class="badge">Three.js</span>
+      </a>
+    </div>
+
+    <div class="artefact-card">
+      <a href="{{ site.baseurl }}/ai-artefact/piary/">
+        <h3>Piary</h3>
+        <p>A series of visual event diaries with palettes and imagery.</p>
+        <span class="badge">HTML</span>
+      </a>
+    </div>
+
+    <div class="artefact-card">
+      <a href="{{ site.baseurl }}/ai-artefact/pethouse/pethouse.apk">
+        <h3>Pethouse</h3>
+        <p>A virtual pet house Android app.</p>
+        <span class="badge">Android APK</span>
+      </a>
+    </div>
+
+  </div>
+</div>

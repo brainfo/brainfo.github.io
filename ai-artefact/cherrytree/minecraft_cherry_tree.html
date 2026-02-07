@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Cherry Tree - Hand Gesture Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow: hidden;
+            background: #0a0a0f;
+            font-family: 'Courier New', monospace;
+        }
+        
+        #container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        #video-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 240px;
+            height: 180px;
+            border: 3px solid #ff69b4;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(255, 105, 180, 0.4);
+            z-index: 100;
+            background: #000;
+        }
+        
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+        
+        #canvas-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: scaleX(-1);
+            pointer-events: none;
+        }
+        
+        #status {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: #ff69b4;
+            font-size: 14px;
+            z-index: 100;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.8);
+        }
+        
+        #gesture-indicator {
+            position: fixed;
+            top: 60px;
+            left: 20px;
+            font-size: 48px;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        #instructions {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            color: #aaa;
+            font-size: 12px;
+            z-index: 100;
+            max-width: 300px;
+            line-height: 1.6;
+        }
+        
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff69b4;
+            font-size: 24px;
+            z-index: 1000;
+            text-align: center;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 105, 180, 0.3);
+            border-top-color: #ff69b4;
+            border-radius: 50%;
+            margin: 20px auto;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+    
+    <div id="video-container">
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas-overlay"></canvas>
+    </div>
+    
+    <div id="status">Initializing camera...</div>
+    <div id="gesture-indicator">🖐️</div>
+    <div id="instructions">
+        <strong>Controls:</strong><br>
+        ✊ Closed fist → Form cherry tree<br>
+        🖐️ Open hand → Disperse particles<br>
+        Move hand → Rotate view
+    </div>
+    
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+        Loading hand tracking...
+    </div>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- MediaPipe Hands -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+    <script>
+        // ============================================
+        // Configuration
+        // ============================================
+        const CONFIG = {
+            particleCount: 800,
+            transitionSpeed: 0.03,
+            rotationSpeed: 0.002,
+            bloomIntensity: 1.5,
+            lightBulbIntensity: 2.0
+        };
+
+        // ============================================
+        // Minecraft Block Colors (Cherry Blossom Theme)
+        // ============================================
+        const BLOCK_COLORS = {
+            // Cherry leaves - various pink shades
+            cherryLeaves: [
+                { main: 0xffb7c5, accent: 0xff69b4 },
+                { main: 0xffc0cb, accent: 0xff1493 },
+                { main: 0xffaec9, accent: 0xdb7093 },
+                { main: 0xffd1dc, accent: 0xff69b4 },
+                { main: 0xf8b9d4, accent: 0xe75480 }
+            ],
+            // Cherry wood - brown/reddish
+            cherryWood: [
+                { main: 0x8b4513, accent: 0x654321 },
+                { main: 0xa0522d, accent: 0x8b4513 },
+                { main: 0x964b00, accent: 0x5c4033 }
+            ],
+            // Petals - white/light pink
+            petals: [
+                { main: 0xffeef8, accent: 0xffb7c5 },
+                { main: 0xfff5f5, accent: 0xffc0cb }
+            ]
+        };
+
+        // ============================================
+        // Cherry Tree Shape Definition
+        // ============================================
+        function generateCherryTreePositions(count) {
+            const positions = [];
+            
+            // Trunk (bottom to top)
+            const trunkHeight = 8;
+            const trunkWidth = 1.5;
+            
+            // Generate trunk positions
+            for (let y = 0; y < trunkHeight; y++) {
+                for (let x = -trunkWidth/2; x <= trunkWidth/2; x += 0.8) {
+                    for (let z = -trunkWidth/2; z <= trunkWidth/2; z += 0.8) {
+                        positions.push({
+                            x: x + (Math.random() - 0.5) * 0.2,
+                            y: y - 2,
+                            z: z + (Math.random() - 0.5) * 0.2,
+                            type: 'wood'
+                        });
+                    }
+                }
+            }
+            
+            // Branches and canopy
+            const canopyCenter = { x: 0, y: trunkHeight - 1, z: 0 };
+            const canopyRadius = 6;
+            const canopyHeight = 5;
+            
+            // Generate dense canopy
+            while (positions.length < count) {
+                // Spherical distribution for canopy
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.random() * Math.PI * 0.6; // Upper hemisphere bias
+                const r = Math.pow(Math.random(), 0.5) * canopyRadius;
+                
+                const x = r * Math.sin(phi) * Math.cos(theta);
+                const y = r * Math.cos(phi) * 0.7 + canopyCenter.y + Math.random() * canopyHeight;
+                const z = r * Math.sin(phi) * Math.sin(theta);
+                
+                // Add some branches
+                const distFromCenter = Math.sqrt(x * x + z * z);
+                const isBranch = distFromCenter > 1 && y < canopyCenter.y + 2 && Math.random() < 0.1;
+                
+                // Falling petals
+                const isPetal = y < canopyCenter.y && Math.random() < 0.15;
+                
+                positions.push({
+                    x: x,
+                    y: isPetal ? y - Math.random() * 4 : y,
+                    z: z,
+                    type: isBranch ? 'wood' : (isPetal ? 'petal' : 'leaf')
+                });
+            }
+            
+            return positions.slice(0, count);
+        }
+
+        // ============================================
+        // Minecraft Block Geometry
+        // ============================================
+        function createMinecraftBlockGeometry(size = 0.4) {
+            const geometry = new THREE.BoxGeometry(size, size, size);
+            return geometry;
+        }
+
+        // ============================================
+        // Pixelated Block Material with Face Patterns
+        // ============================================
+        function createBlockMaterial(colorSet, type) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 16;
+            canvas.height = 16;
+            const ctx = canvas.getContext('2d');
+            
+            // Base color
+            ctx.fillStyle = '#' + colorSet.main.toString(16).padStart(6, '0');
+            ctx.fillRect(0, 0, 16, 16);
+            
+            // Pixel pattern based on type
+            ctx.fillStyle = '#' + colorSet.accent.toString(16).padStart(6, '0');
+            
+            if (type === 'leaf') {
+                // Leaf pattern - organic looking pixels
+                for (let i = 0; i < 12; i++) {
+                    const px = Math.floor(Math.random() * 16);
+                    const py = Math.floor(Math.random() * 16);
+                    const size = Math.random() > 0.5 ? 2 : 1;
+                    ctx.fillRect(px, py, size, size);
+                }
+                // Some white/lighter spots
+                ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                for (let i = 0; i < 5; i++) {
+                    ctx.fillRect(Math.floor(Math.random() * 16), Math.floor(Math.random() * 16), 1, 1);
+                }
+            } else if (type === 'wood') {
+                // Wood grain pattern - horizontal lines
+                for (let y = 0; y < 16; y += 2 + Math.floor(Math.random() * 2)) {
+                    ctx.fillRect(0, y, 16, 1);
+                }
+                // Knots
+                if (Math.random() > 0.5) {
+                    const kx = Math.floor(Math.random() * 12) + 2;
+                    const ky = Math.floor(Math.random() * 12) + 2;
+                    ctx.beginPath();
+                    ctx.arc(kx, ky, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (type === 'petal') {
+                // Petal - subtle gradient look
+                ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                ctx.fillRect(2, 2, 12, 12);
+                ctx.fillStyle = 'rgba(255,182,193,0.5)';
+                for (let i = 0; i < 8; i++) {
+                    ctx.fillRect(Math.floor(Math.random() * 16), Math.floor(Math.random() * 16), 2, 2);
+                }
+            }
+            
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.magFilter = THREE.NearestFilter;
+            texture.minFilter = THREE.NearestFilter;
+            
+            return new THREE.MeshStandardMaterial({
+                map: texture,
+                roughness: type === 'leaf' ? 0.7 : (type === 'wood' ? 0.9 : 0.3),
+                metalness: type === 'petal' ? 0.1 : 0.0,
+                emissive: type === 'leaf' ? new THREE.Color(colorSet.main).multiplyScalar(0.1) : new THREE.Color(0x000000)
+            });
+        }
+
+        // ============================================
+        // Main Application
+        // ============================================
+        class MinecraftCherryTree {
+            constructor() {
+                this.container = document.getElementById('container');
+                this.handOpenness = 1.0; // 0 = closed fist, 1 = open hand
+                this.targetOpenness = 1.0;
+                this.handPosition = { x: 0, y: 0 };
+                this.particles = [];
+                this.treePositions = [];
+                this.dispersedPositions = [];
+                
+                this.init();
+            }
+            
+            init() {
+                this.setupScene();
+                this.setupLights();
+                this.setupParticles();
+                this.setupCamera();
+                this.setupHandTracking();
+                this.animate();
+            }
+            
+            setupScene() {
+                // Scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x0a0a1a);
+                this.scene.fog = new THREE.FogExp2(0x0a0a1a, 0.02);
+                
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                this.renderer.toneMappingExposure = 1.2;
+                this.container.appendChild(this.renderer.domElement);
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(
+                    60,
+                    window.innerWidth / window.innerHeight,
+                    0.1,
+                    1000
+                );
+                this.camera.position.set(0, 8, 20);
+                this.camera.lookAt(0, 5, 0);
+                
+                // Handle resize
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+            }
+            
+            setupLights() {
+                // Ambient light
+                this.ambientLight = new THREE.AmbientLight(0x404060, 0.4);
+                this.scene.add(this.ambientLight);
+                
+                // Main directional light (moonlight)
+                this.moonLight = new THREE.DirectionalLight(0x8888ff, 0.5);
+                this.moonLight.position.set(-10, 20, -10);
+                this.moonLight.castShadow = true;
+                this.moonLight.shadow.mapSize.width = 2048;
+                this.moonLight.shadow.mapSize.height = 2048;
+                this.scene.add(this.moonLight);
+                
+                // Light bulb on top of tree
+                this.lightBulbGroup = new THREE.Group();
+                
+                // Bulb geometry (blocky/pixelated)
+                const bulbGeometry = new THREE.BoxGeometry(0.8, 0.8, 0.8);
+                const bulbMaterial = new THREE.MeshStandardMaterial({
+                    color: 0xffffaa,
+                    emissive: 0xffff88,
+                    emissiveIntensity: 2.0,
+                    roughness: 0.2,
+                    metalness: 0.0
+                });
+                this.lightBulb = new THREE.Mesh(bulbGeometry, bulbMaterial);
+                this.lightBulbGroup.add(this.lightBulb);
+                
+                // Glass outer box
+                const glassGeometry = new THREE.BoxGeometry(1.0, 1.0, 1.0);
+                const glassMaterial = new THREE.MeshStandardMaterial({
+                    color: 0xffffee,
+                    transparent: true,
+                    opacity: 0.3,
+                    roughness: 0.0,
+                    metalness: 0.1
+                });
+                const glass = new THREE.Mesh(glassGeometry, glassMaterial);
+                this.lightBulbGroup.add(glass);
+                
+                // Point light from bulb
+                this.bulbLight = new THREE.PointLight(0xffcc77, CONFIG.lightBulbIntensity, 30, 1);
+                this.bulbLight.castShadow = true;
+                this.bulbLight.shadow.mapSize.width = 1024;
+                this.bulbLight.shadow.mapSize.height = 1024;
+                this.lightBulbGroup.add(this.bulbLight);
+                
+                // Position at top of tree
+                this.lightBulbGroup.position.set(0, 15, 0);
+                this.scene.add(this.lightBulbGroup);
+                
+                // Secondary fill light (pink tint)
+                this.fillLight = new THREE.PointLight(0xff69b4, 0.8, 25);
+                this.fillLight.position.set(5, 10, 5);
+                this.scene.add(this.fillLight);
+                
+                // Ground plane for shadows
+                const groundGeometry = new THREE.PlaneGeometry(100, 100);
+                const groundMaterial = new THREE.MeshStandardMaterial({
+                    color: 0x1a1a2e,
+                    roughness: 0.9,
+                    metalness: 0.1
+                });
+                const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+                ground.rotation.x = -Math.PI / 2;
+                ground.position.y = -3;
+                ground.receiveShadow = true;
+                this.scene.add(ground);
+            }
+            
+            setupParticles() {
+                // Generate tree positions
+                this.treePositions = generateCherryTreePositions(CONFIG.particleCount);
+                
+                // Generate dispersed positions (random sphere)
+                this.dispersedPositions = [];
+                for (let i = 0; i < CONFIG.particleCount; i++) {
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+                    const r = 15 + Math.random() * 20;
+                    
+                    this.dispersedPositions.push({
+                        x: r * Math.sin(phi) * Math.cos(theta),
+                        y: r * Math.cos(phi) + 5,
+                        z: r * Math.sin(phi) * Math.sin(theta),
+                        type: this.treePositions[i].type
+                    });
+                }
+                
+                // Create particles
+                const blockSize = 0.45;
+                
+                for (let i = 0; i < CONFIG.particleCount; i++) {
+                    const treePos = this.treePositions[i];
+                    const type = treePos.type;
+                    
+                    // Select color based on type
+                    let colorSet;
+                    if (type === 'wood') {
+                        colorSet = BLOCK_COLORS.cherryWood[Math.floor(Math.random() * BLOCK_COLORS.cherryWood.length)];
+                    } else if (type === 'petal') {
+                        colorSet = BLOCK_COLORS.petals[Math.floor(Math.random() * BLOCK_COLORS.petals.length)];
+                    } else {
+                        colorSet = BLOCK_COLORS.cherryLeaves[Math.floor(Math.random() * BLOCK_COLORS.cherryLeaves.length)];
+                    }
+                    
+                    const geometry = createMinecraftBlockGeometry(blockSize);
+                    const material = createBlockMaterial(colorSet, type);
+                    
+                    const block = new THREE.Mesh(geometry, material);
+                    block.castShadow = true;
+                    block.receiveShadow = true;
+                    
+                    // Start dispersed
+                    const dispersed = this.dispersedPositions[i];
+                    block.position.set(dispersed.x, dispersed.y, dispersed.z);
+                    
+                    // Random rotation
+                    block.rotation.set(
+                        Math.random() * Math.PI,
+                        Math.random() * Math.PI,
+                        Math.random() * Math.PI
+                    );
+                    
+                    // Store particle data
+                    this.particles.push({
+                        mesh: block,
+                        treePosition: new THREE.Vector3(treePos.x, treePos.y, treePos.z),
+                        dispersedPosition: new THREE.Vector3(dispersed.x, dispersed.y, dispersed.z),
+                        currentPosition: new THREE.Vector3(dispersed.x, dispersed.y, dispersed.z),
+                        velocity: new THREE.Vector3(),
+                        rotationSpeed: new THREE.Vector3(
+                            (Math.random() - 0.5) * 0.02,
+                            (Math.random() - 0.5) * 0.02,
+                            (Math.random() - 0.5) * 0.02
+                        ),
+                        type: type,
+                        phaseOffset: Math.random() * Math.PI * 2
+                    });
+                    
+                    this.scene.add(block);
+                }
+            }
+            
+            setupCamera() {
+                this.cameraAngle = 0;
+                this.cameraTargetAngle = 0;
+                this.cameraRadius = 22;
+                this.cameraHeight = 8;
+            }
+            
+            async setupHandTracking() {
+                const video = document.getElementById('video');
+                const canvasOverlay = document.getElementById('canvas-overlay');
+                const ctx = canvasOverlay.getContext('2d');
+                
+                try {
+                    // Initialize MediaPipe Hands
+                    this.hands = new Hands({
+                        locateFile: (file) => {
+                            return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                        }
+                    });
+                    
+                    this.hands.setOptions({
+                        maxNumHands: 1,
+                        modelComplexity: 1,
+                        minDetectionConfidence: 0.7,
+                        minTrackingConfidence: 0.5
+                    });
+                    
+                    this.hands.onResults((results) => {
+                        // Clear overlay
+                        ctx.clearRect(0, 0, canvasOverlay.width, canvasOverlay.height);
+                        
+                        if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                            const landmarks = results.multiHandLandmarks[0];
+                            
+                            // Draw hand landmarks
+                            this.drawHandLandmarks(ctx, landmarks, canvasOverlay);
+                            
+                            // Calculate hand openness
+                            const openness = this.calculateHandOpenness(landmarks);
+                            this.targetOpenness = openness;
+                            
+                            // Get hand center position for camera control
+                            const wrist = landmarks[0];
+                            this.handPosition.x = wrist.x;
+                            this.handPosition.y = wrist.y;
+                            
+                            // Update gesture indicator
+                            const indicator = document.getElementById('gesture-indicator');
+                            if (openness < 0.25) {
+                                indicator.textContent = '✊';
+                                indicator.style.transform = 'scale(1.2)';
+                                indicator.style.filter = 'drop-shadow(0 0 20px #ff69b4)';
+                            } else {
+                                indicator.textContent = '🖐️';
+                                indicator.style.transform = 'scale(1.0)';
+                                indicator.style.filter = 'none';
+                            }
+                            
+                            document.getElementById('status').textContent = 
+                                `Hand detected | Openness: ${(openness * 100).toFixed(0)}%`;
+                        } else {
+                            document.getElementById('status').textContent = 'No hand detected - show your hand';
+                        }
+                    });
+                    
+                    // Setup camera
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: { width: 640, height: 480 }
+                    });
+                    
+                    video.srcObject = stream;
+                    
+                    video.onloadedmetadata = () => {
+                        canvasOverlay.width = video.videoWidth;
+                        canvasOverlay.height = video.videoHeight;
+                        
+                        document.getElementById('loading').style.display = 'none';
+                        
+                        // Start hand detection loop
+                        const detectHands = async () => {
+                            if (video.readyState >= 2) {
+                                await this.hands.send({ image: video });
+                            }
+                            requestAnimationFrame(detectHands);
+                        };
+                        detectHands();
+                    };
+                    
+                } catch (error) {
+                    console.error('Hand tracking setup failed:', error);
+                    document.getElementById('status').textContent = 
+                        'Camera access denied or not available';
+                    document.getElementById('loading').style.display = 'none';
+                }
+            }
+            
+            drawHandLandmarks(ctx, landmarks, canvas) {
+                // Draw connections
+                const connections = [
+                    [0, 1], [1, 2], [2, 3], [3, 4],
+                    [0, 5], [5, 6], [6, 7], [7, 8],
+                    [0, 9], [9, 10], [10, 11], [11, 12],
+                    [0, 13], [13, 14], [14, 15], [15, 16],
+                    [0, 17], [17, 18], [18, 19], [19, 20],
+                    [5, 9], [9, 13], [13, 17]
+                ];
+                
+                ctx.strokeStyle = '#ff69b4';
+                ctx.lineWidth = 2;
+                
+                for (const [i, j] of connections) {
+                    const start = landmarks[i];
+                    const end = landmarks[j];
+                    ctx.beginPath();
+                    ctx.moveTo(start.x * canvas.width, start.y * canvas.height);
+                    ctx.lineTo(end.x * canvas.width, end.y * canvas.height);
+                    ctx.stroke();
+                }
+                
+                // Draw landmarks
+                ctx.fillStyle = '#ffffff';
+                for (const landmark of landmarks) {
+                    ctx.beginPath();
+                    ctx.arc(
+                        landmark.x * canvas.width,
+                        landmark.y * canvas.height,
+                        4, 0, 2 * Math.PI
+                    );
+                    ctx.fill();
+                }
+            }
+            
+            calculateHandOpenness(landmarks) {
+                // Palm center (approximate)
+                const palmCenter = {
+                    x: (landmarks[0].x + landmarks[5].x + landmarks[17].x) / 3,
+                    y: (landmarks[0].y + landmarks[5].y + landmarks[17].y) / 3,
+                    z: (landmarks[0].z + landmarks[5].z + landmarks[17].z) / 3
+                };
+                
+                // Fingertip indices
+                const fingertips = [4, 8, 12, 16, 20];
+                
+                // Calculate average distance from palm center to fingertips
+                let totalDistance = 0;
+                for (const tipIndex of fingertips) {
+                    const tip = landmarks[tipIndex];
+                    const dx = tip.x - palmCenter.x;
+                    const dy = tip.y - palmCenter.y;
+                    const dz = (tip.z - palmCenter.z) * 2; // Z is less reliable
+                    totalDistance += Math.sqrt(dx * dx + dy * dy + dz * dz);
+                }
+                const avgDistance = totalDistance / fingertips.length;
+                
+                // Also check finger curl (fingertip vs knuckle distance to palm)
+                const knuckles = [2, 6, 10, 14, 18];
+                let curlScore = 0;
+                
+                for (let i = 0; i < 5; i++) {
+                    const tip = landmarks[fingertips[i]];
+                    const knuckle = landmarks[knuckles[i]];
+                    
+                    const tipDist = Math.sqrt(
+                        Math.pow(tip.x - palmCenter.x, 2) +
+                        Math.pow(tip.y - palmCenter.y, 2)
+                    );
+                    const knuckleDist = Math.sqrt(
+                        Math.pow(knuckle.x - palmCenter.x, 2) +
+                        Math.pow(knuckle.y - palmCenter.y, 2)
+                    );
+                    
+                    // If fingertip is closer to palm than knuckle, finger is curled
+                    curlScore += tipDist > knuckleDist ? 1 : 0;
+                }
+                
+                // Combine metrics
+                const distanceOpenness = Math.min(avgDistance * 4, 1);
+                const curlOpenness = curlScore / 5;
+                
+                return distanceOpenness * 0.5 + curlOpenness * 0.5;
+            }
+            
+            updateParticles(deltaTime) {
+                // Smooth transition of openness
+                this.handOpenness += (this.targetOpenness - this.handOpenness) * CONFIG.transitionSpeed * 2;
+                
+                const time = performance.now() * 0.001;
+                
+                // Remap openness: below 25% = fully formed tree (0), above 25% = transition to dispersed
+                // 0-0.25 -> 0, 0.25-1.0 -> 0-1.0
+                const formationThreshold = 0.25;
+                const remappedOpenness = this.handOpenness < formationThreshold 
+                    ? 0 
+                    : (this.handOpenness - formationThreshold) / (1 - formationThreshold);
+                
+                for (let i = 0; i < this.particles.length; i++) {
+                    const particle = this.particles[i];
+                    
+                    // Calculate target position based on remapped openness
+                    const target = new THREE.Vector3().lerpVectors(
+                        particle.treePosition,
+                        particle.dispersedPosition,
+                        remappedOpenness
+                    );
+                    
+                    // Add some floating motion when dispersed
+                    if (remappedOpenness > 0.1) {
+                        const floatAmount = remappedOpenness * 0.5;
+                        target.x += Math.sin(time + particle.phaseOffset) * floatAmount;
+                        target.y += Math.cos(time * 0.7 + particle.phaseOffset) * floatAmount;
+                        target.z += Math.sin(time * 0.5 + particle.phaseOffset * 2) * floatAmount;
+                    }
+                    
+                    // Spring physics for smooth motion
+                    const springStrength = 0.08;
+                    const damping = 0.85;
+                    
+                    const diff = target.clone().sub(particle.currentPosition);
+                    particle.velocity.add(diff.multiplyScalar(springStrength));
+                    particle.velocity.multiplyScalar(damping);
+                    
+                    particle.currentPosition.add(particle.velocity);
+                    particle.mesh.position.copy(particle.currentPosition);
+                    
+                    // Rotation - more when dispersed
+                    const rotationMultiplier = 0.5 + remappedOpenness * 1.5;
+                    particle.mesh.rotation.x += particle.rotationSpeed.x * rotationMultiplier;
+                    particle.mesh.rotation.y += particle.rotationSpeed.y * rotationMultiplier;
+                    particle.mesh.rotation.z += particle.rotationSpeed.z * rotationMultiplier;
+                    
+                    // When forming tree, align blocks more
+                    if (remappedOpenness < 0.1) {
+                        particle.mesh.rotation.x *= 0.98;
+                        particle.mesh.rotation.z *= 0.98;
+                    }
+                }
+                
+                // Update light bulb position (stays at top of tree formation)
+                const remappedForBulb = this.handOpenness < 0.25 ? 0 : (this.handOpenness - 0.25) / 0.75;
+                const bulbTargetY = remappedForBulb < 0.1 ? 14 : 25;
+                this.lightBulbGroup.position.y += (bulbTargetY - this.lightBulbGroup.position.y) * 0.05;
+                
+                // Pulse the light
+                const pulseIntensity = 1.5 + Math.sin(time * 2) * 0.3;
+                this.bulbLight.intensity = pulseIntensity * (1 - remappedForBulb * 0.3);
+                
+                // Update bulb material emission
+                this.lightBulb.material.emissiveIntensity = 1.5 + Math.sin(time * 3) * 0.5;
+            }
+            
+            updateCamera() {
+                // Use hand position to influence camera angle
+                this.cameraTargetAngle += (this.handPosition.x - 0.5) * 0.02;
+                this.cameraAngle += (this.cameraTargetAngle - this.cameraAngle) * 0.05;
+                
+                // Orbit camera
+                const x = Math.sin(this.cameraAngle) * this.cameraRadius;
+                const z = Math.cos(this.cameraAngle) * this.cameraRadius;
+                
+                this.camera.position.x += (x - this.camera.position.x) * 0.03;
+                this.camera.position.z += (z - this.camera.position.z) * 0.03;
+                this.camera.position.y += (this.cameraHeight - this.camera.position.y) * 0.03;
+                
+                this.camera.lookAt(0, 6, 0);
+            }
+            
+            animate() {
+                const deltaTime = 1/60;
+                
+                this.updateParticles(deltaTime);
+                this.updateCamera();
+                
+                this.renderer.render(this.scene, this.camera);
+                
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        // ============================================
+        // Initialize Application
+        // ============================================
+        window.addEventListener('DOMContentLoaded', () => {
+            new MinecraftCherryTree();
+        });
+    </script>
+</body>
+</html>
