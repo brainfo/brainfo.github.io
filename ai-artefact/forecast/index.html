@@ -1,355 +1,422 @@
 <!DOCTYPE html>
 <html lang="zh">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daily Forecast</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  ::-webkit-scrollbar { display: none; }
-  input[type=number] { -moz-appearance: textfield; }
-  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; }
-</style>
-</head>
-<body>
-<div id="root"></div>
-<script src="js/config.js"></script>
-<script src="js/ai-service.js"></script>
-<script type="text/babel">
-const { useState, useEffect, useCallback, useRef } = React;
-
-const AIBadge = ({ isAI }) => (
-  isAI ? (
-    <span style={{
-      display: "inline-block", fontSize: 10, fontWeight: 700, color: "#fff",
-      background: "linear-gradient(135deg, #8B5CF6, #6366F1)", borderRadius: 6,
-      padding: "2px 6px", marginLeft: 6, letterSpacing: 0.5, verticalAlign: "middle",
-    }}>AI</span>
-  ) : null
-);
-
-const OutfitCard = ({ outfit, index }) => (
-  <div style={{
-    background: "rgba(255,255,255,0.65)", backdropFilter: "blur(12px)", borderRadius: 20,
-    padding: "20px 22px", border: "1px solid rgba(255,255,255,0.5)",
-    animationDelay: `${index * 0.12}s`, animation: "fadeSlideUp 0.6s ease both",
-  }}>
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-      <span style={{ fontSize: 15, fontWeight: 700, color: "#4A4A6A", letterSpacing: 0.5 }}>{outfit.style}</span>
-      <div style={{ display: "flex", gap: 5 }}>
-        {outfit.colors.map((c, i) => (
-          <div key={i} style={{ width: 18, height: 18, borderRadius: "50%", background: c, border: "2px solid rgba(255,255,255,0.8)", boxShadow: "0 1px 3px rgba(0,0,0,0.12)" }} />
-        ))}
-      </div>
-    </div>
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 16px", fontSize: 13.5, color: "#5A5A7A" }}>
-      <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>上装</span> {outfit.top}</div>
-      <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>下装</span> {outfit.bottom}</div>
-      <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>鞋子</span> {outfit.shoes}</div>
-      <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>配件</span> {outfit.acc}</div>
-    </div>
-    {outfit.reason && (
-      <div style={{ marginTop: 10, fontSize: 12, color: "#8A7AAA", background: "rgba(140,120,180,0.06)", borderRadius: 10, padding: "8px 12px", lineHeight: 1.5 }}>
-        💡 {outfit.reason}
-      </div>
-    )}
-  </div>
-);
-
-const HourlyBar = ({ hourly }) => {
-  if (!hourly || !hourly.time) return null;
-  const now = new Date();
-  const currentHour = now.getHours();
-  const next12 = [];
-  for (let i = 0; i < hourly.time.length && next12.length < 12; i++) {
-    const h = new Date(hourly.time[i]);
-    if (h.getHours() >= currentHour || h.getDate() > now.getDate()) {
-      next12.push({ hour: h.getHours(), temp: Math.round(hourly.temperature_2m[i]), code: hourly.weather_code[i] });
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Forecast</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-  }
-  return (
-    <div style={{ display: "flex", gap: 4, overflowX: "auto", padding: "10px 0", scrollbarWidth: "none" }}>
-      {next12.map((h, i) => (
-        <div key={i} style={{ minWidth: 52, textAlign: "center", padding: "8px 4px", borderRadius: 14, background: "rgba(255,255,255,0.45)", fontSize: 12, color: "#5A5A7A" }}>
-          <div style={{ fontSize: 11, opacity: 0.7 }}>{h.hour}:00</div>
-          <div style={{ fontSize: 18, margin: "3px 0" }}>{getWeatherInfo(h.code).icon}</div>
-          <div style={{ fontWeight: 600 }}>{h.temp}°</div>
-        </div>
-      ))}
-    </div>
-  );
-};
 
-function App() {
-  const [city, setCity] = useState(POPULAR_CITIES[0]);
-  const [weather, setWeather] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [birthday, setBirthday] = useState({ month: 3, day: 15 });
-  const [showCityPicker, setShowCityPicker] = useState(false);
-  const [activeTab, setActiveTab] = useState("weather");
-  const [customLat, setCustomLat] = useState("");
-  const [customLon, setCustomLon] = useState("");
-  const [geoLocating, setGeoLocating] = useState(false);
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
 
-  // AI state
-  const [aiFortune, setAiFortune] = useState(null);
-  const [aiOutfits, setAiOutfits] = useState(null);
-  const aiFortuneRef = useRef(null);
-  const aiOutfitRef = useRef(null);
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
 
-  const today = new Date();
-  const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const zodiac = getZodiac(birthday.month, birthday.day);
-  const zodiacIndex = ZODIAC_SIGNS.indexOf(zodiac);
-  const fallbackFortune = generateFortune(zodiacIndex, dateStr);
+    @keyframes pulse {
 
-  const fetchWeather = useCallback(async (lat, lon) => {
-    setLoading(true);
-    try {
-      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,uv_index&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,uv_index_max,precipitation_probability_max&timezone=auto&forecast_days=7`);
-      const data = await res.json();
-      setWeather(data);
-    } catch (e) { console.error(e); }
-    setLoading(false);
-  }, []);
+      0%,
+      100% {
+        transform: scale(1);
+      }
 
-  useEffect(() => { fetchWeather(city.lat, city.lon); }, [city, fetchWeather]);
+      50% {
+        transform: scale(1.08);
+      }
+    }
 
-  // Fetch AI outfits when weather data arrives
-  useEffect(() => {
-    if (!weather?.current) return;
-    // Cancel previous in-flight request marker
-    var requestId = {};
-    aiOutfitRef.current = requestId;
-    setAiOutfits(null);
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
 
-    var current = weather.current;
-    var weatherInfo = getWeatherInfo(current.weather_code);
-    AIService.generateAIOutfits({
-      temp: Math.round(current.temperature_2m),
-      feelsLike: Math.round(current.apparent_temperature),
-      weatherCode: current.weather_code,
-      condition: weatherInfo.label + " / " + weatherInfo.en,
-      humidity: current.relative_humidity_2m,
-      windSpeed: Math.round(current.wind_speed_10m),
-      uvIndex: current.uv_index,
-    }, city.name, dateStr).then(function (result) {
-      if (aiOutfitRef.current === requestId) setAiOutfits(result);
-    });
-  }, [weather, city.name, dateStr]);
+    ::-webkit-scrollbar {
+      display: none;
+    }
 
-  // Fetch AI fortune when birthday changes
-  useEffect(() => {
-    var requestId = {};
-    aiFortuneRef.current = requestId;
-    setAiFortune(null);
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
 
-    AIService.generateAIFortune(zodiac.name, zodiacIndex, dateStr).then(function (result) {
-      if (aiFortuneRef.current === requestId) setAiFortune(result);
-    });
-  }, [zodiac.name, zodiacIndex, dateStr]);
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+    }
+  </style>
+</head>
 
-  const handleGeolocate = () => {
-    if (!navigator.geolocation) return;
-    setGeoLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => { setCity({ name: "📍 当前位置 My Location", lat: pos.coords.latitude, lon: pos.coords.longitude, tz: "auto" }); setShowCityPicker(false); setGeoLocating(false); },
-      () => setGeoLocating(false)
+<body>
+  <div id="root"></div>
+  <script src="js/config.js"></script>
+  <script src="js/ai-service.js"></script>
+  <script type="text/babel">
+    const { useState, useEffect, useCallback, useRef } = React;
+
+    const AIBadge = ({ isAI }) => (
+      isAI ? (
+        <span style={{
+          display: "inline-block", fontSize: 10, fontWeight: 700, color: "#fff",
+          background: "linear-gradient(135deg, #8B5CF6, #6366F1)", borderRadius: 6,
+          padding: "2px 6px", marginLeft: 6, letterSpacing: 0.5, verticalAlign: "middle",
+        }}>AI</span>
+      ) : null
     );
-  };
 
-  const weatherInfo = weather?.current ? getWeatherInfo(weather.current.weather_code) : null;
-  const currentTemp = weather?.current ? Math.round(weather.current.temperature_2m) : null;
-  const feelsLike = weather?.current ? Math.round(weather.current.apparent_temperature) : null;
-  const isRainy = weather?.current ? RAINY_CODES.includes(weather.current.weather_code) : false;
-  const fallbackOutfits = currentTemp !== null ? getOutfitRecommendation(currentTemp, weather?.current?.weather_code, isRainy) : [];
-
-  // Use AI results when available, otherwise fallback
-  const fortune = aiFortune || fallbackFortune;
-  const fortuneIsAI = aiFortune?.isAI || false;
-  const outfits = aiOutfits ? aiOutfits.outfits : fallbackOutfits;
-  const outfitsIsAI = aiOutfits?.isAI || false;
-
-  const bgGradient = currentTemp === null ? "linear-gradient(135deg, #E8D5F5 0%, #F5E6D0 50%, #D5E8F5 100%)"
-    : currentTemp >= 30 ? "linear-gradient(135deg, #FFE0B2 0%, #FFAB91 40%, #FF8A80 100%)"
-    : currentTemp >= 20 ? "linear-gradient(135deg, #E1F5FE 0%, #B3E5FC 40%, #FFECB3 100%)"
-    : currentTemp >= 10 ? "linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 40%, #B2DFDB 100%)"
-    : currentTemp >= 0 ? "linear-gradient(135deg, #E0E7FF 0%, #C5CAE9 40%, #B2EBF2 100%)"
-    : "linear-gradient(135deg, #CFD8DC 0%, #B0BEC5 40%, #90A4AE 100%)";
-
-  return (
-    <div style={{ minHeight: "100vh", background: bgGradient, fontFamily: "'Noto Sans SC', 'Hiragino Sans', 'Yu Gothic', sans-serif", transition: "background 1s ease" }}>
-      <div style={{ maxWidth: 480, margin: "0 auto", padding: "20px 16px 40px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-          <div>
-            <div style={{ fontSize: 13, color: "rgba(80,60,100,0.6)", fontWeight: 500 }}>{dateStr}</div>
-            <h1 style={{ fontSize: 20, fontWeight: 700, color: "#3A3A5A", letterSpacing: 1 }}>Daily Forecast</h1>
+    const OutfitCard = ({ outfit, index }) => (
+      <div style={{
+        background: "rgba(255,255,255,0.65)", backdropFilter: "blur(12px)", borderRadius: 20,
+        padding: "20px 22px", border: "1px solid rgba(255,255,255,0.5)",
+        animationDelay: `${index * 0.12}s`, animation: "fadeSlideUp 0.6s ease both",
+      }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+          <span style={{ fontSize: 15, fontWeight: 700, color: "#4A4A6A", letterSpacing: 0.5 }}>{outfit.style}</span>
+          <div style={{ display: "flex", gap: 5 }}>
+            {outfit.colors.map((c, i) => (
+              <div key={i} style={{ width: 18, height: 18, borderRadius: "50%", background: c, border: "2px solid rgba(255,255,255,0.8)", boxShadow: "0 1px 3px rgba(0,0,0,0.12)" }} />
+            ))}
           </div>
-          <button onClick={() => setShowCityPicker(!showCityPicker)} style={{ background: "rgba(255,255,255,0.55)", border: "1px solid rgba(255,255,255,0.6)", borderRadius: 16, padding: "8px 16px", fontSize: 13, color: "#5A5A7A", cursor: "pointer", backdropFilter: "blur(8px)", fontWeight: 500 }}>
-            🌍 {city.name.split(" ")[0]}
-          </button>
         </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 16px", fontSize: 13.5, color: "#5A5A7A" }}>
+          <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>上装</span> {outfit.top}</div>
+          <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>下装</span> {outfit.bottom}</div>
+          <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>鞋子</span> {outfit.shoes}</div>
+          <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>配件</span> {outfit.acc}</div>
+        </div>
+        {outfit.reason && (
+          <div style={{ marginTop: 10, fontSize: 12, color: "#8A7AAA", background: "rgba(140,120,180,0.06)", borderRadius: 10, padding: "8px 12px", lineHeight: 1.5 }}>
+            💡 {outfit.reason}
+          </div>
+        )}
+      </div>
+    );
 
-        {showCityPicker && (
-          <div style={{ background: "rgba(255,255,255,0.75)", backdropFilter: "blur(16px)", borderRadius: 20, padding: 20, marginBottom: 16, border: "1px solid rgba(255,255,255,0.5)", animation: "fadeSlideUp 0.3s ease" }}>
-            <div style={{ fontSize: 14, fontWeight: 600, color: "#4A4A6A", marginBottom: 12 }}>选择城市 / Select City</div>
-            <button onClick={handleGeolocate} style={{ width: "100%", padding: "10px", borderRadius: 12, border: "1px dashed rgba(140,120,180,0.4)", background: "rgba(140,120,180,0.08)", color: "#7A6A9A", cursor: "pointer", fontSize: 13, marginBottom: 12, fontWeight: 500 }}>
-              {geoLocating ? "⏳ 定位中..." : "📍 使用当前位置 / Use My Location"}
-            </button>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-              {POPULAR_CITIES.map((c) => (
-                <button key={c.name} onClick={() => { setCity(c); setShowCityPicker(false); }} style={{ padding: "10px 12px", borderRadius: 12, border: city.name === c.name ? "2px solid #B0A0D0" : "1px solid rgba(200,190,220,0.3)", background: city.name === c.name ? "rgba(176,160,208,0.15)" : "rgba(255,255,255,0.4)", cursor: "pointer", fontSize: 12.5, color: "#5A5A7A", textAlign: "left", fontWeight: 500 }}>
-                  {c.name}
+    const HourlyBar = ({ hourly }) => {
+      if (!hourly || !hourly.time) return null;
+      const now = new Date();
+      const currentHour = now.getHours();
+      const next12 = [];
+      for (let i = 0; i < hourly.time.length && next12.length < 12; i++) {
+        const h = new Date(hourly.time[i]);
+        if (h.getHours() >= currentHour || h.getDate() > now.getDate()) {
+          next12.push({ hour: h.getHours(), temp: Math.round(hourly.temperature_2m[i]), code: hourly.weather_code[i] });
+        }
+      }
+      return (
+        <div style={{ display: "flex", gap: 4, overflowX: "auto", padding: "10px 0", scrollbarWidth: "none" }}>
+          {next12.map((h, i) => (
+            <div key={i} style={{ minWidth: 52, textAlign: "center", padding: "8px 4px", borderRadius: 14, background: "rgba(255,255,255,0.45)", fontSize: 12, color: "#5A5A7A" }}>
+              <div style={{ fontSize: 11, opacity: 0.7 }}>{h.hour}:00</div>
+              <div style={{ fontSize: 18, margin: "3px 0" }}>{getWeatherInfo(h.code).icon}</div>
+              <div style={{ fontWeight: 600 }}>{h.temp}°</div>
+            </div>
+          ))}
+        </div>
+      );
+    };
+
+    function App() {
+      const [city, setCity] = useState(() => {
+        try {
+          const saved = localStorage.getItem("dailyforecast_city");
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.lat != null && parsed.lon != null) return parsed;
+          }
+        } catch (e) { }
+        return POPULAR_CITIES[0];
+      });
+      const [weather, setWeather] = useState(null);
+      const [loading, setLoading] = useState(true);
+      const [birthday, setBirthday] = useState(() => {
+        try {
+          const saved = localStorage.getItem("dailyforecast_birthday");
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.month >= 1 && parsed.month <= 12 && parsed.day >= 1 && parsed.day <= 31) return parsed;
+          }
+        } catch (e) { }
+        return { month: 3, day: 15 };
+      });
+      const [showCityPicker, setShowCityPicker] = useState(false);
+      const [activeTab, setActiveTab] = useState("weather");
+      const [customLat, setCustomLat] = useState("");
+      const [customLon, setCustomLon] = useState("");
+      const [geoLocating, setGeoLocating] = useState(false);
+
+      // Persist city & birthday to localStorage
+      useEffect(() => { try { localStorage.setItem("dailyforecast_city", JSON.stringify(city)); } catch (e) { } }, [city]);
+      useEffect(() => { try { localStorage.setItem("dailyforecast_birthday", JSON.stringify(birthday)); } catch (e) { } }, [birthday]);
+
+      // AI state
+      const [aiFortune, setAiFortune] = useState(null);
+      const [aiOutfits, setAiOutfits] = useState(null);
+      const aiFortuneRef = useRef(null);
+      const aiOutfitRef = useRef(null);
+
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      const zodiac = getZodiac(birthday.month, birthday.day);
+      const zodiacIndex = ZODIAC_SIGNS.indexOf(zodiac);
+      const fallbackFortune = generateFortune(zodiacIndex, dateStr);
+
+      const fetchWeather = useCallback(async (lat, lon) => {
+        setLoading(true);
+        try {
+          const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,uv_index&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,uv_index_max,precipitation_probability_max&timezone=auto&forecast_days=7`);
+          const data = await res.json();
+          setWeather(data);
+        } catch (e) { console.error(e); }
+        setLoading(false);
+      }, []);
+
+      useEffect(() => { fetchWeather(city.lat, city.lon); }, [city, fetchWeather]);
+
+      // Fetch AI outfits when weather data arrives
+      useEffect(() => {
+        if (!weather?.current) return;
+        // Cancel previous in-flight request marker
+        var requestId = {};
+        aiOutfitRef.current = requestId;
+        setAiOutfits(null);
+
+        var current = weather.current;
+        var weatherInfo = getWeatherInfo(current.weather_code);
+        AIService.generateAIOutfits({
+          temp: Math.round(current.temperature_2m),
+          feelsLike: Math.round(current.apparent_temperature),
+          weatherCode: current.weather_code,
+          condition: weatherInfo.label + " / " + weatherInfo.en,
+          humidity: current.relative_humidity_2m,
+          windSpeed: Math.round(current.wind_speed_10m),
+          uvIndex: current.uv_index,
+        }, city.name, dateStr).then(function (result) {
+          if (aiOutfitRef.current === requestId) setAiOutfits(result);
+        });
+      }, [weather, city.name, dateStr]);
+
+      // Fetch AI fortune when birthday changes
+      useEffect(() => {
+        var requestId = {};
+        aiFortuneRef.current = requestId;
+        setAiFortune(null);
+
+        AIService.generateAIFortune(zodiac.name, zodiacIndex, dateStr).then(function (result) {
+          if (aiFortuneRef.current === requestId) setAiFortune(result);
+        });
+      }, [zodiac.name, zodiacIndex, dateStr]);
+
+      const handleGeolocate = () => {
+        if (!navigator.geolocation) return;
+        setGeoLocating(true);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => { setCity({ name: "📍 当前位置 My Location", lat: pos.coords.latitude, lon: pos.coords.longitude, tz: "auto" }); setShowCityPicker(false); setGeoLocating(false); },
+          () => setGeoLocating(false)
+        );
+      };
+
+      const weatherInfo = weather?.current ? getWeatherInfo(weather.current.weather_code) : null;
+      const currentTemp = weather?.current ? Math.round(weather.current.temperature_2m) : null;
+      const feelsLike = weather?.current ? Math.round(weather.current.apparent_temperature) : null;
+      const isRainy = weather?.current ? RAINY_CODES.includes(weather.current.weather_code) : false;
+      const fallbackOutfits = currentTemp !== null ? getOutfitRecommendation(currentTemp, weather?.current?.weather_code, isRainy) : [];
+
+      // Use AI results when available, otherwise fallback
+      const fortune = aiFortune || fallbackFortune;
+      const fortuneIsAI = aiFortune?.isAI || false;
+      const outfits = aiOutfits ? aiOutfits.outfits : fallbackOutfits;
+      const outfitsIsAI = aiOutfits?.isAI || false;
+
+      const bgGradient = currentTemp === null ? "linear-gradient(135deg, #E8D5F5 0%, #F5E6D0 50%, #D5E8F5 100%)"
+        : currentTemp >= 30 ? "linear-gradient(135deg, #FFE0B2 0%, #FFAB91 40%, #FF8A80 100%)"
+          : currentTemp >= 20 ? "linear-gradient(135deg, #E1F5FE 0%, #B3E5FC 40%, #FFECB3 100%)"
+            : currentTemp >= 10 ? "linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 40%, #B2DFDB 100%)"
+              : currentTemp >= 0 ? "linear-gradient(135deg, #E0E7FF 0%, #C5CAE9 40%, #B2EBF2 100%)"
+                : "linear-gradient(135deg, #CFD8DC 0%, #B0BEC5 40%, #90A4AE 100%)";
+
+      return (
+        <div style={{ minHeight: "100vh", background: bgGradient, fontFamily: "'Noto Sans SC', 'Hiragino Sans', 'Yu Gothic', sans-serif", transition: "background 1s ease" }}>
+          <div style={{ maxWidth: 480, margin: "0 auto", padding: "20px 16px 40px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+              <div>
+                <div style={{ fontSize: 13, color: "rgba(80,60,100,0.6)", fontWeight: 500 }}>{dateStr}</div>
+                <h1 style={{ fontSize: 20, fontWeight: 700, color: "#3A3A5A", letterSpacing: 1 }}>Daily Forecast</h1>
+              </div>
+              <button onClick={() => setShowCityPicker(!showCityPicker)} style={{ background: "rgba(255,255,255,0.55)", border: "1px solid rgba(255,255,255,0.6)", borderRadius: 16, padding: "8px 16px", fontSize: 13, color: "#5A5A7A", cursor: "pointer", backdropFilter: "blur(8px)", fontWeight: 500 }}>
+                🌍 {city.name.split(" ")[0]}
+              </button>
+            </div>
+
+            {showCityPicker && (
+              <div style={{ background: "rgba(255,255,255,0.75)", backdropFilter: "blur(16px)", borderRadius: 20, padding: 20, marginBottom: 16, border: "1px solid rgba(255,255,255,0.5)", animation: "fadeSlideUp 0.3s ease" }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "#4A4A6A", marginBottom: 12 }}>选择城市 / Select City</div>
+                <button onClick={handleGeolocate} style={{ width: "100%", padding: "10px", borderRadius: 12, border: "1px dashed rgba(140,120,180,0.4)", background: "rgba(140,120,180,0.08)", color: "#7A6A9A", cursor: "pointer", fontSize: 13, marginBottom: 12, fontWeight: 500 }}>
+                  {geoLocating ? "⏳ 定位中..." : "📍 使用当前位置 / Use My Location"}
+                </button>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  {POPULAR_CITIES.map((c) => (
+                    <button key={c.name} onClick={() => { setCity(c); setShowCityPicker(false); }} style={{ padding: "10px 12px", borderRadius: 12, border: city.name === c.name ? "2px solid #B0A0D0" : "1px solid rgba(200,190,220,0.3)", background: city.name === c.name ? "rgba(176,160,208,0.15)" : "rgba(255,255,255,0.4)", cursor: "pointer", fontSize: 12.5, color: "#5A5A7A", textAlign: "left", fontWeight: 500 }}>
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+                <div style={{ marginTop: 14, display: "flex", gap: 8, alignItems: "center" }}>
+                  <input value={customLat} onChange={(e) => setCustomLat(e.target.value)} placeholder="纬度 Lat" type="number" style={{ flex: 1, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(200,190,220,0.4)", background: "rgba(255,255,255,0.5)", fontSize: 12.5, outline: "none", color: "#5A5A7A" }} />
+                  <input value={customLon} onChange={(e) => setCustomLon(e.target.value)} placeholder="经度 Lon" type="number" style={{ flex: 1, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(200,190,220,0.4)", background: "rgba(255,255,255,0.5)", fontSize: 12.5, outline: "none", color: "#5A5A7A" }} />
+                  <button onClick={() => { if (customLat && customLon) { setCity({ name: `📌 ${customLat}, ${customLon}`, lat: +customLat, lon: +customLon, tz: "auto" }); setShowCityPicker(false); } }} style={{ padding: "8px 16px", borderRadius: 10, border: "none", background: "#B0A0D0", color: "#fff", cursor: "pointer", fontSize: 12.5, fontWeight: 600 }}>Go</button>
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
+              {[{ id: "weather", label: "天气", icon: "🌤️" }, { id: "fortune", label: "运势", icon: "🔮" }, { id: "outfit", label: "穿搭", icon: "👗" }].map((t) => (
+                <button key={t.id} onClick={() => setActiveTab(t.id)} style={{ flex: 1, padding: "12px 8px", borderRadius: 16, border: "none", background: activeTab === t.id ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.3)", backdropFilter: "blur(8px)", cursor: "pointer", fontSize: 14, fontWeight: activeTab === t.id ? 700 : 500, color: activeTab === t.id ? "#4A4A6A" : "rgba(80,70,110,0.5)", boxShadow: activeTab === t.id ? "0 2px 12px rgba(0,0,0,0.06)" : "none", transition: "all 0.3s ease" }}>
+                  {t.icon} {t.label}
                 </button>
               ))}
             </div>
-            <div style={{ marginTop: 14, display: "flex", gap: 8, alignItems: "center" }}>
-              <input value={customLat} onChange={(e) => setCustomLat(e.target.value)} placeholder="纬度 Lat" type="number" style={{ flex: 1, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(200,190,220,0.4)", background: "rgba(255,255,255,0.5)", fontSize: 12.5, outline: "none", color: "#5A5A7A" }} />
-              <input value={customLon} onChange={(e) => setCustomLon(e.target.value)} placeholder="经度 Lon" type="number" style={{ flex: 1, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(200,190,220,0.4)", background: "rgba(255,255,255,0.5)", fontSize: 12.5, outline: "none", color: "#5A5A7A" }} />
-              <button onClick={() => { if (customLat && customLon) { setCity({ name: `📌 ${customLat}, ${customLon}`, lat: +customLat, lon: +customLon, tz: "auto" }); setShowCityPicker(false); } }} style={{ padding: "8px 16px", borderRadius: 10, border: "none", background: "#B0A0D0", color: "#fff", cursor: "pointer", fontSize: 12.5, fontWeight: 600 }}>Go</button>
+
+            {loading ? (
+              <div style={{ textAlign: "center", padding: 60, color: "#8A7AAA" }}>
+                <div style={{ fontSize: 40, animation: "spin 1.5s linear infinite", display: "inline-block" }}>🌀</div>
+                <div style={{ marginTop: 12, fontSize: 14 }}>加载天气数据中...</div>
+              </div>
+            ) : (
+              <>
+                {activeTab === "weather" && weather?.current && (
+                  <div style={{ animation: "fadeSlideUp 0.5s ease" }}>
+                    <div style={{ background: "rgba(255,255,255,0.6)", backdropFilter: "blur(16px)", borderRadius: 24, padding: "28px 24px", textAlign: "center", marginBottom: 16, border: "1px solid rgba(255,255,255,0.5)" }}>
+                      <div style={{ fontSize: 64, animation: "pulse 3s ease infinite" }}>{weatherInfo.icon}</div>
+                      <div style={{ fontSize: 52, fontWeight: 300, color: "#3A3A5A", marginTop: 4 }}>{currentTemp}°C</div>
+                      <div style={{ fontSize: 15, color: "#7A6A9A", marginTop: 4, fontWeight: 500 }}>{weatherInfo.label} / {weatherInfo.en}</div>
+                      <div style={{ display: "flex", justifyContent: "center", gap: 24, marginTop: 16, fontSize: 13, color: "#8A7AAA" }}>
+                        <span>体感 {feelsLike}°</span>
+                        <span>💧 {weather.current.relative_humidity_2m}%</span>
+                        <span>💨 {Math.round(weather.current.wind_speed_10m)} km/h</span>
+                        <span>☀️ UV {weather.current.uv_index}</span>
+                      </div>
+                    </div>
+                    <div style={{ background: "rgba(255,255,255,0.5)", backdropFilter: "blur(12px)", borderRadius: 20, padding: "14px 16px", marginBottom: 16, border: "1px solid rgba(255,255,255,0.4)" }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: "#6A5A8A", marginBottom: 4 }}>逐时预报</div>
+                      <HourlyBar hourly={weather.hourly} />
+                    </div>
+                    <div style={{ background: "rgba(255,255,255,0.5)", backdropFilter: "blur(12px)", borderRadius: 20, padding: "16px 18px", border: "1px solid rgba(255,255,255,0.4)" }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: "#6A5A8A", marginBottom: 12 }}>7日预报</div>
+                      {weather.daily?.time?.map((d, i) => {
+                        const dayInfo = getWeatherInfo(weather.daily.weather_code[i]);
+                        const dayName = i === 0 ? "今天" : new Date(d).toLocaleDateString("zh", { weekday: "short" });
+                        return (
+                          <div key={d} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 0", borderBottom: i < 6 ? "1px solid rgba(180,170,200,0.15)" : "none", fontSize: 13.5, color: "#5A5A7A" }}>
+                            <span style={{ width: 44, fontWeight: i === 0 ? 600 : 400 }}>{dayName}</span>
+                            <span style={{ fontSize: 20 }}>{dayInfo.icon}</span>
+                            <span style={{ opacity: 0.5, width: 28, textAlign: "right" }}>{Math.round(weather.daily.temperature_2m_min[i])}°</span>
+                            <div style={{ flex: 1, maxWidth: 100, height: 4, borderRadius: 2, margin: "0 10px", background: "linear-gradient(90deg, #B0C4DE, #FFB347)", opacity: 0.5 }} />
+                            <span style={{ fontWeight: 600, width: 28 }}>{Math.round(weather.daily.temperature_2m_max[i])}°</span>
+                            {weather.daily.precipitation_probability_max?.[i] > 0 && (
+                              <span style={{ fontSize: 11, color: "#7AADDB", width: 38, textAlign: "right" }}>💧{weather.daily.precipitation_probability_max[i]}%</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === "fortune" && (
+                  <div style={{ animation: "fadeSlideUp 0.5s ease" }}>
+                    <div style={{ background: "rgba(255,255,255,0.6)", backdropFilter: "blur(16px)", borderRadius: 24, padding: "24px", textAlign: "center", marginBottom: 16, border: "1px solid rgba(255,255,255,0.5)" }}>
+                      <div style={{ fontSize: 13, color: "#8A7AAA", marginBottom: 8 }}>设定你的生日 / Set Birthday</div>
+                      <div style={{ display: "flex", justifyContent: "center", gap: 10, marginBottom: 16 }}>
+                        <select value={birthday.month} onChange={(e) => setBirthday({ ...birthday, month: +e.target.value })} style={{ padding: "8px 16px", borderRadius: 12, border: "1px solid rgba(180,170,210,0.3)", background: "rgba(255,255,255,0.5)", fontSize: 14, color: "#5A5A7A", outline: "none" }}>
+                          {Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}月</option>)}
+                        </select>
+                        <select value={birthday.day} onChange={(e) => setBirthday({ ...birthday, day: +e.target.value })} style={{ padding: "8px 16px", borderRadius: 12, border: "1px solid rgba(180,170,210,0.3)", background: "rgba(255,255,255,0.5)", fontSize: 14, color: "#5A5A7A", outline: "none" }}>
+                          {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}日</option>)}
+                        </select>
+                      </div>
+                      <div style={{ fontSize: 42, marginBottom: 4 }}>{zodiac.symbol}</div>
+                      <div style={{ fontSize: 18, fontWeight: 700, color: "#4A4A6A" }}>{zodiac.name}</div>
+                      <div style={{ fontSize: 13, color: "#8A7AAA" }}>{zodiac.en}</div>
+                    </div>
+                    <div style={{ background: "rgba(255,255,255,0.6)", backdropFilter: "blur(16px)", borderRadius: 24, padding: "24px", border: "1px solid rgba(255,255,255,0.5)" }}>
+                      <div style={{ textAlign: "center", marginBottom: 20 }}>
+                        <div style={{ fontSize: 13, color: "#8A7AAA", marginBottom: 6 }}>
+                          今日综合运势 <AIBadge isAI={fortuneIsAI} />
+                        </div>
+                        <div style={{ fontSize: 48, fontWeight: 300, color: "#6A5A8A" }}>{fortune.overall}<span style={{ fontSize: 18 }}>/100</span></div>
+                        <div style={{ width: "80%", height: 6, borderRadius: 3, margin: "10px auto 0", background: "rgba(180,170,210,0.2)" }}>
+                          <div style={{ width: `${fortune.overall}%`, height: "100%", borderRadius: 3, background: fortune.overall >= 80 ? "linear-gradient(90deg, #E8A0BF, #D4A0E8)" : "linear-gradient(90deg, #B0C4DE, #A0C4B8)", transition: "width 1s ease" }} />
+                        </div>
+                      </div>
+                      {fortune.message && (
+                        <div style={{ textAlign: "center", marginBottom: 16, padding: "12px 16px", borderRadius: 14, background: "linear-gradient(135deg, rgba(139,92,246,0.08), rgba(99,102,241,0.08))", fontSize: 13.5, color: "#6A5A8A", lineHeight: 1.6 }}>
+                          ✨ {fortune.message}
+                        </div>
+                      )}
+                      <div style={{ display: "grid", gap: 14 }}>
+                        {[{ label: "💕 恋爱运", value: fortune.love }, { label: "💼 事业运", value: fortune.work }, { label: "⭐ 幸运指数", value: fortune.luck }, { label: "🎨 幸运色", value: fortune.color }].map((item) => (
+                          <div key={item.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", borderRadius: 14, background: "rgba(255,255,255,0.4)" }}>
+                            <span style={{ fontSize: 13, color: "#6A5A8A", fontWeight: 600 }}>{item.label}</span>
+                            <span style={{ fontSize: 14, color: "#5A5A7A" }}>{item.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === "outfit" && (
+                  <div style={{ animation: "fadeSlideUp 0.5s ease" }}>
+                    <div style={{ background: "rgba(255,255,255,0.55)", backdropFilter: "blur(12px)", borderRadius: 20, padding: "16px 20px", marginBottom: 16, textAlign: "center", border: "1px solid rgba(255,255,255,0.4)" }}>
+                      <div style={{ fontSize: 13, color: "#8A7AAA" }}>
+                        今日天气 <AIBadge isAI={outfitsIsAI} />
+                      </div>
+                      <span style={{ fontSize: 28 }}>{weatherInfo?.icon}</span>
+                      <span style={{ fontSize: 28, fontWeight: 300, color: "#4A4A6A", marginLeft: 8 }}>{currentTemp}°C</span>
+                      <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 6, fontSize: 12, color: "#A090C0" }}>
+                        <span>体感 {feelsLike}°</span>
+                        <span>💧 {weather?.current?.relative_humidity_2m}%</span>
+                        <span>💨 {weather?.current ? Math.round(weather.current.wind_speed_10m) : ""}km/h</span>
+                        <span>UV {weather?.current?.uv_index}</span>
+                      </div>
+                      <div style={{ fontSize: 12, color: "#A090C0", marginTop: 6 }}>
+                        {isRainy ? "☔ 今天有雨，记得带伞！" : currentTemp >= 30 ? "🔥 高温注意防晒！" : currentTemp <= 0 ? "🧊 极寒天气，注意保暖！" : "根据天气为你推荐穿搭 ✨"}
+                      </div>
+                    </div>
+                    <div style={{ display: "grid", gap: 14 }}>
+                      {outfits.map((outfit, i) => <OutfitCard key={i} outfit={outfit} index={i} />)}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            <div style={{ textAlign: "center", marginTop: 32, fontSize: 11, color: "rgba(120,100,160,0.4)" }}>
+              Daily Forecast · Weather data by Open-Meteo
             </div>
           </div>
-        )}
-
-        <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
-          {[{ id: "weather", label: "天气", icon: "🌤️" }, { id: "fortune", label: "运势", icon: "🔮" }, { id: "outfit", label: "穿搭", icon: "👗" }].map((t) => (
-            <button key={t.id} onClick={() => setActiveTab(t.id)} style={{ flex: 1, padding: "12px 8px", borderRadius: 16, border: "none", background: activeTab === t.id ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.3)", backdropFilter: "blur(8px)", cursor: "pointer", fontSize: 14, fontWeight: activeTab === t.id ? 700 : 500, color: activeTab === t.id ? "#4A4A6A" : "rgba(80,70,110,0.5)", boxShadow: activeTab === t.id ? "0 2px 12px rgba(0,0,0,0.06)" : "none", transition: "all 0.3s ease" }}>
-              {t.icon} {t.label}
-            </button>
-          ))}
         </div>
+      );
+    }
 
-        {loading ? (
-          <div style={{ textAlign: "center", padding: 60, color: "#8A7AAA" }}>
-            <div style={{ fontSize: 40, animation: "spin 1.5s linear infinite", display: "inline-block" }}>🌀</div>
-            <div style={{ marginTop: 12, fontSize: 14 }}>加载天气数据中...</div>
-          </div>
-        ) : (
-          <>
-            {activeTab === "weather" && weather?.current && (
-              <div style={{ animation: "fadeSlideUp 0.5s ease" }}>
-                <div style={{ background: "rgba(255,255,255,0.6)", backdropFilter: "blur(16px)", borderRadius: 24, padding: "28px 24px", textAlign: "center", marginBottom: 16, border: "1px solid rgba(255,255,255,0.5)" }}>
-                  <div style={{ fontSize: 64, animation: "pulse 3s ease infinite" }}>{weatherInfo.icon}</div>
-                  <div style={{ fontSize: 52, fontWeight: 300, color: "#3A3A5A", marginTop: 4 }}>{currentTemp}°C</div>
-                  <div style={{ fontSize: 15, color: "#7A6A9A", marginTop: 4, fontWeight: 500 }}>{weatherInfo.label} / {weatherInfo.en}</div>
-                  <div style={{ display: "flex", justifyContent: "center", gap: 24, marginTop: 16, fontSize: 13, color: "#8A7AAA" }}>
-                    <span>体感 {feelsLike}°</span>
-                    <span>💧 {weather.current.relative_humidity_2m}%</span>
-                    <span>💨 {Math.round(weather.current.wind_speed_10m)} km/h</span>
-                    <span>☀️ UV {weather.current.uv_index}</span>
-                  </div>
-                </div>
-                <div style={{ background: "rgba(255,255,255,0.5)", backdropFilter: "blur(12px)", borderRadius: 20, padding: "14px 16px", marginBottom: 16, border: "1px solid rgba(255,255,255,0.4)" }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: "#6A5A8A", marginBottom: 4 }}>逐时预报</div>
-                  <HourlyBar hourly={weather.hourly} />
-                </div>
-                <div style={{ background: "rgba(255,255,255,0.5)", backdropFilter: "blur(12px)", borderRadius: 20, padding: "16px 18px", border: "1px solid rgba(255,255,255,0.4)" }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: "#6A5A8A", marginBottom: 12 }}>7日预报</div>
-                  {weather.daily?.time?.map((d, i) => {
-                    const dayInfo = getWeatherInfo(weather.daily.weather_code[i]);
-                    const dayName = i === 0 ? "今天" : new Date(d).toLocaleDateString("zh", { weekday: "short" });
-                    return (
-                      <div key={d} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 0", borderBottom: i < 6 ? "1px solid rgba(180,170,200,0.15)" : "none", fontSize: 13.5, color: "#5A5A7A" }}>
-                        <span style={{ width: 44, fontWeight: i === 0 ? 600 : 400 }}>{dayName}</span>
-                        <span style={{ fontSize: 20 }}>{dayInfo.icon}</span>
-                        <span style={{ opacity: 0.5, width: 28, textAlign: "right" }}>{Math.round(weather.daily.temperature_2m_min[i])}°</span>
-                        <div style={{ flex: 1, maxWidth: 100, height: 4, borderRadius: 2, margin: "0 10px", background: "linear-gradient(90deg, #B0C4DE, #FFB347)", opacity: 0.5 }} />
-                        <span style={{ fontWeight: 600, width: 28 }}>{Math.round(weather.daily.temperature_2m_max[i])}°</span>
-                        {weather.daily.precipitation_probability_max?.[i] > 0 && (
-                          <span style={{ fontSize: 11, color: "#7AADDB", width: 38, textAlign: "right" }}>💧{weather.daily.precipitation_probability_max[i]}%</span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {activeTab === "fortune" && (
-              <div style={{ animation: "fadeSlideUp 0.5s ease" }}>
-                <div style={{ background: "rgba(255,255,255,0.6)", backdropFilter: "blur(16px)", borderRadius: 24, padding: "24px", textAlign: "center", marginBottom: 16, border: "1px solid rgba(255,255,255,0.5)" }}>
-                  <div style={{ fontSize: 13, color: "#8A7AAA", marginBottom: 8 }}>设定你的生日 / Set Birthday</div>
-                  <div style={{ display: "flex", justifyContent: "center", gap: 10, marginBottom: 16 }}>
-                    <select value={birthday.month} onChange={(e) => setBirthday({ ...birthday, month: +e.target.value })} style={{ padding: "8px 16px", borderRadius: 12, border: "1px solid rgba(180,170,210,0.3)", background: "rgba(255,255,255,0.5)", fontSize: 14, color: "#5A5A7A", outline: "none" }}>
-                      {Array.from({ length: 12 }, (_, i) => <option key={i+1} value={i+1}>{i+1}月</option>)}
-                    </select>
-                    <select value={birthday.day} onChange={(e) => setBirthday({ ...birthday, day: +e.target.value })} style={{ padding: "8px 16px", borderRadius: 12, border: "1px solid rgba(180,170,210,0.3)", background: "rgba(255,255,255,0.5)", fontSize: 14, color: "#5A5A7A", outline: "none" }}>
-                      {Array.from({ length: 31 }, (_, i) => <option key={i+1} value={i+1}>{i+1}日</option>)}
-                    </select>
-                  </div>
-                  <div style={{ fontSize: 42, marginBottom: 4 }}>{zodiac.symbol}</div>
-                  <div style={{ fontSize: 18, fontWeight: 700, color: "#4A4A6A" }}>{zodiac.name}</div>
-                  <div style={{ fontSize: 13, color: "#8A7AAA" }}>{zodiac.en}</div>
-                </div>
-                <div style={{ background: "rgba(255,255,255,0.6)", backdropFilter: "blur(16px)", borderRadius: 24, padding: "24px", border: "1px solid rgba(255,255,255,0.5)" }}>
-                  <div style={{ textAlign: "center", marginBottom: 20 }}>
-                    <div style={{ fontSize: 13, color: "#8A7AAA", marginBottom: 6 }}>
-                      今日综合运势 <AIBadge isAI={fortuneIsAI} />
-                    </div>
-                    <div style={{ fontSize: 48, fontWeight: 300, color: "#6A5A8A" }}>{fortune.overall}<span style={{ fontSize: 18 }}>/100</span></div>
-                    <div style={{ width: "80%", height: 6, borderRadius: 3, margin: "10px auto 0", background: "rgba(180,170,210,0.2)" }}>
-                      <div style={{ width: `${fortune.overall}%`, height: "100%", borderRadius: 3, background: fortune.overall >= 80 ? "linear-gradient(90deg, #E8A0BF, #D4A0E8)" : "linear-gradient(90deg, #B0C4DE, #A0C4B8)", transition: "width 1s ease" }} />
-                    </div>
-                  </div>
-                  {fortune.message && (
-                    <div style={{ textAlign: "center", marginBottom: 16, padding: "12px 16px", borderRadius: 14, background: "linear-gradient(135deg, rgba(139,92,246,0.08), rgba(99,102,241,0.08))", fontSize: 13.5, color: "#6A5A8A", lineHeight: 1.6 }}>
-                      ✨ {fortune.message}
-                    </div>
-                  )}
-                  <div style={{ display: "grid", gap: 14 }}>
-                    {[{ label: "💕 恋爱运", value: fortune.love }, { label: "💼 事业运", value: fortune.work }, { label: "⭐ 幸运指数", value: fortune.luck }, { label: "🎨 幸运色", value: fortune.color }].map((item) => (
-                      <div key={item.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", borderRadius: 14, background: "rgba(255,255,255,0.4)" }}>
-                        <span style={{ fontSize: 13, color: "#6A5A8A", fontWeight: 600 }}>{item.label}</span>
-                        <span style={{ fontSize: 14, color: "#5A5A7A" }}>{item.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeTab === "outfit" && (
-              <div style={{ animation: "fadeSlideUp 0.5s ease" }}>
-                <div style={{ background: "rgba(255,255,255,0.55)", backdropFilter: "blur(12px)", borderRadius: 20, padding: "16px 20px", marginBottom: 16, textAlign: "center", border: "1px solid rgba(255,255,255,0.4)" }}>
-                  <div style={{ fontSize: 13, color: "#8A7AAA" }}>
-                    今日天气 <AIBadge isAI={outfitsIsAI} />
-                  </div>
-                  <span style={{ fontSize: 28 }}>{weatherInfo?.icon}</span>
-                  <span style={{ fontSize: 28, fontWeight: 300, color: "#4A4A6A", marginLeft: 8 }}>{currentTemp}°C</span>
-                  <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 6, fontSize: 12, color: "#A090C0" }}>
-                    <span>体感 {feelsLike}°</span>
-                    <span>💧 {weather?.current?.relative_humidity_2m}%</span>
-                    <span>💨 {weather?.current ? Math.round(weather.current.wind_speed_10m) : ""}km/h</span>
-                    <span>UV {weather?.current?.uv_index}</span>
-                  </div>
-                  <div style={{ fontSize: 12, color: "#A090C0", marginTop: 6 }}>
-                    {isRainy ? "☔ 今天有雨，记得带伞！" : currentTemp >= 30 ? "🔥 高温注意防晒！" : currentTemp <= 0 ? "🧊 极寒天气，注意保暖！" : "根据天气为你推荐穿搭 ✨"}
-                  </div>
-                </div>
-                <div style={{ display: "grid", gap: 14 }}>
-                  {outfits.map((outfit, i) => <OutfitCard key={i} outfit={outfit} index={i} />)}
-                </div>
-              </div>
-            )}
-          </>
-        )}
-
-        <div style={{ textAlign: "center", marginTop: 32, fontSize: 11, color: "rgba(120,100,160,0.4)" }}>
-          Daily Forecast · Weather data by Open-Meteo
-        </div>
-      </div>
-    </div>
-  );
-}
-
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-</script>
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
 </body>
+
 </html>
