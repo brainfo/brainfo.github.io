@@ -64,6 +64,7 @@
 
 <body>
   <div id="root"></div>
+  <script src="js/i18n.js"></script>
   <script src="js/config.js"></script>
   <script src="js/ai-service.js"></script>
   <script type="text/babel">
@@ -79,7 +80,7 @@
       ) : null
     );
 
-    const OutfitCard = ({ outfit, index }) => (
+    const OutfitCard = ({ outfit, index, lang }) => (
       <div style={{
         background: "rgba(255,255,255,0.65)", backdropFilter: "blur(12px)", borderRadius: 20,
         padding: "20px 22px", border: "1px solid rgba(255,255,255,0.5)",
@@ -94,10 +95,10 @@
           </div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 16px", fontSize: 13.5, color: "#5A5A7A" }}>
-          <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>上装</span> {outfit.top}</div>
-          <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>下装</span> {outfit.bottom}</div>
-          <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>鞋子</span> {outfit.shoes}</div>
-          <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>配件</span> {outfit.acc}</div>
+          <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>{t("outfitTop", lang)}</span> {outfit.top}</div>
+          <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>{t("outfitBottom", lang)}</span> {outfit.bottom}</div>
+          <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>{t("outfitShoes", lang)}</span> {outfit.shoes}</div>
+          <div><span style={{ color: "#B0A0C0", fontWeight: 600 }}>{t("outfitAcc", lang)}</span> {outfit.acc}</div>
         </div>
         {outfit.reason && (
           <div style={{ marginTop: 10, fontSize: 12, color: "#8A7AAA", background: "rgba(140,120,180,0.06)", borderRadius: 10, padding: "8px 12px", lineHeight: 1.5 }}>
@@ -132,12 +133,22 @@
     };
 
     function App() {
+      const [lang, setLang] = useState(() => getLang());
       const [city, setCity] = useState(() => {
         try {
           const saved = localStorage.getItem("dailyforecast_city");
           if (saved) {
             const parsed = JSON.parse(saved);
-            if (parsed && parsed.lat != null && parsed.lon != null) return parsed;
+            if (parsed && parsed.lat != null && parsed.lon != null) {
+              // Migrate old format: { name: "东京 Tokyo" } -> { cn, en }
+              if (parsed.name && !parsed.cn) {
+                const parts = parsed.name.split(" ");
+                parsed.cn = parts[0];
+                parsed.en = parts.slice(1).join(" ") || parts[0];
+                delete parsed.name;
+              }
+              return parsed;
+            }
           }
         } catch (e) { }
         return POPULAR_CITIES[0];
@@ -160,9 +171,13 @@
       const [customLon, setCustomLon] = useState("");
       const [geoLocating, setGeoLocating] = useState(false);
 
-      // Persist city & birthday to localStorage
+      // Persist preferences to localStorage
       useEffect(() => { try { localStorage.setItem("dailyforecast_city", JSON.stringify(city)); } catch (e) { } }, [city]);
       useEffect(() => { try { localStorage.setItem("dailyforecast_birthday", JSON.stringify(birthday)); } catch (e) { } }, [birthday]);
+      useEffect(() => {
+        saveLang(lang);
+        document.documentElement.lang = lang === "cn" ? "zh" : "en";
+      }, [lang]);
 
       // AI state
       const [aiFortune, setAiFortune] = useState(null);
@@ -174,7 +189,7 @@
       const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
       const zodiac = getZodiac(birthday.month, birthday.day);
       const zodiacIndex = ZODIAC_SIGNS.indexOf(zodiac);
-      const fallbackFortune = generateFortune(zodiacIndex, dateStr);
+      const fallbackFortune = generateFortune(zodiacIndex, dateStr, lang);
 
       const fetchWeather = useCallback(async (lat, lon) => {
         setLoading(true);
@@ -188,10 +203,9 @@
 
       useEffect(() => { fetchWeather(city.lat, city.lon); }, [city, fetchWeather]);
 
-      // Fetch AI outfits when weather data arrives
+      // Fetch AI outfits when weather data arrives or language changes
       useEffect(() => {
         if (!weather?.current) return;
-        // Cancel previous in-flight request marker
         var requestId = {};
         aiOutfitRef.current = requestId;
         setAiOutfits(null);
@@ -206,27 +220,28 @@
           humidity: current.relative_humidity_2m,
           windSpeed: Math.round(current.wind_speed_10m),
           uvIndex: current.uv_index,
-        }, city.name, dateStr).then(function (result) {
+        }, city.en || city.cn, dateStr, lang).then(function (result) {
           if (aiOutfitRef.current === requestId) setAiOutfits(result);
         });
-      }, [weather, city.name, dateStr]);
+      }, [weather, city.en, city.cn, dateStr, lang]);
 
-      // Fetch AI fortune when birthday changes
+      // Fetch AI fortune when birthday or language changes
       useEffect(() => {
         var requestId = {};
         aiFortuneRef.current = requestId;
         setAiFortune(null);
 
-        AIService.generateAIFortune(zodiac.name, zodiacIndex, dateStr).then(function (result) {
+        var zodiacName = lang === "cn" ? zodiac.name : zodiac.en;
+        AIService.generateAIFortune(zodiacName, zodiacIndex, dateStr, lang).then(function (result) {
           if (aiFortuneRef.current === requestId) setAiFortune(result);
         });
-      }, [zodiac.name, zodiacIndex, dateStr]);
+      }, [zodiac.name, zodiac.en, zodiacIndex, dateStr, lang]);
 
       const handleGeolocate = () => {
         if (!navigator.geolocation) return;
         setGeoLocating(true);
         navigator.geolocation.getCurrentPosition(
-          (pos) => { setCity({ name: "📍 当前位置 My Location", lat: pos.coords.latitude, lon: pos.coords.longitude, tz: "auto" }); setShowCityPicker(false); setGeoLocating(false); },
+          (pos) => { setCity({ cn: t("myLocation", "cn"), en: t("myLocation", "en"), lat: pos.coords.latitude, lon: pos.coords.longitude, tz: "auto" }); setShowCityPicker(false); setGeoLocating(false); },
           () => setGeoLocating(false)
         );
       };
@@ -235,7 +250,7 @@
       const currentTemp = weather?.current ? Math.round(weather.current.temperature_2m) : null;
       const feelsLike = weather?.current ? Math.round(weather.current.apparent_temperature) : null;
       const isRainy = weather?.current ? RAINY_CODES.includes(weather.current.weather_code) : false;
-      const fallbackOutfits = currentTemp !== null ? getOutfitRecommendation(currentTemp, weather?.current?.weather_code, isRainy) : [];
+      const fallbackOutfits = currentTemp !== null ? getOutfitRecommendation(currentTemp, weather?.current?.weather_code, isRainy, lang) : [];
 
       // Use AI results when available, otherwise fallback
       const fortune = aiFortune || fallbackFortune;
@@ -250,6 +265,8 @@
               : currentTemp >= 0 ? "linear-gradient(135deg, #E0E7FF 0%, #C5CAE9 40%, #B2EBF2 100%)"
                 : "linear-gradient(135deg, #CFD8DC 0%, #B0BEC5 40%, #90A4AE 100%)";
 
+      const weatherLabel = weatherInfo ? (lang === "cn" ? weatherInfo.label : weatherInfo.en) : "";
+
       return (
         <div style={{ minHeight: "100vh", background: bgGradient, fontFamily: "'Noto Sans SC', 'Hiragino Sans', 'Yu Gothic', sans-serif", transition: "background 1s ease" }}>
           <div style={{ maxWidth: 480, margin: "0 auto", padding: "20px 16px 40px" }}>
@@ -258,36 +275,41 @@
                 <div style={{ fontSize: 13, color: "rgba(80,60,100,0.6)", fontWeight: 500 }}>{dateStr}</div>
                 <h1 style={{ fontSize: 20, fontWeight: 700, color: "#3A3A5A", letterSpacing: 1 }}>Daily Forecast</h1>
               </div>
-              <button onClick={() => setShowCityPicker(!showCityPicker)} style={{ background: "rgba(255,255,255,0.55)", border: "1px solid rgba(255,255,255,0.6)", borderRadius: 16, padding: "8px 16px", fontSize: 13, color: "#5A5A7A", cursor: "pointer", backdropFilter: "blur(8px)", fontWeight: 500 }}>
-                🌍 {city.name.split(" ")[0]}
-              </button>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <button onClick={() => setLang(lang === "cn" ? "en" : "cn")} style={{ background: "rgba(255,255,255,0.55)", border: "1px solid rgba(255,255,255,0.6)", borderRadius: 16, padding: "8px 12px", fontSize: 12, color: "#5A5A7A", cursor: "pointer", backdropFilter: "blur(8px)", fontWeight: 600, minWidth: 40, textAlign: "center" }}>
+                  {lang === "cn" ? "EN" : "CN"}
+                </button>
+                <button onClick={() => setShowCityPicker(!showCityPicker)} style={{ background: "rgba(255,255,255,0.55)", border: "1px solid rgba(255,255,255,0.6)", borderRadius: 16, padding: "8px 16px", fontSize: 13, color: "#5A5A7A", cursor: "pointer", backdropFilter: "blur(8px)", fontWeight: 500 }}>
+                  🌍 {lang === "cn" ? city.cn : city.en}
+                </button>
+              </div>
             </div>
 
             {showCityPicker && (
               <div style={{ background: "rgba(255,255,255,0.75)", backdropFilter: "blur(16px)", borderRadius: 20, padding: 20, marginBottom: 16, border: "1px solid rgba(255,255,255,0.5)", animation: "fadeSlideUp 0.3s ease" }}>
-                <div style={{ fontSize: 14, fontWeight: 600, color: "#4A4A6A", marginBottom: 12 }}>选择城市 / Select City</div>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "#4A4A6A", marginBottom: 12 }}>{t("selectCity", lang)}</div>
                 <button onClick={handleGeolocate} style={{ width: "100%", padding: "10px", borderRadius: 12, border: "1px dashed rgba(140,120,180,0.4)", background: "rgba(140,120,180,0.08)", color: "#7A6A9A", cursor: "pointer", fontSize: 13, marginBottom: 12, fontWeight: 500 }}>
-                  {geoLocating ? "⏳ 定位中..." : "📍 使用当前位置 / Use My Location"}
+                  {geoLocating ? t("locating", lang) : t("useLocation", lang)}
                 </button>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                   {POPULAR_CITIES.map((c) => (
-                    <button key={c.name} onClick={() => { setCity(c); setShowCityPicker(false); }} style={{ padding: "10px 12px", borderRadius: 12, border: city.name === c.name ? "2px solid #B0A0D0" : "1px solid rgba(200,190,220,0.3)", background: city.name === c.name ? "rgba(176,160,208,0.15)" : "rgba(255,255,255,0.4)", cursor: "pointer", fontSize: 12.5, color: "#5A5A7A", textAlign: "left", fontWeight: 500 }}>
-                      {c.name}
+                    <button key={c.en} onClick={() => { setCity(c); setShowCityPicker(false); }} style={{ padding: "10px 12px", borderRadius: 12, border: (city.lat === c.lat && city.lon === c.lon) ? "2px solid #B0A0D0" : "1px solid rgba(200,190,220,0.3)", background: (city.lat === c.lat && city.lon === c.lon) ? "rgba(176,160,208,0.15)" : "rgba(255,255,255,0.4)", cursor: "pointer", fontSize: 12.5, color: "#5A5A7A", textAlign: "left", fontWeight: 500 }}>
+                      {lang === "cn" ? c.cn : c.en}
                     </button>
                   ))}
                 </div>
                 <div style={{ marginTop: 14, display: "flex", gap: 8, alignItems: "center" }}>
-                  <input value={customLat} onChange={(e) => setCustomLat(e.target.value)} placeholder="纬度 Lat" type="number" style={{ flex: 1, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(200,190,220,0.4)", background: "rgba(255,255,255,0.5)", fontSize: 12.5, outline: "none", color: "#5A5A7A" }} />
-                  <input value={customLon} onChange={(e) => setCustomLon(e.target.value)} placeholder="经度 Lon" type="number" style={{ flex: 1, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(200,190,220,0.4)", background: "rgba(255,255,255,0.5)", fontSize: 12.5, outline: "none", color: "#5A5A7A" }} />
-                  <button onClick={() => { if (customLat && customLon) { setCity({ name: `📌 ${customLat}, ${customLon}`, lat: +customLat, lon: +customLon, tz: "auto" }); setShowCityPicker(false); } }} style={{ padding: "8px 16px", borderRadius: 10, border: "none", background: "#B0A0D0", color: "#fff", cursor: "pointer", fontSize: 12.5, fontWeight: 600 }}>Go</button>
+                  <input value={customLat} onChange={(e) => setCustomLat(e.target.value)} placeholder={t("placeholderLat", lang)} type="number" style={{ flex: 1, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(200,190,220,0.4)", background: "rgba(255,255,255,0.5)", fontSize: 12.5, outline: "none", color: "#5A5A7A" }} />
+                  <input value={customLon} onChange={(e) => setCustomLon(e.target.value)} placeholder={t("placeholderLon", lang)} type="number" style={{ flex: 1, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(200,190,220,0.4)", background: "rgba(255,255,255,0.5)", fontSize: 12.5, outline: "none", color: "#5A5A7A" }} />
+                  <button onClick={() => { if (customLat && customLon) { setCity({ cn: `📌 ${customLat}, ${customLon}`, en: `📌 ${customLat}, ${customLon}`, lat: +customLat, lon: +customLon, tz: "auto" }); setShowCityPicker(false); } }} style={{ padding: "8px 16px", borderRadius: 10, border: "none", background: "#B0A0D0", color: "#fff", cursor: "pointer", fontSize: 12.5, fontWeight: 600 }}>Go</button>
                 </div>
               </div>
             )}
 
             <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
-              {[{ id: "weather", label: "天气", icon: "🌤️" }, { id: "fortune", label: "运势", icon: "🔮" }, { id: "outfit", label: "穿搭", icon: "👗" }].map((t) => (
-                <button key={t.id} onClick={() => setActiveTab(t.id)} style={{ flex: 1, padding: "12px 8px", borderRadius: 16, border: "none", background: activeTab === t.id ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.3)", backdropFilter: "blur(8px)", cursor: "pointer", fontSize: 14, fontWeight: activeTab === t.id ? 700 : 500, color: activeTab === t.id ? "#4A4A6A" : "rgba(80,70,110,0.5)", boxShadow: activeTab === t.id ? "0 2px 12px rgba(0,0,0,0.06)" : "none", transition: "all 0.3s ease" }}>
-                  {t.icon} {t.label}
+              {[{ id: "weather", label: t("tabWeather", lang), icon: "🌤️" }, { id: "fortune", label: t("tabFortune", lang), icon: "🔮" }, { id: "outfit", label: t("tabOutfit", lang), icon: "👗" }].map((tab) => (
+                <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{ flex: 1, padding: "12px 8px", borderRadius: 16, border: "none", background: activeTab === tab.id ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.3)", backdropFilter: "blur(8px)", cursor: "pointer", fontSize: 14, fontWeight: activeTab === tab.id ? 700 : 500, color: activeTab === tab.id ? "#4A4A6A" : "rgba(80,70,110,0.5)", boxShadow: activeTab === tab.id ? "0 2px 12px rgba(0,0,0,0.06)" : "none", transition: "all 0.3s ease" }}>
+                  {tab.icon} {tab.label}
                 </button>
               ))}
             </div>
@@ -295,7 +317,7 @@
             {loading ? (
               <div style={{ textAlign: "center", padding: 60, color: "#8A7AAA" }}>
                 <div style={{ fontSize: 40, animation: "spin 1.5s linear infinite", display: "inline-block" }}>🌀</div>
-                <div style={{ marginTop: 12, fontSize: 14 }}>加载天气数据中...</div>
+                <div style={{ marginTop: 12, fontSize: 14 }}>{t("loading", lang)}</div>
               </div>
             ) : (
               <>
@@ -304,23 +326,23 @@
                     <div style={{ background: "rgba(255,255,255,0.6)", backdropFilter: "blur(16px)", borderRadius: 24, padding: "28px 24px", textAlign: "center", marginBottom: 16, border: "1px solid rgba(255,255,255,0.5)" }}>
                       <div style={{ fontSize: 64, animation: "pulse 3s ease infinite" }}>{weatherInfo.icon}</div>
                       <div style={{ fontSize: 52, fontWeight: 300, color: "#3A3A5A", marginTop: 4 }}>{currentTemp}°C</div>
-                      <div style={{ fontSize: 15, color: "#7A6A9A", marginTop: 4, fontWeight: 500 }}>{weatherInfo.label} / {weatherInfo.en}</div>
+                      <div style={{ fontSize: 15, color: "#7A6A9A", marginTop: 4, fontWeight: 500 }}>{weatherLabel}</div>
                       <div style={{ display: "flex", justifyContent: "center", gap: 24, marginTop: 16, fontSize: 13, color: "#8A7AAA" }}>
-                        <span>体感 {feelsLike}°</span>
+                        <span>{t("feelsLike", lang)} {feelsLike}°</span>
                         <span>💧 {weather.current.relative_humidity_2m}%</span>
                         <span>💨 {Math.round(weather.current.wind_speed_10m)} km/h</span>
                         <span>☀️ UV {weather.current.uv_index}</span>
                       </div>
                     </div>
                     <div style={{ background: "rgba(255,255,255,0.5)", backdropFilter: "blur(12px)", borderRadius: 20, padding: "14px 16px", marginBottom: 16, border: "1px solid rgba(255,255,255,0.4)" }}>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: "#6A5A8A", marginBottom: 4 }}>逐时预报</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: "#6A5A8A", marginBottom: 4 }}>{t("hourly", lang)}</div>
                       <HourlyBar hourly={weather.hourly} />
                     </div>
                     <div style={{ background: "rgba(255,255,255,0.5)", backdropFilter: "blur(12px)", borderRadius: 20, padding: "16px 18px", border: "1px solid rgba(255,255,255,0.4)" }}>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: "#6A5A8A", marginBottom: 12 }}>7日预报</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: "#6A5A8A", marginBottom: 12 }}>{t("daily7", lang)}</div>
                       {weather.daily?.time?.map((d, i) => {
                         const dayInfo = getWeatherInfo(weather.daily.weather_code[i]);
-                        const dayName = i === 0 ? "今天" : new Date(d).toLocaleDateString("zh", { weekday: "short" });
+                        const dayName = i === 0 ? t("today", lang) : new Date(d).toLocaleDateString(lang === "cn" ? "zh" : "en", { weekday: "short" });
                         return (
                           <div key={d} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 0", borderBottom: i < 6 ? "1px solid rgba(180,170,200,0.15)" : "none", fontSize: 13.5, color: "#5A5A7A" }}>
                             <span style={{ width: 44, fontWeight: i === 0 ? 600 : 400 }}>{dayName}</span>
@@ -341,23 +363,23 @@
                 {activeTab === "fortune" && (
                   <div style={{ animation: "fadeSlideUp 0.5s ease" }}>
                     <div style={{ background: "rgba(255,255,255,0.6)", backdropFilter: "blur(16px)", borderRadius: 24, padding: "24px", textAlign: "center", marginBottom: 16, border: "1px solid rgba(255,255,255,0.5)" }}>
-                      <div style={{ fontSize: 13, color: "#8A7AAA", marginBottom: 8 }}>设定你的生日 / Set Birthday</div>
+                      <div style={{ fontSize: 13, color: "#8A7AAA", marginBottom: 8 }}>{t("setBirthday", lang)}</div>
                       <div style={{ display: "flex", justifyContent: "center", gap: 10, marginBottom: 16 }}>
                         <select value={birthday.month} onChange={(e) => setBirthday({ ...birthday, month: +e.target.value })} style={{ padding: "8px 16px", borderRadius: 12, border: "1px solid rgba(180,170,210,0.3)", background: "rgba(255,255,255,0.5)", fontSize: 14, color: "#5A5A7A", outline: "none" }}>
-                          {Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}月</option>)}
+                          {Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{lang === "cn" ? (i + 1) + "月" : EN_MONTHS[i]}</option>)}
                         </select>
                         <select value={birthday.day} onChange={(e) => setBirthday({ ...birthday, day: +e.target.value })} style={{ padding: "8px 16px", borderRadius: 12, border: "1px solid rgba(180,170,210,0.3)", background: "rgba(255,255,255,0.5)", fontSize: 14, color: "#5A5A7A", outline: "none" }}>
-                          {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}日</option>)}
+                          {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{lang === "cn" ? (i + 1) + "日" : (i + 1)}</option>)}
                         </select>
                       </div>
                       <div style={{ fontSize: 42, marginBottom: 4 }}>{zodiac.symbol}</div>
-                      <div style={{ fontSize: 18, fontWeight: 700, color: "#4A4A6A" }}>{zodiac.name}</div>
-                      <div style={{ fontSize: 13, color: "#8A7AAA" }}>{zodiac.en}</div>
+                      <div style={{ fontSize: 18, fontWeight: 700, color: "#4A4A6A" }}>{lang === "cn" ? zodiac.name : zodiac.en}</div>
+                      <div style={{ fontSize: 13, color: "#8A7AAA" }}>{lang === "cn" ? zodiac.en : zodiac.name}</div>
                     </div>
                     <div style={{ background: "rgba(255,255,255,0.6)", backdropFilter: "blur(16px)", borderRadius: 24, padding: "24px", border: "1px solid rgba(255,255,255,0.5)" }}>
                       <div style={{ textAlign: "center", marginBottom: 20 }}>
                         <div style={{ fontSize: 13, color: "#8A7AAA", marginBottom: 6 }}>
-                          今日综合运势 <AIBadge isAI={fortuneIsAI} />
+                          {t("overallFortune", lang)} <AIBadge isAI={fortuneIsAI} />
                         </div>
                         <div style={{ fontSize: 48, fontWeight: 300, color: "#6A5A8A" }}>{fortune.overall}<span style={{ fontSize: 18 }}>/100</span></div>
                         <div style={{ width: "80%", height: 6, borderRadius: 3, margin: "10px auto 0", background: "rgba(180,170,210,0.2)" }}>
@@ -370,7 +392,7 @@
                         </div>
                       )}
                       <div style={{ display: "grid", gap: 14 }}>
-                        {[{ label: "💕 恋爱运", value: fortune.love }, { label: "💼 事业运", value: fortune.work }, { label: "⭐ 幸运指数", value: fortune.luck }, { label: "🎨 幸运色", value: fortune.color }].map((item) => (
+                        {[{ label: t("loveFortune", lang), value: fortune.love }, { label: t("workFortune", lang), value: fortune.work }, { label: t("luckFortune", lang), value: fortune.luck }, { label: t("colorFortune", lang), value: fortune.color }].map((item) => (
                           <div key={item.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", borderRadius: 14, background: "rgba(255,255,255,0.4)" }}>
                             <span style={{ fontSize: 13, color: "#6A5A8A", fontWeight: 600 }}>{item.label}</span>
                             <span style={{ fontSize: 14, color: "#5A5A7A" }}>{item.value}</span>
@@ -385,22 +407,22 @@
                   <div style={{ animation: "fadeSlideUp 0.5s ease" }}>
                     <div style={{ background: "rgba(255,255,255,0.55)", backdropFilter: "blur(12px)", borderRadius: 20, padding: "16px 20px", marginBottom: 16, textAlign: "center", border: "1px solid rgba(255,255,255,0.4)" }}>
                       <div style={{ fontSize: 13, color: "#8A7AAA" }}>
-                        今日天气 <AIBadge isAI={outfitsIsAI} />
+                        {t("todayWeather", lang)} <AIBadge isAI={outfitsIsAI} />
                       </div>
                       <span style={{ fontSize: 28 }}>{weatherInfo?.icon}</span>
                       <span style={{ fontSize: 28, fontWeight: 300, color: "#4A4A6A", marginLeft: 8 }}>{currentTemp}°C</span>
                       <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 6, fontSize: 12, color: "#A090C0" }}>
-                        <span>体感 {feelsLike}°</span>
+                        <span>{t("feelsLike", lang)} {feelsLike}°</span>
                         <span>💧 {weather?.current?.relative_humidity_2m}%</span>
                         <span>💨 {weather?.current ? Math.round(weather.current.wind_speed_10m) : ""}km/h</span>
                         <span>UV {weather?.current?.uv_index}</span>
                       </div>
                       <div style={{ fontSize: 12, color: "#A090C0", marginTop: 6 }}>
-                        {isRainy ? "☔ 今天有雨，记得带伞！" : currentTemp >= 30 ? "🔥 高温注意防晒！" : currentTemp <= 0 ? "🧊 极寒天气，注意保暖！" : "根据天气为你推荐穿搭 ✨"}
+                        {isRainy ? t("tipRain", lang) : currentTemp >= 30 ? t("tipHot", lang) : currentTemp <= 0 ? t("tipCold", lang) : t("tipDefault", lang)}
                       </div>
                     </div>
                     <div style={{ display: "grid", gap: 14 }}>
-                      {outfits.map((outfit, i) => <OutfitCard key={i} outfit={outfit} index={i} />)}
+                      {outfits.map((outfit, i) => <OutfitCard key={i} outfit={outfit} index={i} lang={lang} />)}
                     </div>
                   </div>
                 )}
@@ -408,7 +430,7 @@
             )}
 
             <div style={{ textAlign: "center", marginTop: 32, fontSize: 11, color: "rgba(120,100,160,0.4)" }}>
-              Daily Forecast · Weather data by Open-Meteo
+              {t("footer", lang)}
             </div>
           </div>
         </div>

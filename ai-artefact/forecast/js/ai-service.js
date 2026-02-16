@@ -9,13 +9,13 @@ var AIService = (function () {
 
   function getCache(key) {
     try {
-      var raw = sessionStorage.getItem(key);
+      var raw = localStorage.getItem(key);
       if (!raw) return null;
       var parsed = JSON.parse(raw);
       // Expire after the calendar day changes
       var today = new Date().toISOString().slice(0, 10);
       if (parsed.date !== today) {
-        sessionStorage.removeItem(key);
+        localStorage.removeItem(key);
         return null;
       }
       return parsed.data;
@@ -27,9 +27,9 @@ var AIService = (function () {
   function setCache(key, data) {
     try {
       var today = new Date().toISOString().slice(0, 10);
-      sessionStorage.setItem(key, JSON.stringify({ date: today, data: data }));
+      localStorage.setItem(key, JSON.stringify({ date: today, data: data }));
     } catch (e) {
-      // sessionStorage full or unavailable -- ignore
+      // localStorage full or unavailable -- ignore
     }
   }
 
@@ -66,15 +66,16 @@ var AIService = (function () {
    * Returns { love, work, luck, color, overall, message, isAI }
    * Falls back to hardcoded generateFortune() on any error.
    */
-  async function generateAIFortune(zodiacSign, zodiacIndex, dateStr) {
-    var key = cacheKey("fortune", [zodiacSign, dateStr]);
+  async function generateAIFortune(zodiacSign, zodiacIndex, dateStr, lang) {
+    lang = lang || "cn";
+    var key = cacheKey("fortune", [zodiacSign, dateStr, lang]);
     var cached = getCache(key);
     if (cached) return cached;
 
     try {
       var result = await callWorker({
         type: "fortune",
-        params: { zodiacSign: zodiacSign, date: dateStr },
+        params: { zodiacSign: zodiacSign, date: dateStr, lang: lang },
       });
       if (!isValidFortune(result)) throw new Error("Invalid fortune format");
       result.isAI = true;
@@ -82,7 +83,7 @@ var AIService = (function () {
       return result;
     } catch (e) {
       console.warn("AI fortune unavailable, using fallback:", e.message);
-      var fallback = generateFortune(zodiacIndex, dateStr);
+      var fallback = generateFortune(zodiacIndex, dateStr, lang);
       fallback.isAI = false;
       return fallback;
     }
@@ -94,8 +95,12 @@ var AIService = (function () {
    * Returns { outfits: [...], isAI: bool }
    * Falls back to hardcoded getOutfitRecommendation() on any error.
    */
-  async function generateAIOutfits(weatherData, cityName, dateStr) {
-    var key = cacheKey("outfit", [cityName, dateStr]);
+  async function generateAIOutfits(weatherData, cityName, dateStr, lang) {
+    lang = lang || "cn";
+    // Cache key includes weather signature so same conditions reuse cached outfits,
+    // but a significant weather change triggers a fresh generation.
+    var weatherSig = weatherData.temp + "_" + weatherData.feelsLike + "_" + weatherData.weatherCode;
+    var key = cacheKey("outfit", [cityName, dateStr, weatherSig, lang]);
     var cached = getCache(key);
     if (cached) return cached;
 
@@ -114,6 +119,7 @@ var AIService = (function () {
           uvIndex: weatherData.uvIndex,
           isRainy: isRainy,
           isSnowy: isSnowy,
+          lang: lang,
         },
       });
       if (!isValidOutfits(result)) throw new Error("Invalid outfit format");
@@ -122,7 +128,7 @@ var AIService = (function () {
       return data;
     } catch (e) {
       console.warn("AI outfits unavailable, using fallback:", e.message);
-      var fallbackOutfits = getOutfitRecommendation(weatherData.temp, weatherData.weatherCode, isRainy);
+      var fallbackOutfits = getOutfitRecommendation(weatherData.temp, weatherData.weatherCode, isRainy, lang);
       return { outfits: fallbackOutfits, isAI: false };
     }
   }

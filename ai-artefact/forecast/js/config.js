@@ -47,25 +47,34 @@ var ZODIAC_SIGNS = [
 ];
 
 var FORTUNE_TEXTS = {
-  love: ["桃花运旺盛 💕", "感情稳定温馨 🌸", "小心误会发生 💭", "适合表白的一天 💌", "享受独处时光 🌙"],
-  work: ["灵感爆发！✨", "稳扎稳打 📊", "注意细节 🔍", "合作顺利 🤝", "适合学习新技能 📚"],
+  love: {
+    cn: ["桃花运旺盛 💕", "感情稳定温馨 🌸", "小心误会发生 💭", "适合表白的一天 💌", "享受独处时光 🌙"],
+    en: ["Romance is blooming 💕", "Love life is warm & stable 🌸", "Watch for misunderstandings 💭", "Great day to confess 💌", "Enjoy your alone time 🌙"],
+  },
+  work: {
+    cn: ["灵感爆发！✨", "稳扎稳打 📊", "注意细节 🔍", "合作顺利 🤝", "适合学习新技能 📚"],
+    en: ["Inspiration overflow! ✨", "Steady progress 📊", "Mind the details 🔍", "Great teamwork 🤝", "Good day to learn new skills 📚"],
+  },
   luck: ["★★★★★", "★★★★☆", "★★★☆☆", "★★★★☆", "★★★★★"],
-  color: ["珊瑚粉", "雾霾蓝", "鼠尾草绿", "奶油白", "薰衣草紫", "焦糖棕", "天空蓝", "柿子橙"],
+  color: {
+    cn: ["珊瑚粉", "雾霾蓝", "鼠尾草绿", "奶油白", "薰衣草紫", "焦糖棕", "天空蓝", "柿子橙"],
+    en: ["Coral Pink", "Dusty Blue", "Sage Green", "Cream White", "Lavender", "Caramel Brown", "Sky Blue", "Persimmon Orange"],
+  },
 };
 
 var POPULAR_CITIES = [
-  { name: "东京 Tokyo", lat: 35.6762, lon: 139.6503, tz: "Asia/Tokyo" },
-  { name: "北京 Beijing", lat: 39.9042, lon: 116.4074, tz: "Asia/Shanghai" },
-  { name: "上海 Shanghai", lat: 31.2304, lon: 121.4737, tz: "Asia/Shanghai" },
-  { name: "首尔 Seoul", lat: 37.5665, lon: 126.978, tz: "Asia/Seoul" },
-  { name: "纽约 New York", lat: 40.7128, lon: -74.006, tz: "America/New_York" },
-  { name: "伦敦 London", lat: 51.5074, lon: -0.1278, tz: "Europe/London" },
-  { name: "巴黎 Paris", lat: 48.8566, lon: 2.3522, tz: "Europe/Paris" },
-  { name: "悉尼 Sydney", lat: -33.8688, lon: 151.2093, tz: "Australia/Sydney" },
-  { name: "慕尼黑 Munich", lat: 48.1351, lon: 11.582, tz: "Europe/Berlin" },
-  { name: "斯德哥尔摩 Stockholm", lat: 59.3293, lon: 18.0686, tz: "Europe/Stockholm" },
-  { name: "新加坡 Singapore", lat: 1.3521, lon: 103.8198, tz: "Asia/Singapore" },
-  { name: "迪拜 Dubai", lat: 25.2048, lon: 55.2708, tz: "Asia/Dubai" },
+  { cn: "东京", en: "Tokyo", lat: 35.6762, lon: 139.6503, tz: "Asia/Tokyo" },
+  { cn: "北京", en: "Beijing", lat: 39.9042, lon: 116.4074, tz: "Asia/Shanghai" },
+  { cn: "上海", en: "Shanghai", lat: 31.2304, lon: 121.4737, tz: "Asia/Shanghai" },
+  { cn: "首尔", en: "Seoul", lat: 37.5665, lon: 126.978, tz: "Asia/Seoul" },
+  { cn: "纽约", en: "New York", lat: 40.7128, lon: -74.006, tz: "America/New_York" },
+  { cn: "伦敦", en: "London", lat: 51.5074, lon: -0.1278, tz: "Europe/London" },
+  { cn: "巴黎", en: "Paris", lat: 48.8566, lon: 2.3522, tz: "Europe/Paris" },
+  { cn: "悉尼", en: "Sydney", lat: -33.8688, lon: 151.2093, tz: "Australia/Sydney" },
+  { cn: "慕尼黑", en: "Munich", lat: 48.1351, lon: 11.582, tz: "Europe/Berlin" },
+  { cn: "斯德哥尔摩", en: "Stockholm", lat: 59.3293, lon: 18.0686, tz: "Europe/Stockholm" },
+  { cn: "新加坡", en: "Singapore", lat: 1.3521, lon: 103.8198, tz: "Asia/Singapore" },
+  { cn: "迪拜", en: "Dubai", lat: 25.2048, lon: 55.2708, tz: "Asia/Dubai" },
 ];
 
 var RAINY_CODES = [51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96];
@@ -93,56 +102,60 @@ var getZodiac = function (month, day) {
   return ZODIAC_SIGNS[0];
 };
 
-var generateFortune = function (zodiacIndex, dateStr) {
+var generateFortune = function (zodiacIndex, dateStr, lang) {
+  lang = lang || "cn";
   var seed = dateStr.split("-").join("") * 1 + zodiacIndex * 137;
   var rng = seededRandom(seed);
   var pick = function (arr) { return arr[Math.floor(rng() * arr.length)]; };
   return {
-    love: pick(FORTUNE_TEXTS.love),
-    work: pick(FORTUNE_TEXTS.work),
+    love: pick(FORTUNE_TEXTS.love[lang]),
+    work: pick(FORTUNE_TEXTS.work[lang]),
     luck: pick(FORTUNE_TEXTS.luck),
-    color: pick(FORTUNE_TEXTS.color),
+    color: pick(FORTUNE_TEXTS.color[lang]),
     overall: Math.floor(rng() * 30 + 70),
   };
 };
 
-var getOutfitRecommendation = function (temp, weatherCode, isRainy) {
+var getOutfitRecommendation = function (temp, weatherCode, isRainy, lang) {
+  lang = lang || "cn";
   var outfits = [];
   if (temp >= 30) {
     outfits.push(
-      { top: "轻薄吊带 / Tank Top", bottom: "高腰短裤", shoes: "凉鞋 / Sandals", acc: "墨镜 + 防晒帽", style: "清凉度假风 🏖️", colors: ["#FFE4C4", "#87CEEB", "#FFFFFF"] },
-      { top: "亚麻衬衫 / Linen Shirt", bottom: "阔腿裤", shoes: "帆布鞋", acc: "编织包", style: "日系清爽风 🌿", colors: ["#F5F5DC", "#D2B48C", "#8FBC8F"] },
-      { top: "oversize T恤", bottom: "运动短裤", shoes: "运动鞋", acc: "棒球帽", style: "街头休闲风 🛹", colors: ["#2F2F2F", "#FFFFFF", "#FF6B6B"] }
+      { top: { cn: "轻薄吊带", en: "Tank Top" }, bottom: { cn: "高腰短裤", en: "High-waist Shorts" }, shoes: { cn: "凉鞋", en: "Sandals" }, acc: { cn: "墨镜 + 防晒帽", en: "Sunglasses + Sun Hat" }, style: { cn: "清凉度假风 🏖️", en: "Cool Vacation 🏖️" }, colors: ["#FFE4C4", "#87CEEB", "#FFFFFF"] },
+      { top: { cn: "亚麻衬衫", en: "Linen Shirt" }, bottom: { cn: "阔腿裤", en: "Wide-leg Pants" }, shoes: { cn: "帆布鞋", en: "Canvas Shoes" }, acc: { cn: "编织包", en: "Woven Bag" }, style: { cn: "日系清爽风 🌿", en: "Japanese Fresh 🌿" }, colors: ["#F5F5DC", "#D2B48C", "#8FBC8F"] },
+      { top: { cn: "oversize T恤", en: "Oversized Tee" }, bottom: { cn: "运动短裤", en: "Sport Shorts" }, shoes: { cn: "运动鞋", en: "Sneakers" }, acc: { cn: "棒球帽", en: "Baseball Cap" }, style: { cn: "街头休闲风 🛹", en: "Street Casual 🛹" }, colors: ["#2F2F2F", "#FFFFFF", "#FF6B6B"] }
     );
   } else if (temp >= 20) {
     outfits.push(
-      { top: "薄款针织衫", bottom: "直筒牛仔裤", shoes: "乐福鞋 / Loafers", acc: "丝巾", style: "法式优雅风 🥐", colors: ["#E8D5B7", "#4169E1", "#FAEBD7"] },
-      { top: "条纹T恤", bottom: "卡其裤", shoes: "白色运动鞋", acc: "帆布包", style: "学院风 📖", colors: ["#FFFFFF", "#000080", "#C4A882"] },
-      { top: "polo衫", bottom: "九分裤", shoes: "小白鞋", acc: "手表", style: "简约通勤风 💼", colors: ["#F0F0F0", "#2C3E50", "#BDC3C7"] }
+      { top: { cn: "薄款针织衫", en: "Light Knit Sweater" }, bottom: { cn: "直筒牛仔裤", en: "Straight Jeans" }, shoes: { cn: "乐福鞋", en: "Loafers" }, acc: { cn: "丝巾", en: "Silk Scarf" }, style: { cn: "法式优雅风 🥐", en: "French Elegance 🥐" }, colors: ["#E8D5B7", "#4169E1", "#FAEBD7"] },
+      { top: { cn: "条纹T恤", en: "Striped Tee" }, bottom: { cn: "卡其裤", en: "Khaki Pants" }, shoes: { cn: "白色运动鞋", en: "White Sneakers" }, acc: { cn: "帆布包", en: "Canvas Bag" }, style: { cn: "学院风 📖", en: "Preppy Style 📖" }, colors: ["#FFFFFF", "#000080", "#C4A882"] },
+      { top: { cn: "polo衫", en: "Polo Shirt" }, bottom: { cn: "九分裤", en: "Cropped Pants" }, shoes: { cn: "小白鞋", en: "White Shoes" }, acc: { cn: "手表", en: "Watch" }, style: { cn: "简约通勤风 💼", en: "Minimal Commute 💼" }, colors: ["#F0F0F0", "#2C3E50", "#BDC3C7"] }
     );
   } else if (temp >= 10) {
     outfits.push(
-      { top: "高领毛衣", bottom: "毛呢阔腿裤", shoes: "切尔西靴", acc: "贝雷帽", style: "文艺复古风 🎨", colors: ["#8B4513", "#F5DEB3", "#556B2F"] },
-      { top: "卫衣 + 牛仔外套", bottom: "直筒裤", shoes: "马丁靴", acc: "斜挎包", style: "休闲层次风 🍂", colors: ["#4682B4", "#696969", "#DEB887"] },
-      { top: "衬衫 + 薄款西装", bottom: "西装裤", shoes: "乐福鞋", acc: "胸针", style: "知性风 🌹", colors: ["#F5F5F5", "#333333", "#C0A080"] }
+      { top: { cn: "高领毛衣", en: "Turtleneck Sweater" }, bottom: { cn: "毛呢阔腿裤", en: "Wool Wide-leg Pants" }, shoes: { cn: "切尔西靴", en: "Chelsea Boots" }, acc: { cn: "贝雷帽", en: "Beret" }, style: { cn: "文艺复古风 🎨", en: "Vintage Artsy 🎨" }, colors: ["#8B4513", "#F5DEB3", "#556B2F"] },
+      { top: { cn: "卫衣 + 牛仔外套", en: "Hoodie + Denim Jacket" }, bottom: { cn: "直筒裤", en: "Straight Pants" }, shoes: { cn: "马丁靴", en: "Doc Martens" }, acc: { cn: "斜挎包", en: "Crossbody Bag" }, style: { cn: "休闲层次风 🍂", en: "Casual Layered 🍂" }, colors: ["#4682B4", "#696969", "#DEB887"] },
+      { top: { cn: "衬衫 + 薄款西装", en: "Shirt + Light Blazer" }, bottom: { cn: "西装裤", en: "Dress Pants" }, shoes: { cn: "乐福鞋", en: "Loafers" }, acc: { cn: "胸针", en: "Brooch" }, style: { cn: "知性风 🌹", en: "Smart Casual 🌹" }, colors: ["#F5F5F5", "#333333", "#C0A080"] }
     );
   } else if (temp >= 0) {
     outfits.push(
-      { top: "羊绒大衣 + 高领", bottom: "加绒裤", shoes: "短靴", acc: "羊毛围巾", style: "温暖优雅风 🧣", colors: ["#D2B48C", "#F5F5DC", "#8B7355"] },
-      { top: "羽绒服 + 卫衣", bottom: "加厚牛仔裤", shoes: "雪地靴", acc: "毛线帽 + 手套", style: "保暖可爱风 ⛄", colors: ["#FFB6C1", "#FFFFFF", "#DDA0DD"] },
-      { top: "皮衣 + 厚毛衣", bottom: "黑色直筒裤", shoes: "厚底靴", acc: "墨镜", style: "酷帅街头风 🖤", colors: ["#1A1A1A", "#696969", "#B22222"] }
+      { top: { cn: "羊绒大衣 + 高领", en: "Cashmere Coat + Turtleneck" }, bottom: { cn: "加绒裤", en: "Fleece-lined Pants" }, shoes: { cn: "短靴", en: "Ankle Boots" }, acc: { cn: "羊毛围巾", en: "Wool Scarf" }, style: { cn: "温暖优雅风 🧣", en: "Warm Elegance 🧣" }, colors: ["#D2B48C", "#F5F5DC", "#8B7355"] },
+      { top: { cn: "羽绒服 + 卫衣", en: "Puffer Jacket + Hoodie" }, bottom: { cn: "加厚牛仔裤", en: "Thick Jeans" }, shoes: { cn: "雪地靴", en: "Snow Boots" }, acc: { cn: "毛线帽 + 手套", en: "Beanie + Gloves" }, style: { cn: "保暖可爱风 ⛄", en: "Cozy Cute ⛄" }, colors: ["#FFB6C1", "#FFFFFF", "#DDA0DD"] },
+      { top: { cn: "皮衣 + 厚毛衣", en: "Leather Jacket + Thick Sweater" }, bottom: { cn: "黑色直筒裤", en: "Black Straight Pants" }, shoes: { cn: "厚底靴", en: "Platform Boots" }, acc: { cn: "墨镜", en: "Sunglasses" }, style: { cn: "酷帅街头风 🖤", en: "Cool Street 🖤" }, colors: ["#1A1A1A", "#696969", "#B22222"] }
     );
   } else {
     outfits.push(
-      { top: "长款羽绒服", bottom: "加绒加厚裤", shoes: "防滑雪地靴", acc: "全套保暖配件", style: "极寒生存风 🏔️", colors: ["#2F4F4F", "#DCDCDC", "#B0C4DE"] },
-      { top: "毛皮大衣 + 羊毛内搭", bottom: "羊毛裤", shoes: "长靴", acc: "耳罩 + 暖手宝", style: "冬日贵族风 👑", colors: ["#8B0000", "#F5F5DC", "#FFD700"] }
+      { top: { cn: "长款羽绒服", en: "Long Puffer Coat" }, bottom: { cn: "加绒加厚裤", en: "Heavy Fleece Pants" }, shoes: { cn: "防滑雪地靴", en: "Non-slip Snow Boots" }, acc: { cn: "全套保暖配件", en: "Full Winter Accessories" }, style: { cn: "极寒生存风 🏔️", en: "Extreme Cold 🏔️" }, colors: ["#2F4F4F", "#DCDCDC", "#B0C4DE"] },
+      { top: { cn: "毛皮大衣 + 羊毛内搭", en: "Fur Coat + Wool Layer" }, bottom: { cn: "羊毛裤", en: "Wool Pants" }, shoes: { cn: "长靴", en: "Tall Boots" }, acc: { cn: "耳罩 + 暖手宝", en: "Earmuffs + Hand Warmer" }, style: { cn: "冬日贵族风 👑", en: "Winter Royalty 👑" }, colors: ["#8B0000", "#F5F5DC", "#FFD700"] }
     );
   }
   if (isRainy) {
     outfits.forEach(function (o) {
-      o.acc += " + 雨伞☂️";
-      o.shoes = "防水靴 / 雨鞋";
+      o.acc = { cn: o.acc.cn + " + 雨伞☂️", en: o.acc.en + " + Umbrella ☂️" };
+      o.shoes = { cn: "防水靴 / 雨鞋", en: "Waterproof Boots" };
     });
   }
-  return outfits;
+  return outfits.map(function (o) {
+    return { top: o.top[lang], bottom: o.bottom[lang], shoes: o.shoes[lang], acc: o.acc[lang], style: o.style[lang], colors: o.colors };
+  });
 };

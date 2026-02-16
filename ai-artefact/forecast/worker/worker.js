@@ -25,26 +25,44 @@ function corsHeaders(request) {
   };
 }
 
-function buildFortunePrompt(zodiacSign, date) {
-  return `You are a fun and creative daily horoscope writer for a Japanese-Chinese bilingual fashion weather app.
+function buildFortunePrompt(zodiacSign, date, lang) {
+  const isEn = lang === "en";
+  const langInstruction = isEn
+    ? "Write all text fields in English."
+    : "Write all text fields in Chinese.";
+  const colorExample = isEn
+    ? "e.g. Coral Pink, Dusty Blue"
+    : "e.g. 珊瑚粉, 雾霾蓝";
+
+  return `You are a fun and creative daily horoscope writer for a fashion weather app.
 Generate a daily fortune for zodiac sign "${zodiacSign}" on ${date}.
+${langInstruction}
 
 You MUST respond with ONLY valid JSON (no markdown, no code fences) in this exact format:
 {
-  "love": "a short love fortune in Chinese with one emoji",
-  "work": "a short work/career fortune in Chinese with one emoji",
+  "love": "a short love fortune with one emoji",
+  "work": "a short work/career fortune with one emoji",
   "luck": "star rating like ★★★★☆",
-  "color": "a lucky color name in Chinese (e.g. 珊瑚粉, 雾霾蓝)",
+  "color": "a lucky color name (${colorExample})",
   "overall": a number between 60 and 99,
-  "message": "a one-sentence personalized daily message in Chinese with emoji"
+  "message": "a one-sentence personalized daily message with emoji"
 }
 
 Be creative and specific to the date. Keep each fortune text under 20 characters. The overall score should feel meaningful, not always high.`;
 }
 
 function buildOutfitPrompt(params) {
-  const { temp, feelsLike, condition, humidity, windSpeed, uvIndex, isSnowy, isRainy } = params;
+  const { temp, feelsLike, condition, humidity, windSpeed, uvIndex, isSnowy, isRainy, lang } = params;
+  const isEn = lang === "en";
+  const langInstruction = isEn
+    ? "Write all text fields (top, bottom, shoes, acc, style, reason) in English."
+    : "Write all text fields (top, bottom, shoes, acc, style, reason) in Chinese.";
+  const styleExample = isEn
+    ? "e.g. French Elegance 🥐"
+    : "e.g. 法式优雅风 🥐";
+
   return `You are a fashion stylist AI for a weather app. Given today's weather, recommend 3 outfit combinations.
+${langInstruction}
 
 Today's weather:
 - Temperature: ${temp}C (feels like ${feelsLike}C)
@@ -66,13 +84,13 @@ IMPORTANT: Consider ALL weather factors, not just temperature:
 You MUST respond with ONLY valid JSON (no markdown, no code fences) as an array of exactly 3 outfits:
 [
   {
-    "top": "top garment in Chinese / English name",
-    "bottom": "bottom garment in Chinese / English name",
-    "shoes": "shoe type in Chinese / English name",
-    "acc": "accessories in Chinese",
-    "style": "style name in Chinese with one emoji (e.g. 法式优雅风 🥐)",
+    "top": "top garment name",
+    "bottom": "bottom garment name",
+    "shoes": "shoe type",
+    "acc": "accessories",
+    "style": "style name with one emoji (${styleExample})",
     "colors": ["#hexcolor1", "#hexcolor2", "#hexcolor3"],
-    "reason": "one sentence in Chinese explaining why this outfit suits today's weather"
+    "reason": "one sentence explaining why this outfit suits today's weather"
   }
 ]
 
@@ -109,8 +127,22 @@ async function callGemini(apiKey, prompt) {
   return JSON.parse(cleaned);
 }
 
+// Build a deterministic cache key from request type and params.
+// Returns a URL string usable with the Cache API.
+function buildCacheKey(type, params) {
+  const sorted = JSON.stringify(params, Object.keys(params).sort());
+  return `https://cache.internal/${type}/${encodeURIComponent(sorted)}`;
+}
+
+// Seconds remaining until midnight UTC -- used as cache TTL.
+function secondsUntilMidnightUTC() {
+  const now = new Date();
+  const midnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  return Math.max(60, Math.floor((midnight - now) / 1000));
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     // Handle CORS preflight
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders(request) });
@@ -131,9 +163,12 @@ export default {
         throw new Error("GEMINI_API_KEY not configured");
       }
 
+      // Default lang to "cn" for backward compatibility
+      const lang = params.lang || "cn";
+
       let prompt;
       if (type === "fortune") {
-        prompt = buildFortunePrompt(params.zodiacSign, params.date);
+        prompt = buildFortunePrompt(params.zodiacSign, params.date, lang);
       } else if (type === "outfit") {
         prompt = buildOutfitPrompt(params);
       } else {
@@ -143,9 +178,36 @@ export default {
         });
       }
 
-      const result = await callGemini(env.GEMINI_API_KEY, prompt);
+      // Check the Cloudflare Cache API for a previous result
+      const cache = caches.default;
+      const cacheUrl = buildCacheKey(type, params);
+      const cacheReq = new Request(cacheUrl);
 
-      return new Response(JSON.stringify(result), {
+      const cached = await cache.match(cacheReq);
+      if (cached) {
+        const cachedBody = await cached.text();
+        return new Response(cachedBody, {
+          status: 200,
+          headers: { ...corsHeaders(request), "Content-Type": "application/json" },
+        });
+      }
+
+      // Not cached -- call Gemini
+      const result = await callGemini(env.GEMINI_API_KEY, prompt);
+      const jsonBody = JSON.stringify(result);
+
+      // Store in cache until midnight UTC
+      const ttl = secondsUntilMidnightUTC();
+      const cacheResp = new Response(jsonBody, {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": `s-maxage=${ttl}`,
+        },
+      });
+      // Write to cache without blocking the response
+      ctx.waitUntil(cache.put(cacheReq, cacheResp.clone()));
+
+      return new Response(jsonBody, {
         status: 200,
         headers: { ...corsHeaders(request), "Content-Type": "application/json" },
       });
