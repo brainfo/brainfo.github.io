@@ -1,7 +1,7 @@
 // config.js -- constants, lookup tables, and fallback logic for the weather app
 // Set WORKER_URL to your deployed Cloudflare Worker URL to enable AI features.
 // Leave empty string to use fallback (hardcoded) data only.
-var WORKER_URL = "https://dailyforecast.workers.dev";
+var WORKER_URL = "https://dailyforecast-ai.dailyforecast.workers.dev";
 
 var WEATHER_CODES = {
   0: { icon: "☀️", label: "晴天", en: "Clear Sky" },
