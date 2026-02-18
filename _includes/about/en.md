@@ -40,22 +40,35 @@ Supervisor: Prof. Carsten Marr
 
 Supervisors: Prof. Xiaoyuan Song, Prof. Lau Pak-Ming
 
-- Hi-C–based three-dimensional chromatin conformation analysis and comprehensive next-generation sequencing data processing for epigenetic and transcriptomic regulatory profiling
+- Hi-C-based three-dimensional chromatin conformation analysis and comprehensive next-generation sequencing data processing for epigenetic and transcriptomic regulatory profiling
   - Identify regulators and transcription regulation mechanisms in hepatocellular carcinoma stem cells
   - Characterize chromatin folding dynamics, accessibility, and RNA expression in mouse spermatogenesis
   - Chromosomal rearrangement of macronucleus corresponds to TAD-like structure in micronucleus in Tetrahymena thermophila
   - Categorize TADs in mouse stem cell line by chromatin states from histone marker and transcription factor (ChIP-seq)
 - Data mining for building a piRNA-Cancer database
 
-*Multi-omics, mechanism under develop and disease, DNA topology, chromatin folding, gene expression, data mining*
+*Multi-omics, Hi-C, ChIP-seq, ATAC-seq, RNA-seq, data mining*
 
-### Undergraduate Projects &emsp; 2017.09 - 2018.06
+### Undergraduate Thesis, USTC &emsp; 2018.02 - 2018.06
 
-CPU, NJU, USTC
+Supervisor: Prof. Qinghua Shi and Prof. Xiaoyuan Song
 
-- Thesis (USTC): Construct pipeline for C. elegans WGS data analysis and identify causal genes for specific phenotype
-- Intern (NJU): Design, synthesize and test mechanical properties of slow-released PEG hydrogel
-- Top-notch program (CPU): Investigate therapeutic effects of protein Regeneration2 on type 2 diabetes
+- Construct a pipeline for C. elegans whole genome sequencing data analysis and found causal mutations for specific phenotype using statistical testing
+
+### Intern, NJU &emsp; 2017.03 - 2017.10
+
+Supervisor: Prof. Yi Cao
+
+- Synthesize and test the physical properties of slow-released PEG hydrogel with different ratio of beta-diacerein
+
+### Project for Talent Training Plan, CPU &emsp; 2017.09 - 2017.12
+
+Supervisor: Prof. Min Wang and Chen Luo
+
+- Investigate the therapeutic effects of protein Regeneration2 on type 2 diabetes
+- Analyze the components from sealing rubber contacted water using LC-MS
+
+*DNA sequencing (WGS), variation analyses, biophysics*
 
 ## WORK EXPERIENCES
 
