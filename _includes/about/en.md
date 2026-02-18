@@ -40,11 +40,12 @@ Supervisor: Prof. Carsten Marr
 
 Supervisors: Prof. Xiaoyuan Song, Prof. Lau Pak-Ming
 
-- Identify regulators and transcription regulation mechanisms in hepatocellular carcinoma stem cells
-- Characterize chromatin folding dynamics, accessibility, and RNA expression in mouse spermatogenesis
-- Chromosomal rearrangement of macronucleus corresponds to TAD-like structure in micronucleus in Tetrahymena thermophila
-- Categorize TADs in mouse stem cell line by chromatin states from histone marker and transcription factor (ChIP-seq)
-- Building a piRNA-Cancer database
+- Hi-C–based three-dimensional chromatin conformation analysis and comprehensive next-generation sequencing data processing for epigenetic and transcriptomic regulatory profiling
+  - Identify regulators and transcription regulation mechanisms in hepatocellular carcinoma stem cells
+  - Characterize chromatin folding dynamics, accessibility, and RNA expression in mouse spermatogenesis
+  - Chromosomal rearrangement of macronucleus corresponds to TAD-like structure in micronucleus in Tetrahymena thermophila
+  - Categorize TADs in mouse stem cell line by chromatin states from histone marker and transcription factor (ChIP-seq)
+- Data mining for building a piRNA-Cancer database
 
 *Multi-omics, mechanism under develop and disease, DNA topology, chromatin folding, gene expression, data mining*
 
