@@ -35,4 +35,4 @@ npm-debug.log*
 *.apk
 
 # Structure markdown files
-STRUCTURE.md
+STRUCTURE.md.bundle/
