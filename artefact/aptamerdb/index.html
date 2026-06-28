@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>Aptamer analyses</title>
+<style>
+:root{--ink:#1f2d3d;--mut:#667;--line:#e3e8ee;--accent:#2e86c1;
+--bg:#f7f9fb;--card:#ffffff;--soft:#eef3f8}
+:root[data-theme=dark]{--ink:#e6edf3;--mut:#9198a1;--line:#2a3038;--accent:#4f9cff;
+--bg:#0d1117;--card:#161b22;--soft:#1b212b}
+*{box-sizing:border-box}
+body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);
+line-height:1.55;margin:0;background:var(--bg);transition:background .2s,color .2s}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:1.7rem;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 8px}
+p{margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:26px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;
+padding:22px;text-decoration:none;color:inherit;
+transition:box-shadow .2s,transform .2s,border-color .2s}
+a.card:hover{box-shadow:0 6px 20px rgba(0,0,0,.08);transform:translateY(-2px);border-color:var(--accent)}
+a.card h2{font-size:1.15rem;margin:0 0 8px;color:var(--accent)}
+a.card p{margin:0;color:var(--mut);font-size:.9rem;line-height:1.5}
+.foot{color:var(--mut);font-size:.8rem;margin-top:46px;border-top:1px solid var(--line);padding-top:12px}
+.themebtn{position:fixed;top:12px;right:14px;z-index:50;background:var(--soft);color:var(--ink);
+border:1px solid var(--line);border-radius:20px;padding:.32rem .75rem;font-size:.8rem;cursor:pointer}
+</style></head><body><button class=themebtn onclick="(function(){var d=document.documentElement,t=d.getAttribute('data-theme')=='dark'?'light':'dark';d.setAttribute('data-theme',t);try{localStorage.setItem('theme',t);}catch(e){}})()">&#9680; theme</button><div class="wrap">
+
+<h1>Aptamer analyses</h1>
+<p class="sub">Families, motifs, structure and retrieval over a curated collection of
+whole-target aptamers.</p>
+
+<div class="grid">
+
+<a class="card" href="classification_decision_tree.html">
+<h2>Target classification decision tree</h2>
+<p>Trace the rules that sort each aptamer's target into its category.</p>
+</a>
+
+<a class="card" href="curation_report.html">
+<h2>Database overview</h2>
+<p>How three public databases were merged, cleaned and fully categorised into the
+dataset behind these analyses.</p>
+</a>
+
+<a class="card" href="neighbor_explorer.html">
+<h2>Neighbour explorer</h2>
+<p>Query any of your sequences for its closest neighbours — their potential targets
+and the motifs of the similar sequences.</p>
+</a>
+
+</div>
+
+<p class="foot">AI-assisted aptamer database analyses.</p>
+
+</div></body></html>
