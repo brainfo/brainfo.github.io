@@ -42,4 +42,12 @@
 
     <!-- ga & ba script hoook -->
     <script></script>
+
+    {% if site.adsense_client %}
+    <!-- Google AdSense account verification (no ads rendered by this tag) -->
+    <meta name="google-adsense-account" content="{{ site.adsense_client }}">
+    {% if page.adsense %}
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.adsense_client }}" crossorigin="anonymous"></script>
+    {% endif %}
+    {% endif %}
 </head>

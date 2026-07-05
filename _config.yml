@@ -66,6 +66,9 @@ netease_comment: false
 ga_track_id: 'UA-124240845-1'            # Format: UA-xxxxxx-xx
 ga_domain: brainfo.github.io
 
+# Google AdSense
+adsense_client: 'ca-pub-XXXXXXXXXXXXXXXX'   # replace after AdSense sign-up
+
 
 
 # Sidebar settings
