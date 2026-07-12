@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Groundwork — Your honest AI-era career read</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F8F5;
+    --ink:#1C2B33;
+    --ink-soft:#4A5C66;
+    --line:#D9E0DA;
+    --ground:#2E7D5B;
+    --ground-soft:#E4F0E9;
+    --risk:#C77E28;
+    --risk-soft:#F6ECDC;
+    --card:#FFFFFF;
+    --field:#FBFCFA;
+  }
+  [data-theme="dark"]{
+    --paper:#131A1D;
+    --ink:#E7EDE8;
+    --ink-soft:#9CB0A7;
+    --line:#2B3A37;
+    --ground:#4FB289;
+    --ground-soft:#1C3128;
+    --risk:#DB9E52;
+    --risk-soft:#3A2D18;
+    --card:#1A2326;
+    --field:#16201F;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans','Noto Sans SC',sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    transition:background .25s ease,color .25s ease;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:28px 24px 96px}
+  .topbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:28px}
+  .toggle{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;
+    background:var(--card);color:var(--ink);border:1px solid var(--line);
+    border-radius:100px;padding:6px 14px;cursor:pointer;
+  }
+  .toggle:hover{border-color:var(--ground)}
+  .toggle:focus-visible{outline:2px solid var(--ground);outline-offset:2px}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  h1{
+    font-family:'Newsreader','Noto Serif SC',serif;
+    font-weight:500;
+    font-size:clamp(34px,6vw,52px);
+    line-height:1.15;
+    letter-spacing:-.01em;
+    margin:14px 0 18px;
+  }
+  h1 em{font-style:italic;color:var(--ground)}
+  :lang(zh) h1 em{font-style:normal}
+  .lede{color:var(--ink-soft);max-width:56ch;margin-bottom:36px}
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:24px;
+  }
+  label{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+  textarea{
+    width:100%;min-height:200px;resize:vertical;
+    border:1px solid var(--line);border-radius:8px;
+    padding:14px;font:inherit;font-size:15px;color:var(--ink);
+    background:var(--field);
+  }
+  textarea:focus{outline:2px solid var(--ground);outline-offset:1px;border-color:transparent}
+  .hint{font-size:13px;color:var(--ink-soft);margin-top:8px}
+  .actions{display:flex;align-items:center;gap:16px;margin-top:18px;flex-wrap:wrap}
+  button.primary{
+    background:var(--ink);color:var(--paper);border:none;cursor:pointer;
+    font:inherit;font-weight:600;font-size:15px;
+    padding:12px 22px;border-radius:8px;
+  }
+  button.primary:hover{opacity:.9}
+  button.primary:focus-visible{outline:2px solid var(--ground);outline-offset:2px}
+  button.primary:disabled{opacity:.5;cursor:wait}
+  .privacy{font-size:12px;color:var(--ink-soft)}
+  .status{display:none;margin-top:22px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink-soft)}
+  .status.on{display:flex;align-items:center;gap:10px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ground);animation:pulse 1s infinite alternate}
+  @keyframes pulse{from{opacity:.3}to{opacity:1}}
+  .error{
+    display:none;margin-top:18px;border:1px solid var(--risk);
+    background:var(--risk-soft);border-radius:8px;padding:14px;font-size:14px;
+  }
+  .error.on{display:block}
+
+  /* ---------- report ---------- */
+  #report{display:none;margin-top:56px}
+  #report.on{display:block;animation:rise .5s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .divider{border:none;border-top:1px solid var(--line);margin:40px 0}
+  .headline{
+    font-family:'Newsreader','Noto Serif SC',serif;font-weight:500;
+    font-size:clamp(24px,4vw,32px);line-height:1.3;margin:10px 0 8px;
+  }
+  .summary{color:var(--ink-soft);max-width:60ch}
+  .gauge-box{margin:30px 0 8px}
+  #ticks line{stroke:var(--ink)}
+  #needle line{stroke:var(--ink)}
+  #needle circle{fill:var(--ink)}
+  .gauge-meta{display:flex;justify-content:space-between;font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:12px;color:var(--ink-soft);margin-top:6px}
+  .score-label{
+    display:inline-block;margin-top:14px;
+    font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:13px;
+    padding:4px 12px;border-radius:100px;border:1px solid var(--line);background:var(--card);
+  }
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px}
+  @media(max-width:600px){.cols{grid-template-columns:1fr}}
+  .col h3, .sec-h{
+    font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:12px;letter-spacing:.12em;
+    text-transform:uppercase;font-weight:500;margin-bottom:14px;
+  }
+  .col h3{padding-bottom:8px;border-bottom:2px solid var(--ground)}
+  .col.exposed h3{border-color:var(--risk)}
+  .item{margin-bottom:16px}
+  .item b{display:block;font-size:15px}
+  .item p{font-size:14px;color:var(--ink-soft)}
+  .steps{counter-reset:step;margin-top:6px}
+  .step{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:18px 20px;margin-bottom:12px;display:flex;gap:16px;align-items:flex-start;
+  }
+  .step .num{
+    counter-increment:step;flex:none;width:34px;height:34px;border-radius:50%;
+    background:var(--ground-soft);color:var(--ground);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;
+  }
+  .step .num::before{content:counter(step)}
+  .step b{font-size:15px}
+  .step .tf{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:12px;color:var(--ground);margin-left:8px}
+  .step p{font-size:14px;color:var(--ink-soft);margin-top:3px}
+  .reality{
+    margin-top:34px;padding:20px 22px;border-left:3px solid var(--ground);
+    background:var(--ground-soft);border-radius:0 10px 10px 0;
+    font-family:'Newsreader','Noto Serif SC',serif;font-size:19px;line-height:1.5;font-style:italic;
+  }
+  :lang(zh) .reality{font-style:normal}
+  .again{margin-top:30px;background:none;border:none;cursor:pointer;font:inherit;font-size:14px;color:var(--ink-soft);text-decoration:underline}
+  .again:focus-visible{outline:2px solid var(--ground);outline-offset:2px}
+
+  /* ---------- checkbox + inline optimization ---------- */
+  .check{
+    display:flex;align-items:center;gap:10px;margin-top:16px;
+    font-size:14px;font-weight:500;cursor:pointer;user-select:none;
+  }
+  .check input{
+    appearance:none;width:18px;height:18px;flex:none;
+    border:1.5px solid var(--line);border-radius:5px;background:var(--field);
+    cursor:pointer;display:grid;place-content:center;
+  }
+  .check input:checked{background:var(--ground);border-color:var(--ground)}
+  .check input:checked::before{content:"✓";color:#fff;font-size:12px;font-weight:700;line-height:1}
+  .check input:focus-visible{outline:2px solid var(--ground);outline-offset:2px}
+  .optbar{margin-top:26px}
+  .optlater{
+    background:none;border:none;cursor:pointer;font:inherit;
+    font-size:15px;font-weight:600;color:var(--ground);padding:0;
+  }
+  .optlater:hover{text-decoration:underline}
+  .optlater:focus-visible{outline:2px solid var(--ground);outline-offset:2px}
+  .optbar .status{margin-top:0}
+  #opt{display:none;margin-top:10px}
+  #opt.on{display:block;animation:rise .5s ease}
+  .headline-sugg{
+    background:var(--ground-soft);border-radius:10px;padding:18px 20px;margin:16px 0 26px;
+    font-family:'Newsreader','Noto Serif SC',serif;font-size:19px;line-height:1.45;
+  }
+  .headline-sugg .tag{display:block;font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ground);margin-bottom:6px}
+  .rewrite{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px;background:var(--card)}
+  .rewrite .before,.rewrite .after{padding:14px 18px;font-size:14px}
+  .rewrite .before{color:var(--ink-soft);border-bottom:1px solid var(--line);background:var(--field);text-decoration:line-through;text-decoration-color:color-mix(in srgb, var(--ink) 35%, transparent)}
+  .rewrite .after{font-weight:500}
+  .rewrite .rw-tag{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:4px;text-decoration:none}
+  .rewrite .before .rw-tag{color:var(--risk)}
+  .rewrite .after .rw-tag{color:var(--ground)}
+  .rewrite .why{padding:10px 18px;font-size:13px;color:var(--ink-soft);background:var(--ground-soft)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{
+    font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:13px;
+    border:1px solid var(--ground);color:var(--ground);
+    border-radius:100px;padding:5px 14px;background:var(--card);
+  }
+  .cutlist .item b{color:var(--risk)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="toggle" id="langBtn" onclick="toggleLang()" aria-label="Switch language">中文</button>
+    <button class="toggle" id="themeBtn" onclick="toggleTheme()" aria-label="Switch theme">◐</button>
+  </div>
+
+  <p class="eyebrow" data-i18n="eyebrow"></p>
+  <h1 data-i18n-html="h1"></h1>
+  <p class="lede" data-i18n="lede"></p>
+
+  <div class="panel">
+    <label for="cv" data-i18n="label"></label>
+    <textarea id="cv" data-i18n-ph="placeholder"></textarea>
+    <p class="hint" data-i18n="hint"></p>
+    <label class="check">
+      <input type="checkbox" id="optCheck" checked>
+      <span data-i18n="optCheck"></span>
+    </label>
+    <div class="actions">
+      <button class="primary" id="go" onclick="analyze()" data-i18n="go"></button>
+      <span class="privacy" data-i18n="privacy"></span>
+    </div>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText"></span></div>
+    <div class="error" id="error"></div>
+  </div>
+
+  <div id="report">
+    <hr class="divider">
+    <p class="eyebrow" data-i18n="reportEyebrow"></p>
+    <h2 class="headline" id="rHeadline"></h2>
+    <p class="summary" id="rSummary"></p>
+
+    <div class="gauge-box">
+      <svg id="gauge" viewBox="0 0 700 84" width="100%" role="img" aria-label="AI exposure gauge">
+        <defs>
+          <linearGradient id="g" x1="0" x2="1">
+            <stop offset="0" stop-color="#2E7D5B"/><stop offset=".55" stop-color="#B9A23A"/><stop offset="1" stop-color="#C77E28"/>
+          </linearGradient>
+        </defs>
+        <rect x="10" y="38" width="680" height="8" rx="4" fill="url(#g)" opacity=".35"/>
+        <g id="ticks"></g>
+        <g id="needle" style="transition:transform 1.2s cubic-bezier(.2,.8,.2,1)">
+          <line x1="10" y1="18" x2="10" y2="66" stroke-width="3"/>
+          <circle cx="10" cy="42" r="6"/>
+        </g>
+      </svg>
+      <div class="gauge-meta"><span data-i18n="g0"></span><span data-i18n="g50"></span><span data-i18n="g100"></span></div>
+      <span class="score-label" id="rScore"></span>
+    </div>
+
+    <hr class="divider">
+    <div class="cols">
+      <div class="col"><h3 data-i18n="strengthsH"></h3><div id="rStrengths"></div></div>
+      <div class="col exposed"><h3 data-i18n="exposedH"></h3><div id="rExposed"></div></div>
+    </div>
+
+    <hr class="divider">
+    <p class="eyebrow" data-i18n="pathEyebrow"></p>
+    <div class="steps" id="rSteps" style="margin-top:16px"></div>
+
+    <div class="reality" id="rReality"></div>
+
+    <div class="optbar">
+      <button class="optlater" id="optLaterBtn" onclick="optimize(true)" data-i18n="optLater"></button>
+      <div class="status" id="optStatus"><span class="dot"></span><span data-i18n="optStatusText"></span></div>
+      <div class="error" id="optError"></div>
+    </div>
+
+    <div id="opt">
+      <hr class="divider">
+      <p class="eyebrow" data-i18n="optEyebrow"></p>
+
+      <div class="headline-sugg"><span class="tag" data-i18n="suggTag"></span><span id="oHeadlineText"></span></div>
+
+      <p class="summary" id="oPositioning" style="margin-bottom:26px"></p>
+
+      <h3 class="sec-h" data-i18n="rewritesH"></h3>
+      <div id="oRewrites"></div>
+
+      <h3 class="sec-h" style="margin:28px 0 4px" data-i18n="skillsH"></h3>
+      <div class="chips" id="oChips"></div>
+
+      <h3 class="sec-h" style="margin:28px 0 14px" data-i18n="cutsH"></h3>
+      <div class="cutlist" id="oCuts"></div>
+    </div>
+
+    <button class="again" onclick="reset()" data-i18n="again"></button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   PROVIDER CONFIG
+   Set WORKER_URL to your deployed Cloudflare Worker, e.g.
+   "https://groundwork-llm-proxy.yourname.workers.dev"
+   Leave "" to use the built-in Claude route (works only while
+   previewing inside Claude.ai — for development convenience).
+   ============================================================ */
+const WORKER_URL = "https://groundwork.dailyforecast.workers.dev";
+
+/* ============================ i18n ============================ */
+const I18N = {
+  en: {
+    title:"Groundwork — Your honest AI-era career read",
+    eyebrow:"Groundwork · AI-era career diagnostic",
+    h1:'Assess your risk in the AI era — <em>and get an actionable path forward.</em>',
+    lede:"Paste your CV, or just describe your job in your own words. You'll get a calibrated exposure assessment and a short action path built for your specific situation. You can also choose to optimize your CV line by line.",
+    label:"Your CV or job description",
+    placeholder:"Paste your CV here — or write a few lines, e.g. 'I'm a payroll administrator at a mid-size logistics company, 12 years experience, mostly Excel, invoicing systems and coordinating with HR...'",
+    hint:"More detail gives a sharper read, but even three sentences works.",
+    go:"Get my diagnostic",
+    privacy:"Analyzed in this session only. Nothing is stored.",
+    statusLines:["Reading your background…","Weighing which tasks shift and which hold…","Building your action path…"],
+    errShort:"Add a bit more detail — at least a few sentences about what you do.",
+    errFail:"Something went wrong analyzing that. Try again — or shorten the text slightly.",
+    reportEyebrow:"Your diagnostic",
+    g0:"0 · durable", g50:"50 · shifting", g100:"100 · highly exposed",
+    scoreLabel:(s,l)=>`Exposure ${s}/100 — ${l}`,
+    strengthsH:"What holds its value",
+    exposedH:"What's shifting under you",
+    pathEyebrow:"Your action path",
+    stEyebrow:"", stH:"", stP:"",
+    optCheck:"Also optimize my CV line by line",
+    optLater:"Optimize my CV line by line →",
+    optGo:"Optimize my CV",
+    optStatusText:"Optimizing your CV line by line…",
+    optErr:"Couldn't generate suggestions just now. Try once more.",
+    optEyebrow:"CV optimization",
+    suggTag:"Suggested summary line",
+    rewritesH:"Line-by-line rewrites",
+    skillsH:"Skills to surface",
+    cutsH:"Downplay or cut",
+    current:"Current", stronger:"Stronger",
+    again:"Run a new diagnostic"
+  },
+  zh: {
+    title:"Groundwork —— AI 时代的诚实职业评估",
+    eyebrow:"Groundwork · AI 时代职业诊断",
+    h1:'看看你的职业受 AI 影响有多大，<em>并获得专属行动建议。</em>',
+    lede:"粘贴你的简历，或用自己的话描述你的工作。你将得到一份客观校准的暴露度评估，以及一条针对你具体情况的行动路径。你还可以选择对简历进行逐句优化。",
+    label:"你的简历或工作描述",
+    placeholder:"在此粘贴简历——或写几句话，例如：“我在一家中型物流公司做工资核算，12 年经验，主要使用 Excel 和开票系统，并负责与人力资源部门协调……”",
+    hint:"细节越多，评估越准确；但哪怕三句话也可以。",
+    go:"获取我的诊断",
+    privacy:"仅在本次会话中分析，不存储任何内容。",
+    statusLines:["正在阅读你的背景……","正在权衡哪些工作会变、哪些会留……","正在生成你的行动路径……"],
+    errShort:"请再补充一些细节——至少写几句你的工作内容。",
+    errFail:"分析出错了。请重试——或稍微缩短文本。",
+    reportEyebrow:"你的诊断",
+    g0:"0 · 稳固", g50:"50 · 变动中", g100:"100 · 高度暴露",
+    scoreLabel:(s,l)=>`暴露度 ${s}/100 —— ${l}`,
+    strengthsH:"仍然值钱的部分",
+    exposedH:"正在变化的部分",
+    pathEyebrow:"你的行动路径",
+    stEyebrow:"", stH:"", stP:"",
+    optCheck:"同时逐句优化我的简历",
+    optLater:"逐句优化我的简历 →",
+    optGo:"优化我的简历",
+    optStatusText:"正在逐句优化你的简历……",
+    optErr:"暂时无法生成建议，请再试一次。",
+    optEyebrow:"简历优化",
+    suggTag:"建议的概要句",
+    rewritesH:"逐句改写",
+    skillsH:"值得写明的技能",
+    cutsH:"淡化或删除",
+    current:"现状", stronger:"更有力",
+    again:"重新运行诊断"
+  }
+};
+
+let lang = detectLang();
+function T(key){ return I18N[lang][key]; }
+
+/* ==================== native prompt stacks ==================== */
+// Each locale gets its OWN complete prompt — persona, instructions,
+// schema specs, JSON rules — written natively, not translated on the
+// fly. JSON keys stay English so the renderer is language-agnostic.
+const PROMPTS = {
+  en: {
+    diag: (cv) => `You are a calm, rigorously honest career analyst assessing how AI will affect one person's specific career. You never doom-monger and never hype. You are calibrated: most jobs are partially exposed, few are fully safe or fully doomed.
+
+Here is the person's CV or self-description:
+"""
+${cv}
+"""
+
+JSON RULES (critical): output must be strictly valid JSON. The ASCII double-quote character must ONLY be used as JSON string delimiters — NEVER inside a value; use single quotes for quotation marks within text. No raw line breaks inside values. No trailing commas.
+
+Respond with ONLY a valid JSON object, no markdown fences, no preamble, exactly this shape:
+{
+ "headline": "one short, specific, honest sentence about their position (max 14 words)",
+ "exposure_score": <integer 0-100, calibrated: 0=very durable, 100=highly exposed. Be honest, not comforting>,
+ "exposure_label": "2-4 word label for the score",
+ "summary": "2-3 sentences. Specific to THEIR background. Honest about what changes and what doesn't.",
+ "durable_strengths": [{"title":"3-5 words","why":"one sentence, specific to them"} x3],
+ "exposed_areas": [{"title":"3-5 words","why":"one sentence, specific to them"} x3],
+ "action_path": [{"title":"imperative, concrete step","timeframe":"e.g. 'this month'","detail":"one sentence: exactly what to do, specific to their field"} x4],
+ "reality_check": "one grounding sentence that lowers anxiety through honesty, not false comfort"
+}
+Keep every field concise. Total response under 550 tokens.`,
+
+    opt: (cv, diag) => `You are a precise, honest CV editor helping someone reposition for the AI era. No buzzword soup, no invented achievements — only reframe what is genuinely there.
+
+Their CV / self-description:
+"""
+${cv}
+"""
+
+Their diagnostic (context): ${diag ? JSON.stringify({headline:diag.headline, summary:diag.summary, durable_strengths:diag.durable_strengths, exposed_areas:diag.exposed_areas}) : "n/a"}
+
+JSON RULES (critical): output must be strictly valid JSON. The ASCII double-quote character must ONLY be used as JSON string delimiters — NEVER inside a value; use single quotes for quotation marks within text. No raw line breaks inside values. No trailing commas.
+
+Respond with ONLY valid JSON, no markdown fences, exactly this shape:
+{
+ "headline_suggestion": "one strong professional summary line for the top of their CV, grounded in their real experience",
+ "positioning": "2 sentences: how to reframe the whole CV — what to lead with and why, given what AI changes in their field",
+ "rewrites": [{"before":"a weak or exposure-heavy line drawn or reasonably inferred from their CV","after":"a stronger version emphasizing judgment, outcomes, or human-side value","why":"one short sentence"} x3],
+ "skills_to_surface": ["5-7 short skill phrases they plausibly have that hold value, worth making explicit"],
+ "cut_or_downplay": [{"item":"what to stop leading with","why":"one short sentence"} x2]
+}
+Be specific to their actual field and text. Never fabricate credentials. Total under 550 tokens.`
+  },
+
+  zh: {
+    diag: (cv) => `你是一位冷静、极为诚实的职业分析师，负责评估 AI 将如何影响这个人的具体职业。你从不制造恐慌，也从不盲目乐观。你的判断是校准过的：大多数职业只是部分暴露，很少有完全安全或注定被淘汰的。
+
+以下是这个人的简历或自我描述（可能是中文或英文，你的分析一律用简体中文书写）：
+"""
+${cv}
+"""
+
+JSON 规则（关键）：输出必须是严格有效的 JSON。ASCII 双引号只能用作 JSON 字符串的定界符，绝不能出现在值的内部；文中如需引号请使用「」。值内不得包含换行符。不得有多余的逗号。JSON 的键保持英文，所有值必须用自然流畅的简体中文书写。
+
+只输出一个有效的 JSON 对象，不要 markdown 代码块，不要任何前言，结构必须完全如下：
+{
+ "headline": "一句简短、具体、诚实的现状判断（不超过 20 个字）",
+ "exposure_score": <0 到 100 的整数，校准判断：0=非常稳固，100=高度暴露。要诚实，不要安慰>,
+ "exposure_label": "2-6 个字的评分标签",
+ "summary": "2-3 句话。必须针对此人的具体背景。诚实说明什么会变、什么不会变。",
+ "durable_strengths": [{"title":"3-8 个字","why":"一句话，针对此人的具体情况"} 共 3 条],
+ "exposed_areas": [{"title":"3-8 个字","why":"一句话，针对此人的具体情况"} 共 3 条],
+ "action_path": [{"title":"祈使句，具体可执行的行动","timeframe":"如「本月内」","detail":"一句话：具体做什么，针对其行业"} 共 4 条],
+ "reality_check": "一句话，用诚实而非虚假的安慰来降低焦虑"
+}
+每个字段保持简洁。总输出控制在 550 token 以内。`,
+
+    opt: (cv, diag) => `你是一位精准、诚实的简历编辑，帮助此人在 AI 时代重新定位自己。不堆砌流行词，不编造成就——只重构简历中真实存在的内容。
+
+此人的简历/自我描述（可能是中文或英文，你的建议一律用简体中文书写）：
+"""
+${cv}
+"""
+
+诊断结果（作为上下文参考）：${diag ? JSON.stringify({headline:diag.headline, summary:diag.summary, durable_strengths:diag.durable_strengths, exposed_areas:diag.exposed_areas}) : "无"}
+
+JSON 规则（关键）：输出必须是严格有效的 JSON。ASCII 双引号只能用作 JSON 字符串的定界符，绝不能出现在值的内部；文中如需引号请使用「」。值内不得包含换行符。不得有多余的逗号。JSON 的键保持英文，所有值必须用自然流畅的简体中文书写。
+
+只输出一个有效的 JSON 对象，不要 markdown 代码块，结构必须完全如下：
+{
+ "headline_suggestion": "一句有力的职业概要，可放在简历顶部，必须基于其真实经历",
+ "positioning": "两句话：如何重新定位整份简历——应该突出什么、为什么，结合 AI 对其行业的改变",
+ "rewrites": [{"before":"从简历中提取或合理推断出的一句较弱的、暴露度较高的表述","after":"更有力的版本，强调判断力、成果或人的独特价值","why":"一句简短说明"} 共 3 条],
+ "skills_to_surface": ["5-7 个简短的技能短语，是此人很可能具备、且保值的、值得在简历中写明的"],
+ "cut_or_downplay": [{"item":"不应再放在显要位置的内容","why":"一句简短说明"} 共 2 条]
+}
+必须针对其真实领域和文本。绝不编造资历。总输出控制在 550 token 以内。`
+  }
+};
+
+/* ==================== locale detection (URL-first) ==================== */
+// Priority: ?lang= query → #lang= hash → /en/ /zh/ /cn/ path → browser.
+// On your own domain you can route /en and /zh to this same file and
+// the path segment alone will set the language.
+function detectLang(){
+  try{
+    const q = new URLSearchParams(location.search).get("lang");
+    const h = (location.hash.match(/lang=(en|zh|cn)/i) || [])[1];
+    const p = (location.pathname.toLowerCase().match(/\/(en|zh|cn)(?:\/|$)/) || [])[1];
+    const v = (q || h || p || "").toLowerCase();
+    if (v === "en") return "en";
+    if (v === "zh" || v === "cn") return "zh";
+  }catch(_){}
+  return /^zh/i.test(navigator.language || "") ? "zh" : "en";
+}
+
+function syncLangToURL(){
+  try{
+    const url = new URL(location.href);
+    url.searchParams.set("lang", lang);
+    history.replaceState(null, "", url);
+  }catch(_){
+    try{ location.hash = "lang=" + lang; }catch(__){}
+  }
+}
+
+function applyI18n(){
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = T("title");
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = T(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-html]").forEach(el => el.innerHTML = T(el.dataset.i18nHtml));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = T(el.dataset.i18nPh));
+  document.getElementById("langBtn").textContent = lang === "en" ? "中文" : "EN";
+}
+function toggleLang(){ lang = lang === "en" ? "zh" : "en"; applyI18n(); syncLangToURL(); }
+
+/* ============================ theme ============================ */
+let theme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", theme);
+  document.getElementById("themeBtn").textContent = theme === "dark" ? "☀" : "◐";
+}
+function toggleTheme(){ theme = theme === "dark" ? "light" : "dark"; applyTheme(); }
+
+/* ============================ LLM ============================ */
+async function callLLM(prompt){
+  if (WORKER_URL) {
+    const res = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ prompt })
+    });
+    if(!res.ok){
+      const e = await res.json().catch(()=>({}));
+      throw new Error(e.error || `Worker error ${res.status}`);
+    }
+    const data = await res.json();
+    return data.text;
+  }
+  const res = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      model:"claude-sonnet-4-6",
+      max_tokens:1000,
+      messages:[{role:"user",content:prompt}]
+    })
+  });
+  const data = await res.json();
+  const text = data.content.map(i => i.type==="text" ? i.text : "").join("");
+  return text.replace(/```json|```/g,"").trim();
+}
+
+/* ==================== robust JSON handling ==================== */
+// LLMs occasionally emit invalid JSON: unescaped " inside values
+// (especially in Chinese output), raw newlines, trailing commas,
+// or truncated output. This repairs those instead of failing.
+function robustParse(raw){
+  let s = String(raw).replace(/```json|```/g, "").trim();
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a !== -1 && b > a) s = s.slice(a, b + 1);
+
+  try { return JSON.parse(s); } catch(_) {}
+  const repaired = repairJSON(s);
+  try { return JSON.parse(repaired); } catch(_) {}
+  return JSON.parse(balanceJSON(repaired)); // truncation guard; throws → retry
+}
+
+function repairJSON(s){
+  let out = "", inStr = false;
+  for (let i = 0; i < s.length; i++){
+    const c = s[i];
+    if (!inStr){
+      if (c === '"') inStr = true;
+      out += c;
+      continue;
+    }
+    if (c === "\\"){ out += c + (s[i+1] ?? ""); i++; continue; }
+    if (c === "\n"){ out += "\\n"; continue; }
+    if (c === "\r"){ continue; }
+    if (c === "\t"){ out += "\\t"; continue; }
+    if (c === '"'){
+      if (isRealClose(s, i)){ inStr = false; out += c; }
+      else out += '\\"'; // stray quote inside the value — escape it
+      continue;
+    }
+    out += c;
+  }
+  return out.replace(/,\s*([}\]])/g, "$1"); // trailing commas
+}
+
+// A quote truly closes a string only if what follows is valid JSON
+// structure. Crucially: after `",` the next token must START a new
+// value or key — `"很稳", 但` fails that test, so the quote is stray.
+function isRealClose(s, i){
+  let j = i + 1;
+  while (j < s.length && /[ \t\n\r]/.test(s[j])) j++;
+  if (j >= s.length) return true;
+  const n = s[j];
+  if (n === ":" || n === "}" || n === "]") return true;
+  if (n === ","){
+    let k = j + 1;
+    while (k < s.length && /[ \t\n\r]/.test(s[k])) k++;
+    if (k >= s.length) return true;
+    return /["{[\dtfn\-\]}]/.test(s[k]); // ", 但..." → false → stray; ",]" → trailing comma, ok
+  }
+  return false;
+}
+
+// If the model's output was cut off, close what's open.
+function balanceJSON(s){
+  let inStr = false;
+  const stack = [];
+  for (let i = 0; i < s.length; i++){
+    const c = s[i];
+    if (inStr){
+      if (c === "\\") i++;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') inStr = true;
+    else if (c === "{" || c === "[") stack.push(c);
+    else if (c === "}" || c === "]") stack.pop();
+  }
+  let out = s;
+  if (inStr) out += '"';
+  out = out.replace(/,\s*$/, "").replace(/:\s*$/, ':""');
+  while (stack.length) out += stack.pop() === "{" ? "}" : "]";
+  return out;
+}
+
+// One automatic retry: a second sample usually comes back clean.
+async function getJSON(prompt){
+  try {
+    return robustParse(await callLLM(prompt));
+  } catch(_) {
+    return robustParse(await callLLM(prompt));
+  }
+}
+
+/* ============================ gauge ============================ */
+(function(){
+  const g = document.getElementById('ticks');
+  let html = '';
+  for(let i=0;i<=20;i++){
+    const x = 10 + i*(680/20);
+    const major = i%5===0;
+    html += `<line x1="${x}" y1="${major?28:34}" x2="${x}" y2="${major?56:50}" stroke-width="${major?1.5:1}" opacity="${major?.7:.3}"/>`;
+  }
+  g.innerHTML = html;
+})();
+
+/* ============================ diagnostic ============================ */
+let statusTimer = null;
+let lastCV = "";
+let lastDiag = null;
+let optManual = false;
+
+function setLoading(on){
+  const s = document.getElementById('status');
+  document.getElementById('go').disabled = on;
+  s.classList.toggle('on', on);
+  clearInterval(statusTimer);
+  if(on){
+    const lines = T("statusLines");
+    let i = 0;
+    document.getElementById('statusText').textContent = lines[0];
+    statusTimer = setInterval(()=>{ i=(i+1)%lines.length; document.getElementById('statusText').textContent = lines[i]; }, 3200);
+  }
+}
+
+function showError(msg){
+  const e = document.getElementById('error');
+  e.textContent = msg;
+  e.classList.add('on');
+}
+
+function reset(){
+  document.getElementById('report').classList.remove('on');
+  document.getElementById('cv').value = '';
+  document.getElementById('cv').focus();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function analyze(){
+  const cv = document.getElementById('cv').value.trim();
+  document.getElementById('error').classList.remove('on');
+  if(cv.length < 20){ showError(T("errShort")); return; }
+  setLoading(true);
+  document.getElementById('report').classList.remove('on');
+
+  const prompt = PROMPTS[lang].diag(cv);
+
+  try{
+    const r = await getJSON(prompt);
+    lastCV = cv;
+    lastDiag = r;
+    document.getElementById('opt').classList.remove('on');
+    document.getElementById('optLaterBtn').style.display = '';
+    render(r);
+    setLoading(false);
+    if (document.getElementById('optCheck').checked) {
+      await optimize();
+    }
+  }catch(err){
+    console.error(err);
+    showError(T("errFail"));
+  }finally{
+    setLoading(false);
+  }
+}
+
+function esc(s){const d=document.createElement('div');d.textContent=String(s??'');return d.innerHTML;}
+
+function render(r){
+  document.getElementById('rHeadline').textContent = r.headline;
+  document.getElementById('rSummary').textContent = r.summary;
+  const score = Math.max(0, Math.min(100, Number(r.exposure_score)||0));
+  document.getElementById('rScore').textContent = T("scoreLabel")(score, r.exposure_label);
+
+  document.getElementById('rStrengths').innerHTML = (r.durable_strengths||[]).map(s =>
+    `<div class="item"><b>${esc(s.title)}</b><p>${esc(s.why)}</p></div>`).join('');
+  document.getElementById('rExposed').innerHTML = (r.exposed_areas||[]).map(s =>
+    `<div class="item"><b>${esc(s.title)}</b><p>${esc(s.why)}</p></div>`).join('');
+  document.getElementById('rSteps').innerHTML = (r.action_path||[]).map(s =>
+    `<div class="step"><span class="num" aria-hidden="true"></span><div><b>${esc(s.title)}</b><span class="tf">${esc(s.timeframe)}</span><p>${esc(s.detail)}</p></div></div>`).join('');
+  document.getElementById('rReality').textContent = r.reality_check;
+
+  document.getElementById('report').classList.add('on');
+  requestAnimationFrame(()=>{
+    const x = (score/100)*680;
+    document.getElementById('needle').style.transform = `translateX(${x}px)`;
+  });
+  document.getElementById('report').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ============================ CV optimizer ============================ */
+function setOptLoading(on){
+  document.getElementById('optLaterBtn').style.display = on ? 'none' : '';
+  document.getElementById('optStatus').classList.toggle('on', on);
+}
+
+async function optimize(manual){
+  document.getElementById('optError').classList.remove('on');
+  document.getElementById('opt').classList.remove('on');
+  optManual = !!manual;
+  setOptLoading(true);
+
+  const prompt = PROMPTS[lang].opt(lastCV, lastDiag);
+
+  try{
+    renderOpt(await getJSON(prompt));
+  }catch(err){
+    console.error(err);
+    const e = document.getElementById('optError');
+    e.textContent = T("optErr");
+    e.classList.add('on');
+  }finally{
+    setOptLoading(false);
+  }
+}
+
+function renderOpt(o){
+  document.getElementById('optLaterBtn').style.display = 'none';
+  document.getElementById('oHeadlineText').textContent = o.headline_suggestion;
+  document.getElementById('oPositioning').textContent = o.positioning;
+  document.getElementById('oRewrites').innerHTML = (o.rewrites||[]).map(r =>
+    `<div class="rewrite">
+       <div class="before"><span class="rw-tag">${T("current")}</span>${esc(r.before)}</div>
+       <div class="after"><span class="rw-tag">${T("stronger")}</span>${esc(r.after)}</div>
+       <div class="why">${esc(r.why)}</div>
+     </div>`).join('');
+  document.getElementById('oChips').innerHTML = (o.skills_to_surface||[]).map(s =>
+    `<span class="chip">${esc(s)}</span>`).join('');
+  document.getElementById('oCuts').innerHTML = (o.cut_or_downplay||[]).map(c =>
+    `<div class="item"><b>${esc(c.item)}</b><p>${esc(c.why)}</p></div>`).join('');
+  const opt = document.getElementById('opt');
+  opt.classList.add('on');
+  if (optManual) opt.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ============================ init ============================ */
+applyI18n();
+applyTheme();
+</script>
+</body>
+</html>
