@@ -108,11 +108,29 @@
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
+
+        #bmc {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #ff69b4;
+            text-decoration: none;
+            opacity: 0.75;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.6);
+            transition: opacity 0.3s ease;
+        }
+        #bmc:hover { opacity: 1; }
     </style>
 </head>
 <body>
     <div id="container"></div>
-    
+
+    <!-- Ko-fi tip link; confirm handle -->
+    <a id="bmc" href="https://ko-fi.com/brainfo" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+
     <div id="video-container">
         <video id="video" autoplay playsinline></video>
         <canvas id="canvas-overlay"></canvas>
