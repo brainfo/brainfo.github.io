@@ -32,8 +32,8 @@
   --serious: #ec835a;
   --critical: #d03b3b;
   /* type */
-  --f-display: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
-  --f-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --f-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
   --t-xs: 12px; --t-s: 13.5px; --t-m: 16px; --t-l: 20px; --t-xl: 28px; --t-2xl: 40px;
 }
 @media (prefers-color-scheme: dark) {
@@ -86,6 +86,10 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
   border-radius: 99px; padding: 6px 12px 6px 8px; font-size: var(--t-s); color: var(--ink-2);
 }
 .pillbtn:hover { background: var(--hair); color: var(--ink); }
+.topacts { display: flex; align-items: center; gap: 8px; }
+.pillbtn.lang { padding-inline: 12px; }
+/* Chinese has no capitals: size the small uppercase labels up a little and drop their tracking */
+:is(.expill b, .hints kbd, .bound .lbl, .optrow > span, th, .why b, .pick .wh):lang(zh) { font-size: 12px; letter-spacing: .02em; }
 .sw { display: inline-flex; }
 .sw i { width: 12px; height: 12px; border-radius: 50%; margin-left: -4px; box-shadow: 0 0 0 2px var(--bg); }
 .sw i:nth-child(1) { margin-left: 0; background: var(--dot); }
@@ -314,6 +318,7 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 .cal-scroll { overflow-x: auto; padding-bottom: 4px; }
 .cal { display: grid; gap: 4px; min-width: 300px; }
 .cal-row { display: grid; grid-template-columns: 3.4em repeat(31, minmax(5px, 1fr)); gap: 2px; align-items: center; }
+.cal-row:lang(zh) { grid-template-columns: 4.3em repeat(31, minmax(5px, 1fr)); }
 .cal-row .m { font-size: 11px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cal-row.head span { font-size: 10px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
 .cal i { display: block; width: 100%; max-width: 15px; aspect-ratio: 1; border-radius: 50%; background: var(--hair); justify-self: center; }
@@ -427,7 +432,10 @@ td.act .btn { margin-left: 4px; }
 <div id="app">
   <header class="top">
     <div class="brand"><span class="brand-dot" aria-hidden="true"></span>Cycle Dot</div>
-    <button class="pillbtn" id="openColors" type="button"><span class="sw" aria-hidden="true"><i></i><i></i><i></i></span>Colors</button>
+    <div class="topacts">
+      <button class="pillbtn lang" id="langBtn" type="button" lang="zh-CN" title="Switch to Chinese">中文</button>
+      <button class="pillbtn" id="openColors" type="button"><span class="sw" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="colorsBtn">Colors</span></button>
+    </div>
   </header>
   <main class="stage" id="stage">
     <div class="dotwrap" id="dotwrap">
@@ -436,14 +444,14 @@ td.act .btn { margin-left: 4px; }
     </div>
   </main>
   <section class="caption" aria-live="polite">
-    <p class="expill" id="exPill" hidden><b>Example cycles</b><span>Your first log replaces them</span></p>
-    <h1 id="capMain">Waking up</h1>
-    <p id="capSub">Loading your cycle</p>
+    <p class="expill" id="exPill" hidden><b data-i18n="exTitle">Example cycles</b><span data-i18n="exSub">Your first log replaces them</span></p>
+    <h1 id="capMain" data-i18n="waking">Waking up</h1>
+    <p id="capSub" data-i18n="loading">Loading your cycle</p>
   </section>
-  <nav class="hints" id="hintRow" aria-label="Ways to use the dot">
-    <button type="button" data-act="log"><kbd>Tap</kbd>log a period</button>
-    <button type="button" data-act="summary"><kbd>Double-tap</kbd>summary</button>
-    <button type="button" data-act="reports"><kbd>Hold</kbd>reports</button>
+  <nav class="hints" id="hintRow" aria-label="Ways to use the dot" data-i18n-aria="hintsAria">
+    <button type="button" data-act="log"><kbd data-i18n="kTap">Tap</kbd><span data-i18n="hLog">log a period</span></button>
+    <button type="button" data-act="summary"><kbd data-i18n="kDbl">Double-tap</kbd><span data-i18n="hSum">summary</span></button>
+    <button type="button" data-act="reports"><kbd data-i18n="kHold">Hold</kbd><span data-i18n="hRep">reports</span></button>
   </nav>
 </div>
 
@@ -451,43 +459,43 @@ td.act .btn { margin-left: 4px; }
 
 <section class="sheet" id="logSheet" role="dialog" aria-modal="true" aria-labelledby="logTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
-  <h2 class="vh" id="logTitle">Log a day</h2>
-  <div class="seg" role="tablist" aria-label="What to log" id="kindTabs">
-    <button type="button" role="tab" id="kPeriod" data-kind="period" aria-selected="true">Period</button>
-    <button type="button" role="tab" id="kSpot" data-kind="spot" aria-selected="false">Spotting</button>
-    <button type="button" role="tab" id="kSym" data-kind="sym" aria-selected="false">Symptoms</button>
+  <h2 class="vh" id="logTitle" data-i18n="logTitle">Log a day</h2>
+  <div class="seg" role="tablist" aria-label="What to log" data-i18n-aria="kindAria" id="kindTabs">
+    <button type="button" role="tab" id="kPeriod" data-kind="period" aria-selected="true" data-i18n="kPeriod">Period</button>
+    <button type="button" role="tab" id="kSpot" data-kind="spot" aria-selected="false" data-i18n="kSpot">Spotting</button>
+    <button type="button" role="tab" id="kSym" data-kind="sym" aria-selected="false" data-i18n="kSym">Symptoms</button>
   </div>
   <div class="bounds" id="bounds">
-    <button type="button" class="bound" id="bStartBtn" data-b="start" aria-pressed="true"><span class="lbl">Started</span><span class="val" id="bStart">Today</span></button>
-    <button type="button" class="bound" id="bEndBtn" data-b="end" aria-pressed="false"><span class="lbl">Ended</span><span class="val" id="bEnd">Still going</span></button>
+    <button type="button" class="bound" id="bStartBtn" data-b="start" aria-pressed="true"><span class="lbl" data-i18n="started">Started</span><span class="val" id="bStart">Today</span></button>
+    <button type="button" class="bound" id="bEndBtn" data-b="end" aria-pressed="false"><span class="lbl" data-i18n="ended">Ended</span><span class="val" id="bEnd">Still going</span></button>
   </div>
   <div class="readout">
-    <button type="button" class="step" id="monPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="step" id="monPrev" aria-label="Previous month" data-i18n-aria="prevMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="ro"><span class="big" id="monLabel" aria-live="polite">Month</span><span class="small" id="roSmall"></span></div>
-    <button type="button" class="step" id="monNext" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" class="step" id="monNext" aria-label="Next month" data-i18n-aria="nextMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
-  <div class="pick" id="pick" aria-label="Pick days"></div>
+  <div class="pick" id="pick" aria-label="Pick days" data-i18n-aria="pickAria"></div>
   <div class="rowc" id="ribTools">
-    <button type="button" class="chip" id="stillGoing" aria-pressed="false">Still going</button>
-    <button type="button" class="chip ghost" id="toToday">Back to today</button>
+    <button type="button" class="chip" id="stillGoing" aria-pressed="false" data-i18n="stillGoing">Still going</button>
+    <button type="button" class="chip ghost" id="toToday" data-i18n="toToday">Back to today</button>
   </div>
-  <button type="button" class="disclose" id="detailsBtn" aria-expanded="false" aria-controls="periodOpts"><span>Flow &amp; pain</span><span class="dsum" id="detailsSum">Optional</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <button type="button" class="disclose" id="detailsBtn" aria-expanded="false" aria-controls="periodOpts"><span data-i18n="flowPain">Flow &amp; pain</span><span class="dsum" id="detailsSum">Optional</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div class="opts" id="periodOpts" hidden>
-    <div class="optrow"><span id="flowLbl">Heaviest flow</span><div class="chips" role="group" aria-labelledby="flowLbl" id="flowChips"></div></div>
-    <div class="optrow"><span id="painLbl">Worst pain</span><div class="chips" role="group" aria-labelledby="painLbl" id="painChips"></div></div>
-    <div class="chips"><button type="button" class="chip" id="clotsChip" aria-pressed="false">Passed large clots</button></div>
+    <div class="optrow"><span id="flowLbl" data-i18n="flowLbl">Heaviest flow</span><div class="chips" role="group" aria-labelledby="flowLbl" id="flowChips"></div></div>
+    <div class="optrow"><span id="painLbl" data-i18n="painLbl">Worst pain</span><div class="chips" role="group" aria-labelledby="painLbl" id="painChips"></div></div>
+    <div class="chips"><button type="button" class="chip" id="clotsChip" aria-pressed="false" data-i18n="clots">Passed large clots</button></div>
   </div>
   <div class="opts" id="spotOpts" hidden>
-    <div class="chips"><button type="button" class="chip" id="afterSexChip" aria-pressed="false">After sex</button></div>
+    <div class="chips"><button type="button" class="chip" id="afterSexChip" aria-pressed="false" data-i18n="afterSex">After sex</button></div>
   </div>
   <div class="opts" id="symOpts" hidden>
-    <div class="optrow"><span id="symLbl">How you felt that day</span><div class="chips" role="group" aria-labelledby="symLbl" id="symChips"></div></div>
+    <div class="optrow"><span id="symLbl" data-i18n="symLbl">How you felt that day</span><div class="chips" role="group" aria-labelledby="symLbl" id="symChips"></div></div>
   </div>
   <p class="msg" id="logMsg" role="status"></p>
   <div class="actions">
     <button type="button" class="btn danger" id="logDelete" hidden>Delete</button>
     <span class="sp"></span>
-    <button type="button" class="btn" id="logCancel">Cancel</button>
+    <button type="button" class="btn" id="logCancel" data-i18n="cancel">Cancel</button>
     <button type="button" class="btn primary" id="logSave">Save</button>
   </div>
 </section>
@@ -495,9 +503,9 @@ td.act .btn { margin-left: 4px; }
 <section class="panel" id="summary" role="dialog" aria-modal="true" aria-labelledby="sumTitle" hidden>
   <div class="panel-in">
     <header class="panel-head">
-      <button type="button" class="mini" data-close aria-label="Back to the dot"></button>
-      <div class="t"><h2 id="sumTitle">Summary</h2><p>Everything you've logged</p></div>
-      <button type="button" class="xbtn" data-close aria-label="Close summary">×</button>
+      <button type="button" class="mini" data-close aria-label="Back to the dot" data-i18n-aria="back"></button>
+      <div class="t"><h2 id="sumTitle" data-i18n="sumTitle">Summary</h2><p data-i18n="sumSub">Everything you've logged</p></div>
+      <button type="button" class="xbtn" data-close aria-label="Close summary" data-i18n-aria="sumClose">×</button>
     </header>
     <div id="sumBody"></div>
   </div>
@@ -506,9 +514,9 @@ td.act .btn { margin-left: 4px; }
 <section class="panel" id="reports" role="dialog" aria-modal="true" aria-labelledby="repTitle" hidden>
   <div class="panel-in">
     <header class="panel-head">
-      <button type="button" class="mini" data-close aria-label="Back to the dot"></button>
-      <div class="t"><h2 id="repTitle">Reports</h2><p>What your pattern says</p></div>
-      <button type="button" class="xbtn" data-close aria-label="Close reports">×</button>
+      <button type="button" class="mini" data-close aria-label="Back to the dot" data-i18n-aria="back"></button>
+      <div class="t"><h2 id="repTitle" data-i18n="repTitle">Reports</h2><p data-i18n="repSub">What your pattern says</p></div>
+      <button type="button" class="xbtn" data-close aria-label="Close reports" data-i18n-aria="repClose">×</button>
     </header>
     <div id="repBody"></div>
   </div>
@@ -517,34 +525,34 @@ td.act .btn { margin-left: 4px; }
 <section class="panel" id="colors" role="dialog" aria-modal="true" aria-labelledby="colTitle" hidden>
   <div class="panel-in">
     <header class="panel-head">
-      <button type="button" class="mini" data-close aria-label="Back to the dot"></button>
-      <div class="t"><h2 id="colTitle">Colors &amp; data</h2><p>Make the dot yours</p></div>
-      <button type="button" class="xbtn" data-close aria-label="Close colors">×</button>
+      <button type="button" class="mini" data-close aria-label="Back to the dot" data-i18n-aria="back"></button>
+      <div class="t"><h2 id="colTitle" data-i18n="colTitle">Colors &amp; data</h2><p data-i18n="colSub">Make the dot yours</p></div>
+      <button type="button" class="xbtn" data-close aria-label="Close colors" data-i18n-aria="colClose">×</button>
     </header>
     <div class="sec">
-      <h3>Palettes</h3>
+      <h3 data-i18n="palettes">Palettes</h3>
       <div class="presets" id="presets"></div>
     </div>
     <div class="sec">
-      <h3>Fine-tune</h3>
+      <h3 data-i18n="fineTune">Fine-tune</h3>
       <div class="pickers">
-        <label class="picker"><input type="color" id="cDot"><span class="t"><b>Dot</b><small>Its everyday color</small></span><code id="hDot"></code></label>
-        <label class="picker"><input type="color" id="cPeriod"><span class="t"><b>Period</b><small>The dot during your period, and period days</small></span><code id="hPeriod"></code></label>
-        <label class="picker"><input type="color" id="cFertile"><span class="t"><b>Fertile window</b><small>The dot's halo and fertile days</small></span><code id="hFertile"></code></label>
+        <label class="picker"><input type="color" id="cDot"><span class="t"><b data-i18n="pDot">Dot</b><small data-i18n="pDotSub">Its everyday color</small></span><code id="hDot"></code></label>
+        <label class="picker"><input type="color" id="cPeriod"><span class="t"><b data-i18n="kPeriod">Period</b><small data-i18n="pPeriodSub">The dot during your period, and period days</small></span><code id="hPeriod"></code></label>
+        <label class="picker"><input type="color" id="cFertile"><span class="t"><b data-i18n="fertile">Fertile window</b><small data-i18n="pFertileSub">The dot's halo and fertile days</small></span><code id="hFertile"></code></label>
       </div>
     </div>
     <div class="sec">
-      <h3>Your data</h3>
+      <h3 data-i18n="yourData">Your data</h3>
       <p class="lede" id="storeNote"></p>
       <div class="datarow">
         <button type="button" class="btn" id="exportBtn">Export as JSON</button>
-        <label class="btn" for="importFile">Import JSON</label>
+        <label class="btn" for="importFile" data-i18n="importJson">Import JSON</label>
         <input type="file" id="importFile" accept="application/json,.json" class="vh">
-        <button type="button" class="btn danger" id="wipeBtn">Delete all data</button>
+        <button type="button" class="btn danger" id="wipeBtn" data-i18n="wipe">Delete all data</button>
       </div>
       <div class="datarow" id="importConfirm" hidden>
-        <button type="button" class="btn primary" id="importYes">Replace my log</button>
-        <button type="button" class="btn" id="importNo">Keep current log</button>
+        <button type="button" class="btn primary" id="importYes" data-i18n="importYes">Replace my log</button>
+        <button type="button" class="btn" id="importNo" data-i18n="importNo">Keep current log</button>
       </div>
       <p class="msg" id="dataMsg" role="status" style="text-align:left"></p>
     </div>
@@ -552,7 +560,7 @@ td.act .btn { margin-left: 4px; }
 </section>
 
 <div id="tip" role="tooltip" hidden></div>
-<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo" data-i18n="undo" hidden>Undo</button></div>
 
 <script>
 (() => {
@@ -576,18 +584,14 @@ const KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const num = k => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / DAY); };
 const key = n => new Date(n * DAY).toISOString().slice(0, 10);
 const fmtCache = {};
-const fmt = (n, o) => { const k = JSON.stringify(o); return (fmtCache[k] ||= new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', ...o })).format(new Date(n * DAY)); };
+const fmt = (n, o) => { const k = LANG + JSON.stringify(o); return (fmtCache[k] ||= new Intl.DateTimeFormat(locale(), { timeZone: 'UTC', ...o })).format(new Date(n * DAY)); };
 const fDay = n => fmt(n, { weekday: 'short', day: 'numeric', month: 'short' });
 const fShort = n => fmt(n, { day: 'numeric', month: 'short' });
 const fFull = n => fmt(n, { day: 'numeric', month: 'short', year: 'numeric' });
 const fMon = n => fmt(n, { month: 'short' });
 const fMonY = n => fmt(n, { month: 'short', year: 'numeric' });
 const dom = n => new Date(n * DAY).getUTCDate();
-const rel = (n, T) => {
-  const d = n - T;
-  if (d === 0) return 'today'; if (d === -1) return 'yesterday'; if (d === 1) return 'tomorrow';
-  return d < 0 ? `${-d} days ago` : `in ${d} days`;
-};
+const rel = (n, T) => tr('relDay', n - T);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const range = (a, b) => (a === b ? fShort(a) : `${fShort(a)} – ${fShort(b)}`);
 
@@ -615,22 +619,15 @@ const parseCss = s => {
 };
 
 /* ================= vocabulary ================= */
-const FLOW = ['', 'Light', 'Medium', 'Heavy', 'Soaking'];
-const FLOW_HINT = ['', 'Light', 'Medium', 'Heavy', 'Soaking through hourly'];
-const PAIN = ['None', 'Mild', 'Moderate', 'Severe'];
-const PAIN_HINT = ['None', 'Mild', 'Moderate', 'Severe, disrupts my day'];
-const SYMS = [
-  ['mood', 'Low mood'], ['anx', 'Anxious or irritable'], ['headache', 'Headache'], ['acne', 'Acne'],
-  ['sleep', 'Poor sleep'], ['energy', 'Low energy'], ['bloat', 'Bloating'], ['cramps', 'Cramps'], ['breasts', 'Tender breasts'],
-];
-const SYM_NAME = Object.fromEntries(SYMS);
+/* display names for flow, pain, symptoms and palettes live in STR (see language) */
+const SYM_IDS = ['mood', 'anx', 'headache', 'acne', 'sleep', 'energy', 'bloat', 'cramps', 'breasts'];
 const PRESETS = [
-  { id: 'pomegranate', name: 'Pomegranate', dot: '#e8677e', period: '#c2334f', fertile: '#2f8fcf' },
-  { id: 'orchid', name: 'Orchid', dot: '#a77bdb', period: '#b8336a', fertile: '#23897f' },
-  { id: 'clay', name: 'Clay', dot: '#e39a6f', period: '#b5473a', fertile: '#3c7fc1' },
-  { id: 'twilight', name: 'Twilight', dot: '#7f8cf0', period: '#d0454c', fertile: '#5b6ee1' },
-  { id: 'moss', name: 'Moss', dot: '#86ad74', period: '#a8326e', fertile: '#2f8fcf' },
-  { id: 'graphite', name: 'Graphite', dot: '#8a8f9c', period: '#c23b52', fertile: '#3d86c6' },
+  { id: 'pomegranate', dot: '#e8677e', period: '#c2334f', fertile: '#2f8fcf' },
+  { id: 'orchid', dot: '#a77bdb', period: '#b8336a', fertile: '#23897f' },
+  { id: 'clay', dot: '#e39a6f', period: '#b5473a', fertile: '#3c7fc1' },
+  { id: 'twilight', dot: '#7f8cf0', period: '#d0454c', fertile: '#5b6ee1' },
+  { id: 'moss', dot: '#86ad74', period: '#a8326e', fertile: '#2f8fcf' },
+  { id: 'graphite', dot: '#8a8f9c', period: '#c23b52', fertile: '#3d86c6' },
 ];
 const DEFAULT_PREFS = { dot: PRESETS[0].dot, period: PRESETS[0].period, fertile: PRESETS[0].fertile, preset: 'pomegranate' };
 
@@ -642,7 +639,7 @@ function normalize(d) {
     .map(p => ({ id: String(p.id || uid()), start: p.start, end: p.end || null, flow: [1, 2, 3, 4].includes(p.flow) ? p.flow : null, pain: [0, 1, 2, 3].includes(p.pain) ? p.pain : null, clots: !!p.clots }));
   const spots = (Array.isArray(d.spots) ? d.spots : []).filter(s => s && KEY_RE.test(s.date)).map(s => ({ id: String(s.id || uid()), date: s.date, afterSex: !!s.afterSex }));
   const syms = (Array.isArray(d.syms) ? d.syms : []).filter(s => s && KEY_RE.test(s.date) && Array.isArray(s.tags))
-    .map(s => ({ id: String(s.id || uid()), date: s.date, tags: s.tags.filter(t => SYM_NAME[t]) })).filter(s => s.tags.length);
+    .map(s => ({ id: String(s.id || uid()), date: s.date, tags: s.tags.filter(t => SYM_IDS.includes(t)) })).filter(s => s.tags.length);
   const p = d.prefs && typeof d.prefs === 'object' ? d.prefs : {};
   const prefs = { dot: isHex(p.dot) ? p.dot : DEFAULT_PREFS.dot, period: isHex(p.period) ? p.period : DEFAULT_PREFS.period, fertile: isHex(p.fertile) ? p.fertile : DEFAULT_PREFS.fertile, preset: typeof p.preset === 'string' ? p.preset : (isHex(p.dot) ? null : DEFAULT_PREFS.preset) };
   return { v: 1, periods, spots, syms, prefs };
@@ -696,7 +693,7 @@ const Store = {
       do { this.dirty = false; await this.write(clone(DATA)); } while (this.dirty);
     } catch (e) {
       this.mode = 'local'; this.failed = true;
-      toast("Couldn't save to your account. Kept in this browser.");
+      toast(tr('tSaveFailed'));
       renderStoreNote();
     } finally { this.writing = false; }
   },
@@ -708,6 +705,317 @@ const Store = {
     }
   },
 };
+
+/* ================= language ================= */
+/* English and Simplified Chinese. An entry is a string, a list, or a function of the numbers and dates
+   it carries, because the two languages put those in different places. The choice is kept per browser. */
+const LANG_KEY = 'cycle-dot:lang';
+const NAV_LANG = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+let LANG = (() => { const s = lsGet(LANG_KEY); return s === 'en' || s === 'zh' ? s : /^zh\b/i.test(NAV_LANG) ? 'zh' : 'en'; })();
+const locale = () => LANG === 'zh' ? 'zh-CN' : /^en\b/i.test(NAV_LANG) ? NAV_LANG : 'en';
+const STR = {
+  en: {
+    // page chrome
+    langBtn: '中文', langTitle: 'Switch to Chinese',
+    colorsBtn: 'Colors', exTitle: 'Example cycles', exSub: 'Your first log replaces them',
+    waking: 'Waking up', loading: 'Loading your cycle',
+    hintsAria: 'Ways to use the dot', kTap: 'Tap', hLog: 'log a period', kDbl: 'Double-tap', hSum: 'summary', kHold: 'Hold', hRep: 'reports',
+    logTitle: 'Log a day', kindAria: 'What to log', kPeriod: 'Period', kSpot: 'Spotting', kSym: 'Symptoms',
+    started: 'Started', ended: 'Ended', prevMonth: 'Previous month', nextMonth: 'Next month', pickAria: 'Pick days',
+    stillGoing: 'Still going', toToday: 'Back to today', flowPain: 'Flow & pain', optional: 'Optional',
+    flowLbl: 'Heaviest flow', painLbl: 'Worst pain', clots: 'Passed large clots', afterSex: 'After sex', symLbl: 'How you felt that day',
+    cancel: 'Cancel', del: 'Delete', back: 'Back to the dot',
+    sumTitle: 'Summary', sumSub: "Everything you've logged", sumClose: 'Close summary',
+    repTitle: 'Reports', repSub: 'What your pattern says', repClose: 'Close reports',
+    colTitle: 'Colors & data', colSub: 'Make the dot yours', colClose: 'Close colors',
+    palettes: 'Palettes', fineTune: 'Fine-tune', pDot: 'Dot', pDotSub: 'Its everyday color',
+    pPeriodSub: 'The dot during your period, and period days', pFertileSub: "The dot's halo and fertile days",
+    yourData: 'Your data', importJson: 'Import JSON', wipe: 'Delete all data', importYes: 'Replace my log', importNo: 'Keep current log', undo: 'Undo',
+    // vocabulary
+    flow: ['', 'Light', 'Medium', 'Heavy', 'Soaking'],
+    flowHint: ['', 'Light', 'Medium', 'Heavy', 'Soaking through hourly'],
+    flowSum: ['', 'Light flow', 'Medium flow', 'Heavy flow', 'Soaking through hourly'],
+    pain: ['None', 'Mild', 'Moderate', 'Severe'],
+    painHint: ['None', 'Mild', 'Moderate', 'Severe, disrupts my day'],
+    painSum: ['No pain', 'Mild pain', 'Moderate pain', 'Severe pain'],
+    clotsSum: 'clots', clotsSuffix: ', clots',
+    sym: { mood: 'Low mood', anx: 'Anxious or irritable', headache: 'Headache', acne: 'Acne', sleep: 'Poor sleep', energy: 'Low energy', bloat: 'Bloating', cramps: 'Cramps', breasts: 'Tender breasts' },
+    preset: { pomegranate: 'Pomegranate', orchid: 'Orchid', clay: 'Clay', twilight: 'Twilight', moss: 'Moss', graphite: 'Graphite' },
+    phases: ['During period', 'After period', 'Mid-cycle', 'Week before'],
+    listSep: ', ',
+    relDay: d => d === 0 ? 'today' : d === -1 ? 'yesterday' : d === 1 ? 'tomorrow' : d < 0 ? `${-d} days ago` : `in ${d} days`,
+    days: n => plural(n, 'day'), daysUnit: 'days', today: 'Today', dayToday: d => `${d}, today`,
+    // main screen
+    stTap: 'Tap the dot', stTapSub: 'Log the day your last period started',
+    stPeriodDay: d => `Period · day ${d}`, stStill: 'Still going? Tap to set the day it ended', stTapEnd: 'Tap the dot when it ends',
+    stLoggedThrough: d => `Logged through ${d}`, stSince: n => `${n} days since your last period`, stLogLatest: 'Tap the dot to log your latest period',
+    nLate: n => `${plural(n, 'day')} late`, stExpectedTap: d => `Expected ${d} · tap to log it`,
+    stDueToday: 'Period expected today', stTapStart: 'Tap the dot when it starts',
+    stIn: n => `Period in ${plural(n, 'day')}`, stExpected: d => `Expected ${d}`,
+    fertile: 'Fertile window', stOvu: (d, n) => `Ovulation around ${d} · day ${n}`,
+    stDayOf: (d, n) => `Day ${d} of ~${n}`, stSetEnd: 'Tap to set the day your last period ended', stNext: d => `Next period around ${d}`,
+    dotLabel: (m, s) => `${m}. ${s}. Press Enter to log, S for summary, R for reports.`,
+    // logging sheet
+    endHint: 'Now tap the last day, or leave it as still going', endHintN: n => `${plural(n, 'day')} · tap another day to change the end`,
+    startHint: 'Tap the first day, or drag from first to last', startHintN: n => `${plural(n, 'day')} · tap a day to start over`,
+    saveChanges: 'Save changes', savePeriod: 'Save period', deletePeriod: 'Delete period',
+    errInPeriod: 'That day is inside a logged period.',
+    updateSpot: 'Update spotting', saveSpot: 'Save spotting', remove: 'Remove',
+    updateSym: 'Update symptoms', saveSym: 'Save symptoms', clearDay: 'Clear day', pickFelt: ' · pick what you felt',
+    errEndBefore: 'The end day is before the start day.', errSpan: 'That spans more than 30 days. Check the start and end days.',
+    errOverlap: r => `This overlaps your period from ${r}.`, errLater: 'A later period is logged, so set the day this one ended.',
+    tPeriodFrom: d => `Period logged from ${d}`, tPeriodEnded: d => `Period ended ${d}`, tPeriodUpdated: 'Period updated',
+    tSpot: d => `Spotting logged for ${d}`, tSym: d => `Symptoms logged for ${d}`,
+    tPeriodDeleted: 'Period deleted', tSpotRemoved: 'Spotting removed', tSymCleared: 'Symptoms cleared',
+    tSaveFailed: "Couldn't save to your account. Kept in this browser.", tImported: 'Log imported', tWiped: 'All entries deleted',
+    // summary
+    exampleNote: '<b>These are example cycles.</b> Tap the dot to log your first period and this view switches to your own data.',
+    kPeriods: 'Periods logged', since: d => `since ${d}`, kCycle: 'Typical cycle', medianCycles: n => `median of ${plural(n, 'cycle')}`, needTwo: 'needs two periods',
+    kPeriodLen: 'Typical period', medianPeriods: n => `median of ${plural(n, 'period')}`, logEnd: 'log an end day',
+    kOther: 'Other days logged', otherSub: (a, b) => `${plural(a, 'spotting day')}, ${plural(b, 'symptom day')}`,
+    statUnit: 'd', stAvg: 'Average', stMed: 'Median', stMin: 'Shortest', stMax: 'Longest', stSpread: 'Spread', stSd: 'Std. dev.', stLast: 'Latest',
+    nothingYet: 'Nothing logged yet', logPeriod: 'Log a period',
+    nothingLede: 'Tap the dot, slide to the day your last period started, and save. Your cycle lengths and period lengths build up here.',
+    yourDays: 'Your days', yourDaysLede: 'Each row is a month, each dot a day. Hover or focus a dot for details.',
+    cycleLen: 'Cycle length', cycleLenLede: 'Days from the start of one period to the start of the next. The shaded band is the typical adult range, 21–35 days.',
+    gapLine: (a, mn, mx) => `Days between periods (bleed-free): average <b>${a}</b>, shortest <b>${mn}</b>, longest <b>${mx}</b>.`,
+    dropped: n => `${plural(n, 'cycle')} over 90 days ${n === 1 ? 'is' : 'are'} left out of these numbers. That's usually a gap in logging.`,
+    periodLen: 'Period length', periodLenLede: 'Bleeding days per period. Up to about 7 days is typical.',
+    notLogged: 'Not logged', heavyFlag: 'Heavy or long', dayN: n => `day ${n}`, edit: 'Edit', delPeriodAria: d => `Delete period starting ${d}`,
+    tracked: 'Tracked periods', thDays: 'Days', thCycle: 'Cycle', thFlow: 'Flow', thPain: 'Pain', thActions: 'Actions', addPast: 'Add a past period',
+    spotSym: 'Spotting and symptoms', spotLabel: a => a ? 'Spotting after sex' : 'Spotting',
+    rmSpotAria: d => `Remove spotting on ${d}`, rmSymAria: d => `Clear symptoms on ${d}`,
+    calAria: 'Calendar of logged days', lgPred: 'Predicted period', lgFert: 'Fertile window (est.)',
+    tipPeriodDay: n => `Period day ${n}`, tipFert: 'Fertile window (estimate)', nothingLogged: 'Nothing logged',
+    bandLabel: 'Typical 21–35', cycAria: 'Cycle length per cycle, in days', cycEmpty: 'Log two periods to see cycle lengths.',
+    durAria: 'Period length per period, in days', durEmpty: 'Log the end day of two periods to see period lengths.',
+    stripAria: 'Your recent cycle lengths on a day scale', cycleFrom: d => `Cycle from ${d}`,
+    painAria: 'Worst pain logged for each period', periodFrom: d => `Period from ${d}`,
+    // reports
+    whyMatters: 'Why it matters', noData: 'No data', notLate: 'Not late', late: 'Late', talkDoctor: 'Talk to a doctor', keepEye: 'Keep an eye on it',
+    rNextT: 'Next period', rNextNone: 'Log a period to get a prediction.',
+    rNextWhy: "Knowing when your next period is coming means you're not caught off guard.",
+    rBasisAssumed: 'Assumes a 28-day cycle until you have logged two periods.',
+    rBasis: (n, len) => `Based on the median of your last ${plural(n, 'cycle')} (${len} days).`,
+    onTrack: 'On track', periodNow: 'Period now', afterThis: d => `After this one: around ${d}`, pastEst: n => `${plural(n, 'day')} past the estimate`,
+    expectedToday: 'Expected today', inN: n => `In ${plural(n, 'day')}`, likely: (r, basis) => `Likely between <b>${r}</b>. ${basis}`,
+    rFertNone: 'Log a period to estimate your fertile days.',
+    rFertWhy: 'Ovulation usually happens about 14 days before your next period, so tracking helps estimate your most fertile days.',
+    inItToday: 'In it today', estimate: 'Estimate', ovuAround: (next, d) => `${next ? 'Next cycle · ' : ''}ovulation around ${d}`,
+    rFertBody: "Counted back 14 days from your predicted period, plus the 5 days before ovulation when sperm can survive. Useful if you're trying to conceive.",
+    rFertCaveat: 'Calendar tracking alone is not reliable birth control.',
+    rLateT: 'Late period', rLateNone: 'Once you log a period, this tells you when one is late.',
+    rLateWhy: "A late period is often the first sign of pregnancy, and you'll only notice it if you know your usual pattern.",
+    rLateNow: 'Your period is here, right on schedule or close to it.', dueToday: 'Due today', toGo: n => `${plural(n, 'day')} to go`,
+    rLateExpected: d => `Your next period is expected around ${d}.`, sinceLast: 'since your last logged period',
+    rLateLong: "If you simply stopped logging, add your latest period. If you really haven't had one in this long and you're not pregnant, mention it to a doctor.",
+    littleLate: 'A little late',
+    rLateWithin: (mn, mx) => `That's within your usual variation${mn != null ? ` (your cycles run ${mn}–${mx} days)` : ''}. Stress, illness and travel can all shift a cycle.`,
+    rLateBeyond: known => `That's later than ${known ? 'your longest logged cycle' : 'a typical cycle'}. If you could be pregnant, a home pregnancy test is a reasonable next step.`,
+    rRegT: 'Cycle regularity',
+    rRegWhy: 'A typical adult cycle is 21–35 days. Ongoing irregularity can point to conditions like PCOS, thyroid problems, high stress, under-eating or over-exercising, or the start of perimenopause.',
+    need3: 'Need 3 cycles', rRegMore: n => `Log ${plural(n, 'more period')} to see how regular your cycle is.`,
+    regular: 'Regular', vRegular: n => `Your cycles vary by ${plural(n, 'day')}, and most people's vary by 7 days or less.`,
+    irregular: 'Irregular', vOutside: (o, n) => `${o} of your last ${n} cycles fell outside 21–35 days.`,
+    vWide: n => `Your cycles vary by ${n} days, more than the 7–9 days that's typical.`,
+    variable: 'Somewhat variable', vEdge: n => `Your cycles vary by ${n} days, at the edge of typical.`,
+    regTail: " If this keeps up over several months, it's worth raising with a doctor.",
+    rangeDays: (a, b) => `${a}–${b} days`, spreadOver: (sp, n) => `${sp}-day spread over your last ${plural(n, 'cycle')}`,
+    rHeavyT: 'Heavy bleeding',
+    rHeavyWhy: "Soaking through a pad or tampon every hour, passing large clots, or bleeding longer than a week can signal fibroids, polyps, or a bleeding disorder. It can also lead to iron-deficiency anemia, which explains fatigue many people don't connect to their periods.",
+    rHeavyNone: 'Add the heaviest flow when you log a period, and set the day it ended.',
+    nothingFlagged: 'Nothing flagged',
+    fSoak: n => `Soaking through hourly: ${plural(n, 'period')}`, fClots: n => `Large clots: ${plural(n, 'period')}`, fLong: n => `Longer than 7 days: ${plural(n, 'period')}`,
+    xOfY: (a, b) => `${a} of ${b}`, flaggedSub: 'periods flagged as heavy or long',
+    mostRecent: d => `Most recent: ${d}.`, tiredToo: ' Feeling tired a lot is worth mentioning too.',
+    rHeavyClean: 'None of your logged periods were soaking, clotty, or longer than a week.',
+    rPainT: 'Pain patterns',
+    rPainWhy: "Cramps severe enough to disrupt your life aren't something you just have to put up with. They can be a sign of endometriosis or adenomyosis.",
+    rPainNone: 'Add your worst pain when you log a period to see a pattern here.', manageable: 'Manageable',
+    painUp: ' Pain has been higher in your last 3 periods than before.', painDown: ' Pain has eased in your last 3 periods.',
+    painSub: 'periods with moderate or severe pain',
+    severeN: n => `${plural(n, 'period')} with pain that disrupted your day.`, severeNone: 'No periods with pain that disrupted your day.',
+    rSymT: 'Symptoms and your cycle',
+    rSymWhy: 'If you also log mood, headaches, acne, sleep, energy, or bloating, you may find they cluster at certain points. This is how conditions like PMDD (a severe form of PMS) and menstrual migraines get identified.',
+    rSymNone: 'Tap the dot, choose Symptoms, and pick what you felt. After a few cycles this shows where they cluster.',
+    symWhere: ['during your period', '', 'mid-cycle, around ovulation', 'in the week before your period'],
+    symFinding: (name, where, mx, tot) => `<b>${name}</b> shows up mostly ${where} (${mx} of ${tot}).`,
+    symHeadache: 'Headaches cluster around the start of your period. That pattern is how menstrual migraines get identified.',
+    symPmdd: 'Mood changes that come before your period and disrupt daily life can point to PMDD, a severe form of PMS.',
+    thSymptom: 'Symptom', heatNote: 'Days logged in each part of the cycle. Darker means more.',
+    patternFound: 'Pattern found', noPattern: 'No clear pattern yet',
+    symFew: n => `${n} symptom ${n === 1 ? 'day' : 'days'} logged. A symptom needs at least 3 entries before a pattern can show.`,
+    rOutT: 'Bleeding outside your period',
+    rOutWhy: 'Bleeding outside your period, like spotting between periods or after sex, is worth getting checked.',
+    noneLogged: 'None logged', rOutNone: 'No spotting logged between periods. If it happens, tap the dot and choose Spotting.',
+    getChecked: 'Get it checked', afterSexN: n => `${n} after sex`, betweenSub: 'of spotting between periods',
+    rOutBody: (dates, more) => `Logged on ${dates}${more ? ' and earlier' : ''}. A doctor or nurse can check for common, treatable causes.`,
+    repIntro: (p, c, o) => `Read from ${plural(p, 'period')}, ${plural(c, 'cycle')} and ${plural(o, 'other day')} you logged. More cycles make these estimates steadier.`,
+    repFoot: "Cycle Dot estimates from what you log. It can't diagnose anything. If something here looks off, or you feel something is wrong even when it doesn't, talk to a doctor or nurse.",
+    // colors & data
+    storeCloud: 'Saved privately to your Claude account. Only you can read your log, even if you share this page.',
+    storeFailed: "Saving to your account isn't available here, so your log is kept in this browser only. Export it now and then to keep a copy.",
+    storeLocal: 'Kept in this browser only. Export it now and then to keep a copy.',
+    exportJson: 'Export as JSON', copyJson: 'Copy data as JSON', exportReady: 'Export ready.', exportCancelled: 'Export cancelled.',
+    exportFailed: "Couldn't export here. Try again in a moment.", copied: 'Copied your data to the clipboard as JSON.',
+    clipFailed: "Couldn't reach the clipboard from this page.", importEmpty: 'That file has no periods, spotting or symptoms in it.',
+    importFound: (p, sp, sy) => `Found ${plural(p, 'period')}, ${plural(sp, 'spotting day')} and ${plural(sy, 'symptom day')}. Replace your current log with it?`,
+    importBad: "That file isn't a Cycle Dot export. Pick a .json file exported from here.",
+    importedMsg: 'Imported.', keptMsg: 'Kept your current log.', wipeArm: 'Tap again to delete everything', wipedMsg: 'All entries deleted. Colors are kept.',
+  },
+  zh: {
+    // page chrome
+    langBtn: 'EN', langTitle: '切换到英文',
+    colorsBtn: '颜色', exTitle: '示例周期', exSub: '首次记录后会被替换',
+    waking: '正在醒来', loading: '正在载入你的周期',
+    hintsAria: '圆点的用法', kTap: '轻点', hLog: '记录经期', kDbl: '双击', hSum: '概览', kHold: '长按', hRep: '报告',
+    logTitle: '记录一天', kindAria: '记录类型', kPeriod: '经期', kSpot: '点滴出血', kSym: '症状',
+    started: '开始', ended: '结束', prevMonth: '上个月', nextMonth: '下个月', pickAria: '选择日期',
+    stillGoing: '尚未结束', toToday: '回到今天', flowPain: '经量与疼痛', optional: '选填',
+    flowLbl: '经量最多时', painLbl: '最痛时', clots: '有大血块', afterSex: '性行为后', symLbl: '当天的感受',
+    cancel: '取消', del: '删除', back: '返回圆点',
+    sumTitle: '概览', sumSub: '你记录的全部内容', sumClose: '关闭概览',
+    repTitle: '报告', repSub: '你的规律说明了什么', repClose: '关闭报告',
+    colTitle: '颜色与数据', colSub: '打造你的专属圆点', colClose: '关闭颜色与数据',
+    palettes: '配色', fineTune: '微调', pDot: '圆点', pDotSub: '平时的颜色',
+    pPeriodSub: '经期时圆点的颜色，也用来标记经期日', pFertileSub: '圆点的光晕，也用来标记易孕日',
+    yourData: '你的数据', importJson: '导入 JSON', wipe: '删除全部数据', importYes: '替换我的记录', importNo: '保留当前记录', undo: '撤销',
+    // vocabulary
+    flow: ['', '少', '中等', '多', '极多'],
+    flowHint: ['', '少', '中等', '多', '每小时浸透一片'],
+    flowSum: ['', '经量少', '经量中等', '经量多', '每小时浸透一片'],
+    pain: ['无', '轻微', '中度', '重度'],
+    painHint: ['无', '轻微', '中度', '重度，影响日常'],
+    painSum: ['无疼痛', '轻微疼痛', '中度疼痛', '重度疼痛'],
+    clotsSum: '有血块', clotsSuffix: '，有血块',
+    sym: { mood: '情绪低落', anx: '焦虑或易怒', headache: '头痛', acne: '长痘', sleep: '睡眠差', energy: '精力不足', bloat: '腹胀', cramps: '腹痛', breasts: '乳房胀痛' },
+    preset: { pomegranate: '石榴', orchid: '兰花', clay: '陶土', twilight: '暮色', moss: '苔藓', graphite: '石墨' },
+    phases: ['经期中', '经期后', '周期中段', '经前一周'],
+    listSep: '、',
+    relDay: d => d === 0 ? '今天' : d === -1 ? '昨天' : d === 1 ? '明天' : d < 0 ? `${-d} 天前` : `${d} 天后`,
+    days: n => `${n} 天`, daysUnit: '天', today: '今天', dayToday: d => `${d}，今天`,
+    // main screen
+    stTap: '轻点圆点', stTapSub: '记录上次月经开始的日子',
+    stPeriodDay: d => `经期 · 第 ${d} 天`, stStill: '还没结束吗？轻点设置结束日', stTapEnd: '结束时轻点圆点',
+    stLoggedThrough: d => `已记录到 ${d}`, stSince: n => `距上次月经已 ${n} 天`, stLogLatest: '轻点圆点，记录最近一次月经',
+    nLate: n => `推迟 ${n} 天`, stExpectedTap: d => `预计 ${d} · 来了就轻点记录`,
+    stDueToday: '预计今天来月经', stTapStart: '来了就轻点圆点',
+    stIn: n => `${n} 天后来月经`, stExpected: d => `预计 ${d}`,
+    fertile: '易孕期', stOvu: (d, n) => `排卵日约在 ${d} · 周期第 ${n} 天`,
+    stDayOf: (d, n) => `第 ${d} 天 · 周期约 ${n} 天`, stSetEnd: '轻点设置上次月经的结束日', stNext: d => `下次月经约在 ${d}`,
+    dotLabel: (m, s) => `${m}。${s}。按 Enter 记录，按 S 查看概览，按 R 查看报告。`,
+    // logging sheet
+    endHint: '再轻点最后一天，或保持“尚未结束”', endHintN: n => `共 ${n} 天 · 轻点其他日子可更改结束日`,
+    startHint: '轻点第一天，或从第一天拖到最后一天', startHintN: n => `共 ${n} 天 · 轻点任一天重新选择`,
+    saveChanges: '保存修改', savePeriod: '保存经期', deletePeriod: '删除经期',
+    errInPeriod: '这一天在已记录的经期内。',
+    updateSpot: '更新点滴出血', saveSpot: '保存点滴出血', remove: '移除',
+    updateSym: '更新症状', saveSym: '保存症状', clearDay: '清除当天', pickFelt: ' · 选择你的感受',
+    errEndBefore: '结束日早于开始日。', errSpan: '时间跨度超过 30 天，请检查开始和结束日期。',
+    errOverlap: r => `与 ${r} 的经期重叠。`, errLater: '之后还记录了一次经期，请设置这次的结束日。',
+    tPeriodFrom: d => `已记录从 ${d} 开始的经期`, tPeriodEnded: d => `经期已于 ${d} 结束`, tPeriodUpdated: '经期已更新',
+    tSpot: d => `已记录 ${d} 的点滴出血`, tSym: d => `已记录 ${d} 的症状`,
+    tPeriodDeleted: '经期已删除', tSpotRemoved: '点滴出血已移除', tSymCleared: '症状已清除',
+    tSaveFailed: '无法保存到你的账户，已改为保存在此浏览器中。', tImported: '记录已导入', tWiped: '已删除全部记录',
+    // summary
+    exampleNote: '<b>这些是示例周期。</b>轻点圆点记录你的第一次经期，这里就会换成你自己的数据。',
+    kPeriods: '已记录经期', since: d => `自 ${d} 起`, kCycle: '典型周期', medianCycles: n => `${n} 个周期的中位数`, needTwo: '需要两次经期',
+    kPeriodLen: '典型经期', medianPeriods: n => `${n} 次经期的中位数`, logEnd: '请记录结束日',
+    kOther: '其他记录天数', otherSub: (a, b) => `点滴出血 ${a} 天，症状 ${b} 天`,
+    statUnit: '天', stAvg: '平均', stMed: '中位数', stMin: '最短', stMax: '最长', stSpread: '极差', stSd: '标准差', stLast: '最近一次',
+    nothingYet: '还没有记录', logPeriod: '记录经期',
+    nothingLede: '轻点圆点，选到上次月经开始的那天并保存。你的周期长度和经期长度会在这里逐渐积累。',
+    yourDays: '你的日子', yourDaysLede: '每行是一个月，每个点是一天。悬停或聚焦在点上可查看详情。',
+    cycleLen: '周期长度', cycleLenLede: '从一次月经开始到下一次月经开始的天数。阴影区域是成年人的典型范围：21–35 天。',
+    gapLine: (a, mn, mx) => `两次经期之间（不出血）的天数：平均 <b>${a}</b>，最短 <b>${mn}</b>，最长 <b>${mx}</b>。`,
+    dropped: n => `有 ${n} 个超过 90 天的周期没有计入这些数字，这通常是漏记造成的。`,
+    periodLen: '经期长度', periodLenLede: '每次经期的出血天数。一般在 7 天左右以内。',
+    notLogged: '未记录', heavyFlag: '量多或时间长', dayN: n => `第 ${n} 天`, edit: '编辑', delPeriodAria: d => `删除 ${d} 开始的经期`,
+    tracked: '经期记录', thDays: '天数', thCycle: '周期', thFlow: '经量', thPain: '疼痛', thActions: '操作', addPast: '补记过去的经期',
+    spotSym: '点滴出血与症状', spotLabel: a => a ? '性行为后点滴出血' : '点滴出血',
+    rmSpotAria: d => `移除 ${d} 的点滴出血`, rmSymAria: d => `清除 ${d} 的症状`,
+    calAria: '记录日历', lgPred: '预测经期', lgFert: '易孕期（估算）',
+    tipPeriodDay: n => `经期第 ${n} 天`, tipFert: '易孕期（估算）', nothingLogged: '无记录',
+    bandLabel: '典型 21–35', cycAria: '每个周期的长度（天）', cycEmpty: '记录两次经期后即可查看周期长度。',
+    durAria: '每次经期的长度（天）', durEmpty: '记录两次经期的结束日后即可查看经期长度。',
+    stripAria: '最近的周期长度（按天）', cycleFrom: d => `${d} 开始的周期`,
+    painAria: '每次经期记录的最痛程度', periodFrom: d => `${d} 开始的经期`,
+    // reports
+    whyMatters: '为什么重要', noData: '暂无数据', notLate: '未推迟', late: '推迟', talkDoctor: '请咨询医生', keepEye: '留意观察',
+    rNextT: '下次月经', rNextNone: '记录一次经期即可获得预测。',
+    rNextWhy: '知道下次月经什么时候来，就不会措手不及。',
+    rBasisAssumed: '在你记录两次经期之前，按 28 天的周期估算。',
+    rBasis: (n, len) => `基于你最近 ${n} 个周期的中位数（${len} 天）。`,
+    onTrack: '正常', periodNow: '经期中', afterThis: d => `再下一次：约在 ${d}`, pastEst: n => `比预计晚了 ${n} 天`,
+    expectedToday: '预计今天', inN: n => `${n} 天后`, likely: (r, basis) => `很可能在 <b>${r}</b> 之间。${basis}`,
+    rFertNone: '记录一次经期即可估算你的易孕日。',
+    rFertWhy: '排卵通常发生在下次月经前约 14 天，所以记录周期有助于估算你最容易受孕的日子。',
+    inItToday: '今天处于易孕期', estimate: '估算', ovuAround: (next, d) => `${next ? '下个周期 · ' : ''}排卵日约在 ${d}`,
+    rFertBody: '从预测的月经日往前推 14 天得出排卵日，再加上排卵前精子仍能存活的 5 天。备孕时可以参考。',
+    rFertCaveat: '仅靠日历推算并不是可靠的避孕方法。',
+    rLateT: '月经推迟', rLateNone: '记录经期后，这里会告诉你月经是否推迟。',
+    rLateWhy: '月经推迟常常是怀孕的第一个迹象，而只有了解自己平时的规律，才会注意到它。',
+    rLateNow: '月经已经来了，准时或接近预计的时间。', dueToday: '预计今天', toGo: n => `还有 ${n} 天`,
+    rLateExpected: d => `下次月经预计在 ${d} 左右。`, sinceLast: '距上次记录的经期',
+    rLateLong: '如果只是忘了记录，请补上最近一次经期。如果确实这么久没来月经，而且没有怀孕，请告诉医生。',
+    littleLate: '稍有推迟',
+    rLateWithin: (mn, mx) => `这在你平时的波动范围内${mn != null ? `（你的周期在 ${mn}–${mx} 天之间）` : ''}。压力、生病和旅行都可能让周期发生变化。`,
+    rLateBeyond: known => `这已经超过了${known ? '你记录过的最长周期' : '典型的周期'}。如果你有可能怀孕，可以先在家用验孕棒测一下。`,
+    rRegT: '周期规律性',
+    rRegWhy: '成年人的典型周期为 21–35 天。长期不规律可能与多囊卵巢综合征（PCOS）、甲状腺问题、压力过大、进食不足或运动过度有关，也可能是进入围绝经期的信号。',
+    need3: '需要 3 个周期', rRegMore: n => `再记录 ${n} 次经期，就能看出你的周期是否规律。`,
+    regular: '规律', vRegular: n => `你的周期长度相差 ${n} 天，大多数人的相差在 7 天以内。`,
+    irregular: '不规律', vOutside: (o, n) => `最近 ${n} 个周期中有 ${o} 个不在 21–35 天的范围内。`,
+    vWide: n => `你的周期长度相差 ${n} 天，超过了典型的 7–9 天。`,
+    variable: '略有波动', vEdge: n => `你的周期长度相差 ${n} 天，处在典型范围的边缘。`,
+    regTail: '如果这种情况持续几个月，值得跟医生提一下。',
+    rangeDays: (a, b) => `${a}–${b} 天`, spreadOver: (sp, n) => `最近 ${n} 个周期相差 ${sp} 天`,
+    rHeavyT: '经量过多',
+    rHeavyWhy: '每小时浸透一片卫生巾或一根卫生棉条、排出大血块，或出血超过一周，可能提示子宫肌瘤、息肉或凝血障碍。它还可能导致缺铁性贫血，很多人常感疲惫，却没想到和月经有关。',
+    rHeavyNone: '记录经期时，请填写经量最多时的情况，并设置结束日。',
+    nothingFlagged: '无异常',
+    fSoak: n => `每小时浸透一片：${n} 次经期`, fClots: n => `大血块：${n} 次经期`, fLong: n => `超过 7 天：${n} 次经期`,
+    xOfY: (a, b) => `${a} / ${b}`, flaggedSub: '次经期被标记为量多或时间长',
+    mostRecent: d => `最近一次：${d}。`, tiredToo: '如果经常感到疲惫，也值得一并告诉医生。',
+    rHeavyClean: '你记录的经期中，没有浸透、大血块或超过一周的情况。',
+    rPainT: '疼痛规律',
+    rPainWhy: '严重到影响生活的痛经，并不是只能忍着的事。它可能是子宫内膜异位症或子宫腺肌病的信号。',
+    rPainNone: '记录经期时填写最痛时的程度，这里就会显示规律。', manageable: '尚可',
+    painUp: '最近 3 次经期的疼痛比以前更重。', painDown: '最近 3 次经期的疼痛有所减轻。',
+    painSub: '次经期有中度或重度疼痛',
+    severeN: n => `有 ${n} 次经期的疼痛影响了日常生活。`, severeNone: '没有哪次经期的疼痛影响到日常生活。',
+    rSymT: '症状与周期',
+    rSymWhy: '如果你同时记录情绪、头痛、长痘、睡眠、精力或腹胀，可能会发现它们集中出现在周期的某些时段。经前烦躁障碍（PMDD，一种严重的经前综合征）和月经性偏头痛就是这样被发现的。',
+    rSymNone: '轻点圆点，选择“症状”，再勾选你的感受。几个周期后，这里会显示它们集中在什么时候。',
+    symWhere: ['经期', '', '周期中段（排卵前后）', '月经前一周'],
+    symFinding: (name, where, mx, tot) => `<b>${name}</b>多出现在${where}（${tot} 次中有 ${mx} 次）。`,
+    symHeadache: '头痛集中在月经开始前后。月经性偏头痛正是通过这种规律识别出来的。',
+    symPmdd: '在月经前出现、并影响日常生活的情绪变化，可能提示经前烦躁障碍（PMDD），一种严重的经前综合征。',
+    thSymptom: '症状', heatNote: '周期各阶段记录的天数，颜色越深表示越多。',
+    patternFound: '发现规律', noPattern: '暂无明显规律',
+    symFew: n => `已记录 ${n} 天症状。每种症状至少要有 3 条记录才能看出规律。`,
+    rOutT: '经期外出血',
+    rOutWhy: '经期以外的出血，比如两次月经之间或性行为后的点滴出血，值得去检查一下。',
+    noneLogged: '没有记录', rOutNone: '两次经期之间没有记录到点滴出血。如果出现，请轻点圆点并选择“点滴出血”。',
+    getChecked: '建议检查', afterSexN: n => `其中 ${n} 天在性行为后`, betweenSub: '经期之间的点滴出血',
+    rOutBody: (dates, more) => `记录于 ${dates}${more ? ' 及更早' : ''}。医生或护士可以帮你排查常见且可治疗的原因。`,
+    repIntro: (p, c, o) => `根据你记录的 ${p} 次经期、${c} 个周期和 ${o} 个其他日子得出。记录的周期越多，估算越稳定。`,
+    repFoot: 'Cycle Dot 只根据你的记录进行估算，不能诊断任何疾病。如果这里有什么看起来不对劲，或者即使看起来没问题、你仍觉得哪里不对，请咨询医生或护士。',
+    // colors & data
+    storeCloud: '已私密保存到你的 Claude 账户。即使你分享这个页面，也只有你能看到自己的记录。',
+    storeFailed: '这里无法保存到你的账户，所以记录只保存在此浏览器中。请不时导出一份备份。',
+    storeLocal: '只保存在此浏览器中。请不时导出一份备份。',
+    exportJson: '导出为 JSON', copyJson: '复制 JSON 数据', exportReady: '导出完成。', exportCancelled: '已取消导出。',
+    exportFailed: '这里无法导出，请稍后再试。', copied: '已将你的数据以 JSON 格式复制到剪贴板。',
+    clipFailed: '这个页面无法访问剪贴板。', importEmpty: '这个文件里没有经期、点滴出血或症状记录。',
+    importFound: (p, sp, sy) => `找到 ${p} 次经期、${sp} 天点滴出血和 ${sy} 天症状。要用它替换当前的记录吗？`,
+    importBad: '这不是 Cycle Dot 导出的文件。请选择从这里导出的 .json 文件。',
+    importedMsg: '已导入。', keptMsg: '已保留当前记录。', wipeArm: '再点一次将删除全部', wipedMsg: '已删除全部记录，颜色设置保留。',
+  },
+};
+const tr = (k, ...a) => { const v = STR[LANG][k] ?? STR.en[k]; return typeof v === 'function' ? v(...a) : v; };
+const symName = id => tr('sym')[id];
+const symList = tags => tags.map(symName).join(tr('listSep'));
 
 /* ================= state ================= */
 let T = todayNum();
@@ -786,7 +1094,6 @@ function phaseOf(n, M) {
   if (Math.abs((nextS - 14) - n) <= 3) return 2;
   return 1;
 }
-const PHASES = ['During period', 'After period', 'Mid-cycle', 'Week before'];
 
 /* ================= the dot ================= */
 const Dot = (() => {
@@ -1052,24 +1359,24 @@ const Dot = (() => {
 
 /* ================= rendering: main screen ================= */
 function stageText(M) {
-  if (!M.last) return { main: 'Tap the dot', sub: 'Log the day your last period started' };
+  if (!M.last) return { main: tr('stTap'), sub: tr('stTapSub') };
   const L = M.last;
   switch (M.phase) {
     case 'period': {
       const d = M.T - L.s + 1;
-      if (L.ongoing) return { main: `Period · day ${d}`, sub: d >= 8 ? 'Still going? Tap to set the day it ended' : 'Tap the dot when it ends' };
-      return { main: `Period · day ${d}`, sub: `Logged through ${fDay(L.e)}` };
+      if (L.ongoing) return { main: tr('stPeriodDay', d), sub: d >= 8 ? tr('stStill') : tr('stTapEnd') };
+      return { main: tr('stPeriodDay', d), sub: tr('stLoggedThrough', fDay(L.e)) };
     }
     case 'late':
-      if (M.late > 45) return { main: `${M.T - L.s} days since your last period`, sub: 'Tap the dot to log your latest period' };
-      return { main: `${plural(M.late, 'day')} late`, sub: `Expected ${fDay(M.nextStart)} · tap to log it` };
+      if (M.late > 45) return { main: tr('stSince', M.T - L.s), sub: tr('stLogLatest') };
+      return { main: tr('nLate', M.late), sub: tr('stExpectedTap', fDay(M.nextStart)) };
     case 'soon':
-      return M.dueIn === 0 ? { main: 'Period expected today', sub: 'Tap the dot when it starts' } : { main: `Period in ${plural(M.dueIn, 'day')}`, sub: `Expected ${fDay(M.nextStart)}` };
+      return M.dueIn === 0 ? { main: tr('stDueToday'), sub: tr('stTapStart') } : { main: tr('stIn', M.dueIn), sub: tr('stExpected', fDay(M.nextStart)) };
     case 'fertile':
-      return { main: 'Fertile window', sub: `Ovulation around ${fDay(M.ovu)} · day ${M.cycleDay}` };
+      return { main: tr('fertile'), sub: tr('stOvu', fDay(M.ovu), M.cycleDay) };
     default:
-      if (L.stale) return { main: `Day ${M.cycleDay} of ~${M.typLen}`, sub: 'Tap to set the day your last period ended' };
-      return { main: `Day ${M.cycleDay} of ~${M.typLen}`, sub: `Next period around ${fDay(M.nextStart)}` };
+      if (L.stale) return { main: tr('stDayOf', M.cycleDay, M.typLen), sub: tr('stSetEnd') };
+      return { main: tr('stDayOf', M.cycleDay, M.typLen), sub: tr('stNext', fDay(M.nextStart)) };
   }
 }
 
@@ -1095,7 +1402,7 @@ function renderStage() {
   $('#capMain').textContent = tx.main;
   $('#capSub').textContent = tx.sub;
   $('#exPill').hidden = !EXAMPLE;
-  $('#dotLabel').textContent = `${tx.main}. ${tx.sub}. Press Enter to log, S for summary, R for reports.`;
+  $('#dotLabel').textContent = tr('dotLabel', tx.main, tx.sub);
 }
 
 function applyPrefs() {
@@ -1253,7 +1560,7 @@ function buildPick() {
     if (n < m0 || n > m1) b.classList.add('out');
     if (n === T) b.classList.add('td');
     if (n > T) b.disabled = true;
-    b.setAttribute('aria-label', fDay(n) + (n === T ? ', today' : ''));
+    b.setAttribute('aria-label', n === T ? tr('dayToday', fDay(n)) : fDay(n));
     b.innerHTML = `<i class="band"></i><b>${dom(n)}</b><span class="mk"></span>`;
     kids.push(b);
   }
@@ -1337,8 +1644,8 @@ function syncChips() {
   $('#clotsChip').setAttribute('aria-pressed', L.clots);
   $('#afterSexChip').setAttribute('aria-pressed', L.afterSex);
   $('#stillGoing').setAttribute('aria-pressed', L.end == null);
-  const sum = [L.flow ? FLOW_HINT[L.flow] + ' flow' : '', L.pain != null ? PAIN[L.pain] + ' pain' : '', L.clots ? 'clots' : ''].filter(Boolean);
-  $('#detailsSum').textContent = sum.length ? sum.join(' · ') : 'Optional';
+  const sum = [L.flow ? tr('flowSum')[L.flow] : '', L.pain != null ? tr('painSum')[L.pain] : '', L.clots ? tr('clotsSum') : ''].filter(Boolean);
+  $('#detailsSum').textContent = sum.length ? sum.join(' · ') : tr('optional');
 }
 /* flow & pain fold away to keep the sheet short; remembered per browser */
 let detailsOpen = lsGet('cycle-dot:details') === '1';
@@ -1352,9 +1659,12 @@ $('#detailsBtn').addEventListener('click', () => {
   detailsOpen = !detailsOpen; lsSet('cycle-dot:details', detailsOpen ? '1' : '0'); syncDetails();
   if (detailsOpen) $('#periodOpts').scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' });
 });
-chipGroup($('#flowChips'), [1, 2, 3, 4].map(v => [v, FLOW_HINT[v]]), v => L.flow === +v, v => { L.flow = L.flow === +v ? null : +v; });
-chipGroup($('#painChips'), [0, 1, 2, 3].map(v => [v, PAIN_HINT[v]]), v => L.pain === +v, v => { L.pain = L.pain === +v ? null : +v; });
-chipGroup($('#symChips'), SYMS, v => L.tags.has(v), v => { L.tags.has(v) ? L.tags.delete(v) : L.tags.add(v); updateLog(); });
+function buildChips() {
+  chipGroup($('#flowChips'), [1, 2, 3, 4].map(v => [v, tr('flowHint')[v]]), v => L.flow === +v, v => { L.flow = L.flow === +v ? null : +v; });
+  chipGroup($('#painChips'), [0, 1, 2, 3].map(v => [v, tr('painHint')[v]]), v => L.pain === +v, v => { L.pain = L.pain === +v ? null : +v; });
+  chipGroup($('#symChips'), SYM_IDS.map(id => [id, symName(id)]), v => L.tags.has(v), v => { L.tags.has(v) ? L.tags.delete(v) : L.tags.add(v); updateLog(); });
+}
+buildChips();
 $('#clotsChip').addEventListener('click', () => { L.clots = !L.clots; syncChips(); });
 $('#afterSexChip').addEventListener('click', () => { L.afterSex = !L.afterSex; syncChips(); });
 $('#stillGoing').addEventListener('click', () => {
@@ -1450,15 +1760,15 @@ function loadDay(n) {
 
 function validatePeriod() {
   const s = L.start, e = L.end;
-  if (e != null && e < s) return 'The end day is before the start day.';
-  if ((e ?? T) - s + 1 > 30) return 'That spans more than 30 days. Check the start and end days.';
+  if (e != null && e < s) return tr('errEndBefore');
+  if ((e ?? T) - s + 1 > 30) return tr('errSpan');
   const others = realPeriods().filter(p => p.id !== L.editId);
   const ne = e ?? T;
   for (const o of others) {
     const oe = o.e ?? (o.s > s ? T : o.s);
-    if (s <= oe && o.s <= ne) return `This overlaps your period from ${range(o.s, o.e ?? o.s)}.`;
+    if (s <= oe && o.s <= ne) return tr('errOverlap', range(o.s, o.e ?? o.s));
   }
-  if (e == null && others.some(o => o.s > s)) return 'A later period is logged, so set the day this one ended.';
+  if (e == null && others.some(o => o.s > s)) return tr('errLater');
   return '';
 }
 
@@ -1466,30 +1776,30 @@ function updateLog() {
   const k = L.kind;
   let small, err = '';
   if (k === 'period') {
-    $('#bStart').textContent = L.start === T ? 'Today' : fDay(L.start);
-    $('#bEnd').textContent = L.end == null ? 'Still going' : fDay(L.end);
+    $('#bStart').textContent = L.start === T ? tr('today') : fDay(L.start);
+    $('#bEnd').textContent = L.end == null ? tr('stillGoing') : fDay(L.end);
     $('#bStartBtn').setAttribute('aria-pressed', L.active === 'start');
     $('#bEndBtn').setAttribute('aria-pressed', L.active === 'end');
-    if (L.active === 'end') small = L.end == null ? 'Now tap the last day, or leave it as still going' : `${plural(L.end - L.start + 1, 'day')} · tap another day to change the end`;
-    else small = L.end == null ? 'Tap the first day, or drag from first to last' : `${plural(L.end - L.start + 1, 'day')} · tap a day to start over`;
+    if (L.active === 'end') small = L.end == null ? tr('endHint') : tr('endHintN', L.end - L.start + 1);
+    else small = L.end == null ? tr('startHint') : tr('startHintN', L.end - L.start + 1);
     err = validatePeriod();
-    $('#logSave').textContent = L.editId ? 'Save changes' : 'Save period';
+    $('#logSave').textContent = L.editId ? tr('saveChanges') : tr('savePeriod');
     $('#logDelete').hidden = !L.editId;
-    $('#logDelete').textContent = 'Delete period';
+    $('#logDelete').textContent = tr('deletePeriod');
   } else {
     small = `${fDay(L.date)} · ${rel(L.date, T)}`;
     const dk = key(L.date);
     if (k === 'spot') {
       const inP = realPeriods().some(p => L.date >= p.s && L.date <= (p.e ?? T));
       const has = DATA.spots.some(s => s.date === dk);
-      if (inP) err = 'That day is inside a logged period.';
-      $('#logSave').textContent = has ? 'Update spotting' : 'Save spotting';
-      $('#logDelete').hidden = !has; $('#logDelete').textContent = 'Remove';
+      if (inP) err = tr('errInPeriod');
+      $('#logSave').textContent = has ? tr('updateSpot') : tr('saveSpot');
+      $('#logDelete').hidden = !has; $('#logDelete').textContent = tr('remove');
     } else {
       const has = DATA.syms.some(s => s.date === dk);
-      $('#logSave').textContent = has ? 'Update symptoms' : 'Save symptoms';
-      $('#logDelete').hidden = !has; $('#logDelete').textContent = 'Clear day';
-      if (!L.tags.size) small += has ? '' : ' · pick what you felt';
+      $('#logSave').textContent = has ? tr('updateSym') : tr('saveSym');
+      $('#logDelete').hidden = !has; $('#logDelete').textContent = tr('clearDay');
+      if (!L.tags.size) small += has ? '' : tr('pickFelt');
     }
   }
   $('#roSmall').textContent = small;
@@ -1533,19 +1843,19 @@ $('#logSave').addEventListener('click', () => {
       D.periods.forEach(o => { if (o.id !== rec.id && !o.end && num(o.start) < L.start) o.end = key(Math.min(num(o.start) + typDur - 1, L.start - 1)); });
       const i = D.periods.findIndex(p => p.id === rec.id);
       if (i >= 0) D.periods[i] = rec; else D.periods.push(rec);
-    }, isNew ? `Period logged from ${fShort(L.start)}` : endedNow ? `Period ended ${fShort(L.end)}` : 'Period updated');
+    }, isNew ? tr('tPeriodFrom', fShort(L.start)) : endedNow ? tr('tPeriodEnded', fShort(L.end)) : tr('tPeriodUpdated'));
   } else if (k === 'spot') {
     const dk = key(L.date);
     commit(D => {
       const s = D.spots.find(x => x.date === dk);
       if (s) s.afterSex = L.afterSex; else D.spots.push({ id: uid(), date: dk, afterSex: L.afterSex });
-    }, `Spotting logged for ${fShort(L.date)}`);
+    }, tr('tSpot', fShort(L.date)));
   } else {
     const dk = key(L.date), tags = [...L.tags];
     commit(D => {
       const s = D.syms.find(x => x.date === dk);
       if (s) s.tags = tags; else D.syms.push({ id: uid(), date: dk, tags });
-    }, `Symptoms logged for ${fShort(L.date)}`);
+    }, tr('tSym', fShort(L.date)));
   }
   closeLog();
   Dot.flash('happy', 2400);
@@ -1553,9 +1863,9 @@ $('#logSave').addEventListener('click', () => {
 });
 $('#logDelete').addEventListener('click', () => {
   const k = L.kind;
-  if (k === 'period' && L.editId) { const id = L.editId; commit(D => { D.periods = D.periods.filter(p => p.id !== id); }, 'Period deleted'); }
-  else if (k === 'spot') { const dk = key(L.date); commit(D => { D.spots = D.spots.filter(s => s.date !== dk); }, 'Spotting removed'); }
-  else if (k === 'sym') { const dk = key(L.date); commit(D => { D.syms = D.syms.filter(s => s.date !== dk); }, 'Symptoms cleared'); }
+  if (k === 'period' && L.editId) { const id = L.editId; commit(D => { D.periods = D.periods.filter(p => p.id !== id); }, tr('tPeriodDeleted')); }
+  else if (k === 'spot') { const dk = key(L.date); commit(D => { D.spots = D.spots.filter(s => s.date !== dk); }, tr('tSpotRemoved')); }
+  else if (k === 'sym') { const dk = key(L.date); commit(D => { D.syms = D.syms.filter(s => s.date !== dk); }, tr('tSymCleared')); }
   closeLog();
 });
 
@@ -1620,7 +1930,7 @@ function dotStrip(host, items, o) {
   sv('rect', { x: x(o.band[0]), width: x(o.band[1]) - x(o.band[0]), y: 4, height: base - 4, class: 'bandr' }, svg);
   sv('line', { x1: m.l, x2: W - m.r, y1: base, y2: base, class: 'base' }, svg);
   for (const tv of [o.band[0], 28, o.band[1]]) { sv('line', { x1: x(tv), x2: x(tv), y1: base, y2: base + 4, class: 'base' }, svg); svText(svg, x(tv), base + 17, String(tv), 'ax', 'middle'); }
-  svText(svg, x(o.band[0]) + 4, 15, 'Typical 21–35', 'ax');
+  svText(svg, x(o.band[0]) + 4, 15, tr('bandLabel'), 'ax');
   const seen = {};
   items.forEach(d => {
     const k = seen[d.v] = (seen[d.v] || 0) + 1;
@@ -1636,7 +1946,7 @@ function dotStrip(host, items, o) {
 function painRow(host, items) {
   host.replaceChildren();
   const W = Math.max(260, host.clientWidth || 500), H = 46;
-  const svg = sv('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Worst pain logged for each period' });
+  const svg = sv('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': tr('painAria') });
   const band = (W - 8) / Math.max(items.length, 1);
   const every = Math.max(1, Math.ceil(items.length / Math.floor(W / 44)));
   const per = DATA.prefs.period;
@@ -1653,15 +1963,15 @@ function painRow(host, items) {
 
 /* ================= summary (double-tap) ================= */
 function exampleNote() {
-  return `<p class="note"><b>These are example cycles.</b> Tap the dot to log your first period and this view switches to your own data.</p>`;
+  return `<p class="note">${tr('exampleNote')}</p>`;
 }
 function tile(l, v, unit, s) {
   return `<div class="kpi"><span class="l">${l}</span><span class="v">${v}${unit ? `<small>${unit}</small>` : ''}</span><span class="s">${s || '&nbsp;'}</span></div>`;
 }
-function statList(st, unit = 'd') {
+function statList(st, unit = tr('statUnit')) {
   if (!st.n) return '';
   const row = (l, v, u = unit) => `<div><dt>${l}</dt><dd>${v}${v !== '—' && u ? `<small>${u}</small>` : ''}</dd></div>`;
-  return `<dl class="stats">${row('Average', r1(st.mean))}${row('Median', r1(st.median))}${row('Shortest', st.min)}${row('Longest', st.max)}${row('Spread', st.spread)}${row('Std. dev.', st.sd == null ? '—' : r1(st.sd))}${row('Latest', st.last)}</dl>`;
+  return `<dl class="stats">${row(tr('stAvg'), r1(st.mean))}${row(tr('stMed'), r1(st.median))}${row(tr('stMin'), st.min)}${row(tr('stMax'), st.max)}${row(tr('stSpread'), st.spread)}${row(tr('stSd'), st.sd == null ? '—' : r1(st.sd))}${row(tr('stLast'), st.last)}</dl>`;
 }
 
 function calendarHTML(M) {
@@ -1683,7 +1993,7 @@ function calendarHTML(M) {
   const months = [];
   while (y < endY || (y === endY && mo <= endM)) { months.push([y, mo]); mo++; if (mo > 11) { mo = 0; y++; } }
   const shown = months.slice(-18);
-  let h = `<div class="cal-scroll"><div class="cal" id="cal" aria-label="Calendar of logged days">`;
+  let h = `<div class="cal-scroll"><div class="cal" id="cal" aria-label="${tr('calAria')}">`;
   h += `<div class="cal-row head" aria-hidden="true"><span></span>${Array.from({ length: 31 }, (_, i) => `<span>${[1, 8, 15, 22, 29].includes(i + 1) ? i + 1 : ''}</span>`).join('')}</div>`;
   shown.forEach(([yy, mm], idx) => {
     const n0 = Math.round(Date.UTC(yy, mm, 1) / DAY);
@@ -1699,7 +2009,7 @@ function calendarHTML(M) {
     }
     h += '</div>';
   });
-  h += `</div></div><ul class="legend"><li><span class="lg p"></span>Period</li><li><span class="lg pp"></span>Predicted period</li><li><span class="lg f"></span>Fertile window (est.)</li><li><span class="lg s"></span>Spotting</li><li><span class="lg y"></span>Symptoms</li><li><span class="lg t"></span>Today</li></ul>`;
+  h += `</div></div><ul class="legend"><li><span class="lg p"></span>${tr('kPeriod')}</li><li><span class="lg pp"></span>${tr('lgPred')}</li><li><span class="lg f"></span>${tr('lgFert')}</li><li><span class="lg s"></span>${tr('kSpot')}</li><li><span class="lg y"></span>${tr('kSym')}</li><li><span class="lg t"></span>${tr('today')}</li></ul>`;
   return h;
 }
 function bindCalendar(M) {
@@ -1709,13 +2019,13 @@ function bindCalendar(M) {
   cal.addEventListener('pointerover', e => {
     const i = e.target.closest('i[data-n]'); if (!i) return;
     const n = +i.dataset.n; const parts = [];
-    if (M.periodDays.has(n)) { const p = [...M.P].reverse().find(p => p.s <= n); parts.push(`Period day ${n - p.s + 1}`); }
-    else if (i.classList.contains('pp')) parts.push('Predicted period');
-    else if (i.classList.contains('f')) parts.push('Fertile window (estimate)');
-    if (spotMap.has(n)) parts.push(spotMap.get(n).afterSex ? 'Spotting after sex' : 'Spotting');
-    if (symMap.has(n)) parts.push(symMap.get(n).tags.map(t => SYM_NAME[t]).join(', '));
-    if (n === T) parts.push('Today');
-    showTip(i, fDay(n), parts.join(' · ') || 'Nothing logged', e);
+    if (M.periodDays.has(n)) { const p = [...M.P].reverse().find(p => p.s <= n); parts.push(tr('tipPeriodDay', n - p.s + 1)); }
+    else if (i.classList.contains('pp')) parts.push(tr('lgPred'));
+    else if (i.classList.contains('f')) parts.push(tr('tipFert'));
+    if (spotMap.has(n)) parts.push(tr('spotLabel', spotMap.get(n).afterSex));
+    if (symMap.has(n)) parts.push(symList(symMap.get(n).tags));
+    if (n === T) parts.push(tr('today'));
+    showTip(i, fDay(n), parts.join(' · ') || tr('nothingLogged'), e);
   });
   cal.addEventListener('pointerleave', hideTip);
 }
@@ -1726,65 +2036,66 @@ function renderSummary() {
   let h = '';
   if (EXAMPLE) h += exampleNote();
   if (!M.P.length) {
-    h += `<div class="sec"><h3>Nothing logged yet</h3><p class="lede">Tap the dot, slide to the day your last period started, and save. Your cycle lengths and period lengths build up here.</p><div><button type="button" class="btn primary" data-add>Log a period</button></div></div>`;
+    h += `<div class="sec"><h3>${tr('nothingYet')}</h3><p class="lede">${tr('nothingLede')}</p><div><button type="button" class="btn primary" data-add>${tr('logPeriod')}</button></div></div>`;
     host.innerHTML = h; $('[data-add]', host).addEventListener('click', () => openLog({ kind: 'period', fresh: true }));
     return;
   }
   h += `<div class="sec"><div class="kpis">
-    ${tile('Periods logged', M.P.length, '', `since ${esc(fMonY(M.P[0].s))}`)}
-    ${tile('Typical cycle', cyc.n ? Math.round(cyc.median) : '—', cyc.n ? 'days' : '', cyc.n ? `median of ${plural(cyc.n, 'cycle')}` : 'needs two periods')}
-    ${tile('Typical period', dur.n ? Math.round(dur.median) : '—', dur.n ? 'days' : '', dur.n ? `median of ${plural(dur.n, 'period')}` : 'log an end day')}
-    ${tile('Other days logged', M.D.spots.length + M.D.syms.length, '', `${plural(M.D.spots.length, 'spotting day')}, ${plural(M.D.syms.length, 'symptom day')}`)}
+    ${tile(tr('kPeriods'), M.P.length, '', tr('since', esc(fMonY(M.P[0].s))))}
+    ${tile(tr('kCycle'), cyc.n ? Math.round(cyc.median) : '—', cyc.n ? tr('daysUnit') : '', cyc.n ? tr('medianCycles', cyc.n) : tr('needTwo'))}
+    ${tile(tr('kPeriodLen'), dur.n ? Math.round(dur.median) : '—', dur.n ? tr('daysUnit') : '', dur.n ? tr('medianPeriods', dur.n) : tr('logEnd'))}
+    ${tile(tr('kOther'), M.D.spots.length + M.D.syms.length, '', tr('otherSub', M.D.spots.length, M.D.syms.length))}
   </div></div>`;
-  h += `<div class="sec"><h3>Your days</h3><p class="lede">Each row is a month, each dot a day. Hover or focus a dot for details.</p>${calendarHTML(M)}</div>`;
-  h += `<div class="sec"><h3>Cycle length</h3><p class="lede">Days from the start of one period to the start of the next. The shaded band is the typical adult range, 21–35 days.</p>
+  h += `<div class="sec"><h3>${tr('yourDays')}</h3><p class="lede">${tr('yourDaysLede')}</p>${calendarHTML(M)}</div>`;
+  h += `<div class="sec"><h3>${tr('cycleLen')}</h3><p class="lede">${tr('cycleLenLede')}</p>
     ${cyc.n ? statList(cyc) : ''}
     <div class="viz" id="chCycle"></div>
-    ${M.gap.n ? `<p class="lede" style="margin:0">Days between periods (bleed-free): average <b>${r1(M.gap.mean)}</b>, shortest <b>${M.gap.min}</b>, longest <b>${M.gap.max}</b>.</p>` : ''}
-    ${M.dropped ? `<p class="note">${plural(M.dropped, 'cycle')} over 90 days ${M.dropped === 1 ? 'is' : 'are'} left out of these numbers. That's usually a gap in logging.</p>` : ''}
+    ${M.gap.n ? `<p class="lede" style="margin:0">${tr('gapLine', r1(M.gap.mean), M.gap.min, M.gap.max)}</p>` : ''}
+    ${M.dropped ? `<p class="note">${tr('dropped', M.dropped)}</p>` : ''}
   </div>`;
-  h += `<div class="sec"><h3>Period length</h3><p class="lede">Bleeding days per period. Up to about 7 days is typical.</p>
+  h += `<div class="sec"><h3>${tr('periodLen')}</h3><p class="lede">${tr('periodLenLede')}</p>
     ${dur.n ? statList(dur) : ''}
     <div class="viz" id="chDur"></div>
   </div>`;
   // history table
+  const FL = tr('flow'), PN = tr('pain');
   const rows = [...M.P].reverse().map(p => {
     const nx = M.P[p.i + 1];
     const cycle = nx ? nx.s - p.s : null;
-    const endTxt = p.e != null ? fShort(p.e) : p.stale ? 'Not logged' : 'Still going';
+    const endTxt = p.e != null ? fShort(p.e) : p.stale ? tr('notLogged') : tr('stillGoing');
     const durTxt = p.dur != null ? p.dur : p.stale ? '—' : `${p.daysSoFar}+`;
     const heavy = p.flow === 4 || p.clots || (p.dur || 0) > 7;
-    return `<tr><td>${esc(fFull(p.s))}</td><td>${esc(endTxt)}</td><td class="num">${durTxt}${heavy ? '<span class="flag" title="Heavy or long"></span>' : ''}</td><td class="num">${cycle ?? (p === M.last ? `day ${M.cycleDay}` : '—')}</td><td>${p.flow ? FLOW[p.flow] : '—'}${p.clots ? ', clots' : ''}</td><td>${p.pain != null ? PAIN[p.pain] : '—'}</td>${EXAMPLE ? '' : `<td class="act"><button type="button" class="btn small" data-edit="${esc(p.id)}">Edit</button><button type="button" class="btn small danger" data-del="${esc(p.id)}" aria-label="Delete period starting ${esc(fFull(p.s))}">Delete</button></td>`}</tr>`;
+    return `<tr><td>${esc(fFull(p.s))}</td><td>${esc(endTxt)}</td><td class="num">${durTxt}${heavy ? `<span class="flag" title="${tr('heavyFlag')}"></span>` : ''}</td><td class="num">${cycle ?? (p === M.last ? tr('dayN', M.cycleDay) : '—')}</td><td>${p.flow ? FL[p.flow] : '—'}${p.clots ? tr('clotsSuffix') : ''}</td><td>${p.pain != null ? PN[p.pain] : '—'}</td>${EXAMPLE ? '' : `<td class="act"><button type="button" class="btn small" data-edit="${esc(p.id)}">${tr('edit')}</button><button type="button" class="btn small danger" data-del="${esc(p.id)}" aria-label="${esc(tr('delPeriodAria', fFull(p.s)))}">${tr('del')}</button></td>`}</tr>`;
   }).join('');
-  h += `<div class="sec"><h3>Tracked periods</h3>
-    <div class="tablewrap"><table><thead><tr><th>Started</th><th>Ended</th><th class="num">Days</th><th class="num">Cycle</th><th>Flow</th><th>Pain</th>${EXAMPLE ? '' : '<th><span class="vh">Actions</span></th>'}</tr></thead><tbody>${rows}</tbody></table></div>
-    ${EXAMPLE ? '' : '<div><button type="button" class="btn" data-add>Add a past period</button></div>'}
+  h += `<div class="sec"><h3>${tr('tracked')}</h3>
+    <div class="tablewrap"><table><thead><tr><th>${tr('started')}</th><th>${tr('ended')}</th><th class="num">${tr('thDays')}</th><th class="num">${tr('thCycle')}</th><th>${tr('thFlow')}</th><th>${tr('thPain')}</th>${EXAMPLE ? '' : `<th><span class="vh">${tr('thActions')}</span></th>`}</tr></thead><tbody>${rows}</tbody></table></div>
+    ${EXAMPLE ? '' : `<div><button type="button" class="btn" data-add>${tr('addPast')}</button></div>`}
   </div>`;
   const spots = [...M.D.spots].sort((a, b) => b.date.localeCompare(a.date));
   const syms = [...M.D.syms].sort((a, b) => b.date.localeCompare(a.date));
   if (spots.length || syms.length) {
-    h += `<div class="sec"><h3>Spotting and symptoms</h3>`;
-    if (spots.length) h += `<ul class="taglist">${spots.map(s => `<li class="tag"><b>${esc(fShort(num(s.date)))}</b>Spotting${s.afterSex ? ' after sex' : ''}${EXAMPLE ? '' : `<button type="button" data-rmspot="${esc(s.id)}" aria-label="Remove spotting on ${esc(fShort(num(s.date)))}">×</button>`}</li>`).join('')}</ul>`;
-    if (syms.length) h += `<ul class="taglist">${syms.slice(0, 60).map(s => `<li class="tag"><b>${esc(fShort(num(s.date)))}</b>${esc(s.tags.map(t => SYM_NAME[t]).join(', '))}${EXAMPLE ? '' : `<button type="button" data-rmsym="${esc(s.id)}" aria-label="Clear symptoms on ${esc(fShort(num(s.date)))}">×</button>`}</li>`).join('')}</ul>`;
+    h += `<div class="sec"><h3>${tr('spotSym')}</h3>`;
+    if (spots.length) h += `<ul class="taglist">${spots.map(s => `<li class="tag"><b>${esc(fShort(num(s.date)))}</b>${tr('spotLabel', s.afterSex)}${EXAMPLE ? '' : `<button type="button" data-rmspot="${esc(s.id)}" aria-label="${esc(tr('rmSpotAria', fShort(num(s.date))))}">×</button>`}</li>`).join('')}</ul>`;
+    if (syms.length) h += `<ul class="taglist">${syms.slice(0, 60).map(s => `<li class="tag"><b>${esc(fShort(num(s.date)))}</b>${esc(symList(s.tags))}${EXAMPLE ? '' : `<button type="button" data-rmsym="${esc(s.id)}" aria-label="${esc(tr('rmSymAria', fShort(num(s.date))))}">×</button>`}</li>`).join('')}</ul>`;
     h += `</div>`;
   }
   host.innerHTML = h;
   drawSummaryCharts();
   bindCalendar(M);
   $$('[data-edit]', host).forEach(b => b.addEventListener('click', () => openLog({ kind: 'period', editId: b.dataset.edit })));
-  $$('[data-del]', host).forEach(b => b.addEventListener('click', () => { const id = b.dataset.del; commit(D => { D.periods = D.periods.filter(p => p.id !== id); }, 'Period deleted'); }));
-  $$('[data-rmspot]', host).forEach(b => b.addEventListener('click', () => { const id = b.dataset.rmspot; commit(D => { D.spots = D.spots.filter(s => s.id !== id); }, 'Spotting removed'); }));
-  $$('[data-rmsym]', host).forEach(b => b.addEventListener('click', () => { const id = b.dataset.rmsym; commit(D => { D.syms = D.syms.filter(s => s.id !== id); }, 'Symptoms cleared'); }));
+  $$('[data-del]', host).forEach(b => b.addEventListener('click', () => { const id = b.dataset.del; commit(D => { D.periods = D.periods.filter(p => p.id !== id); }, tr('tPeriodDeleted')); }));
+  $$('[data-rmspot]', host).forEach(b => b.addEventListener('click', () => { const id = b.dataset.rmspot; commit(D => { D.spots = D.spots.filter(s => s.id !== id); }, tr('tSpotRemoved')); }));
+  $$('[data-rmsym]', host).forEach(b => b.addEventListener('click', () => { const id = b.dataset.rmsym; commit(D => { D.syms = D.syms.filter(s => s.id !== id); }, tr('tSymCleared')); }));
   $$('[data-add]', host).forEach(b => b.addEventListener('click', () => openLog({ kind: 'period', fresh: true, date: T })));
 }
 function drawSummaryCharts() {
   const M = MODEL;
   const cyc = $('#chCycle'), du = $('#chDur');
-  if (cyc) barChart(cyc, M.usable.slice(-24).map(c => ({ v: c.len, label: fMon(c.a.s), tip: `${c.len} days`, sub: `${fShort(c.a.s)} → ${fShort(c.b.s)}` })), {
-    step: 10, minTop: 40, band: [21, 35], bandLabel: 'Typical 21–35', color: DATA.prefs.dot, aria: 'Cycle length per cycle, in days', empty: 'Log two periods to see cycle lengths.',
+  if (cyc) barChart(cyc, M.usable.slice(-24).map(c => ({ v: c.len, label: fMon(c.a.s), tip: tr('days', c.len), sub: `${fShort(c.a.s)} → ${fShort(c.b.s)}` })), {
+    step: 10, minTop: 40, band: [21, 35], bandLabel: tr('bandLabel'), color: DATA.prefs.dot, aria: tr('cycAria'), empty: tr('cycEmpty'),
   });
-  if (du) barChart(du, M.P.filter(p => p.dur != null && p.dur <= 20).slice(-24).map(p => ({ v: p.dur, label: fMon(p.s), tip: `${p.dur} days`, sub: `${range(p.s, p.e)}${p.flow ? ' · ' + FLOW[p.flow] : ''}` })), {
-    step: 2, minTop: 10, ref: 7, refLabel: '7 days', color: DATA.prefs.period, aria: 'Period length per period, in days', empty: 'Log the end day of two periods to see period lengths.',
+  if (du) barChart(du, M.P.filter(p => p.dur != null && p.dur <= 20).slice(-24).map(p => ({ v: p.dur, label: fMon(p.s), tip: tr('days', p.dur), sub: `${range(p.s, p.e)}${p.flow ? ' · ' + tr('flow')[p.flow] : ''}` })), {
+    step: 2, minTop: 10, ref: 7, refLabel: tr('days', 7), color: DATA.prefs.period, aria: tr('durAria'), empty: tr('durEmpty'),
   });
 }
 
@@ -1799,7 +2110,7 @@ function card(r) {
     ${r.fig ? `<div class="fig"><span class="v">${r.fig}</span>${r.figSub ? `<span class="s">${r.figSub}</span>` : ''}</div>` : ''}
     ${r.body || ''}
     ${r.viz ? `<div class="viz" id="${r.viz}"></div>` : ''}
-    <p class="why"><b>Why it matters</b>${r.why}</p>
+    <p class="why"><b>${tr('whyMatters')}</b>${r.why}</p>
   </article>`;
 }
 
@@ -1807,99 +2118,100 @@ function buildReports(M) {
   const out = [];
   const none = !M.last;
   // 1 · next period
-  if (none) out.push({ title: 'Next period', status: 'none', label: 'No data', body: '<p>Log a period to get a prediction.</p>', why: "Knowing when your next period is coming means you're not caught off guard." });
+  if (none) out.push({ title: tr('rNextT'), status: 'none', label: tr('noData'), body: `<p>${tr('rNextNone')}</p>`, why: tr('rNextWhy') });
   else {
-    const basis = M.assumedLen ? 'Assumes a 28-day cycle until you have logged two periods.' : `Based on the median of your last ${plural(Math.min(6, M.lens.length), 'cycle')} (${M.typLen} days).`;
-    let status = 'good', label = 'On track', figSub;
-    if (M.inPeriod) { status = 'info'; label = 'Period now'; figSub = `After this one: around ${fDay(M.nextStart)}`; }
-    else if (M.late > 0) { status = 'warn'; label = 'Late'; figSub = `${plural(M.late, 'day')} past the estimate`; }
-    else figSub = M.dueIn === 0 ? 'Expected today' : `In ${plural(M.dueIn, 'day')}`;
-    out.push({ title: 'Next period', status, label, fig: esc(fDay(M.nextStart)), figSub,
-      body: `<p>Likely between <b>${esc(range(M.nextStart - M.win, M.nextStart + M.win))}</b>. ${basis}</p>`,
-      why: "Knowing when your next period is coming means you're not caught off guard." });
+    const basis = M.assumedLen ? tr('rBasisAssumed') : tr('rBasis', Math.min(6, M.lens.length), M.typLen);
+    let status = 'good', label = tr('onTrack'), figSub;
+    if (M.inPeriod) { status = 'info'; label = tr('periodNow'); figSub = tr('afterThis', fDay(M.nextStart)); }
+    else if (M.late > 0) { status = 'warn'; label = tr('late'); figSub = tr('pastEst', M.late); }
+    else figSub = M.dueIn === 0 ? tr('expectedToday') : tr('inN', M.dueIn);
+    out.push({ title: tr('rNextT'), status, label, fig: esc(fDay(M.nextStart)), figSub,
+      body: `<p>${tr('likely', esc(range(M.nextStart - M.win, M.nextStart + M.win)), basis)}</p>`,
+      why: tr('rNextWhy') });
   }
   // 2 · fertile window
-  if (none) out.push({ title: 'Fertile window', status: 'none', label: 'No data', body: '<p>Log a period to estimate your fertile days.</p>', why: 'Ovulation usually happens about 14 days before your next period, so tracking helps estimate your most fertile days.' });
+  if (none) out.push({ title: tr('fertile'), status: 'none', label: tr('noData'), body: `<p>${tr('rFertNone')}</p>`, why: tr('rFertWhy') });
   else {
     const passed = !!M.fertNext;
     const f = passed ? M.fertNext : M.fert, ov = passed ? M.ovuNext : M.ovu;
     const inNow = T >= M.fert[0] && T <= M.fert[1];
-    out.push({ title: 'Fertile window', status: 'info', label: inNow ? 'In it today' : 'Estimate', fig: esc(range(f[0], f[1])),
-      figSub: `${passed ? 'Next cycle · ' : ''}ovulation around ${esc(fDay(ov))}`,
-      body: `<p>Counted back 14 days from your predicted period, plus the 5 days before ovulation when sperm can survive. Useful if you're trying to conceive.</p><p class="caveat">Calendar tracking alone is not reliable birth control.</p>`,
-      why: 'Ovulation usually happens about 14 days before your next period, so tracking helps estimate your most fertile days.' });
+    out.push({ title: tr('fertile'), status: 'info', label: inNow ? tr('inItToday') : tr('estimate'), fig: esc(range(f[0], f[1])),
+      figSub: tr('ovuAround', passed, esc(fDay(ov))),
+      body: `<p>${tr('rFertBody')}</p><p class="caveat">${tr('rFertCaveat')}</p>`,
+      why: tr('rFertWhy') });
   }
   // 3 · late period / possible pregnancy
-  if (none) out.push({ title: 'Late period', status: 'none', label: 'No data', body: '<p>Once you log a period, this tells you when one is late.</p>', why: "A late period is often the first sign of pregnancy, and you'll only notice it if you know your usual pattern." });
+  if (none) out.push({ title: tr('rLateT'), status: 'none', label: tr('noData'), body: `<p>${tr('rLateNone')}</p>`, why: tr('rLateWhy') });
   else {
     const allow = Math.max(2, (M.cyc.n ? M.cyc.max : M.typLen) - M.typLen);
     let r;
-    if (M.inPeriod) r = { status: 'good', label: 'Not late', fig: 'Period now', body: '<p>Your period is here, right on schedule or close to it.</p>' };
-    else if (M.late <= 0) r = { status: 'good', label: 'Not late', fig: M.dueIn === 0 ? 'Due today' : `${plural(M.dueIn, 'day')} to go`, body: `<p>Your next period is expected around ${esc(fDay(M.nextStart))}.</p>` };
-    else if (M.late > 60) r = { status: 'serious', label: 'Talk to a doctor', fig: `${M.T - M.last.s} days`, figSub: 'since your last logged period', body: '<p>If you simply stopped logging, add your latest period. If you really haven\'t had one in this long and you\'re not pregnant, mention it to a doctor.</p>' };
-    else if (M.late <= allow) r = { status: 'warn', label: 'A little late', fig: plural(M.late, 'day') + ' late', body: `<p>That's within your usual variation${M.cyc.n ? ` (your cycles run ${M.cyc.min}–${M.cyc.max} days)` : ''}. Stress, illness and travel can all shift a cycle.</p>` };
-    else r = { status: 'serious', label: 'Late', fig: plural(M.late, 'day') + ' late', body: `<p>That's later than ${M.cyc.n ? 'your longest logged cycle' : 'a typical cycle'}. If you could be pregnant, a home pregnancy test is a reasonable next step.</p>` };
-    out.push({ title: 'Late period', ...r, why: "A late period is often the first sign of pregnancy, and you'll only notice it if you know your usual pattern." });
+    if (M.inPeriod) r = { status: 'good', label: tr('notLate'), fig: tr('periodNow'), body: `<p>${tr('rLateNow')}</p>` };
+    else if (M.late <= 0) r = { status: 'good', label: tr('notLate'), fig: M.dueIn === 0 ? tr('dueToday') : tr('toGo', M.dueIn), body: `<p>${tr('rLateExpected', esc(fDay(M.nextStart)))}</p>` };
+    else if (M.late > 60) r = { status: 'serious', label: tr('talkDoctor'), fig: tr('days', M.T - M.last.s), figSub: tr('sinceLast'), body: `<p>${tr('rLateLong')}</p>` };
+    else if (M.late <= allow) r = { status: 'warn', label: tr('littleLate'), fig: tr('nLate', M.late), body: `<p>${tr('rLateWithin', M.cyc.n ? M.cyc.min : null, M.cyc.max)}</p>` };
+    else r = { status: 'serious', label: tr('late'), fig: tr('nLate', M.late), body: `<p>${tr('rLateBeyond', !!M.cyc.n)}</p>` };
+    out.push({ title: tr('rLateT'), ...r, why: tr('rLateWhy') });
   }
   // 4 · regularity
   {
     const recent = M.lens.slice(-12);
-    const why = 'A typical adult cycle is 21–35 days. Ongoing irregularity can point to conditions like PCOS, thyroid problems, high stress, under-eating or over-exercising, or the start of perimenopause.';
-    if (recent.length < 3) out.push({ title: 'Cycle regularity', status: 'none', label: 'Need 3 cycles', body: `<p>Log ${plural(Math.max(1, 4 - M.P.length), 'more period')} to see how regular your cycle is.</p>`, why });
+    const why = tr('rRegWhy');
+    if (recent.length < 3) out.push({ title: tr('rRegT'), status: 'none', label: tr('need3'), body: `<p>${tr('rRegMore', Math.max(1, 4 - M.P.length))}</p>`, why });
     else {
       const mn = Math.min(...recent), mx = Math.max(...recent), spread = mx - mn;
       const outside = recent.filter(l => l < 21 || l > 35).length;
-      let status = 'good', label = 'Regular', verdict = `Your cycles vary by ${plural(spread, 'day')}, and most people's vary by 7 days or less.`;
-      if (outside || spread > 9) { status = 'serious'; label = 'Irregular'; verdict = outside ? `${outside} of your last ${recent.length} cycles fell outside 21–35 days.` : `Your cycles vary by ${spread} days, more than the 7–9 days that's typical.`; }
-      else if (spread > 7) { status = 'warn'; label = 'Somewhat variable'; verdict = `Your cycles vary by ${spread} days, at the edge of typical.`; }
-      const tail = status === 'serious' ? ' If this keeps up over several months, it\'s worth raising with a doctor.' : '';
-      out.push({ title: 'Cycle regularity', status, label, fig: `${mn}–${mx} days`, figSub: `${spread}-day spread over your last ${plural(recent.length, 'cycle')}`, body: `<p>${verdict}${tail}</p>`, viz: 'rpReg', why });
+      let status = 'good', label = tr('regular'), verdict = tr('vRegular', spread);
+      if (outside || spread > 9) { status = 'serious'; label = tr('irregular'); verdict = outside ? tr('vOutside', outside, recent.length) : tr('vWide', spread); }
+      else if (spread > 7) { status = 'warn'; label = tr('variable'); verdict = tr('vEdge', spread); }
+      const tail = status === 'serious' ? tr('regTail') : '';
+      out.push({ title: tr('rRegT'), status, label, fig: tr('rangeDays', mn, mx), figSub: tr('spreadOver', spread, recent.length), body: `<p>${verdict}${tail}</p>`, viz: 'rpReg', why });
     }
   }
   // 5 · heavy or long bleeding
   {
-    const why = "Soaking through a pad or tampon every hour, passing large clots, or bleeding longer than a week can signal fibroids, polyps, or a bleeding disorder. It can also lead to iron-deficiency anemia, which explains fatigue many people don't connect to their periods.";
+    const why = tr('rHeavyWhy');
     const info = M.P.filter(p => p.flow != null || p.dur != null || p.clots);
-    if (!info.length) out.push({ title: 'Heavy bleeding', status: 'none', label: 'Not logged', body: '<p>Add the heaviest flow when you log a period, and set the day it ended.</p>', why });
+    if (!info.length) out.push({ title: tr('rHeavyT'), status: 'none', label: tr('notLogged'), body: `<p>${tr('rHeavyNone')}</p>`, why });
     else {
       const soak = M.P.filter(p => p.flow === 4), clots = M.P.filter(p => p.clots), long = M.P.filter(p => (p.dur || 0) > 7);
       const flagged = M.P.filter(p => p.flow === 4 || p.clots || (p.dur || 0) > 7);
       const status = !flagged.length ? 'good' : flagged.length === 1 ? 'warn' : 'serious';
-      const label = !flagged.length ? 'Nothing flagged' : flagged.length === 1 ? 'Keep an eye on it' : 'Talk to a doctor';
+      const label = !flagged.length ? tr('nothingFlagged') : flagged.length === 1 ? tr('keepEye') : tr('talkDoctor');
       const facts = [];
-      if (soak.length) facts.push(`Soaking through hourly: ${plural(soak.length, 'period')}`);
-      if (clots.length) facts.push(`Large clots: ${plural(clots.length, 'period')}`);
-      if (long.length) facts.push(`Longer than 7 days: ${plural(long.length, 'period')}`);
+      if (soak.length) facts.push(tr('fSoak', soak.length));
+      if (clots.length) facts.push(tr('fClots', clots.length));
+      if (long.length) facts.push(tr('fLong', long.length));
       const last = flagged[flagged.length - 1];
-      out.push({ title: 'Heavy bleeding', status, label, fig: `${flagged.length} of ${info.length}`, figSub: 'periods flagged as heavy or long',
-        body: facts.length ? `<ul class="facts">${facts.map(f => `<li>${f}</li>`).join('')}</ul>${last ? `<p>Most recent: ${esc(fFull(last.s))}.${flagged.length > 1 ? ' Feeling tired a lot is worth mentioning too.' : ''}</p>` : ''}` : '<p>None of your logged periods were soaking, clotty, or longer than a week.</p>', why });
+      out.push({ title: tr('rHeavyT'), status, label, fig: tr('xOfY', flagged.length, info.length), figSub: tr('flaggedSub'),
+        body: facts.length ? `<ul class="facts">${facts.map(f => `<li>${f}</li>`).join('')}</ul>${last ? `<p>${tr('mostRecent', esc(fFull(last.s)))}${flagged.length > 1 ? tr('tiredToo') : ''}</p>` : ''}` : `<p>${tr('rHeavyClean')}</p>`, why });
     }
   }
   // 6 · pain
   {
-    const why = "Cramps severe enough to disrupt your life aren't something you just have to put up with. They can be a sign of endometriosis or adenomyosis.";
+    const why = tr('rPainWhy');
     const logged = M.P.filter(p => p.pain != null);
-    if (!logged.length) out.push({ title: 'Pain patterns', status: 'none', label: 'Not logged', body: '<p>Add your worst pain when you log a period to see a pattern here.</p>', why });
+    if (!logged.length) out.push({ title: tr('rPainT'), status: 'none', label: tr('notLogged'), body: `<p>${tr('rPainNone')}</p>`, why });
     else {
       const severe = logged.filter(p => p.pain === 3).length, modPlus = logged.filter(p => p.pain >= 2).length;
       const status = severe >= 2 ? 'serious' : (severe === 1 || modPlus / logged.length >= .5) ? 'warn' : 'good';
-      const label = status === 'serious' ? 'Talk to a doctor' : status === 'warn' ? 'Keep an eye on it' : 'Manageable';
+      const label = status === 'serious' ? tr('talkDoctor') : status === 'warn' ? tr('keepEye') : tr('manageable');
       let trend = '';
       if (logged.length >= 5) {
         const a = mean(logged.slice(-3).map(p => p.pain)), b = mean(logged.slice(0, -3).map(p => p.pain));
-        if (a - b >= .7) trend = ' Pain has been higher in your last 3 periods than before.';
-        else if (b - a >= .7) trend = ' Pain has eased in your last 3 periods.';
+        if (a - b >= .7) trend = tr('painUp');
+        else if (b - a >= .7) trend = tr('painDown');
       }
-      out.push({ title: 'Pain patterns', status, label, fig: `${modPlus} of ${logged.length}`, figSub: 'periods with moderate or severe pain',
-        body: `<p>${severe ? `${plural(severe, 'period')} with pain that disrupted your day.` : 'No periods with pain that disrupted your day.'}${trend}</p><ul class="legend"><li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="var(--period)" stroke-width="1.5"/></svg>None</li><li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--period)" fill-opacity=".35" stroke="var(--period)" stroke-width="1.5"/></svg>Mild</li><li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--period)" fill-opacity=".65" stroke="var(--period)" stroke-width="1.5"/></svg>Moderate</li><li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--period)" stroke="var(--period)" stroke-width="1.5"/></svg>Severe</li></ul>`,
+      const PN = tr('pain');
+      out.push({ title: tr('rPainT'), status, label, fig: tr('xOfY', modPlus, logged.length), figSub: tr('painSub'),
+        body: `<p>${severe ? tr('severeN', severe) : tr('severeNone')}${trend}</p><ul class="legend"><li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="var(--period)" stroke-width="1.5"/></svg>${PN[0]}</li><li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--period)" fill-opacity=".35" stroke="var(--period)" stroke-width="1.5"/></svg>${PN[1]}</li><li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--period)" fill-opacity=".65" stroke="var(--period)" stroke-width="1.5"/></svg>${PN[2]}</li><li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--period)" stroke="var(--period)" stroke-width="1.5"/></svg>${PN[3]}</li></ul>`,
         viz: 'rpPain', why });
     }
   }
   // 7 · symptoms
   {
-    const why = 'If you also log mood, headaches, acne, sleep, energy, or bloating, you may find they cluster at certain points. This is how conditions like PMDD (a severe form of PMS) and menstrual migraines get identified.';
+    const why = tr('rSymWhy');
     const S = M.D.syms;
-    if (!S.length) out.push({ title: 'Symptoms and your cycle', status: 'none', label: 'Not logged', body: '<p>Tap the dot, choose Symptoms, and pick what you felt. After a few cycles this shows where they cluster.</p>', why });
+    if (!S.length) out.push({ title: tr('rSymT'), status: 'none', label: tr('notLogged'), body: `<p>${tr('rSymNone')}</p>`, why });
     else {
       const grid = {}; const totals = {};
       const starts = M.P.map(p => p.s);
@@ -1912,39 +2224,40 @@ function buildReports(M) {
           if (starts.some(st => n - st >= -2 && n - st <= 3)) nearStart[t] = (nearStart[t] || 0) + 1;
         }
       }
-      const tags = SYMS.map(x => x[0]).filter(t => grid[t]);
+      const tags = SYM_IDS.filter(t => grid[t]);
       const findings = [];
       for (const t of tags) {
         const g = grid[t], tot = g.reduce((a, b) => a + b, 0);
         if (tot < 3) continue;
         const mx = Math.max(...g), at = g.indexOf(mx);
-        if (mx / tot >= .6 && at !== 1) findings.push(`<b>${SYM_NAME[t]}</b> shows up mostly ${['during your period', '', 'mid-cycle, around ovulation', 'in the week before your period'][at]} (${mx} of ${tot}).`);
+        if (mx / tot >= .6 && at !== 1) findings.push(tr('symFinding', symName(t), tr('symWhere')[at], mx, tot));
       }
-      if ((nearStart.headache || 0) >= 3 && nearStart.headache / totals.headache >= .5) findings.push('Headaches cluster around the start of your period. That pattern is how menstrual migraines get identified.');
+      if ((nearStart.headache || 0) >= 3 && nearStart.headache / totals.headache >= .5) findings.push(tr('symHeadache'));
       const pre = ['mood', 'anx'].filter(t => grid[t] && grid[t][3] >= 3 && grid[t][3] / grid[t].reduce((a, b) => a + b, 0) >= .6);
-      if (pre.length) findings.push('Mood changes that come before your period and disrupt daily life can point to PMDD, a severe form of PMS.');
+      if (pre.length) findings.push(tr('symPmdd'));
       let table = '';
       if (tags.length) {
         const mxAll = Math.max(...tags.flatMap(t => grid[t]));
         const card = parseCss(cssVar('--card')), dc = hexToRgb(DATA.prefs.dot);
-        table = `<div style="overflow-x:auto"><table class="heat"><thead><tr><th class="r">Symptom</th>${PHASES.map(p => `<th>${p}</th>`).join('')}</tr></thead><tbody>${tags.map(t => `<tr><th class="r" scope="row">${SYM_NAME[t]}</th>${grid[t].map((v, i) => {
+        const phases = tr('phases');
+        table = `<div style="overflow-x:auto"><table class="heat"><thead><tr><th class="r">${tr('thSymptom')}</th>${phases.map(p => `<th>${p}</th>`).join('')}</tr></thead><tbody>${tags.map(t => `<tr><th class="r" scope="row">${symName(t)}</th>${grid[t].map((v, i) => {
           const a = v ? .12 + .7 * v / mxAll : 0;
           const bg = mixC(card, dc, a), fg = onColor(bg);
-          return `<td style="background:${v ? rgbHex(bg) : 'var(--hair)'};color:${v ? rgbHex(fg) : 'var(--muted)'}" title="${SYM_NAME[t]} · ${PHASES[i]}: ${v}">${v}</td>`;
-        }).join('')}</tr>`).join('')}</tbody></table></div><p class="lede" style="margin:0;font-size:var(--t-xs);color:var(--muted)">Days logged in each part of the cycle. Darker means more.</p>`;
+          return `<td style="background:${v ? rgbHex(bg) : 'var(--hair)'};color:${v ? rgbHex(fg) : 'var(--muted)'}" title="${symName(t)} · ${phases[i]}: ${v}">${v}</td>`;
+        }).join('')}</tr>`).join('')}</tbody></table></div><p class="lede" style="margin:0;font-size:var(--t-xs);color:var(--muted)">${tr('heatNote')}</p>`;
       }
-      out.push({ title: 'Symptoms and your cycle', status: findings.length ? 'info' : 'none', label: findings.length ? 'Pattern found' : 'No clear pattern yet', fig: '',
-        body: `${findings.length ? `<ul class="facts">${findings.map(f => `<li>${f}</li>`).join('')}</ul>` : `<p>${S.length} symptom ${S.length === 1 ? 'day' : 'days'} logged. A symptom needs at least 3 entries before a pattern can show.</p>`}${table}`, why });
+      out.push({ title: tr('rSymT'), status: findings.length ? 'info' : 'none', label: findings.length ? tr('patternFound') : tr('noPattern'), fig: '',
+        body: `${findings.length ? `<ul class="facts">${findings.map(f => `<li>${f}</li>`).join('')}</ul>` : `<p>${tr('symFew', S.length)}</p>`}${table}`, why });
     }
   }
   // 8 · bleeding outside your period
   {
-    const why = 'Bleeding outside your period, like spotting between periods or after sex, is worth getting checked.';
+    const why = tr('rOutWhy');
     const out_ = M.D.spots.filter(s => { const n = num(s.date); return !M.P.some(p => n >= p.s - 1 && n <= M.endOf(p) + 1); }).sort((a, b) => a.date.localeCompare(b.date));
     const afterSex = out_.filter(s => s.afterSex).length;
-    if (!out_.length) out.push({ title: 'Bleeding outside your period', status: 'good', label: 'None logged', body: '<p>No spotting logged between periods. If it happens, tap the dot and choose Spotting.</p>', why });
-    else out.push({ title: 'Bleeding outside your period', status: 'serious', label: 'Get it checked', fig: plural(out_.length, 'day'), figSub: afterSex ? `${afterSex} after sex` : 'of spotting between periods',
-      body: `<p>Logged on ${out_.slice(-5).map(s => esc(fShort(num(s.date)))).join(', ')}${out_.length > 5 ? ' and earlier' : ''}. A doctor or nurse can check for common, treatable causes.</p>`, why });
+    if (!out_.length) out.push({ title: tr('rOutT'), status: 'good', label: tr('noneLogged'), body: `<p>${tr('rOutNone')}</p>`, why });
+    else out.push({ title: tr('rOutT'), status: 'serious', label: tr('getChecked'), fig: tr('days', out_.length), figSub: afterSex ? tr('afterSexN', afterSex) : tr('betweenSub'),
+      body: `<p>${tr('rOutBody', out_.slice(-5).map(s => esc(fShort(num(s.date)))).join(tr('listSep')), out_.length > 5)}</p>`, why });
   }
   return out;
 }
@@ -1953,18 +2266,18 @@ function renderReports() {
   const M = MODEL, host = $('#repBody');
   const nC = M.lens.length;
   let h = EXAMPLE ? exampleNote() : '';
-  h += `<p class="intro">Read from ${plural(M.P.length, 'period')}, ${plural(nC, 'cycle')} and ${plural(M.D.spots.length + M.D.syms.length, 'other day')} you logged. More cycles make these estimates steadier.</p>`;
+  h += `<p class="intro">${tr('repIntro', M.P.length, nC, M.D.spots.length + M.D.syms.length)}</p>`;
   h += `<div class="cards">${buildReports(M).map(card).join('')}</div>`;
-  h += `<p class="footnote">Cycle Dot estimates from what you log. It can't diagnose anything. If something here looks off, or you feel something is wrong even when it doesn't, talk to a doctor or nurse.</p>`;
+  h += `<p class="footnote">${tr('repFoot')}</p>`;
   host.innerHTML = h;
   drawReportCharts();
 }
 function drawReportCharts() {
   const M = MODEL;
   const reg = $('#rpReg');
-  if (reg) dotStrip(reg, M.usable.slice(-12).map(c => ({ v: c.len, tip: `${c.len} days`, sub: `Cycle from ${fShort(c.a.s)}` })), { band: [21, 35], color: DATA.prefs.dot, aria: 'Your recent cycle lengths on a day scale' });
+  if (reg) dotStrip(reg, M.usable.slice(-12).map(c => ({ v: c.len, tip: tr('days', c.len), sub: tr('cycleFrom', fShort(c.a.s)) })), { band: [21, 35], color: DATA.prefs.dot, aria: tr('stripAria') });
   const pain = $('#rpPain');
-  if (pain) painRow(pain, M.P.filter(p => p.pain != null).slice(-12).map(p => ({ v: p.pain, label: fMon(p.s), tip: PAIN[p.pain], sub: `Period from ${fShort(p.s)}` })));
+  if (pain) painRow(pain, M.P.filter(p => p.pain != null).slice(-12).map(p => ({ v: p.pain, label: fMon(p.s), tip: tr('pain')[p.pain], sub: tr('periodFrom', fShort(p.s)) })));
 }
 
 /* redraw charts when the panel width changes */
@@ -1992,7 +2305,7 @@ function renderColors() {
   host.replaceChildren(...PRESETS.map(p => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'preset'; b.dataset.id = p.id;
-    b.innerHTML = `<span class="sw" aria-hidden="true" style="--f:${p.fertile}"><i style="background:${p.dot}"></i><i style="background:${p.period}"></i><i></i></span><span>${esc(p.name)}</span>`;
+    b.innerHTML = `<span class="sw" aria-hidden="true" style="--f:${p.fertile}"><i style="background:${p.dot}"></i><i style="background:${p.period}"></i><i></i></span><span>${esc(tr('preset')[p.id])}</span>`;
     b.addEventListener('click', () => { setPrefs({ dot: p.dot, period: p.period, fertile: p.fertile }, p.id); Dot.flash('happy', 1200); });
     return b;
   }));
@@ -2010,22 +2323,22 @@ $('#cFertile').addEventListener('input', e => setPrefs({ fertile: e.target.value
 
 function renderStoreNote() {
   const el = $('#storeNote');
-  if (Store.mode === 'cloud') el.textContent = 'Saved privately to your Claude account. Only you can read your log, even if you share this page.';
-  else if (Store.failed) el.textContent = "Saving to your account isn't available here, so your log is kept in this browser only. Export it now and then to keep a copy.";
-  else el.textContent = 'Kept in this browser only. Export it now and then to keep a copy.';
-  $('#exportBtn').textContent = downloadsNS ? 'Export as JSON' : 'Copy data as JSON';
+  if (Store.mode === 'cloud') el.textContent = tr('storeCloud');
+  else if (Store.failed) el.textContent = tr('storeFailed');
+  else el.textContent = tr('storeLocal');
+  $('#exportBtn').textContent = downloadsNS ? tr('exportJson') : tr('copyJson');
 }
 
 const dataMsg = (t, err) => { const m = $('#dataMsg'); m.textContent = t; m.classList.toggle('err', !!err); };
 $('#exportBtn').addEventListener('click', async () => {
   const json = JSON.stringify({ app: 'Cycle Dot', exported: key(T), ...clone(DATA) }, null, 2);
   if (downloadsNS) {
-    try { await downloadsNS.save({ filename: `cycle-dot-${key(T)}.json`, data: json }); dataMsg('Export ready.'); }
-    catch (e) { dataMsg(e && e.code === 'declined' ? 'Export cancelled.' : "Couldn't export here. Try again in a moment.", e && e.code !== 'declined'); }
+    try { await downloadsNS.save({ filename: `cycle-dot-${key(T)}.json`, data: json }); dataMsg(tr('exportReady')); }
+    catch (e) { dataMsg(e && e.code === 'declined' ? tr('exportCancelled') : tr('exportFailed'), e && e.code !== 'declined'); }
     return;
   }
-  try { await navigator.clipboard.writeText(json); dataMsg('Copied your data to the clipboard as JSON.'); }
-  catch { dataMsg("Couldn't reach the clipboard from this page.", true); }
+  try { await navigator.clipboard.writeText(json); dataMsg(tr('copied')); }
+  catch { dataMsg(tr('clipFailed'), true); }
 });
 let pendingImport = null;
 $('#importFile').addEventListener('change', async e => {
@@ -2033,31 +2346,51 @@ $('#importFile').addEventListener('change', async e => {
   if (!f) return;
   try {
     const d = normalize(JSON.parse(await f.text()));
-    if (isEmpty(d)) { dataMsg('That file has no periods, spotting or symptoms in it.', true); return; }
+    if (isEmpty(d)) { dataMsg(tr('importEmpty'), true); return; }
     pendingImport = d;
     $('#importConfirm').hidden = false;
-    dataMsg(`Found ${plural(d.periods.length, 'period')}, ${plural(d.spots.length, 'spotting day')} and ${plural(d.syms.length, 'symptom day')}. Replace your current log with it?`);
-  } catch { dataMsg("That file isn't a Cycle Dot export. Pick a .json file exported from here.", true); }
+    dataMsg(tr('importFound', d.periods.length, d.spots.length, d.syms.length));
+  } catch { dataMsg(tr('importBad'), true); }
 });
 $('#importYes').addEventListener('click', () => {
   if (!pendingImport) return;
   const d = pendingImport; pendingImport = null; $('#importConfirm').hidden = true;
-  commit(D => { D.periods = d.periods; D.spots = d.spots; D.syms = d.syms; }, 'Log imported');
-  dataMsg('Imported.');
+  commit(D => { D.periods = d.periods; D.spots = d.spots; D.syms = d.syms; }, tr('tImported'));
+  dataMsg(tr('importedMsg'));
 });
-$('#importNo').addEventListener('click', () => { pendingImport = null; $('#importConfirm').hidden = true; dataMsg('Kept your current log.'); });
+$('#importNo').addEventListener('click', () => { pendingImport = null; $('#importConfirm').hidden = true; dataMsg(tr('keptMsg')); });
 let wipeArmed = 0;
 $('#wipeBtn').addEventListener('click', () => {
   const b = $('#wipeBtn');
   if (!wipeArmed) {
-    b.textContent = 'Tap again to delete everything';
-    wipeArmed = setTimeout(() => { wipeArmed = 0; b.textContent = 'Delete all data'; }, 4000);
+    b.textContent = tr('wipeArm');
+    wipeArmed = setTimeout(() => { wipeArmed = 0; b.textContent = tr('wipe'); }, 4000);
     return;
   }
-  clearTimeout(wipeArmed); wipeArmed = 0; b.textContent = 'Delete all data';
-  commit(D => { D.periods = []; D.spots = []; D.syms = []; }, 'All entries deleted');
-  dataMsg('All entries deleted. Colors are kept.');
+  clearTimeout(wipeArmed); wipeArmed = 0; b.textContent = tr('wipe');
+  commit(D => { D.periods = []; D.spots = []; D.syms = []; }, tr('tWiped'));
+  dataMsg(tr('wipedMsg'));
 });
+
+/* ================= language switch ================= */
+function applyStatic() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  $$('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', tr(el.dataset.i18nAria)));
+  const b = $('#langBtn');
+  b.textContent = tr('langBtn'); b.lang = LANG === 'zh' ? 'en' : 'zh-CN'; b.title = tr('langTitle');
+}
+function setLang(l) {
+  LANG = l; lsSet(LANG_KEY, l);
+  hideTip();
+  clearTimeout(wipeArmed); wipeArmed = 0;
+  pendingImport = null; $('#importConfirm').hidden = true; dataMsg('');
+  applyStatic(); buildChips(); syncChips();
+  if (!$('#logSheet').hidden) { buildPick(); updateLog(); }
+  if (isOpen('colors')) renderColors();
+  refresh();
+}
+$('#langBtn').addEventListener('click', () => setLang(LANG === 'zh' ? 'en' : 'zh'));
 
 /* ================= theme ================= */
 function themeChanged() { Dot.setTheme(); if (isOpen('reports')) renderReports(); }
@@ -2101,6 +2434,7 @@ async function connect() {
   }, () => { Store.mode = 'local'; Store.failed = true; wake(); });
 }
 
+applyStatic();
 applyPrefs();
 MODEL = analyze(viewData(), T);
 renderStage();
