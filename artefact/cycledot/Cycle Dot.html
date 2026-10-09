@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#f3ece7"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cycle Dot"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Cycle Dot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -400,6 +400,7 @@ td.act .btn { margin-left: 4px; }
 .picker .t small { color: var(--ink-2); font-size: var(--t-xs); }
 .picker code { font-size: var(--t-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
 .datarow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.keep { display: grid; gap: 4px; margin: 0; }
 
 /* tooltip & toast */
 #tip {
@@ -415,7 +416,7 @@ td.act .btn { margin-left: 4px; }
   display: flex; align-items: center; gap: 10px; font-size: var(--t-s); font-weight: 500; box-shadow: var(--shadow); max-width: calc(100% - 32px);
 }
 #toast.in { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-#toast button { border: 0; background: color-mix(in oklab, var(--card) 20%, transparent); color: var(--card); border-radius: 99px; padding: 5px 12px; font-weight: 700; font-size: var(--t-xs); }
+#toast button { border: 0; background: color-mix(in oklab, var(--card) 20%, transparent); color: var(--card); border-radius: 99px; padding: 5px 12px; font-weight: 700; font-size: var(--t-xs); flex: none; white-space: nowrap; }
 #toast button[hidden] { display: none; }
 #toast .solo { padding-right: 8px; }
 
@@ -549,6 +550,12 @@ td.act .btn { margin-left: 4px; }
     <div class="sec">
       <h3 data-i18n="col.data">Your data</h3>
       <p class="lede" id="storeNote"></p>
+      <div class="note keep" id="keepBox" hidden>
+        <b data-i18n="keep.title">Keep it safe on this device</b>
+        <span id="keepStatus"></span>
+        <span id="keepHow"></span>
+        <div><button type="button" class="btn small" id="installBtn" hidden data-i18n="keep.btn">Install app</button></div>
+      </div>
       <div class="datarow">
         <button type="button" class="btn" id="exportBtn">Export as JSON</button>
         <label class="btn" for="importFile" data-i18n="import">Import JSON</label>
@@ -754,7 +761,14 @@ const I18N = {
     'sn.cloud': 'Saved privately to your Claude account. Only you can read your log, even if you share this page.',
     'sn.failed': "Saving to your account isn't available here, so your log is kept in this browser only. Export it now and then to keep a copy.",
     'sn.local': 'Kept in this browser only. Export it now and then to keep a copy.',
-    export: 'Export as JSON', copyJson: 'Copy data as JSON', 'd.ready': 'Export ready.', 'd.cancel': 'Export cancelled.', 'd.fail': "Couldn't export here. Try again in a moment.",
+    'keep.title': 'Keep it safe on this device', 'keep.installed': "Installed as an app, so your browser won't clear this log on its own.",
+    'keep.persisted': "Your browser has agreed to keep this log, so it won't clear it on its own.",
+    'keep.atRisk': 'Your browser may clear this log if space runs low, or (on iPhone) after about a week without a visit.',
+    'keep.ios': 'To keep it for good: tap Share, then Add to Home Screen, and open Cycle Dot from there. The Home Screen app keeps its own copy, so export here first, then import it in the app.',
+    'keep.install': 'Install Cycle Dot as an app and your browser will keep the log for good.',
+    'keep.menu': "For extra safety, use your browser's menu to install this page or add it to your home screen, if it offers that.",
+    'keep.btn': 'Install app',
+    export: 'Export as JSON', 'd.ready': 'Export ready.', 'd.downloaded': f => `Downloaded ${f}. Keep it somewhere safe; Import JSON restores it.`, 'd.cancel': 'Export cancelled.', 'd.fail': "Couldn't export here. Try again in a moment.",
     'd.copied': 'Copied your data to the clipboard as JSON.', 'd.noClip': "Couldn't reach the clipboard from this page.",
     'd.empty': 'That file has no periods, spotting or symptoms in it.',
     'd.found': (p, s, y) => `Found ${plural(p, 'period')}, ${plural(s, 'spotting day')} and ${plural(y, 'symptom day')}. Replace your current log with it?`,
@@ -890,7 +904,14 @@ const I18N = {
     'sn.cloud': '已私密保存到你的 Claude 账户。即使分享此页面，也只有你能看到你的记录。',
     'sn.failed': '这里无法保存到你的账户，因此记录只保存在此浏览器中。请不时导出一份备份。',
     'sn.local': '仅保存在此浏览器中。请不时导出一份备份。',
-    export: '导出为 JSON', copyJson: '复制数据（JSON）', 'd.ready': '导出完成。', 'd.cancel': '已取消导出。', 'd.fail': '此处无法导出，请稍后再试。',
+    'keep.title': '在这台设备上妥善保存', 'keep.installed': '已安装为应用，浏览器不会自动清除这些记录。',
+    'keep.persisted': '浏览器已同意长期保存，不会自动清除这些记录。',
+    'keep.atRisk': '如果存储空间不足，或（在 iPhone 上）一周左右没有打开，浏览器可能会清除这些记录。',
+    'keep.ios': '想长期保存：点“分享”，选择“添加到主屏幕”，以后从主屏幕打开 Cycle Dot。主屏幕应用会单独保存数据，所以请先在这里导出，再到应用里导入。',
+    'keep.install': '把 Cycle Dot 安装为应用，浏览器就会长期保存你的记录。',
+    'keep.menu': '为了更安全，可以在浏览器菜单里选择“安装”或“添加到主屏幕”（如果有）。',
+    'keep.btn': '安装应用',
+    export: '导出为 JSON', 'd.ready': '导出完成。', 'd.downloaded': f => `已下载 ${f}。请妥善保存，用“导入 JSON”即可恢复。`, 'd.cancel': '已取消导出。', 'd.fail': '此处无法导出，请稍后再试。',
     'd.copied': '已将数据以 JSON 格式复制到剪贴板。', 'd.noClip': '此页面无法访问剪贴板。',
     'd.empty': '该文件中没有经期、点滴出血或症状记录。',
     'd.found': (p, s, y) => `找到 ${p} 次经期、${s} 天点滴出血和 ${y} 天症状。要用它替换当前记录吗？`,
@@ -1838,6 +1859,7 @@ function commit(mutate, msg, undoable = true) {
   mutate(DATA);
   EXAMPLE = isEmpty(DATA);
   Store.save(DATA);
+  if (!EXAMPLE && Store.mode === 'local') askPersist();
   refresh();
   if (msg) toast(msg, undoable ? () => { DATA = before; EXAMPLE = isEmpty(DATA); Store.save(DATA); refresh(); } : null);
 }
@@ -2631,19 +2653,59 @@ $('#cFertile').addEventListener('input', e => setPrefs({ fertile: e.target.value
 function renderStoreNote() {
   const el = $('#storeNote');
   el.textContent = tr(Store.mode === 'cloud' ? 'sn.cloud' : Store.failed ? 'sn.failed' : 'sn.local');
-  $('#exportBtn').textContent = downloadsNS ? tr('export') : tr('copyJson');
+  $('#exportBtn').textContent = tr('export');
+  renderKeep();
 }
+
+/* keeping the log safe without an account: ask the browser to keep it for good, and offer to install the page as an app */
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null, persisted = false;
+async function renderKeep() {
+  const box = $('#keepBox');
+  box.hidden = Store.mode !== 'local';
+  if (box.hidden) return;
+  try { persisted = !!(await navigator.storage?.persisted?.()); } catch { persisted = false; }
+  const app = isStandalone();
+  $('#keepStatus').textContent = tr(app ? 'keep.installed' : persisted ? 'keep.persisted' : 'keep.atRisk');
+  $('#keepHow').hidden = app;
+  $('#keepHow').textContent = app ? '' : tr(isIOS ? 'keep.ios' : installEvt ? 'keep.install' : 'keep.menu');
+  $('#installBtn').hidden = app || !installEvt;
+}
+function askPersist() { // after a real entry is saved, so the request comes with something worth keeping
+  if (persisted || !navigator.storage?.persist) return;
+  navigator.storage.persist().then(ok => { persisted = ok; if (isOpen('colors')) renderKeep(); }).catch(() => {});
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (isOpen('colors')) renderKeep(); });
+addEventListener('appinstalled', () => { installEvt = null; if (isOpen('colors')) renderKeep(); });
+$('#installBtn').addEventListener('click', async () => {
+  const e = installEvt; if (!e) return;
+  installEvt = null;
+  try { await e.prompt(); await e.userChoice; } catch { /* dismissed */ }
+  renderKeep();
+});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is optional */ });
 
 const dataMsg = (t, err) => { const m = $('#dataMsg'); m.textContent = t; m.classList.toggle('err', !!err); };
 $('#exportBtn').addEventListener('click', async () => {
   const json = JSON.stringify({ app: 'Cycle Dot', exported: key(T), ...clone(DATA) }, null, 2);
+  const filename = `cycle-dot-${key(T)}.json`;
   if (downloadsNS) {
-    try { await downloadsNS.save({ filename: `cycle-dot-${key(T)}.json`, data: json }); dataMsg(tr('d.ready')); }
+    try { await downloadsNS.save({ filename, data: json }); dataMsg(tr('d.ready')); }
     catch (e) { dataMsg(e && e.code === 'declined' ? tr('d.cancel') : tr('d.fail'), e && e.code !== 'declined'); }
     return;
   }
-  try { await navigator.clipboard.writeText(json); dataMsg(tr('d.copied')); }
-  catch { dataMsg(tr('d.noClip'), true); }
+  // an ordinary web page: hand the browser a file to download, and fall back to the clipboard if it refuses
+  try {
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    dataMsg(tr('d.downloaded', filename));
+  } catch {
+    try { await navigator.clipboard.writeText(json); dataMsg(tr('d.copied')); }
+    catch { dataMsg(tr('d.noClip'), true); }
+  }
 });
 let pendingImport = null;
 $('#importFile').addEventListener('change', async e => {
