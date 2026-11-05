@@ -1602,19 +1602,19 @@ function buildSet(sp,W,H,seed){
     if(sp.view!=='sky'){ const rg=ridge(W,H,{base:(L.win[1]+L.win[3]*.85)/H,amp:.1,freq:3,seed:seed+1,dark:.5,fade:.2,tex:.1}); put(g,rg.c,0,0); } g.restore();
   } else {
     const far=sp.far||(S==='gorge'?'peaks':S==='mist'||S==='sky'?'none':'hills');
-    if(far==='peaks'){ for(let k=0;k<6;k++) place(g,pillar({x:W*(.06+k*.18+(r()-.5)*.05),ty:H*(.18+r()*.2),by:H*(hz+.04),w:W*(.06+r()*.05),seed:seed+k,dark:.36,tex:.15,top:.5,dome:.3,fade:.55})); }
-    else if(far!=='none') farLand(g,W,H,M,far,S,wet,hz,seed,r,sp);
+    if(far==='peaks'){ for(let k=0;k<6;k++){ const px=W*(.06+k*.18+(r()-.5)*.05), ty=H*(.18+r()*.2), pw=W*(.06+r()*.05); place(g,pillar({x:px,ty,by:H*(hz+.04),w:pw,seed:seed+k,dark:.36,tex:.15,top:.5,dome:.3,fade:.55})); (L.lands||(L.lands=[])).push({f:x=>Math.abs(x-px)<pw*.42?ty+H*.012:H*2,layer:'bg'}); } }
+    else if(far!=='none') farLand(g,W,H,M,far,S,wet,hz,seed,r,sp,L);
     if(!wet) mist2(g,W,H*.6,H*.08,.6,r()); if(S==='mist'){ mist2(g,W,H*.35,H*.12,.8,r()); mist2(g,W,H*.8,H*.12,.8,r()); }
   }
   [c,g]=lay(); L.mid=c;
   if(wet){ L.water=H*hz; if(tm==='night'){ const gr=g.createLinearGradient(0,H*hz,0,H); gr.addColorStop(0,rgba(K,.12)); gr.addColorStop(1,rgba(K,.05)); g.fillStyle=gr; g.fillRect(-M,H*hz,Wd,H); }
     if(S!=='gorge') stroke(g,[[-M,H*hz],[W*.5,H*hz+1],[W+M,H*hz]],{w:1.2*k6,k:.45,h:.5,e:.5,tp:1,dry:.6,seed}); }
-  if(S==='gorge'){ for(const [x,sd] of [[-.06,1],[.1,1],[.9,-1],[1.06,-1]]) place(g,pillar({x:W*x,ty:-H*.2+r()*H*.15,by:H*1.05,w:W*(.2+r()*.06),seed:seed+20+(x*10|0),dark:.95,tex:.35,top:.75,dome:.15,fade:.25,side:sd})); }
+  if(S==='gorge'){ for(const [x,sd] of [[-.06,1],[.1,1],[.9,-1],[1.06,-1]]){ const ty=-H*.2+r()*H*.15, pw=W*(.2+r()*.06); place(g,pillar({x:W*x,ty,by:H*1.05,w:pw,seed:seed+20+(x*10|0),dark:.95,tex:.35,top:.75,dome:.15,fade:.25,side:sd})); (L.lands||(L.lands=[])).push({f:xx=>Math.abs(xx-W*x)<pw*.45?ty:H*2,layer:'mid'}); } }
   if(sp.flat){ const fy=H*(sp.hz??.56), gr=g.createLinearGradient(0,fy,0,H); gr.addColorStop(0,rgba(K,.03)); gr.addColorStop(1,rgba(K,.1)); g.fillStyle=gr; g.fillRect(-M,fy,Wd,H-fy); for(let k=0;k<12;k++){ const y0=fy+(H-fy)*Math.pow((k+.5)/12,1.6), x0=W*(r()*.7), x1=x0+W*(.2+r()*.4); stroke(g,[[x0,y0],[x1,y0+H*.002]],{w:1.1*k6,k:.25,h:.5,e:.5,tp:1,dry:.6,seed:k+90}); } L.ground=()=>H*.95; }
-  else   if(S==='valley'||S==='field'){ const rg=ridge(W,H,{base:.8,amp:S==='field'?.28:.38,freq:1.5,ridged:S!=='field',peakAt:(W*(sp.fx??.5)+M)/W,seed:seed+2,dark:.78,fade:.3,tex:.28}); put(g,rg.c,-M,0); L.ridge=x=>rg.yAt(x+M);
+  else   if(S==='valley'||S==='field'){ const rg=ridge(W,H,{base:.8,amp:S==='field'?.28:.38,freq:1.5,ridged:S!=='field',peakAt:(W*(sp.fx??.5)+M)/W,seed:seed+2,dark:.78,fade:.3,tex:.28}); put(g,rg.c,-M,0); L.ridge=x=>rg.yAt(x+M); (L.lands||(L.lands=[])).push({f:L.ridge,layer:'mid'});
     if(S==='field') for(let k=0;k<9;k++){ const y0=H*(.6+k*.035), x0=W*(.1+r()*.3), x1=x0+W*(.25+r()*.3); stroke(g,bz(x0,y0,x0+(x1-x0)*.3,y0-H*.02,x0+(x1-x0)*.7,y0-H*.02,x1,y0,16),{w:1.2*k6,k:.4,h:.5,e:.5,tp:1,dry:.6,seed:k}); } }
-  if(S==='peaks'){ const fx=sp.fx??.5; [-.13,0,.13].forEach((dx,k)=>place(g,pillar({x:W*(fx+dx),ty:H*(.08+r()*.2-(k===1?.05:0)),by:H*1.04,w:W*(.11+r()*.06),seed:seed+30+k,dark:.9,tex:.3,top:.6,dome:.3,fade:.35,side:dx<0?-1:1}))); }
-  if(S==='town'){ const tx=sp.tx??.5, rg=ridge(W,H,{base:hz+.01,amp:.16,freq:1.4,peakAt:(W*tx+M)/W,seed:seed+3,dark:.55,fade:.03,tex:.2}); put(g,rg.c,-M,0); L.ridge=x=>rg.yAt(x+M); }
+  if(S==='peaks'){ const fx=sp.fx??.5; [-.13,0,.13].forEach((dx,k)=>{ const ty=H*(.08+r()*.2-(k===1?.05:0)), pw=W*(.11+r()*.06), px=W*(fx+dx); place(g,pillar({x:px,ty,by:H*1.04,w:pw,seed:seed+30+k,dark:.9,tex:.3,top:.6,dome:.3,fade:.35,side:dx<0?-1:1})); (L.lands||(L.lands=[])).push({f:x=>Math.abs(x-px)<pw*.42?ty+H*.01:H*2,layer:'mid'}); }); }
+  if(S==='town'){ const tx=sp.tx??.5, rg=ridge(W,H,{base:hz+.01,amp:.16,freq:1.4,peakAt:(W*tx+M)/W,seed:seed+3,dark:.55,fade:.03,tex:.2}); put(g,rg.c,-M,0); L.ridge=x=>rg.yAt(x+M); (L.lands||(L.lands=[])).push({f:L.ridge,layer:'mid'}); }
   if(S==='room'){ const [x,y,w,h]=L.win, ink=(P,wd,k,d,sd)=>stroke(g,P,{w:wd,k,h:.9,e:.7,tp:1,dry:d,seed:sd});
     if(sp.win!==false){ ink([[x,y],[x+w,y]],H*.012,.8,.35,1); ink([[x,y+h],[x+w,y+h]],H*.012,.8,.35,2); ink([[x,y],[x,y+h]],H*.012,.8,.35,3); ink([[x+w,y],[x+w,y+h]],H*.012,.8,.35,4);
     // lattice laid in by hand: each bar a brush stroke that wavers a little; a rolled bamboo blind under the lintel
@@ -1637,6 +1637,7 @@ function buildSet(sp,W,H,seed){
   if((S==='shore'||S==='valley'||S==='field'||sp.bank)&&!sp.flat){ const bank=ridge(W,H,{base:sp.bankY??.93,amp:.06,freq:1.3,seed:seed+7,dark:.5,fade:.07,tex:.2}); put(g,bank.c,-M,0); L.ground=x=>bank.yAt(x+M); }
   if(S==='room') L.ground=()=>H*.8;
   if(typeof SETX!=='undefined') SETX.forEach(f=>f(g,W,H,sp,L,'fg'));
+  if(S!=='room'&&typeof skyClips==='function') skyClips(L,W,H,sp);
   return L;
 }
 
@@ -5216,7 +5217,7 @@ function monk(g,x,y,h,t){ figSprite(g,'msit2','lap',x,y,h*1.7,-1); }
 // For each actor: [size param, its base ('H' or 'W' — which the param is a fraction of), drawn height per unit of param (in H), real height in metres, class]
 // classes: 'hum' people · 'ani' animals · 'bld' buildings (can grow a little) · 'prop' furniture and small objects
 const SCALEK={
-  'fig:scholar':['h','H',.983,1.7,'hum'],'fig:villager':['h','H',.978,1.65,'hum'],'fig:warrior':['h','H',1.217,2.3,'hum'],'fig:child':['h','H',.9,1.1,'hum'],
+  'fig:scholar':['h','H',.983,1.7,'hum'],'fig:villager':['h','H',.978,1.65,'hum'],'fig:warrior':['h','H',1.217,2.3,'hum'],'fig:general':['h','H',1.217,2.3,'hum'],'fig:child':['h','H',.9,1.1,'hum'],
   'fig:sitter':['h','H',.889,1.0,'hum'],'fig:monk':['h','H',.917,1.0,'hum'],'fig:monkstand':['h','H',1.2,2.0,'hum'],'fig:rider':['h','H',1.167,2.5,'hum'],
   'fig:horse':['h','H',1.039,1.75,'ani'],'fig:sleeper':['h','H',.578,.6,'hum'],'fig:woman':['h','H',1.022,1.62,'hum'],'fig:elder':['h','H',1.028,1.62,'hum'],
   'fig:official':['h','H',1.006,1.75,'hum'],'fig:king':['h','H',.983,1.75,'hum'],'fig:bower':['h','H',.906,1.45,'hum'],'fig:immortal':['h','H',1.078,1.9,'hum'],
@@ -5244,24 +5245,38 @@ const SCALEK={
   mistnet:['s','W',1.59,2.5,'prop'], bells:['s','W',1.5,2.2,'prop'] };
 function scaleKey(ty,o){ if(ty==='fig') return 'fig:'+(o.k||'scholar'); if(ty==='winejar'&&o.plain) return 'winejar:plain'; return ty; }
 const med=a=>{ const b=a.slice().sort((x,y)=>x-y); return b.length?b[b.length>>1]:0; };
-function normScale(sp,L,W,H){ if(sp.noscale) return; const acts=sp.a||[], room=sp.s==='room', hz=room?.4:.5, tol=room?1.0:1.12;
+const lowmed=a=>{ const b=a.slice().sort((x,y)=>x-y); return b.length?b[(b.length-1)>>1]:0; };
+// people carried by other actors: the man in a boat, the crew of a junk, haulers, a torch-bearer, the mourners at a hearse
+// [size param, drawn height of the person per unit param (in H), the person's real height]
+function carrierKey(ty,o){
+  if(ty==='boat'){ const f=o.fig; if(f==='none'||f==='sleeper') return null; if(f==='rower') return ['s',.545,1.65]; return ['s',.34,1.0]; }
+  if(ty==='junk'){ if(o.stand) return ['s',.487,1.7]; if(o.watch||o.drum) return ['s',.46,1.65]; if(o.poet||o.listen||o.qin) return ['s',.29,1.0]; return null; }
+  if(ty==='haulers') return ['h',.98,1.6];
+  if(ty==='torch'&&o.bearer) return ['bearer',.978,1.65];
+  if(ty==='hearse') return ['ss',.98,1.7];
+  return null; }
+function normScale(sp,L,W,H){ if(sp.noscale) return; const acts=sp.a||[], room=sp.s==='room', hz=room?.4:(sp.hz??.5), tol=room?1.0:1.12;
   const Y=(o)=>{ let x=Array.isArray(o.x)?o.x[0]:(o.x??.5); x*=W; const y=o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):(Array.isArray(o.y)?o.y[0]:(o.y??.8))*H; return y/H+(o.dy||0); };
   const f=y=>Math.max(.15,Math.min(1.1,(y-hz)/(1-hz)));
-  const items=[]; for(const [ty,o] of acts){ const k=SCALEK[scaleKey(ty,o)]; if(!k) continue; const [pn,base,fac,real,cls]=k;
+  const items=[]; for(const [ty,o] of acts){ let pn,fac,real,cls; const k=SCALEK[scaleKey(ty,o)];
+    if(k){ [pn,,fac,real,cls]=k; } else { const c=carrierKey(ty,o); if(!c) continue; [pn,fac,real]=c; cls='hum'; }
     if(o['_'+pn]===undefined){ if(o[pn]===undefined) continue; o['_'+pn]=o[pn]; } const p=o['_'+pn]; o[pn]=p; // always start from the authored size
-    if(Array.isArray(p)) continue; const y=Y(o), scr=fac*p, ppm=scr/real/f(y); items.push({ty,o,pn,cls,real,scr,y,ppm,sky:o.z==='sky'}); }
-  const hum=items.filter(e=>e.cls==='hum'), ani=items.filter(e=>e.cls==='ani'), anc=items.filter(e=>(e.cls==='bld'||e.cls==='prop')&&!e.sky);
+    if(Array.isArray(p)) continue; const y=Y(o), scr=fac*p, ppm=scr/real/f(y); items.push({ty,o,pn,cls,real,scr,y,ppm,sky:o.z==='sky'||!!o.ghost,deep:y>hz+.06}); }
+  const hum=items.filter(e=>e.cls==='hum'), live=hum.filter(e=>!e.sky), ani=items.filter(e=>e.cls==='ani'), anc=items.filter(e=>(e.cls==='bld'||e.cls==='prop')&&!e.sky);
   const aPPM=anc.map(e=>e.ppm); if(room) aPPM.push(.72/4.0/f(.8));
   let hPPM=hum.length?med(hum.map(e=>e.ppm)):0;
   if(hum.length&&aPPM.length){ const T=med(aPPM), R=hPPM/T/tol;
     for(const e of hum){ const r=e.ppm/T/tol; if(r>1){ const k=Math.max(.42,Math.pow(r,-.7)); e.o[e.pn]=e.o['_'+e.pn]*k; e.ppm*=k; } }
     if(R>1){ const gk=Math.pow(R,.3); for(const e of anc) if(e.cls==='bld'){ const fit=Math.max(1,(e.y-.04)/e.scr); e.o[e.pn]=e.o['_'+e.pn]*Math.min(gk,fit); } } }
-  if(hum.length>1){ // people in one scene drawn to one scale: a kneeling man is not as tall as a standing one
-    const m=med(hum.map(e=>e.ppm)); for(const e of hum){ const r=e.ppm/m; if(r>1.15){ const k=Math.max(.5,1.15/r); e.o[e.pn]*=k; e.ppm*=k; } } }
-  hPPM=hum.length?med(hum.map(e=>e.ppm)):0;
-  if(hum.length){ // animals and small props kept in proportion to the people; small things may be drawn a little large, as painters do
+  // everyone in one scene drawn to one scale (standing, kneeling, in a boat, pulling a rope): taking the smaller middle
+  // figure as the measure, nobody may be more than a little larger than it; a deliberately distant or tiny figure is left alone
+  if(live.length>1){ const ref=live.filter(e=>e.deep), m=lowmed((ref.length?ref:live).map(e=>e.ppm));
+    for(const e of live){ const r=e.ppm/m; if(r>1.1){ const k=Math.max(.42,1.06/r); e.o[e.pn]*=k; e.ppm*=k; } else if(r<.8&&e.deep){ const k=Math.min(1.5,.9/r); e.o[e.pn]*=k; e.ppm*=k; } } }
+  hPPM=live.length?med(live.map(e=>e.ppm)):hum.length?med(hum.map(e=>e.ppm)):0;
+  if(hPPM){ // animals and small props kept in proportion to the people; small things may be drawn a little large, as painters do
     for(const e of ani){ const lim=e.real<.6?2.0:1.2, r=e.ppm/hPPM; if(r>lim){ const k=Math.max(.4,lim/r); e.o[e.pn]=e.o[e.pn]*k; } }
     for(const e of anc) if(e.cls==='prop'){ const r=e.ppm/hPPM, lim=e.real<1?1.6:1.3; if(r>lim){ const k=Math.max(.45,lim/r); e.o[e.pn]=e.o['_'+e.pn]*k; } } }
+  sp._hum=live.map(e=>[e.o.k||e.ty,+(e.ppm).toFixed(3),+e.y.toFixed(2)]);
 }
 
 // ===== 92: women and girls of every station — a court lady with a fan, a maid with a tray, an old woman with a stick,
@@ -5898,24 +5913,25 @@ function farTrees(g,line,M,H,r,n,h0,h1,a,o={}){ const W=g.canvas.width/(LS||1); 
     if(o.avoid&&o.avoid.some(v=>Math.abs(v-cx)<.09)) continue;
     for(let k=0;k<m;k++){ const x=(cx+(r()-.5)*.07)*o.W, y=line(x)+H*.004, h=H*(h0+r()*(h1-h0)); tinyTree(g,x,y,h,o.kind||(r()<.5?'pine':'round'),a*(.7+r()*.3),(x|0)+k*31); placed++; } }
   return placed; }
-function farLand(g,W,H,M,far,S,wet,hz,seed,r,sp){
+function farLand(g,W,H,M,far,S,wet,hz,seed,r,sp,L){
+  const R_=(o)=>{ const rg=ridge(W,H,o); if(L) (L.lands||(L.lands=[])).push({f:x=>rg.yAt(x+M),layer:'bg'}); return rg; };
   const base=wet?hz:(S==='valley'||S==='field')?.5:.6;
   let st=far; if(far==='hills'&&!sp.far&&sp.seed) st=FAR_STYLES[(sp.seed*7+3)%FAR_STYLES.length];
   const reflect=(rg,b)=>{ if(wet&&S!=='gorge'){ g.save(); g.translate(0,H*b*1.35+H*.004); g.scale(1,-.35); g.globalAlpha=.22; put(g,rg.c,-M,0); g.restore(); } };
   const winter=sp.wx==='snow', tk=()=>winter?'bare':undefined;
   if(st==='range'){ // a jagged range behind a nearer one, mist between
-    const back=ridge(W,H,{base:base-.045,amp:.2,freq:3.4,ridged:true,seed:seed+11,dark:.22,fade:.16,tex:.06}); put(g,back.c,-M,0); mist2(g,W,H*(base-.03),H*.05,.55,r());
-    const rg=ridge(W,H,{base,amp:.14,freq:2.6,ridged:true,seed:seed+1,dark:.42,fade:wet?.04:.24,tex:.12}); put(g,rg.c,-M,0); reflect(rg,base); }
+    const back=R_({base:base-.045,amp:.2,freq:3.4,ridged:true,seed:seed+11,dark:.22,fade:.16,tex:.06}); put(g,back.c,-M,0); mist2(g,W,H*(base-.03),H*.05,.55,r());
+    const rg=R_({base,amp:.14,freq:2.6,ridged:true,seed:seed+1,dark:.42,fade:wet?.04:.24,tex:.12}); put(g,rg.c,-M,0); reflect(rg,base); }
   else if(st==='layers'){ // three ranges, each paler and further than the one before
-    for(const [db,amp,fq,dk,sd] of [[-.09,.1,1.6,.14,21],[-.045,.11,2.1,.24,22],[0,.1,2.6,.38,1]]){ const rg=ridge(W,H,{base:base+db,amp,freq:fq,seed:seed+sd,dark:dk,fade:sd===1&&wet?.04:.18,tex:.08}); put(g,rg.c,-M,0);
+    for(const [db,amp,fq,dk,sd] of [[-.09,.1,1.6,.14,21],[-.045,.11,2.1,.24,22],[0,.1,2.6,.38,1]]){ const rg=R_({base:base+db,amp,freq:fq,seed:seed+sd,dark:dk,fade:sd===1&&wet?.04:.18,tex:.08}); put(g,rg.c,-M,0);
       if(sd!==1) mist2(g,W,H*(base+db+.012),H*.035,.6,r()); else reflect(rg,base); } }
   else if(st==='grand'){ // one great mountain, trees along its shoulders, cloud across its waist
-    const px=.18+((sp.seed*13)%64)/100, rg=ridge(W,H,{base,amp:wet?.24:.34,freq:1.05,peakAt:(W*px+M)/W,seed:seed+31,dark:.34,fade:wet?.06:.34,tex:.18}); put(g,rg.c,-M,0);
+    const px=.18+((sp.seed*13)%64)/100, rg=R_({base,amp:wet?.24:.34,freq:1.05,peakAt:(W*px+M)/W,seed:seed+31,dark:.34,fade:wet?.06:.34,tex:.18}); put(g,rg.c,-M,0);
     farTrees(g,x=>rg.yAt(x+M),M,H,r,14,.012,.026,.3,{W,kind:tk()}); mist2(g,W,H*(base-(wet?.08:.13)),H*.05,.65,r()); reflect(rg,base); }
   else if(st==='plain'){ // a level plain: the faintest far hills and a long line of trees
-    const back=ridge(W,H,{base:base-.03,amp:.06,freq:2,seed:seed+41,dark:.16,fade:.1,tex:.04}); put(g,back.c,-M,0);
-    const rg=ridge(W,H,{base,amp:.035,freq:2.6,seed:seed+1,dark:.36,fade:wet?.04:.2,tex:.08}); put(g,rg.c,-M,0); farTrees(g,x=>rg.yAt(x+M),M,H,r,26,.01,.024,.42,{W,clusters:6,kind:tk()}); reflect(rg,base); }
-  else { const amp=st==='flat'?.04:st==='mtn'?.26:.13, rg=ridge(W,H,{base,amp,freq:2.2,seed:seed+1,dark:st==='mtn'?.5:.4,fade:wet?.04:.28,tex:.12}); put(g,rg.c,-M,0); reflect(rg,base); }
+    const back=R_({base:base-.03,amp:.06,freq:2,seed:seed+41,dark:.16,fade:.1,tex:.04}); put(g,back.c,-M,0);
+    const rg=R_({base,amp:.035,freq:2.6,seed:seed+1,dark:.36,fade:wet?.04:.2,tex:.08}); put(g,rg.c,-M,0); farTrees(g,x=>rg.yAt(x+M),M,H,r,26,.01,.024,.42,{W,clusters:6,kind:tk()}); reflect(rg,base); }
+  else { const amp=st==='flat'?.04:st==='mtn'?.26:.13, rg=R_({base,amp,freq:2.2,seed:seed+1,dark:st==='mtn'?.5:.4,fade:wet?.04:.28,tex:.12}); put(g,rg.c,-M,0); reflect(rg,base); }
 }
 // trees along the nearer hills; willows and a few roofs on a river's far shore
 SETX.push((g,W,H,sp,L,ph)=>{ if(ph!=='mid'||!sp.seed||sp.s==='room'||sp.notrees) return; const r=mulberry(sp.seed*17+5), S=sp.s, winter=sp.wx==='snow';
@@ -5937,6 +5953,17 @@ SETX.push((g,W,H,sp,L,ph)=>{ if(ph!=='fg'||!sp.seed||!L.ground||sp.s==='room') r
   const ns=Math.floor(r()*3); for(let k=0;k<ns;k++){ const x=r()*W, y=L.ground(x)+H*.012, w=H*(.018+r()*.03), p=blobPath(x,y-w*.35,w,w*.5,k*7+sp.seed,.25);
     g.fillStyle=rgba(P2,.9); g.fill(p); g.fillStyle=rgba(K,.16); g.fill(p); g.strokeStyle=rgba(K,.6); g.lineWidth=Math.max(.8,1.2*k6); g.stroke(p);
     g.fillStyle=rgba(K,.65); for(let j=0;j<4;j++) g.fill(blobPath(x+(r()-.5)*w*1.4,y-w*.75+r()*w*.2,w*.08,w*.05,k*11+j,.3)); } });
+
+// ---- the sky lies behind the land: sun, moon and stars are clipped to the region above every hill line, far and middle
+const CELEST={sun:1,moon:1,stars:1,rays:1,constel:1,milkyway:1,meteor:1};
+function skyClips(L,W,H,sp){ const M=L.M||0, lands=L.lands||[]; const mk_=layer=>{ const fs=lands.filter(e=>e.layer===layer).map(e=>e.f); if(!fs.length) return null;
+    const p=new Path2D(), pts=[]; for(let x=-M-6;x<=W+M+6;x+=3){ let y=H*2; for(const f of fs){ const v=f(x); if(v<y) y=v; } pts.push([x,y+H*.004]); }
+    p.moveTo(-M-6,-H); p.lineTo(W+M+6,-H); for(let k=pts.length-1;k>=0;k--) p.lineTo(pts[k][0],pts[k][1]); p.closePath(); return p; };
+  L.clipBg=mk_('bg'); L.clipMid=mk_('mid');
+  // a sun or moon placed where the hills would swallow it whole is lifted until it sits half-set on the hill line
+  if(sp&&lands.length) for(const [ty,o] of sp.a||[]){ if((ty!=='sun'&&ty!=='moon')||o.z&&o.z!=='sky'||Array.isArray(o.y)||Array.isArray(o.x)||o.front) continue;
+    if(o._y===undefined) o._y=o.y??(.2); o.y=o._y; const x=(o.x??.5)*W, r=(o.r??(ty==='sun'?.045:.07))*H; let yb=H*2; for(const e of lands){ const v=e.f(x); if(v<yb) yb=v; }
+    if(o.y*H>yb-r*.25) o.y=(yb-r*.3)/H; } }
 
 // ===== 98: for the poems of 1071 (Nos. 252–269): mourners in hemp, a hearse, Ouyang Xiu with his snowy beard and red cheeks,
 // a poet in clothes too short, an old woman weaving sandals, a dancing poet with a flower in his hair; a rooster, a cold stove,
@@ -6244,9 +6271,11 @@ function D(sp){
       const al=(t0<=0?1:sstep(t0,t0+.9,t))*(t1>=Dur?1:1-sstep(t1-.9,t1,t)); if(al<=.01) return;
       const m=o.m||[Math.max(0,t0),Math.min(Dur,t1)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1)));
       g.save(); g.translate(off[z],0); if(z==='sky'&&L.win){ g.beginPath(); g.rect(L.win[0],L.win[1],L.win[2],L.win[3]); g.clip(); }
+      if(z==='sky'&&typeof CELEST!=='undefined'&&CELEST[ty]&&!o.front){ if(L.clipBg) g.clip(L.clipBg); if(L.clipMid){ g.translate(off.mid-off[z],0); g.clip(L.clipMid); g.translate(off[z]-off.mid,0); } }
       if(o.ghost){ const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, gx=V(o.x??.5)*W, gy=(o.y==='g'?H*.9:o.y==='r'?H*.6:V(o.y??.8)*H)-H*.12, rr=H*(o.halo||.22);
         const hg=g.createRadialGradient(gx,gy,0,gx,gy,rr); hg.addColorStop(0,rgba(P2,.75*al)); hg.addColorStop(1,rgba(P2,0)); g.fillStyle=hg; g.fillRect(gx-rr,gy-rr,rr*2,rr*2); }
-      g.globalAlpha=al*(o.ghost?.55:1); drawActor(g,ty,o,t,L,W,H,Dur,i,u); g.restore(); });
+      g.globalAlpha=al*(o.ghost?.55:1); const cl=z==='sky'&&typeof CELEST!=='undefined'&&CELEST[ty]&&o.glint&&L.water; drawActor(g,ty,cl?Object.assign({},o,{glint:0}):o,t,L,W,H,Dur,i,u); g.restore();
+      if(cl){ g.save(); g.translate(off[z],0); g.globalAlpha=al; const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, gx=V(o.x??.5)*W; if(ty==='moon') glints(g,gx,L.water+H*.03,H*.92,W*.07,t,P2,.85); else if(ty==='sun') glints(g,gx,L.water+H*.03,H*.8,W*.05,t,ZHU,.35); g.restore(); } });
     run('sky'); put(g,L.mid,off.mid-M,0);
     if(L.water) waterLines(g,W,L.water+3,H,t,sp.seed||7,.36);
     run('mid'); put(g,L.fg,off.fg-M,0); run('fg');
