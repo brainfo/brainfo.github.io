@@ -36,3 +36,6 @@ npm-debug.log*
 
 # Structure markdown files
 STRUCTURE.md.bundle/
+
+# Claude Code working files
+.claude/
