@@ -105,18 +105,22 @@ function carrierKey(ty,o){
   if(ty==='hearse') return ['ss',.98,1.7];
   return null; }
 function normScale(sp,L,W,H){ if(sp.noscale) return; const acts=sp.a||[], room=sp.s==='room', hz=room?.4:(sp.hz??.5), tol=room?1.0:1.12;
+  // sizes given as a fraction of the height are drawn as if the frame were 16:9, so a narrower frame (a phone's 4:3) keeps every
+  // person, animal and prop in the same proportion to the buildings, trees and boats, whose sizes are fractions of the width
+  const asp=Math.min(1,(W/H)/(16/9));
   const Y=(o)=>{ let x=Array.isArray(o.x)?o.x[0]:(o.x??.5); x*=W; const y=o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):(Array.isArray(o.y)?o.y[0]:(o.y??.8))*H; return y/H+(o.dy||0); };
   const f=y=>Math.max(.15,Math.min(1.1,(y-hz)/(1-hz)));
   const items=[]; for(const [ty,o] of acts){ if(o.noscale) continue; let pn,fac,real,cls; const k=SCALEK[scaleKey(ty,o)];
     if(k){ [pn,,fac,real,cls]=k; } else { const c=carrierKey(ty,o); if(!c) continue; [pn,fac,real]=c; cls='hum'; }
-    if(o['_'+pn]===undefined){ if(o[pn]===undefined) continue; o['_'+pn]=o[pn]; } const p=o['_'+pn]; o[pn]=p; // always start from the authored size
-    if(Array.isArray(p)) continue; const y=Y(o), scr=fac*p, ppm=scr/real/f(y); items.push({ty,o,pn,cls,real,scr,fac,y,ppm,sky:o.z==='sky'||!!o.ghost,deep:y>hz+.06,carrier:!k}); }
+    if(o['_'+pn]===undefined){ if(o[pn]===undefined) continue; o['_'+pn]=o[pn]; } const p0=o['_'+pn]; // always start from the authored size
+    if(Array.isArray(p0)){ o[pn]=p0; continue; } const byH=k?k[1]==='H':pn!=='s', p=p0*(byH?asp:1); o[pn]=p;
+    const y=Y(o), scr=fac*p0, ppm=scr/real/f(y); items.push({ty,o,pn,p0:p,cls,real,scr,fac,y,ppm,sky:o.z==='sky'||!!o.ghost,deep:y>hz+.06,carrier:!k}); }
   const hum=items.filter(e=>e.cls==='hum'), live=hum.filter(e=>!e.sky), ani=items.filter(e=>e.cls==='ani'), anc=items.filter(e=>(e.cls==='bld'||e.cls==='prop')&&!e.sky);
   const aPPM=anc.map(e=>e.ppm); if(room) aPPM.push(.72/4.0/f(.8));
   let hPPM=hum.length?med(hum.map(e=>e.ppm)):0;
   if(hum.length&&aPPM.length){ const T=med(aPPM), R=hPPM/T/tol;
-    for(const e of hum){ const r=e.ppm/T/tol; if(r>1){ const k=Math.max(.42,Math.pow(r,-.7)); e.o[e.pn]=e.o['_'+e.pn]*k; e.ppm*=k; } }
-    if(R>1){ const gk=Math.pow(R,.3); for(const e of anc) if(e.cls==='bld'){ const fit=Math.max(1,(e.y-.04)/e.scr); e.o[e.pn]=e.o['_'+e.pn]*Math.min(gk,fit); } } }
+    for(const e of hum){ const r=e.ppm/T/tol; if(r>1){ const k=Math.max(.42,Math.pow(r,-.7)); e.o[e.pn]=e.p0*k; e.ppm*=k; } }
+    if(R>1){ const gk=Math.pow(R,.3); for(const e of anc) if(e.cls==='bld'){ const fit=Math.max(1,(e.y-.04)/e.scr); e.o[e.pn]=e.p0*Math.min(gk,fit); } } }
   // everyone in one scene drawn to one scale (standing, kneeling, in a boat, pulling a rope): taking the smaller middle
   // figure as the measure, nobody may be more than a little larger than it; a deliberately distant or tiny figure is left alone
   if(live.length>1){ const ref=live.filter(e=>e.deep), m=lowmed((ref.length?ref:live).map(e=>e.ppm));
@@ -124,18 +128,18 @@ function normScale(sp,L,W,H){ if(sp.noscale) return; const acts=sp.a||[], room=s
   hPPM=live.length?med(live.map(e=>e.ppm)):hum.length?med(hum.map(e=>e.ppm)):0;
   if(hPPM){ // animals and small props kept in proportion to the people; small things may be drawn a little large, as painters do
     for(const e of ani){ const lim=e.real<.6?2.0:1.2, r=e.ppm/hPPM; if(r>lim){ const k=Math.max(.4,lim/r); e.o[e.pn]=e.o[e.pn]*k; } }
-    for(const e of anc) if(e.cls==='prop'){ const r=e.ppm/hPPM, lim=e.real<1?1.6:1.3; if(r>lim){ const k=Math.max(.45,lim/r); e.o[e.pn]=e.o['_'+e.pn]*k; } } }
+    for(const e of anc) if(e.cls==='prop'){ const r=e.ppm/hPPM, lim=e.real<1?1.6:1.3; if(r>lim){ const k=Math.max(.45,lim/r); e.o[e.pn]=e.p0*k; } } }
   // a person beside a horse, an ox or a deer at the same depth is not drawn half again as large as the animal
   for(const e of live){ if(e.carrier) continue; for(const a of ani){ if(a.sky||a.real<1||Math.abs(a.y-e.y)>.06) continue; const pe=e.fac*e.o[e.pn]/e.real, pa=a.fac*a.o[a.pn]/a.real, r=pe/pa;
     if(r>1.25){ const k=Math.max(.55,1.25/r); e.o[e.pn]*=k; } } }
-  depthCap(sp,L,W,H,items,hz);
+  depthCap(sp,L,W,H,items,hz,asp);
   sp._hum=live.map(e=>[e.o.k||e.ty,+(e.ppm).toFixed(3),+e.y.toFixed(2)]);
 }
 // ---- depth: people and animals up on the hills, out on the water or over on the far shore are drawn at the size their distance
 // gives them, as on a ground plane seen from the near bank. Only those on the near ground (y:'g', the bank, a room's floor), or
 // standing on something that is itself on the near ground or afloat (a rock, a terrace, a boat), keep the size their scene gives them.
 const DEPTH_SUP={rock:1,terrace:1,boulder:1,bluff:1,knoll:1,sandbar:1,perch:1,dais:1,taihu:1,bridge:1,flatbridge:1,logbridge:1,plankway:1,boat:1,junk:1,raft:1,dragonboat:1,cloudS:1,stonescreen:1,pav:1,pavilion:1,tower:1,temple:1,ge:1,gatehouse:1,wall:1};
-function depthCap(sp,L,W,H,items,hz){ if(sp.nodepth) return; const S=sp.s; if(S==='room'||S==='sky'||S==='mist') return;
+function depthCap(sp,L,W,H,items,hz,asp=1){ if(sp.nodepth) return; const S=sp.s; if(S==='room'||S==='sky'||S==='mist') return;
   const acts=sp.a||[], wl=L.water?L.water/H:null, hzE=wl??(S==='valley'||S==='field'?.5:.56), NEAR=.11, gAt=x=>L.ground?L.ground(x)/H:.93, X=o=>Array.isArray(o.x)?o.x[0]:(o.x??.5);
   const sups=acts.filter(([ty,o])=>DEPTH_SUP[ty]&&!o.ghost&&o.z!=='sky').map(([ty,o])=>{ const x=X(o), hw=o.s!=null&&!Array.isArray(o.s)?o.s*W*.5:o.ss!=null&&!Array.isArray(o.ss)?o.ss*H*.6:W*.06,
     afloat=ty==='boat'||ty==='junk'||ty==='raft'||ty==='dragonboat', y=o.y==='g'?gAt(x*W):typeof o.y==='number'?o.y+(o.dy||0):null; return {x:x*W,hw,near:afloat||o.y==='g'||(y!=null&&y>=gAt(x*W)-.03)}; }).filter(s=>s.near);
@@ -144,7 +148,7 @@ function depthCap(sp,L,W,H,items,hz){ if(sp.nodepth) return; const S=sp.s; if(S=
   for(const e of items){ if(e.o.z==='sky'||e.carrier||e.o.y==='g'||e.o.near) continue;
     const x=X(e.o)*W, g=gAt(x), foot=e.y; if(foot>=g-.03) continue;
     if(e.cls==='hum'&&sups.some(s=>Math.abs(s.x-x)<s.hw)) continue;
-    const fd=Math.max(.15,Math.min(1,(foot-hzE)/Math.max(.1,g-hzE))), cap=Math.max(.032,e.cls==='hum'?.05/e.real:e.cls==='ani'?.035/e.real:0,NEAR*fd), ppm=e.fac*e.o[e.pn]/e.real;
+    const byH=e.carrier?e.pn!=='s':SCALEK[scaleKey(e.ty,e.o)][1]==='H', fd=Math.max(.15,Math.min(1,(foot-hzE)/Math.max(.1,g-hzE))), cap=Math.max(.032,e.cls==='hum'?.05/e.real:e.cls==='ani'?.035/e.real:0,NEAR*fd)*(byH?asp:1), ppm=e.fac*e.o[e.pn]/e.real;
     if(ppm>cap) e.o[e.pn]*=cap/ppm; } }
 
 // ===== 92: women and girls of every station — a court lady with a fan, a maid with a tray, an old woman with a stick,
