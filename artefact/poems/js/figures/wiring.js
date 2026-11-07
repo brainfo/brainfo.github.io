@@ -135,6 +135,8 @@ function normScale(sp,L,W,H){ if(sp.noscale) return; const acts=sp.a||[], room=s
   depthCap(sp,L,W,H,items,hz,asp);
   sp._hum=live.map(e=>[e.o.k||e.ty,+(e.ppm).toFixed(3),+e.y.toFixed(2)]);
 }
+// the armoured general: the warrior drawing (SCALEK already sizes 'general' like 'warrior')
+XFIG.general=(g,c)=>warrior(g,c.x,c.y,c.h,c.t,Object.assign({},c.o,{dir:c.dir}));
 // ---- depth: people and animals up on the hills, out on the water or over on the far shore are drawn at the size their distance
 // gives them, as on a ground plane seen from the near bank. Only those on the near ground (y:'g', the bank, a room's floor), or
 // standing on something that is itself on the near ground or afloat (a rock, a terrace, a boat), keep the size their scene gives them.
