@@ -4,6 +4,11 @@
 /* ============ directed scenes: the stage ============ */
 const SKY_T={moon:1,sun:1,stars:1,clouds:1,rays:1,birds:1};
 function stars(g,W,H,t,P,y1){ for(const [x,y,s,sp,ph] of P){ const a=.5+.5*Math.sin(t*(1+sp*2)+ph*6); g.fillStyle=rgba(P2,.5+.5*a); g.beginPath(); g.arc(x*W,y*H*y1,(.6+s*1.4)*H/600,0,6.283); g.fill(); } }
+// where actor j of a scene stands at time t: its foot, its height in px and which way it faces
+function actorAt(L,j,t,W,H,Dur){ const [ty,o]=L.acts[j]||[], t0=o&&o.t?o.t[0]:-1, t1=o&&o.t?o.t[1]:Dur+5; if(!o) return null;
+  const m=o.m||[Math.max(0,t0),Math.min(Dur,t1)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1))), V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v;
+  const x=V(o.x??.5)*W, y=(o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):V(o.y??.8)*H)+H*(o.dy||0);
+  return {x,y,h:V(o.h??o.ss??.12)*H,dir:o.dir||1,ty,o}; }
 function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
   const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, x=V(o.x??.5)*W, y=(o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):V(o.y??.8)*H)+H*(o.dy||0), dir=o.dir||1, sz=V(o.s??.2)*W, h=V(o.h??.12)*H;
   const c=L.spr[i]; if(c){ const z=V(o.zoom??1); g.drawImage(c,x-c.ax*z,y-c.ay*z,c.cw*z,c.ch*z); return; }
@@ -29,7 +34,10 @@ function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
       bird(g,x-dir*vx,y+vy+Math.sin(t*2+k)*sc*.4,sc,t*(o.fast?9:6)+k*1.3,dir,o.al??.8); } break; }
     case 'cavalry': cavalry(g,x,y,h,t,o.n||9,dir); break;
     case 'army': army(g,x,y,h,t,o.n||14,dir,o.still?0:1); break;
-    case 'arrows': arrows(g,x,y,V(o.x1)*W,V(o.y1)*H,t,o.n||8,o.rate||.6); break;
+    case 'arrows': { // from / to: the index of an actor in this scene; the arrows leave that rider or soldier, or fly at that actor, wherever it is now
+      const A=o.from!=null&&L.acts?actorAt(L,o.from,t,W,H,Dur):null, B=o.to!=null&&L.acts?actorAt(L,o.to,t,W,H,Dur):null;
+      const x0=A?A.x+A.dir*A.h*.3+W*(o.fx||0):x, y0=A?A.y-A.h*.8+H*(o.fy||0):y, x1=B?B.x+W*(o.tx||0):V(o.x1)*W, y1=B?B.y-B.h*.4+H*(o.ty||0):V(o.y1)*H;
+      arrows(g,x0,y0,x1,y1,t,o.n||8,o.rate||.6,H); break; }
     case 'monkey': monkey(g,x,y,h,t,o); break;
     case 'deer': deer(g,x,y,h,t,o); break;
     case 'moon': moonC(g,x,y,V(o.r??.07)*H,o.k||0); if(o.glint&&L.water) glints(g,x,L.water+H*.03,H*.92,W*.07,t,P2,.85); break;
@@ -66,6 +74,7 @@ function D(sp){
     if(typeof perchify==='function') perchify(sp,L,W,H);
     if(typeof varify==='function') varify(sp);
     if(typeof normScale==='function') normScale(sp,L,W,H);
+    L.acts=sp.a;
     L.spr=(sp.a||[]).map(([ty,o])=>SPRITES[ty]?makeSprite(ty,o,(Array.isArray(o.s)?o.s[0]:(o.s||.2))*W):null);
     L.cl=[cloudPuff(W*.22,seed+1),cloudPuff(W*.17,seed+2),cloudPuff(W*.26,seed+3)];
     L.P={rain:sp.wx==='rain'?particles(140,seed):null,snow:sp.wx==='snow'?particles(110,seed):null};

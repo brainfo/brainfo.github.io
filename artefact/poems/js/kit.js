@@ -210,9 +210,9 @@ function horseSil(g,x,y,s,ph,o={}){ g.save(); g.translate(x,y); g.scale(o.dir||1
   g.lineWidth=s*.04; g.beginPath(); g.moveTo(-s*.3,-s*.6); g.quadraticCurveTo(-s*.5,-s*.55,-s*.48,-s*.4); g.stroke();
   if(o.rider!==false){ g.beginPath(); g.ellipse(0,-s*.8,s*.07,s*.15,-.3,0,6.283); g.fill(); g.beginPath(); g.arc(s*.04,-s*.98,s*.06,0,6.283); g.fill(); g.lineWidth=s*.025; g.beginPath(); g.moveTo(-s*.15,-s*.6); g.lineTo(s*.55,-s*1.15); g.stroke(); }
   g.restore(); }
-function arrows(g,x0,y0,x1,y1,t,n,rate){ g.lineCap='round'; const arc=Math.abs(x1-x0)*.15;
-  for(let k=0;k<n;k++){ const u=(t*rate+k/n)%1, at=v=>[lerp(x0,x1,v)+(k%3-1)*10,lerp(y0,y1,v)-Math.sin(v*Math.PI)*arc+(k%2)*7], p=at(u), q=at(Math.max(0,u-.04));
-    g.strokeStyle=rgba(K,.85); g.lineWidth=1.4; g.beginPath(); g.moveTo(p[0],p[1]); g.lineTo(q[0],q[1]); g.stroke(); g.strokeStyle=rgba(ZHU,.7); g.beginPath(); g.arc(q[0],q[1],1.6,0,6.283); g.stroke(); } }
+function arrows(g,x0,y0,x1,y1,t,n,rate,H=600){ g.lineCap='round'; const arc=Math.abs(x1-x0)*.15, k6=H/600, len=Math.max(.03,Math.min(.08,22*k6/Math.max(1,Math.hypot(x1-x0,y1-y0))));
+  for(let k=0;k<n;k++){ const u=(t*rate+k/n)%1, at=v=>[lerp(x0,x1,v)+(k%3-1)*10*k6,lerp(y0,y1,v)-Math.sin(v*Math.PI)*arc+(k%2)*7*k6], p=at(u), q=at(Math.max(0,u-len));
+    g.strokeStyle=rgba(K,.85); g.lineWidth=Math.max(1,1.4*k6); g.beginPath(); g.moveTo(p[0],p[1]); g.lineTo(q[0],q[1]); g.stroke(); g.strokeStyle=rgba(ZHU,.7); g.beginPath(); g.arc(q[0],q[1],Math.max(1,1.6*k6),0,6.283); g.stroke(); } }
 function cloudPuff(s,seed){ const [c,g]=mk(s*1.6,s*.7), r=mulberry(seed); for(let k=0;k<5;k++) wash(g,blobPath(s*(.3+r()),s*(.32+r()*.12),s*(.18+r()*.15),s*(.09+r()*.06),seed+k,.2),K,.07,s*.035,.6); return c; }
 function rays(g,x,y,W,H,t,a){ for(let k=0;k<5;k++){ const ang=.45+k*.2, len=H*1.3, w=W*.035*(1+k%2), fl=.6+.4*Math.sin(t*1.5+k*2); g.save(); g.translate(x,y); g.rotate(ang);
   const gr=g.createLinearGradient(0,0,len,0); gr.addColorStop(0,`rgba(240,196,130,${a*fl})`); gr.addColorStop(1,'rgba(240,196,130,0)'); g.fillStyle=gr; g.beginPath(); g.moveTo(0,0); g.lineTo(len,-w); g.lineTo(len,w); g.closePath(); g.fill(); g.restore(); } }
