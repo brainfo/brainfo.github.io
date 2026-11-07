@@ -11,7 +11,13 @@ function actorAt(L,j,t,W,H,Dur){ const [ty,o]=L.acts[j]||[], t0=o&&o.t?o.t[0]:-1
   return {x,y,h:V(o.h??o.ss??.12)*H,dir:o.dir||1,ty,o}; }
 function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
   const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, x=V(o.x??.5)*W, y=(o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):V(o.y??.8)*H)+H*(o.dy||0), dir=o.dir||1, sz=V(o.s??.2)*W, h=V(o.h??.12)*H;
-  const c=L.spr[i]; if(c){ const z=V(o.zoom??1); g.drawImage(c,x-c.ax*z,y-c.ay*z,c.cw*z,c.ch*z); return; }
+  const c=L.spr[i]; if(c){ const z=V(o.zoom??1);
+    if(o.sink){ // standing in floodwater: only the part above the water shows, the water laps across it
+      if(c._top===undefined){ const dd=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let r=0; scan: for(;r<c.height;r++) for(let q=0;q<c.width;q++) if(dd[(r*c.width+q)*4+3]>40) break scan; c._top=r*c.ch/c.height; }
+      const sk=clamp(V(o.sink)), cut=y-(c.ay-c._top)*z*sk, x0=x-c.ax*z, w=c.cw*z; g.save(); g.beginPath(); g.rect(-W,-H,W*3,cut+H); g.clip(); g.drawImage(c,x0,y-c.ay*z,c.cw*z,c.ch*z); g.restore();
+      g.save(); g.lineCap='round'; for(let k=0;k<3;k++){ const yy=cut+k*H*.007, ph=t*1.3+k*1.7; g.strokeStyle=rgba(K,.42-k*.1); g.lineWidth=Math.max(1,H*.0022); g.beginPath();
+        for(let q=0;q<=14;q++){ const xx=x0+w*(.08+.84*q/14), yv=yy+Math.sin(q*1.25+ph)*H*.0016; q?g.lineTo(xx,yv):g.moveTo(xx,yv); } g.stroke(); } g.restore(); return; }
+    g.drawImage(c,x-c.ax*z,y-c.ay*z,c.cw*z,c.ch*z); return; }
   const walking=o.walk&&(!o.m||(t>o.m[0]&&t<o.m[1])), ph=walking?t*7:0;
   switch(ty){
     case 'fig': { const k=o.k||'scholar';

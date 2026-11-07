@@ -362,7 +362,8 @@ function chariotItems(ph,king){ const ink=.85, it=[], rot=ph*2.5;
   return it; }
 // (the king is drawn into the car, between the far wheel and the side panel)
 function kingItems_(){ return kingItems(); }
-XACT.chariot=(g,c)=>{ const {o,t,x,y,dir,H}=c, s=H*(o.h||.24), nm=o.king?'chariotK':'chariot', walking=o.m&&c.u>0&&c.u<1; if(walking) figCycle(g,nm,WK4,t*1.6,x,y,s,dir); else figSprite(g,nm,'A',x,y,s,dir); };
+XACT.chariot=(g,c)=>{ const {o,t,x,y,dir,H}=c, s=H*(o.h||.24), nm=o.king?'chariotK':'chariot', walking=o.m&&c.u>0&&c.u<1;
+  if(o.rider) drawActor(g,'fig',{k:o.rider,x:(x-dir*s*.14)/c.W,y:(y-s*.2)/H,h:s*.58/H,dir},t,c.L,c.W,H,c.Dur,-1,c.u); /* a passenger standing in the box, leaning on the rail */ if(walking) figCycle(g,nm,WK4,t*1.6,x,y,s,dir); else figSprite(g,nm,'A',x,y,s,dir); };
 // a king: robe with a flat-topped crown hung with bead strings
 function kingItems(){ const P=RIG.stand, it=personItems(P,{beard:2,hs:1.08,tone:.06}), hc=v_add(P.head,[6,-14]);
   const bd=wob([[hc[0]-90,hc[1]-100,1],[hc[0]+90,hc[1]-110,1],[hc[0]+92,hc[1]-90,1],[hc[0]-88,hc[1]-80,1]],2,5);

@@ -108,7 +108,7 @@ function normScale(sp,L,W,H){ if(sp.noscale) return; const acts=sp.a||[], room=s
   // sizes given as a fraction of the height are drawn as if the frame were 16:9, so a narrower frame (a phone's 4:3) keeps every
   // person, animal and prop in the same proportion to the buildings, trees and boats, whose sizes are fractions of the width
   const asp=Math.min(1,(W/H)/(16/9));
-  const Y=(o)=>{ let x=Array.isArray(o.x)?o.x[0]:(o.x??.5); x*=W; const y=o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):(Array.isArray(o.y)?o.y[0]:(o.y??.8))*H; return y/H+(o.dy||0); };
+  const Y=(o)=>{ let x=Array.isArray(o.x)?o.x[0]:(o.x??.5); x*=W; const y=o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):(Array.isArray(o.y)?o.y[0]:(o.y??.8))*H; return y/H+(o.y==='g'?Math.max(0,o.dy||0):(o.dy||0)); }; // standing on a rock or a deck above the bank: as near as the bank
   const f=y=>Math.max(.15,Math.min(1.1,(y-hz)/(1-hz)));
   const items=[]; for(const [ty,o] of acts){ if(o.noscale) continue; let pn,fac,real,cls; const k=SCALEK[scaleKey(ty,o)];
     if(k){ [pn,,fac,real,cls]=k; } else { const c=carrierKey(ty,o); if(!c) continue; [pn,fac,real]=c; cls='hum'; }
@@ -149,7 +149,13 @@ function depthCap(sp,L,W,H,items,hz,asp=1){ if(sp.nodepth) return; const S=sp.s;
     const x=X(e.o)*W, g=gAt(x), foot=e.y; if(foot>=g-.03) continue;
     if(e.cls==='hum'&&sups.some(s=>Math.abs(s.x-x)<s.hw)) continue;
     const byH=e.carrier?e.pn!=='s':SCALEK[scaleKey(e.ty,e.o)][1]==='H', fd=Math.max(.15,Math.min(1,(foot-hzE)/Math.max(.1,g-hzE))), cap=Math.max(.032,e.cls==='hum'?.05/e.real:e.cls==='ani'?.035/e.real:0,NEAR*fd)*(byH?asp:1), ppm=e.fac*e.o[e.pn]/e.real;
-    if(ppm>cap) e.o[e.pn]*=cap/ppm; } }
+    if(ppm>cap) e.o[e.pn]*=cap/ppm; }
+  // boats too: a junk out by the far shore is small, a big one belongs low in the frame, near us
+  const carried=new Set(items.filter(e=>e.carrier).map(e=>e.o));
+  for(const [ty,o] of acts){ if(!(ty==='boat'||ty==='junk'||ty==='raft'||ty==='dragonboat')||o.z==='sky'||o.ghost||o.noscale||o.near||o.s==null||Array.isArray(o.s)) continue;
+    if(o._s===undefined) o._s=o.s; if(!carried.has(o)) o.s=o._s;
+    const x=X(o)*W, g=gAt(x), foot=(Array.isArray(o.y)?o.y[0]:typeof o.y==='number'?o.y:g)+(o.dy||0); if(foot>=g-.03) continue;
+    const fd=Math.max(.08,Math.min(1,(foot-hzE)/Math.max(.1,g-hzE))), smax=.45*fd+.03; if(o.s>smax) o.s=smax; } }
 
 // ===== 92: women and girls of every station — a court lady with a fan, a maid with a tray, an old woman with a stick,
 // a farm wife with her basket, a dancer with long sleeves, a mother with her baby, a little girl with twin buns
