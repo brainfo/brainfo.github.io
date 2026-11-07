@@ -1,0 +1,1144 @@
+'use strict';
+// Authored brush drawings: terraces and interiors, canal and paddies, assets for Nos. 72–121 and the garden plants.
+
+// ===== 89f: terraces and interiors — balustrade, well curb with windlass, a meal on a low table, folding screen, writing desk,
+// hanging scroll, room columns and floor, a hawk on its perch, a river bluff with eddies
+const ix_poly=(P)=>{ const p=new Path2D(); P.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1])); p.closePath(); return p; };
+const ix_fill=(g,P,col,a,smooth)=>{ g.fillStyle=rgba(col,a); g.fill(smooth?new Path2D(cr(P,true)):ix_poly(P)); };
+// a hand-ruled line: resampled and wavered a little, so no edge is machine-straight
+const ix_hand=(P,amp,seed,step)=>{ const r=mulberry(seed), out=[]; for(let i=0;i<P.length-1;i++){ const a=P[i], b=P[i+1], d=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(2,Math.ceil(d/(step||Math.max(4,amp*30)))); for(let j=0;j<n;j++){ const u=j/n; out.push([a[0]+(b[0]-a[0])*u+(r()-.5)*amp,a[1]+(b[1]-a[1])*u+(r()-.5)*amp]); } } out.push(P[P.length-1].slice(0,2)); return out; };
+const ix_ink=(g,P,w,k,seed,o={})=>stroke(g,P,Object.assign({w,k,h:.85,e:.55,tp:1,dry:0,seed,prof:'i'},o));
+const ix_shadeQuad=(g,a,b,c,d,col,al)=>{ g.fillStyle=rgba(col,al); g.fill(ix_poly([a,b,c,d])); };
+
+/* ---------- a stone (or lacquered wood) balustrade, seen from the terrace side, for figures to stand behind ---------- */
+// Song-style goulan: plinth, panels with cusped openings, a lower rail, vase-necked balusters carrying a round handrail, posts with lotus-bud tops
+SPRITES.rail=[2.08,.52,(g,s,o)=>{
+  const n=o.n||4, W2=s, sd=o.seed||3, r=mulberry(sd), wood=!!o.wood, base=wood?WOOD:[176,172,162], lw=Math.max(1,s*.0055);
+  const X=k=>-W2+k*2*W2/n, yB=-s*.05, yL=-s*.2, yT=-s*.335, pw=s*.052, ph=s*.4;
+  // plinth (difu): a long low block, its top lit, its face in half shade
+  const pl=ix_hand([[-W2-s*.03,0],[W2+s*.03,0]],s*.004,sd), plt=ix_hand([[-W2-s*.03,yB],[W2+s*.03,yB]],s*.004,sd+1);
+  ix_fill(g,[...pl,...plt.slice().reverse()],base,wood?.62:.5); ix_fill(g,[...plt,[W2+s*.03,yB+s*.012],[-W2-s*.03,yB+s*.012]],P2,.25);
+  ix_ink(g,plt,lw*1.5,.8,sd+2,{dry:.25}); ix_ink(g,pl,lw*1.8,.85,sd+3,{dry:.3});
+  for(let k=0;k<n*3;k++){ const x=-W2+(k+.5+(r()-.5)*.4)*2*W2/(n*3); ix_ink(g,[[x,yB+s*.004],[x+s*.002,-s*.004]],lw*.7,.5,sd+10+k); }
+  for(let k=0;k<n;k++){ const x0=X(k)+pw*.5, x1=X(k+1)-pw*.5, xm=(x0+x1)/2, sw=x1-x0;
+    // panel (huaban) with a cusped opening; through it, the shadowed terrace floor
+    const pTop=yL+s*.016, pBot=yB; ix_fill(g,[[x0,pBot],[x0,pTop],[x1,pTop],[x1,pBot]],base,wood?.5:.36);
+    const m=sw*.1, oT=pTop+s*.022, oB=pBot-s*.018, cusp=s*.012;
+    const op=[[x0+m,oB,1],[x0+m,oT+s*.03],[x0+m+sw*.06,oT+s*.004],[xm-sw*.12,oT+s*.006],[xm,oT-cusp*.2+s*.012,1],[xm+sw*.12,oT+s*.006],[x1-m-sw*.06,oT+s*.004],[x1-m,oT+s*.03],[x1-m,oB,1]];
+    g.fillStyle=rgba(K,.42); g.fill(new Path2D(cr(op,true))); g.fillStyle=rgba(K,.18); g.fill(new Path2D(cr(op.map(p=>[p[0],p[1]+(oB-p[1])*.45,p[2]]),true)));
+    stroke(g,crPts(op.slice(0,9),5),{w:lw*1.1,k:.75,h:.9,e:.6,tp:1,seed:sd+20+k,prof:'c'});
+    ix_ink(g,ix_hand([[x0,pTop],[x0,pBot]],s*.002,sd+30+k),lw,.7,sd+30+k); ix_ink(g,ix_hand([[x1,pTop],[x1,pBot]],s*.002,sd+40+k),lw,.7,sd+40+k);
+    // lower rail (penchun): a moulded bar, lip catching the light
+    const lr=ix_hand([[x0-pw*.2,yL],[x1+pw*.2,yL]],s*.003,sd+50+k), lr2=lr.map(p=>[p[0],p[1]+s*.022]);
+    ix_fill(g,[...lr,...lr2.slice().reverse()],base,wood?.75:.6); ix_ink(g,lr,lw*1.3,.85,sd+51+k,{dry:.2}); ix_ink(g,lr2,lw,.7,sd+52+k);
+    ix_fill(g,[...lr.map(p=>[p[0],p[1]+s*.003]),...lr.slice().reverse().map(p=>[p[0],p[1]+s*.008])],P2,.35);
+    // two vase-necked balusters (yingxiang) with cloud-curl brackets carrying the handrail
+    for(const f of [.3,.7]){ const bx=x0+sw*f+(r()-.5)*sw*.02, bw=s*.016;
+      const L_=[[bx-bw*.9,yL],[bx-bw*1.25,yL-s*.025],[bx-bw*.55,yL-s*.055],[bx-bw*.6,yT+s*.05],[bx-bw*1.6,yT+s*.03],[bx-bw*2.3,yT+s*.016]], R_=L_.map(p=>[2*bx-p[0],p[1]]);
+      g.fillStyle=rgba(base,wood?.75:.62); g.fill(new Path2D(crShape(L_,R_)));
+      stroke(g,crPts(L_,5),{w:lw,k:.8,h:.9,e:.6,tp:1,seed:sd+60,prof:'c'}); stroke(g,crPts(R_,5),{w:lw,k:.8,h:.9,e:.6,tp:1,seed:sd+61,prof:'c'});
+      const curl=(sgn)=>[[bx+sgn*bw*1.2,yT+s*.024],[bx+sgn*bw*2.6,yT+s*.03],[bx+sgn*bw*3.2,yT+s*.02],[bx+sgn*bw*2.6,yT+s*.012]]; for(const sg of [-1,1]) stroke(g,crPts(curl(sg),5),{w:lw*.9,k:.75,h:.9,e:.5,tp:1,seed:sd+62+sg,prof:'c'}); }
+    // round handrail (xunzhang), sagging a hair between posts
+    const hr=[[x0-pw*.1,yT],[xm,yT+s*.003],[x1+pw*.1,yT]], hrT=ix_hand(crPts(hr,8),s*.002,sd+70+k), hrB=hrT.map(p=>[p[0],p[1]+s*.017]);
+    ix_fill(g,[...hrT,...hrB.slice().reverse()],base,wood?.8:.6); ix_fill(g,[...hrT.map(p=>[p[0],p[1]+s*.003]),...hrT.slice().reverse().map(p=>[p[0],p[1]+s*.007])],P2,.5);
+    ix_ink(g,hrT,lw*1.3,.85,sd+71+k,{dry:.2}); ix_ink(g,hrB,lw*1.1,.75,sd+72+k);
+  }
+  // posts (wangzhu): shaft with a sunk panel, a collar, a lotus-bud cap
+  for(let k=0;k<=n;k++){ const x=X(k)+(r()-.5)*s*.004, top=-ph, hw=pw*.5;
+    const sh=[[x-hw,0],[x-hw*1.02,top+s*.06],[x+hw*1.02,top+s*.06],[x+hw,0]]; ix_fill(g,sh,base,wood?.8:.62); ix_fill(g,[[x+hw*.25,-s*.004],[x+hw*.3,top+s*.065],[x+hw,top+s*.065],[x+hw,-s*.004]],K,.12);
+    ix_ink(g,ix_hand([[x-hw,0],[x-hw*1.02,top+s*.06]],s*.002,sd+80+k),lw*1.4,.85,sd+80+k,{dry:.25}); ix_ink(g,ix_hand([[x+hw,0],[x+hw*1.02,top+s*.06]],s*.002,sd+90+k),lw*1.4,.85,sd+90+k,{dry:.25});
+    ix_ink(g,[[x-hw*.55,yL-s*.03],[x-hw*.5,top+s*.1],[x+hw*.5,top+s*.1],[x+hw*.55,yL-s*.03],[x-hw*.55,yL-s*.03]],lw*.7,.5,sd+100+k);
+    const col=[[x-hw*1.25,top+s*.06],[x-hw*1.3,top+s*.045],[x+hw*1.3,top+s*.045],[x+hw*1.25,top+s*.06]]; ix_fill(g,col,base,.75); ix_ink(g,col.slice(0,3),lw,.8,sd+110+k); ix_ink(g,[col[3],col[0]],lw,.8,sd+111+k);
+    const bud=[[x-hw*1.05,top+s*.045],[x-hw*1.2,top+s*.02],[x-hw*.9,top-s*.012],[x-hw*.3,top-s*.035],[x+hw*.1,top-s*.05],[x+hw*.4,top-s*.032],[x+hw*.95,top-s*.01],[x+hw*1.2,top+s*.02],[x+hw*1.05,top+s*.045]];
+    ix_fill(g,bud,base,wood?.8:.58,1); stroke(g,crPts(bud,5),{w:lw*1.2,k:.85,h:.9,e:.5,tp:1,seed:sd+120+k,prof:'c'});
+    stroke(g,crPts([[x-hw*.7,top+s*.03],[x-hw*.2,top-s*.012],[x+hw*.1,top-s*.04]],4),{w:lw*.8,k:.6,h:.9,e:.4,tp:1,seed:sd+130+k,prof:'c'});
+    stroke(g,crPts([[x+hw*.7,top+s*.03],[x+hw*.35,top-s*.005],[x+hw*.15,top-s*.035]],4),{w:lw*.8,k:.6,h:.9,e:.4,tp:1,seed:sd+140+k,prof:'c'}); }
+  // weathering: moss in the joints at the foot, a few pits
+  for(let k=0;k<26;k++){ const x=-W2+r()*2*W2, y=-r()*s*.03; g.fillStyle=rgba(r()<.5?MALA:K,.18+r()*.25); g.beginPath(); g.ellipse(x,y,s*(.002+r()*.004),s*(.0015+r()*.003),r()*3,0,6.283); g.fill(); }
+}];
+
+/* ---------- a well: octagonal stone curb at three-quarter view, rim scored by ropes, optional windlass and bucket ---------- */
+SPRITES.well=[1.7,1.45,(g,s,o)=>{
+  const sd=o.seed||5, r=mulberry(sd), lw=Math.max(1,s*.006), st=[170,166,156], cy=-s*.15, rx=s*.44, ry=s*.135, hgt=s*(o.tall||.3);
+  // flagstone apron round the foot
+  const ap=blob(0,-s*.1,s*.72,s*.19,sd,.08,13); ix_fill(g,ap,st,.26,1); stroke(g,crPts([...ap,ap[0]],4),{w:lw*.8,k:.35,h:.9,e:.5,tp:1,dry:.5,seed:sd+1,prof:'c'});
+  for(let k=0;k<9;k++){ const a=k/9*6.283+r()*.3, p=[Math.cos(a)*s*.48,-s*.1+Math.sin(a)*s*.15], q=[Math.cos(a)*s*.74,-s*.1+Math.sin(a)*s*.19]; if(Math.sin(a)>-.4) ix_ink(g,ix_hand([p,q],s*.006,sd+k),lw*.7,.45,sd+k,{dry:.4}); }
+  // octagon rim, a little out of true
+  const V=[]; for(let k=0;k<8;k++){ const a=k*Math.PI/4+Math.PI/8+(r()-.5)*.08, f=1+(r()-.5)*.05; V.push([Math.cos(a)*rx*f,cy-hgt+Math.sin(a)*ry*f,a]); }
+  // visible faces (front half): lit from the left
+  for(let k=0;k<8;k++){ const a=V[k], b=V[(k+1)%8], mid=(a[2]+b[2])/2+(k===7?Math.PI:0), sn=Math.sin(mid); if(sn<=0.02) continue;
+    const shade=.12+.3*Math.max(0,Math.cos(mid)*-1)*0+.28*(Math.cos(mid)>0?Math.cos(mid):0);
+    const q=[[a[0],a[1]],[b[0],b[1]],[b[0],b[1]+hgt],[a[0],a[1]+hgt]]; ix_fill(g,q,st,.62); ix_fill(g,q,K,shade);
+    // courses of the stone (or brick lining) on each face
+    const crs=o.brick?4:2; for(let j=1;j<crs;j++){ const f=j/crs; ix_ink(g,ix_hand([[a[0],a[1]+hgt*f],[b[0],b[1]+hgt*f]],s*.004,sd+20+k*5+j),lw*.7,.45,sd+20+k*5+j,{dry:.3}); }
+    if(o.brick) for(let j=0;j<crs;j++){ const f=(j+.5)/crs, u=j%2?.33:.66; const p=v_lerp([a[0],a[1]],[b[0],b[1]],u); ix_ink(g,[[p[0],p[1]+hgt*(f-.5/crs)],[p[0],p[1]+hgt*(f+.5/crs)]],lw*.6,.4,sd+60+k*4+j); }
+    ix_ink(g,ix_hand([[a[0],a[1]],[a[0],a[1]+hgt]],s*.003,sd+40+k),lw*1.2,.8,sd+40+k,{dry:.25});
+    ix_ink(g,ix_hand([[a[0],a[1]+hgt],[b[0],b[1]+hgt]],s*.004,sd+50+k),lw*1.4,.75,sd+50+k,{dry:.35});
+    // cracks and moss on the faces
+    if(r()<.6){ const p=v_lerp([a[0],a[1]],[b[0],b[1]],.3+r()*.4); stroke(g,[[p[0],p[1]+hgt*.1],[p[0]+s*.01,p[1]+hgt*.35],[p[0]-s*.004,p[1]+hgt*.6]],{w:lw*.6,k:.5,h:.7,e:.3,tp:1,seed:sd+70+k,prof:'c'}); }
+    for(let j=0;j<6;j++){ const p=v_lerp([a[0],a[1]],[b[0],b[1]],r()); g.fillStyle=rgba(MALA,.25+r()*.25); g.beginPath(); g.ellipse(p[0],p[1]+hgt*(.75+r()*.25),s*(.006+r()*.01),s*(.003+r()*.005),0,0,6.283); g.fill(); } }
+  // top of the rim, the dark mouth, the far inner wall
+  const outer=V.map(p=>[p[0],p[1]]), inner=V.map(p=>[p[0]*.68,cy-hgt+(p[1]-(cy-hgt))*.66]);
+  ix_fill(g,outer,st,.55); ix_fill(g,outer,P2,.2);
+  g.save(); g.clip(ix_poly(inner)); ix_fill(g,inner,K,.85); const ib=Math.min(...inner.map(p=>p[1])); g.fillStyle=rgba(st,.45); g.fill(ix_poly([...inner.filter(p=>p[1]<cy-hgt+ry*.15),[rx,ib+ry*.55],[-rx,ib+ry*.55]]));
+  for(let j=0;j<3;j++) ix_ink(g,ix_hand([[-rx*.6,ib+ry*(.3+j*.12)],[rx*.6,ib+ry*(.3+j*.12)]],s*.004,sd+90+j),lw*.6,.35,sd+90+j);
+  stroke(g,[[-s*.08,cy-hgt+ry*.42],[-s*.02,cy-hgt+ry*.38],[s*.06,cy-hgt+ry*.42]],{w:lw*1.2,k:.5,col:P2,h:.6,e:.2,tp:1,seed:sd+95}); g.restore();
+  stroke(g,crPts([...outer,outer[0]],3).map(p=>[p[0],p[1]]),{w:lw*1.5,k:.85,h:.9,e:.6,tp:1,dry:.2,seed:sd+96,prof:'c'});
+  stroke(g,crPts([...inner,inner[0]],3),{w:lw*1.2,k:.8,h:.9,e:.6,tp:1,seed:sd+97,prof:'c'});
+  for(let k=0;k<8;k++) if(Math.sin(V[k][2])>-.3) ix_ink(g,[outer[k],inner[k]],lw*.8,.55,sd+98+k);
+  // rope grooves worn into the front rim, the deeper ones running over the edge
+  const ng=o.grooves??7; for(let j=0;j<ng;j++){ const a=Math.PI/2+(j-(ng-1)/2)*(.95/ng)*(1+(r()-.5)*.3), pi=[Math.cos(a)*rx*.68,cy-hgt+Math.sin(a)*ry*.66], po=[Math.cos(a)*rx*1.0,cy-hgt+Math.sin(a)*ry*1.0], dep=(o.deep?1.5:1)*(.7+r()*.6);
+    stroke(g,[pi,v_lerp(pi,po,.6),[po[0],po[1]+s*.012*dep]],{w:lw*(1.6+dep),k:.75,h:.9,e:.4,tp:1,seed:sd+110+j,prof:'c'}); stroke(g,[[pi[0]+lw,pi[1]],[po[0]+lw*1.3,po[1]]],{w:lw*.8,k:.5,col:P2,h:.8,e:.3,tp:1,seed:sd+120+j}); }
+  // grass at the foot
+  for(let k=0;k<14;k++){ const a=Math.PI*(.15+r()*.7), x=Math.cos(a)*rx*1.06, y=cy+Math.sin(a)*ry+hgt*0+s*.005, l=s*(.04+r()*.06), lean=(r()-.5)*.6;
+    stroke(g,[[x,y],[x+l*lean*.5,y-l*.6],[x+l*lean,y-l]],{w:lw*1.1,k:.7,h:1,e:.1,tp:1.4,seed:sd+130+k,prof:'c'}); }
+  if(o.windlass){ // two posts, a drum wound with rope, a crank, the rope down into the mouth and a bucket on the rim
+    const px=rx*1.12, tp=cy-hgt-s*.4, dy=cy-hgt-s*.33, dr=s*.045;
+    for(const sg of [-1,1]){ const P=ix_hand([[sg*px,cy+ry*.3],[sg*px*.98,tp]],s*.004,sd+150+sg); stroke(g,P,{w:s*.04,k:.75,col:WOOD,h:1,e:.9,tp:1,dry:.4,seed:sd+150+sg}); ix_ink(g,P.map(p=>[p[0]-s*.02,p[1]]),lw,.8,sd+152+sg); ix_ink(g,P.map(p=>[p[0]+s*.02,p[1]]),lw,.8,sd+154+sg);
+      ix_fill(g,blob(sg*px*.98,tp-s*.008,s*.03,s*.014,sd+156+sg,.1,8),WOOD,.85,1); }
+    // the drum: a round log on its axle, lit along the top, the rope wound round its middle
+    const dl=-px*.85, drr=px*.85, gr=g.createLinearGradient(0,dy-dr,0,dy+dr); gr.addColorStop(0,rgba([170,120,90],.85)); gr.addColorStop(.35,rgba(WOOD,.8)); gr.addColorStop(1,rgba([60,34,26],.9));
+    g.fillStyle=gr; g.fill(ix_poly([[dl,dy-dr],[drr,dy-dr],[drr,dy+dr],[dl,dy+dr]]));
+    for(const xe of [dl,drr]){ ix_fill(g,blob(xe,dy,dr*.38,dr,sd+157,.05,10),[150,100,72],.95,1); stroke(g,crPts(blob(xe,dy,dr*.38,dr,sd+157,.05,10).concat([blob(xe,dy,dr*.38,dr,sd+157,.05,10)[0]]),3),{w:lw,k:.85,h:.9,e:.6,tp:1,seed:sd+158,prof:'c'}); }
+    ix_ink(g,ix_hand([[dl,dy-dr],[drr,dy-dr]],s*.002,sd+160),lw*1.2,.85,sd+160); ix_ink(g,ix_hand([[dl,dy+dr],[drr,dy+dr]],s*.002,sd+161),lw*1.2,.85,sd+161);
+    ix_ink(g,[[-px,dy],[dl,dy]],s*.014,.85,sd+162); ix_ink(g,[[drr,dy],[px,dy]],s*.014,.85,sd+163);
+    for(let j=0;j<10;j++){ const x=-s*.14+j*s*.028; stroke(g,[[x,dy-dr],[x+s*.014,dy],[x+s*.008,dy+dr]],{w:lw*1.1,k:.8,col:[150,124,80],h:.9,e:.5,tp:1,seed:sd+170+j}); ix_ink(g,[[x+s*.004,dy-dr],[x+s*.016,dy]],lw*.5,.55,sd+180+j); }
+    stroke(g,[[px,dy],[px+s*.08,dy],[px+s*.09,dy+s*.09],[px+s*.15,dy+s*.09]],{w:lw*2.2,k:.85,h:1,e:.9,tp:1,seed:sd+190});
+    const ry0=dy+s*.04; stroke(g,[[s*.02,ry0],[s*.025,ry0+(cy-hgt-ry0)*.5],[s*.02,cy-hgt+ry*.2]],{w:lw*1.2,k:.8,col:[90,72,50],h:1,e:.8,tp:1,seed:sd+191});
+    // bucket resting on the rim at the left, its rope coiled
+    const bx=-rx*.8, by=cy-hgt+ry*.2, bk=[[bx-s*.07,by-s*.13],[bx+s*.07,by-s*.13],[bx+s*.06,by],[bx-s*.06,by]]; ix_fill(g,bk,WOOD,.55); ix_fill(g,[[bx+s*.02,by-s*.13],[bx+s*.07,by-s*.13],[bx+s*.06,by],[bx+s*.02,by]],K,.15);
+    ix_ink(g,[bk[0],bk[3]],lw*1.2,.85,sd+200); ix_ink(g,[bk[1],bk[2]],lw*1.2,.85,sd+201); ix_ink(g,[bk[3],bk[2]],lw*1.2,.85,sd+202);
+    ix_fill(g,blob(bx,by-s*.13,s*.07,s*.018,sd+203,.06,10),K,.6,1); for(const f of [.3,.75]) ix_ink(g,[[bx-s*(.07-f*.01),by-s*.13*(1-f)],[bx+s*(.07-f*.01),by-s*.13*(1-f)]],lw*1.1,.75,sd+204+f*10);
+    stroke(g,crPts([[bx-s*.065,by-s*.13],[bx-s*.04,by-s*.22],[bx+s*.04,by-s*.22],[bx+s*.065,by-s*.13]],5),{w:lw*1.1,k:.8,h:1,e:.8,tp:1,seed:sd+206,prof:'c'}); }
+}];
+
+/* ---------- a meal on a low lacquer table: dish with the fish (or fowl), rice bowl, wine cup, chopsticks set down on their rest ---------- */
+SPRITES.meal=[1.75,.8,(g,s,o)=>{
+  const sd=o.seed||9, r=mulberry(sd), lw=Math.max(1,s*.006), lac=[110,40,30];
+  const fy=-s*.3, by=-s*.43, fl=-s*.74, frr=s*.74, bl=-s*.64, br=s*.64, th=s*.035;
+  // legs: back pair first, then the cusped apron, then the front pair with hoof feet turned in
+  for(const sg of [-1,1]){ const x=sg*s*.58; stroke(g,[[x,by+th],[x,-s*.1]],{w:s*.03,k:.85,col:lac,h:1,e:.9,tp:1,seed:sd+sg}); }
+  const top=[[fl,fy],[bl,by],[br,by],[frr,fy]]; ix_fill(g,top,lac,.72); ix_fill(g,[[fl+s*.02,fy-s*.004],[bl+s*.02,by+s*.004],[bl+s*.2,by+s*.004],[fl+s*.2,fy-s*.004]],P2,.12);
+  const front=[[fl,fy],[frr,fy],[frr,fy+th],[fl,fy+th]]; ix_fill(g,front,lac,.88);
+  const apr=[[fl+s*.05,fy+th],[fl+s*.09,fy+th+s*.05],[fl+s*.2,fy+th+s*.035],[0,fy+th+s*.05],[frr-s*.2,fy+th+s*.035],[frr-s*.09,fy+th+s*.05],[frr-s*.05,fy+th]];
+  ix_fill(g,apr,lac,.8,1); stroke(g,crPts(apr,5),{w:lw,k:.8,h:.9,e:.6,tp:1,seed:sd+3,prof:'c'});
+  for(const sg of [-1,1]){ const x=sg*s*.67, P=[[x,fy+th],[x+sg*s*.005,-s*.12],[x-sg*s*.004,-s*.03],[x-sg*s*.03,0,1],[x-sg*s*.005,0]]; stroke(g,crPts(P.slice(0,3),5),{w:s*.034,k:.9,col:lac,h:1,e:.9,tp:1,seed:sd+5+sg});
+    stroke(g,crPts([[x,-s*.06],[x-sg*s*.005,-s*.02],[x-sg*s*.035,0]],4),{w:s*.02,k:.9,col:lac,h:1,e:.4,tp:1,seed:sd+7+sg}); ix_ink(g,[[x-s*.017,fy+th],[x-s*.016,-s*.05]],lw*.8,.7,sd+9+sg); }
+  ix_ink(g,ix_hand([[fl,fy],[frr,fy]],s*.002,sd+11),lw*1.4,.9,sd+11); ix_ink(g,ix_hand([[bl,by],[br,by]],s*.002,sd+12),lw,.7,sd+12); ix_ink(g,[[fl,fy],[bl,by]],lw,.75,sd+13); ix_ink(g,[[frr,fy],[br,by]],lw,.75,sd+14); ix_ink(g,ix_hand([[fl,fy+th],[frr,fy+th]],s*.002,sd+15),lw,.8,sd+15);
+  // the dish: black lacquer rim, vermilion well, a low foot
+  const dx=-s*.08, dy=-s*.37, D1=blob(dx,dy,s*.3,s*.058,sd+20,.025,16), D2=blob(dx,dy-s*.004,s*.25,s*.042,sd+21,.03,16);
+  ix_fill(g,blob(dx,dy+s*.03,s*.17,s*.03,sd+22,.04,12),K,.6,1); ix_fill(g,D1,K,.82,1); ix_fill(g,D2,COL.verm,.78,1); ix_fill(g,blob(dx-s*.06,dy-s*.012,s*.12,s*.016,sd+23,.1,10),P2,.18,1);
+  stroke(g,crPts([...D1,D1[0]],3),{w:lw,k:.9,h:.9,e:.7,tp:1,seed:sd+24,prof:'c'});
+  if(o.food==='fowl'){ // a braised bird, legs and spurs sticking up
+    const fb=blob(dx,dy-s*.05,s*.14,s*.06,sd+30,.12,12); ix_fill(g,fb,COL.sienna,.75,1); ix_fill(g,blob(dx-s*.03,dy-s*.075,s*.07,s*.02,sd+31,.2,9),P2,.25,1); stroke(g,crPts([...fb,fb[0]],3),{w:lw,k:.8,h:.9,e:.5,tp:1,seed:sd+32,prof:'c'});
+    for(const [ax,a] of [[.06,-.9],[.1,-.6],[-.1,-2.3]]){ const p=[dx+s*ax,dy-s*.07], q=[p[0]+Math.cos(a)*s*.09,p[1]+Math.sin(a)*s*.09]; stroke(g,[p,q],{w:lw*2,k:.85,col:COL.sienna,h:1,e:.8,tp:1,seed:sd+33}); ix_ink(g,[q,[q[0]+Math.cos(a+.6)*s*.025,q[1]+Math.sin(a+.6)*s*.025]],lw,.85,sd+34); ix_ink(g,[q,[q[0]+Math.cos(a-.6)*s*.025,q[1]+Math.sin(a-.6)*s*.025]],lw,.85,sd+35); } }
+  else { g.save(); g.translate(dx,dy-s*.02); g.scale(1,.8); figDraw(g,'carp',0,0,s*.36,1,{paint:true}); g.restore();
+    for(let j=0;j<7;j++){ const x=dx-s*.12+j*s*.035+(r()-.5)*s*.01, y=dy-s*.06+(r()-.5)*s*.02; stroke(g,[[x,y],[x+s*.018,y-s*.006]],{w:lw*.9,k:.8,col:[110,150,90],h:1,e:.4,tp:1,seed:sd+40+j}); } }
+  // steam
+  for(let j=0;j<3;j++){ const x=dx-s*.08+j*s*.08; stroke(g,crPts([[x,dy-s*.08],[x+s*.02,dy-s*.14],[x-s*.015,dy-s*.2],[x+s*.012,dy-s*.26]],5),{w:lw*1.4,k:.18,h:.6,e:.1,tp:1,seed:sd+50+j,prof:'c'}); }
+  // rice bowl and wine cup
+  const bx=s*.36, bwl=[[bx-s*.08,by+s*.03],[bx-s*.07,by+s*.07],[bx-s*.035,by+s*.095],[bx+s*.035,by+s*.095],[bx+s*.07,by+s*.07],[bx+s*.08,by+s*.03]];
+  ix_fill(g,blob(bx,by+s*.026,s*.075,s*.03,sd+60,.12,10),P2,.95,1); ix_fill(g,bwl,[222,224,214],.95,1); ix_fill(g,bwl.slice(2,6),COL.bluegrey,.2,1);
+  stroke(g,crPts(bwl,5),{w:lw,k:.8,h:.9,e:.6,tp:1,seed:sd+61,prof:'c'}); stroke(g,crPts([[bx-s*.07,by+s*.055],[bx,by+s*.06],[bx+s*.07,by+s*.055]],4),{w:lw*.8,k:.55,col:COL.indigo,h:.9,e:.6,tp:1,seed:sd+62});
+  ix_ink(g,[[bx-s*.025,by+s*.095],[bx-s*.022,by+s*.11],[bx+s*.022,by+s*.11],[bx+s*.025,by+s*.095]],lw*.9,.7,sd+63);
+  const cx=-s*.5, cyy=by+s*.06, cup=[[cx-s*.04,cyy-s*.03],[cx-s*.032,cyy+s*.02],[cx+s*.032,cyy+s*.02],[cx+s*.04,cyy-s*.03]]; ix_fill(g,cup,[200,206,190],.9); ix_fill(g,blob(cx,cyy-s*.03,s*.04,s*.01,sd+64,.08,10),K,.45,1); ix_ink(g,[cup[0],cup[1],cup[2],cup[3]],lw*.9,.8,sd+65);
+  // chopsticks laid down across a little rest, ends over the table's edge
+  const rs=[s*.15,fy-s*.035]; ix_fill(g,blob(rs[0],rs[1],s*.018,s*.008,sd+70,.15,8),COL.teal,.8,1);
+  for(const d of [0,1]){ const a=[rs[0]-s*.02+d*s*.008,rs[1]-s*.005-d*s*.006], b=[rs[0]+s*.36+d*s*.01,fy+s*.016-d*s*.004]; stroke(g,[a,b],{w:lw*1.3,k:.9,col:[150,110,60],h:.7,e:.5,tp:1,seed:sd+71+d}); ix_ink(g,[a,v_lerp(a,b,.25)],lw*.5,.5,sd+73+d); }
+}];
+
+/* ---------- a four-leaf folding screen with a painted landscape running across the leaves ---------- */
+SPRITES.screen=[1.5,1.05,(g,s,o)=>{
+  const sd=o.seed||11, r=mulberry(sd), lw=Math.max(1,s*.006), wd=[70,46,34], silk=[232,224,204], n=o.n||4, h=s*.88;
+  const xs=[], ys=[]; for(let k=0;k<=n;k++){ xs.push(-s*.66+k*s*1.32/n+(k%2?-s*.02:0)); ys.push(k%2?-s*.045:0); }
+  const fr=s*.024;
+  for(let k=0;k<n;k++){ const a=[xs[k],ys[k]], b=[xs[k+1],ys[k+1]], A=[a[0],a[1]-h], B=[b[0],b[1]-h];
+    ix_fill(g,[a,b,B,A],wd,.85);
+    const t=(p,q,u)=>v_lerp(p,q,u), ia=[a[0]+fr,a[1]-fr*1.6], ib=[b[0]-fr,b[1]-fr*1.6], iA=[A[0]+fr,A[1]+fr], iB=[B[0]-fr,B[1]+fr];
+    ix_fill(g,[ia,ib,iB,iA],silk,.97); if(k%2) ix_fill(g,[ia,ib,iB,iA],K,.06);
+    // painted landscape, clipped to this leaf; the same far range runs on across the frames
+    g.save(); g.clip(ix_poly([ia,ib,iB,iA])); const yo=(x)=>{ const u=(x-xs[k])/(xs[k+1]-xs[k]||1); return lerp(ys[k],ys[k+1],u); };
+    const ridgeY=x=>-h*.55-Math.max(0,Math.sin((x/s+.3)*4.2))*h*.22-Math.sin((x/s)*11+1)*h*.03;
+    const RP=[]; for(let x=ia[0];x<=ib[0]+1;x+=s*.012) RP.push([x,ridgeY(x)+yo(x)]);
+    g.fillStyle=rgba(K,.12); g.fill(ix_poly([...RP,[ib[0],yo(ib[0])-h*.25],[ia[0],yo(ia[0])-h*.25]]));
+    stroke(g,RP,{w:lw*1.2,k:.55,h:.8,e:.5,tp:1,dry:.4,seed:sd+k});
+    for(let j=0;j<8;j++){ const x=lerp(ia[0],ib[0],r()), y=ridgeY(x)+yo(x); stroke(g,[[x,y+s*.01],[x-s*.01,y+h*.12]],{w:lw*.8,k:.35,h:.8,e:.3,tp:1,dry:.5,seed:sd+20+j+k*10}); }
+    const RP2=[]; for(let x=ia[0];x<=ib[0]+1;x+=s*.015) RP2.push([x,-h*.32-Math.max(0,Math.sin((x/s+1.1)*3))*h*.1+yo(x)]); g.fillStyle=rgba(K,.2); g.fill(ix_poly([...RP2,[ib[0],yo(ib[0])],[ia[0],yo(ia[0])]])); stroke(g,RP2,{w:lw*1.3,k:.65,h:.8,e:.5,tp:1,dry:.3,seed:sd+40+k});
+    for(let j=0;j<3;j++){ const x=lerp(ia[0],ib[0],.15+j*.3), y=-h*.2+yo(x); stroke(g,[[x-s*.05,y],[x+s*.05,y]],{w:lw*.6,k:.35,h:.6,e:.4,tp:1,seed:sd+60+j}); }
+    if(k===1||k===2){ const x=lerp(ia[0],ib[0],.6), y=-h*.3+yo(x); stroke(g,[[x,y],[x,y-h*.1]],{w:lw,k:.8,h:1,e:.6,tp:1,seed:sd+70}); for(let j=0;j<6;j++){ const a=-1.6+(j-2.5)*.35; stroke(g,[[x,y-h*.09],[x+Math.cos(a)*s*.03,y-h*.09+Math.sin(a)*s*.02]],{w:lw*1.6,k:.7,h:1,e:.3,tp:1,seed:sd+71+j}); } }
+    g.restore();
+    stroke(g,[ia,iA],{w:lw*.7,k:.6,h:1,e:.8,tp:1,seed:sd+80+k}); stroke(g,[ib,iB],{w:lw*.7,k:.6,h:1,e:.8,tp:1,seed:sd+81+k});
+    ix_ink(g,ix_hand([A,B],s*.002,sd+90+k),lw*1.3,.85,sd+90+k); ix_ink(g,ix_hand([a,b],s*.002,sd+91+k),lw*1.3,.85,sd+91+k);
+    // hinges
+    for(const f of [.2,.8]){ const p=v_lerp([b[0],b[1]],[B[0],B[1]],f); ix_fill(g,blob(p[0],p[1],s*.008,s*.012,sd+95+k,.1,8),[190,160,90],.9,1); } }
+  for(let k=0;k<=n;k++){ ix_ink(g,ix_hand([[xs[k],ys[k]],[xs[k],ys[k]-h]],s*.002,sd+100+k),lw*1.5,.9,sd+100+k); ix_fill(g,[[xs[k]-s*.022,ys[k]+s*.006],[xs[k]+s*.022,ys[k]+s*.006],[xs[k]+s*.018,ys[k]-s*.025],[xs[k]-s*.018,ys[k]-s*.025]],wd,.9); }
+}];
+
+/* ---------- a writing desk: inkstone, brush rest, brushes, a written sheet, thread-bound books, a vase with a spray ---------- */
+SPRITES.desk=[1.95,.95,(g,s,o)=>{
+  const sd=o.seed||13, r=mulberry(sd), lw=Math.max(1,s*.006), lac=[96,52,36];
+  const fy=-s*.32, by=-s*.44, fl=-s*.86, frr=s*.86, bl=-s*.78, br=s*.78, th=s*.04;
+  for(const sg of [-1,1]) stroke(g,[[sg*s*.72,by+th],[sg*s*.72,-s*.1]],{w:s*.03,k:.85,col:lac,h:1,e:.9,tp:1,seed:sd+sg});
+  ix_fill(g,[[fl,fy],[bl,by],[br,by],[frr,fy]],lac,.7); ix_fill(g,[[fl,fy],[frr,fy],[frr,fy+th],[fl,fy+th]],lac,.9);
+  // everted ends (qiaotou) of the top
+  for(const sg of [-1,1]){ const e=[[sg*s*.86,fy],[sg*s*.9,fy-s*.025],[sg*s*.88,fy-s*.035],[sg*s*.84,fy-s*.012]]; ix_fill(g,e,lac,.9,1); }
+  for(const sg of [-1,1]){ const x=sg*s*.8; stroke(g,[[x,fy+th],[x,-s*.02]],{w:s*.036,k:.9,col:lac,h:1,e:.9,tp:1,seed:sd+3+sg}); ix_ink(g,[[x-s*.018,fy+th],[x-s*.018,-s*.02]],lw*.8,.7,sd+5+sg); ix_fill(g,blob(x-sg*s*.008,-s*.008,s*.03,s*.01,sd+6+sg,.1,8),lac,.9,1); }
+  ix_ink(g,ix_hand([[fl,fy],[frr,fy]],s*.002,sd+8),lw*1.4,.9,sd+8); ix_ink(g,ix_hand([[bl,by],[br,by]],s*.002,sd+9),lw,.7,sd+9); ix_ink(g,ix_hand([[fl,fy+th],[frr,fy+th]],s*.002,sd+10),lw,.8,sd+10);
+  // a sheet of paper with a few lines of writing
+  const pa=[[-s*.42,fy-s*.02],[-s*.4,by+s*.02],[-s*.05,by+s*.02],[-s*.06,fy-s*.02]]; ix_fill(g,pa,P2,.98); ix_ink(g,[...pa,pa[0]],lw*.6,.4,sd+11);
+  for(let c=0;c<5;c++){ const x=-s*.1-c*s*.06; for(let j=0;j<5;j++){ const y=by+s*.035+j*s*.016; if(r()<.85) stroke(g,[[x-s*.012+(r()-.5)*s*.004,y],[x+s*.01,y+s*.006*(r()-.3)]],{w:lw*.9,k:.8,h:.9,e:.4,tp:1,seed:sd+20+c*5+j,prof:'c'}); } }
+  // inkstone with its well, an ink stick beside it
+  const ix=s*.14, iy=fy-s*.06, ink=blob(ix,iy,s*.1,s*.03,sd+40,.05,12); ix_fill(g,ink,[60,60,62],.9,1); ix_fill(g,blob(ix-s*.02,iy-s*.004,s*.06,s*.016,sd+41,.08,10),K,.95,1); ix_fill(g,blob(ix+s*.065,iy-s*.008,s*.016,s*.008,sd+42,.1,8),[40,60,70],.9,1);
+  stroke(g,crPts([...ink,ink[0]],3),{w:lw,k:.9,h:.9,e:.6,tp:1,seed:sd+43,prof:'c'}); stroke(g,[[ix+s*.13,iy+s*.01],[ix+s*.19,iy-s*.012]],{w:s*.014,k:.9,h:1,e:.9,tp:1,seed:sd+44});
+  // brush rest shaped like three peaks, two brushes on it
+  const rx=s*.42, ry=by+s*.07, rest=[[rx-s*.08,ry],[rx-s*.06,ry-s*.03],[rx-s*.035,ry-s*.012],[rx-s*.01,ry-s*.05],[rx+s*.02,ry-s*.015],[rx+s*.045,ry-s*.035],[rx+s*.07,ry]];
+  ix_fill(g,rest,[110,124,110],.85,1); stroke(g,crPts(rest,4),{w:lw,k:.85,h:.9,e:.6,tp:1,seed:sd+50,prof:'c'});
+  for(const [d,ln] of [[0,.24],[1,.2]]){ const a=[rx-s*.12-d*s*.02,ry-s*.012-d*s*.01], b=[rx+s*.12-d*s*.01,ry-s*.03-d*s*.012]; stroke(g,[a,b],{w:s*.011,k:.85,col:[150,120,70],h:1,e:.9,tp:1,seed:sd+51+d}); stroke(g,[a,[a[0]-s*.035,a[1]+s*.006]],{w:s*.012,k:.95,h:1,e:.1,tp:1.3,seed:sd+53+d}); }
+  // thread-bound books, indigo covers, a title slip
+  for(let j=0;j<3;j++){ const x0=s*.54, y0=fy-s*.03-j*s*.018, w=s*.24-j*s*.01, q=[[x0,y0],[x0+w,y0],[x0+w-s*.02,y0-s*.018],[x0-s*.02,y0-s*.018]];
+    ix_fill(g,[[x0,y0],[x0+w,y0],[x0+w,y0+s*.012],[x0,y0+s*.012]],P2,.9); ix_fill(g,q,COL.indigo,.7-j*.05); ix_ink(g,[...q,q[0]],lw*.8,.75,sd+60+j); ix_ink(g,[[x0,y0+s*.012],[x0+w,y0+s*.012]],lw*.7,.6,sd+63+j);
+    for(let k=0;k<4;k++) ix_ink(g,[[x0+w-s*.004,y0+s*.002],[x0+w-s*.004,y0+s*.01]].map(p=>[p[0]-k*s*.0,p[1]]),lw*.4,.5,sd+66+j*4+k);
+    if(j===2){ ix_fill(g,[[x0+s*.03,y0-s*.004],[x0+s*.07,y0-s*.004],[x0+s*.065,y0-s*.014],[x0+s*.025,y0-s*.014]],P2,.9); } }
+  // a vase (meiping) with a spray of plum, or bamboo
+  if(o.vase!==false){ const vx=-s*.64, vy=by+s*.06, V_=[[vx-s*.025,vy],[vx-s*.04,vy-s*.06],[vx-s*.05,vy-s*.11],[vx-s*.035,vy-s*.15],[vx-s*.012,vy-s*.165],[vx-s*.012,vy-s*.18]], VR=V_.map(p=>[2*vx-p[0],p[1]]);
+    g.fillStyle=rgba([196,206,198],.95); g.fill(new Path2D(crShape(V_,VR))); g.fillStyle=rgba(COL.teal,.25); g.fill(new Path2D(crShape(V_.map(p=>[vx+(p[0]-vx)*.4+s*.012,p[1]]),VR)));
+    stroke(g,crPts(V_,5),{w:lw,k:.8,h:.9,e:.6,tp:1,seed:sd+80,prof:'c'}); stroke(g,crPts(VR,5),{w:lw,k:.8,h:.9,e:.6,tp:1,seed:sd+81,prof:'c'});
+    const tip=[vx,vy-s*.18], br=[[tip,[vx-s*.1,vy-s*.42],[vx-s*.04,vy-s*.5]],[[vx-s*.06,vy-s*.33],[vx+s*.08,vy-s*.42],[vx+s*.14,vy-s*.4]],[[vx-s*.09,vy-s*.4],[vx-s*.17,vy-s*.46]]];
+    br.forEach((P,j)=>stroke(g,crPts(P,6),{w:lw*(2.2-j*.5),k:.88,h:1,e:.3,tp:1.2,dry:.3,seed:sd+82+j,prof:'c'}));
+    for(let j=0;j<14;j++){ const P=br[j%3], u=.25+r()*.7, p=crPt(P,u), fx=p[0]+(r()-.5)*s*.02, fy2=p[1]+(r()-.5)*s*.02;
+      if(o.flower!=='none'){ for(let q=0;q<5;q++){ const a=q*1.257+r()*.3; g.fillStyle=rgba(o.flower==='white'?P2:[214,150,150],.9); g.beginPath(); g.ellipse(fx+Math.cos(a)*s*.007,fy2+Math.sin(a)*s*.007,s*.0065,s*.005,a,0,6.283); g.fill(); } g.fillStyle=rgba(K,.7); g.beginPath(); g.ellipse(fx,fy2,s*.002,s*.0018,0,0,6.283); g.fill(); } } }
+  if(o.incense){ const ix2=-s*.25, iy2=by+s*.04; ix_fill(g,blob(ix2,iy2-s*.03,s*.04,s*.03,sd+90,.06,10),BRONZE,.85,1); ix_fill(g,blob(ix2,iy2-s*.055,s*.045,s*.01,sd+91,.06,10),K,.6,1); for(const sg of [-1,1]) ix_ink(g,[[ix2+sg*s*.025,iy2-s*.005],[ix2+sg*s*.03,iy2+s*.01]],lw*1.3,.8,sd+92+sg); }
+}];
+
+/* ---------- a hanging scroll on the wall: cord, top stick and swallow-strips, silk mounting, the painting, roller and knobs ---------- */
+SPRITES.hscroll=[.56,1.8,(g,s,o)=>{
+  const sd=o.seed||17, r=mulberry(sd), lw=Math.max(.8,s*.006), mnt=o.mount||[150,160,172], top=-s*1.62, bot=-s*.08, w=s*.19, pw=s*.15;
+  stroke(g,[[-w*.62,top],[0,top-s*.1],[w*.62,top]],{w:lw,k:.75,h:1,e:.8,tp:1,seed:sd}); ix_fill(g,blob(0,top-s*.1,s*.008,s*.008,sd+1,.1,7),K,.8,1);
+  ix_fill(g,[[-w,top],[w,top],[w*.99,bot],[-w*.99,bot]],mnt,.55); ix_fill(g,[[-w,top],[w,top],[w,top+s*.03],[-w,top+s*.03]],mnt,.35);
+  for(const x of [-w*.35,w*.35]) ix_fill(g,[[x-s*.012,top],[x+s*.012,top],[x+s*.012,top+s*.36],[x-s*.012,top+s*.36]],P2,.4);
+  const pT=top+s*.4, pB=bot-s*.24; ix_fill(g,[[-pw,pT],[pw,pT],[pw,pB],[-pw,pB]],[234,226,206],.98);
+  ix_ink(g,[[-pw,pT],[pw,pT],[pw,pB],[-pw,pB],[-pw,pT]],lw*.6,.5,sd+2);
+  g.save(); g.clip(ix_poly([[-pw,pT],[pw,pT],[pw,pB],[-pw,pB]])); const ph=pB-pT, pic=o.pic||'mtn';
+  if(pic==='mtn'){ // a tall peak with texture strokes, a falls, pines and a hut at its foot, a far range above
+    const pk=[[-pw*1.1,pB-ph*.2],[-pw*.6,pB-ph*.45],[-pw*.3,pB-ph*.7],[-pw*.05,pT+ph*.12],[pw*.25,pB-ph*.66],[pw*.5,pB-ph*.42],[pw*1.1,pB-ph*.28]];
+    g.fillStyle=rgba(K,.14); g.fill(ix_poly([...crPts(pk,4),[pw*1.1,pB],[-pw*1.1,pB]])); stroke(g,crPts(pk,5),{w:lw*1.4,k:.7,h:.8,e:.4,tp:1,dry:.35,seed:sd+3,prof:'c'});
+    for(let j=0;j<16;j++){ const x=-pw*.7+r()*pw*1.3, y=pT+ph*(.25+r()*.5); if(y<crPt(pk,(x+pw*1.1)/(pw*2.2))[1]) continue; stroke(g,[[x,y],[x-s*.008,y+ph*.08]],{w:lw*.9,k:.4,h:.9,e:.3,tp:1,dry:.5,seed:sd+10+j}); }
+    stroke(g,[[pw*.05,pT+ph*.35],[pw*.06,pT+ph*.6]],{w:lw*1.5,k:.15,col:P2,h:1,e:1,tp:1,seed:sd+30});
+    for(const [x,hh] of [[-pw*.6,.2],[-pw*.4,.16]]){ const y=pB-ph*.08; stroke(g,[[x,y],[x+s*.004,y-ph*hh]],{w:lw*1.2,k:.85,h:1,e:.6,tp:1,seed:sd+31}); for(let j=0;j<4;j++){ const yy=y-ph*hh*(.5+j*.15); stroke(g,[[x-s*.025,yy],[x+s*.025,yy-s*.004]],{w:lw*1.8,k:.6,h:1,e:.5,tp:1,dry:.4,seed:sd+32+j}); } }
+    ix_fill(g,[[pw*.3,pB-ph*.08],[pw*.45,pB-ph*.08],[pw*.42,pB-ph*.13],[pw*.33,pB-ph*.13]],K,.5); stroke(g,[[pw*.28,pB-ph*.125],[pw*.375,pB-ph*.16],[pw*.47,pB-ph*.125]],{w:lw,k:.8,h:1,e:.8,tp:1,seed:sd+40});
+    stroke(g,[[-pw,pT+ph*.1],[-pw*.5,pT+ph*.07],[-pw*.2,pT+ph*.09]],{w:lw,k:.3,h:.8,e:.4,tp:1,dry:.5,seed:sd+41}); }
+  else if(pic==='portrait'){ g.save(); g.globalAlpha=.9; XFIG.official(g,{x:0,y:pB-ph*.04,h:ph*.86,t:0,o:{},dir:1,walking:false,ph:0,W:0,H:0,L:{}}); g.restore();
+    const fy=pB-ph*.04-ph*.86*.88; g.fillStyle=rgba([70,62,56],.55); g.fill(blobPath(0,fy,ph*.045,ph*.05,sd+5,.1)); for(const sg of [-1,1]) stroke(g,[[sg*ph*.03,fy-ph*.012],[sg*ph*.012,fy-ph*.004]],{w:lw*1.4,k:.95,h:1,e:.5,tp:1,seed:sd+6}); }
+  else if(pic==='bamboo'){ for(let j=0;j<2;j++){ const x=-pw*.3+j*pw*.5; const P=[[x,pB],[x+s*.01,pT+ph*.4],[x+s*.03,pT+ph*.05]]; stroke(g,crPts(P,6),{w:lw*2.2,k:.8,h:1,e:.7,tp:1,seed:sd+50+j}); for(let k=1;k<6;k++){ const p=crPt(P,k/6); stroke(g,[[p[0]-s*.012,p[1]],[p[0]+s*.012,p[1]]],{w:lw*1.2,k:.9,h:1,e:.6,tp:1,seed:sd+55+k}); } }
+    for(let j=0;j<10;j++){ const x=-pw*.2+r()*pw*.9, y=pT+ph*(.1+r()*.5), a=.4+r()*1.2; stroke(g,[[x,y],[x+Math.cos(a)*s*.06,y+Math.sin(a)*s*.03]],{w:lw*3,k:.75,h:1,e:.1,tp:1.3,seed:sd+60+j,prof:'c'}); } }
+  else if(pic==='plum'){ const P=[[-pw*1.1,pB-ph*.2],[-pw*.3,pB-ph*.45],[pw*.1,pT+ph*.3],[pw*.6,pT+ph*.1]]; stroke(g,crPts(P,6),{w:lw*3,k:.8,h:1,e:.4,tp:1,dry:.4,seed:sd+70,prof:'c'});
+    for(let j=0;j<16;j++){ const p=crPt(P,.2+r()*.8); for(let q=0;q<5;q++){ const a=q*1.257; g.fillStyle=rgba(P2,1); g.beginPath(); g.ellipse(p[0]+Math.cos(a)*s*.008,p[1]+(r()-.5)*s*.04+Math.sin(a)*s*.008,s*.007,s*.006,a,0,6.283); g.fill(); g.strokeStyle=rgba(K,.4); g.lineWidth=.5; g.stroke(); } } }
+  else { // calligraphy: a column of large brush characters, built from strokes
+    for(let c=0;c<4;c++){ const y=pT+ph*(.1+c*.22); for(let j=0;j<5;j++){ const a=r()*3, l=s*(.03+r()*.05), x=(r()-.5)*pw*.8, yy=y+r()*ph*.15; stroke(g,[[x,yy],[x+Math.cos(a)*l,yy+Math.abs(Math.sin(a))*l]],{w:lw*3.5,k:.85,h:.9,e:.2,tp:1.2,seed:sd+80+c*5+j,prof:'c'}); } } }
+  sealStamp&&0; g.restore();
+  // a small red seal at the corner of the painting
+  ix_fill(g,wob([[pw*.55,pB-s*.07],[pw*.85,pB-s*.07],[pw*.85,pB-s*.035],[pw*.55,pB-s*.035]],s*.002,sd+90),ZHU,.8);
+  ix_ink(g,ix_hand([[-w*1.1,top],[w*1.1,top]],s*.002,sd+91),s*.012,.85,sd+91);
+  const rb=[[-w*1.12,bot-s*.02],[w*1.12,bot-s*.02],[w*1.12,bot+s*.02],[-w*1.12,bot+s*.02]]; ix_fill(g,rb,[70,46,34],.9);
+  for(const sg of [-1,1]) ix_fill(g,blob(sg*w*1.22,bot,s*.03,s*.026,sd+92+sg,.12,9),[200,190,170],.95,1), stroke(g,crPts(blob(sg*w*1.22,bot,s*.03,s*.026,sd+92+sg,.12,9),3),{w:lw*.8,k:.7,h:.9,e:.6,tp:1,seed:sd+94+sg});
+}];
+
+/* ---------- a hawk on its stand, tied by a coloured cord ---------- */
+function perchedHawk(g,x,y,q,dir,sd){ // feet at (x,y) on the bar; q ≈ the bird's height
+  g.save(); g.translate(x,y); g.scale(dir,1); const r=mulberry(sd), lw=Math.max(.8,q*.012), back=[110,86,64], chest=[236,228,208];
+  const tail=[[-q*.12,-q*.32],[-q*.3,q*.1],[-q*.2,q*.16],[-q*.04,-q*.28]]; ix_fill(g,tail,back,.85,1);
+  for(let j=0;j<4;j++){ const f=.25+j*.18, a=v_lerp([-q*.12,-q*.32],[-q*.27,q*.12],f), b=v_lerp([-q*.04,-q*.28],[-q*.18,q*.15],f); stroke(g,[a,b],{w:q*.03,k:.7,h:.9,e:.6,tp:1,seed:sd+j}); }
+  stroke(g,crPts(tail,4),{w:lw,k:.85,h:.9,e:.6,tp:1,seed:sd+5,prof:'c'});
+  const body=[[q*.12,-q*.86],[q*.22,-q*.72],[q*.24,-q*.52],[q*.16,-q*.3],[q*.02,-q*.2],[-q*.12,-q*.3],[-q*.2,-q*.55],[-q*.16,-q*.78],[-q*.02,-q*.9]];
+  ix_fill(g,body,chest,.98,1);
+  // fine barring across the breast
+  g.save(); g.clip(new Path2D(cr(body,true))); for(let j=0;j<9;j++){ const yy=-q*(.74-j*.055); for(let k=0;k<4;k++){ const xx=-q*.06+k*q*.07+(j%2)*q*.035; stroke(g,[[xx-q*.025,yy],[xx,yy+q*.012],[xx+q*.025,yy]],{w:lw*.9,k:.55,col:[90,70,52],h:.8,e:.4,tp:1,seed:sd+10+j*4+k}); } } g.restore();
+  stroke(g,crPts(body.slice(0,6),5),{w:lw*1.2,k:.85,h:.9,e:.5,tp:1,seed:sd+50,prof:'c'});
+  // folded wing over the back, primaries crossing to the tail
+  const wing=[[-q*.02,-q*.82],[q*.1,-q*.7],[q*.06,-q*.45],[-q*.08,-q*.25],[-q*.22,-q*.06],[-q*.24,-q*.2],[-q*.2,-q*.5],[-q*.14,-q*.76]];
+  ix_fill(g,wing,back,.92,1); ix_fill(g,wing.slice(0,4).concat([[-q*.1,-q*.5]]),K,.18,1);
+  for(let j=0;j<5;j++){ const a=[q*(.02-j*.035),-q*(.6-j*.03)], b=[-q*(.18+j*.012),-q*(.08+j*.02)]; stroke(g,[a,v_lerp(a,b,.6),b],{w:lw*.9,k:.6,h:.9,e:.4,tp:1,seed:sd+60+j,prof:'c'}); }
+  for(let j=0;j<6;j++){ const c=[-q*.08+r()*q*.12,-q*(.72-r()*.2)]; stroke(g,[[c[0]-q*.03,c[1]],[c[0],c[1]+q*.02],[c[0]+q*.03,c[1]]],{w:lw*.8,k:.5,col:P2,h:.8,e:.4,tp:1,seed:sd+70+j}); }
+  stroke(g,crPts(wing,4),{w:lw*1.1,k:.85,h:.9,e:.5,tp:1,seed:sd+80,prof:'c'});
+  // head: dark cap, pale brow line, fierce eye, hooked beak with yellow cere
+  const hd=[[-q*.1,-q*.82],[-q*.09,-q*.95],[q*.0,-q*1.02],[q*.12,-q*1.0],[q*.18,-q*.93],[q*.17,-q*.85],[q*.08,-q*.8]]; ix_fill(g,hd,chest,.98,1); ix_fill(g,[[-q*.1,-q*.84],[-q*.09,-q*.95],[q*.0,-q*1.02],[q*.12,-q*1.0],[q*.16,-q*.95],[q*.05,-q*.93],[-q*.04,-q*.88]],[70,60,52],.85,1);
+  stroke(g,[[q*.0,-q*.925],[q*.06,-q*.935],[q*.13,-q*.925]],{w:lw*1.1,k:.9,col:P2,h:.8,e:.4,tp:1,seed:sd+90});
+  ix_fill(g,blob(q*.1,-q*.905,q*.025,q*.022,sd+91,.06,9),[220,180,70],1,1); ix_fill(g,blob(q*.105,-q*.905,q*.012,q*.012,sd+92,.06,8),K,1,1); stroke(g,[[q*.075,-q*.93],[q*.14,-q*.925]],{w:lw*1.4,k:.9,h:1,e:.6,tp:1,seed:sd+93});
+  ix_fill(g,[[q*.16,-q*.93],[q*.2,-q*.93],[q*.2,-q*.89],[q*.16,-q*.885]],[226,190,80],.95);
+  const bk=[[q*.18,-q*.935],[q*.25,-q*.92],[q*.27,-q*.88],[q*.255,-q*.85],[q*.24,-q*.875],[q*.2,-q*.885]]; ix_fill(g,bk,[60,60,66],.95,1); stroke(g,crPts(bk,4),{w:lw*.8,k:.9,h:.9,e:.5,tp:1,seed:sd+94,prof:'c'});
+  stroke(g,crPts(hd.slice(1,6),4),{w:lw*1.1,k:.85,h:.9,e:.5,tp:1,seed:sd+95,prof:'c'}); stroke(g,[[q*.12,-q*.86],[q*.06,-q*.8]],{w:lw*.8,k:.6,h:.8,e:.4,tp:1,seed:sd+96});
+  // feathered thighs, yellow tarsi, toes round the bar, black talons
+  const th=[[q*.0,-q*.32],[q*.12,-q*.26],[q*.1,-q*.12],[q*.02,-q*.08],[-q*.06,-q*.16]]; ix_fill(g,th,chest,.98,1); for(let j=0;j<5;j++){ const p=crPt(th,j/5); stroke(g,[p,[p[0]-q*.01,p[1]+q*.03]],{w:lw*.8,k:.5,h:.8,e:.3,tp:1,seed:sd+100+j}); }
+  for(const dx of [-q*.02,q*.05]){ stroke(g,[[dx,-q*.1],[dx+q*.01,-q*.02]],{w:q*.03,k:.95,col:[226,190,80],h:1,e:.9,tp:1,seed:sd+110}); ix_ink(g,[[dx-q*.014,-q*.1],[dx-q*.004,-q*.02]],lw*.7,.8,sd+111);
+    for(const a of [-.4,.5,1.2]){ stroke(g,[[dx+q*.01,-q*.02],[dx+q*.01+Math.cos(a)*q*.05,Math.sin(a)*q*.02]],{w:q*.018,k:.95,col:[226,190,80],h:1,e:.6,tp:1,seed:sd+112}); ix_fill(g,blob(dx+q*.01+Math.cos(a)*q*.06,q*.015,q*.008,q*.012,sd+113,.1,6),K,.95,1); } }
+  g.restore();
+}
+SPRITES.perch=[1.0,1.5,(g,s,o)=>{
+  const sd=o.seed||19, lw=Math.max(1,s*.007), wd=[86,56,38], barY=-s*1.0, q=s*.5;
+  // cross-footed base, a turned post, the padded bar
+  for(const [a,b] of [[[-s*.3,0],[s*.3,0]],[[-s*.16,-s*.04],[s*.16,s*.02]]]) stroke(g,[a,b],{w:s*.04,k:.85,col:wd,h:1,e:.95,tp:1,seed:sd});
+  const post=ix_hand([[0,-s*.02],[s*.004,barY]],s*.004,sd+1); stroke(g,post,{w:s*.04,k:.85,col:wd,h:1,e:.95,tp:1,dry:.3,seed:sd+1}); ix_ink(g,post.map(p=>[p[0]-s*.02,p[1]]),lw,.8,sd+2); ix_ink(g,post.map(p=>[p[0]+s*.02,p[1]]),lw,.8,sd+3);
+  for(const f of [.15,.55]) ix_fill(g,blob(0,-s*.02+(barY+s*.02)*f,s*.03,s*.012,sd+4,.08,8),wd,.9,1);
+  const bar=[[-s*.4,barY-s*.018],[s*.4,barY-s*.02],[s*.4,barY+s*.022],[-s*.4,barY+s*.02]]; ix_fill(g,bar,wd,.85); ix_fill(g,[[-s*.18,barY-s*.024],[s*.18,barY-s*.026],[s*.18,barY+s*.026],[-s*.18,barY+s*.024]],COL.indigo,.75);
+  for(let j=0;j<6;j++){ const x=-s*.17+j*s*.068; ix_ink(g,[[x,barY-s*.024],[x+s*.02,barY+s*.024]],lw*.6,.5,sd+5+j); } ix_ink(g,[bar[0],bar[1]],lw*1.2,.85,sd+12); ix_ink(g,[bar[3],bar[2]],lw*1.2,.85,sd+13);
+  if(!o.empty) perchedHawk(g,s*.02,barY-s*.02,q,o.dir||1,sd+20);
+  // jesses: a coloured silk cord from the hawk's legs, looped round the bar, dropping to a tassel
+  const k0=[s*.035,barY-s*.02]; stroke(g,crPts([k0,[s*.06,barY+s*.06],[s*.03,barY+s*.16],[-s*.02,barY+s*.26],[s*.01,barY+s*.34]],6),{w:lw*1.6,k:.9,col:ZHU,h:1,e:.8,tp:1,seed:sd+30,prof:'c'});
+  stroke(g,crPts([[s*.05,barY-s*.02],[s*.09,barY+s*.07],[s*.08,barY+s*.18],[s*.11,barY+s*.24]],6),{w:lw*1.3,k:.9,col:COL.teal,h:1,e:.8,tp:1,seed:sd+31,prof:'c'});
+  for(let j=0;j<6;j++) stroke(g,[[s*.01,barY+s*.34],[s*.01+(j-2.5)*s*.006,barY+s*.4]],{w:lw*.8,k:.85,col:ZHU,h:1,e:.5,tp:1,seed:sd+32+j});
+}];
+
+/* ---------- a river bluff: a crag with a twisted pine, where the current turns into eddies at its foot ---------- */
+SPRITES.bluff=[1.5,1.45,(g,s,o)=>{
+  const sd=o.seed||23, p=pillar({x:0,ty:-s*1.15,by:0,w:s*.72,seed:sd,dark:o.dark??.85,tex:.45,top:.62,dome:.28,fade:.12,side:o.side||1,lean:o.lean||.15}); place(g,p);
+  if(o.pine!==false){ const tx=s*.06, ty=-s*1.1; g.save(); g.translate(tx,ty); const r=mulberry(sd+1);
+    const trunk=[[0,s*.05],[-s*.03,-s*.08],[s*.04,-s*.18],[s*.0,-s*.3],[s*.08,-s*.38]]; stroke(g,crPts(trunk,6),{w:s*.03,k:.85,h:1,e:.5,tp:1,dry:.45,seed:sd+2,prof:'c'});
+    stroke(g,crPts([[-s*.03,-s*.1],[-s*.16,-s*.16],[-s*.26,-s*.14]],5),{w:s*.016,k:.85,h:1,e:.3,tp:1,dry:.4,seed:sd+3,prof:'c'});
+    for(const [cx,cy,rw] of [[-s*.24,-s*.17,.1],[s*.08,-s*.4,.12],[-s*.02,-s*.28,.08],[s*.14,-s*.3,.07]]){ for(let j=0;j<16;j++){ const a=Math.PI*(1.05+j/15*.9), l=s*rw*(.7+r()*.4); stroke(g,[[cx,cy],[cx+Math.cos(a)*l,cy+Math.sin(a)*l*.45]],{w:Math.max(1,s*.004),k:.75,h:1,e:.2,tp:1,seed:sd+10+j}); }
+      g.fillStyle=rgba(MALA,.22); g.fill(blobPath(cx,cy-s*.01,s*rw,s*rw*.35,sd+30,.3)); }
+    g.restore(); }
+}];
+// eddies at a rock's foot: broken spirals turning slowly, never closed rings
+XACT.eddy=(g,c)=>{ const {o,t,x,y,H,i}=c, n=o.n||4, R=H*(o.r||.05), r=mulberry(30+i);
+  for(let k=0;k<n;k++){ const cx=x+(r()-.5)*R*5, cy=y+(r()-.5)*R*.8, rr=R*(.6+r()*.7), ph=t*(.5+r()*.3)+r()*6, P=[];
+    for(let j=0;j<=26;j++){ const u=j/26, a=ph+u*Math.PI*2.4, d=rr*(1-u*.7)*(1+.08*Math.sin(u*9+k)); P.push([cx+Math.cos(a)*d,cy+Math.sin(a)*d*.32]); }
+    stroke(g,P,{w:Math.max(1,H*.003),k:.45,h:.6,e:.2,tp:1,dry:.3,seed:k+i,prof:'c'}); } };
+
+/* ---------- room dressing: columns at the edges, a timber floor, a scroll on the wall ---------- */
+SETX.push((g,W,H,sp,L,layer)=>{ if(sp.s!=='room') return;
+  const lw=Math.max(1,H*.003);
+  if(layer==='mid'){
+    if(sp.floor){ // floorboards running toward the back wall, a mat edge
+      for(let k=-8;k<=8;k++){ const x0=W*.5+k*W*.1, x1=W*.5+k*W*.16; stroke(g,ix_hand([[x0,H*.8],[x1,H*1.02]],H*.002,k+50),{w:lw*.7,k:.22,h:.8,e:.6,tp:1,dry:.5,seed:k+50}); }
+      for(let k=1;k<4;k++){ const y=H*(.8+k*k*.014); stroke(g,ix_hand([[-W*.05,y],[W*1.05,y]],H*.002,k+70),{w:lw*.5,k:.12,h:.8,e:.6,tp:1,dry:.6,seed:k+70}); } }
+    if(sp.wall){ // a beam with bracket blocks under the ceiling line
+      const by=H*.08; g.fillStyle=rgba(WOOD,.4); g.fillRect(-W*.05,by-H*.03,W*1.1,H*.045); stroke(g,ix_hand([[-W*.05,by+H*.015],[W*1.05,by+H*.015]],H*.002,81),{w:lw*1.2,k:.7,h:.9,e:.6,tp:1,seed:81});
+      for(let k=0;k<7;k++){ const x=W*(.08+k*.14); ix_fill(g,[[x-W*.012,by+H*.015],[x+W*.012,by+H*.015],[x+W*.009,by+H*.035],[x-W*.009,by+H*.035]],WOOD,.55); ix_ink(g,[[x-W*.012,by+H*.015],[x-W*.009,by+H*.035],[x+W*.009,by+H*.035],[x+W*.012,by+H*.015]],lw*.7,.6,82+k); } }
+    if(sp.scroll){ const [fx,pic,sz]=sp.scroll; const c=makeSprite('hscroll',{pic,seed:17},W*(sz||.09)); put(g,c,W*fx-c.ax,H*.66-c.ay); }
+  }
+  if(layer==='fg'&&sp.cols){ for(const fx of sp.cols){ const x=W*fx, w=W*.032, top=H*.04, bot=H*.83, sd=(fx*100)|0;
+      const gr=g.createLinearGradient(x-w,0,x+w,0); gr.addColorStop(0,rgba(WOOD,.62)); gr.addColorStop(.35,rgba([150,80,56],.7)); gr.addColorStop(1,rgba([60,34,26],.85)); g.fillStyle=gr;
+      const sh=[[x-w*.94,top],[x+w*.94,top],[x+w,bot],[x-w,bot]]; g.fill(ix_poly(sh));
+      stroke(g,ix_hand([[x-w*.94,top],[x-w,bot]],H*.002,sd),{w:lw*1.4,k:.85,h:.9,e:.7,tp:1,dry:.3,seed:sd}); stroke(g,ix_hand([[x+w*.94,top],[x+w,bot]],H*.002,sd+1),{w:lw*1.6,k:.9,h:.9,e:.7,tp:1,dry:.3,seed:sd+1});
+      for(let j=0;j<5;j++){ const xx=x-w*.5+j*w*.25; stroke(g,ix_hand([[xx,top+H*.05],[xx+w*.02,bot-H*.05]],H*.003,sd+5+j),{w:lw*.5,k:.15,h:.8,e:.4,tp:1,dry:.7,seed:sd+5+j}); }
+      const base=[[x-w*1.5,bot+H*.06],[x-w*1.55,bot+H*.01],[x-w*1.2,bot-H*.012],[x+w*1.2,bot-H*.012],[x+w*1.55,bot+H*.01],[x+w*1.5,bot+H*.06]];
+      ix_fill(g,base,[176,172,162],.92,1); ix_fill(g,base.slice(2,6),K,.15,1); stroke(g,crPts(base,4),{w:lw*1.3,k:.8,h:.9,e:.6,tp:1,dry:.3,seed:sd+12,prof:'c'});
+      const cap=[[x-w*1.35,top+H*.05],[x+w*1.35,top+H*.05],[x+w*1.1,top+H*.085],[x-w*1.1,top+H*.085]]; ix_fill(g,cap,WOOD,.85); ix_ink(g,[...cap,cap[0]],lw,.8,sd+13);
+      ix_fill(g,[[x-w*1.6,top],[x+w*1.6,top],[x+w*1.45,top+H*.05],[x-w*1.45,top+H*.05]],[70,46,34],.9); } }
+});
+
+/* ---------- a patch of bean plants: trifoliate leaves, hanging pods, a back row paler ---------- */
+SPRITES.beans=[2.1,.42,(g,s,o)=>{ const sd=o.seed||29, r=mulberry(sd), lw=Math.max(.8,s*.004), aut=o.autumn!==false;
+  for(const row of [0,1]){ const n=row?11:14, sc=row?1:.72, yb=row?0:-s*.08, al=row?1:.6;
+    for(let k=0;k<n;k++){ const x=-s+(k+.5+(r()-.5)*.6)*2*s/n, h=s*(.16+r()*.08)*sc, lean=(r()-.5)*.25, top=[x+h*lean,yb-h];
+      stroke(g,crPts([[x,yb],[x+h*lean*.4,yb-h*.5],top],4),{w:lw*1.2,k:.75*al,col:[96,110,70],h:1,e:.5,tp:1,seed:sd+k});
+      for(let j=0;j<5;j++){ const u=.3+j*.16, p=crPt([[x,yb],[x+h*lean*.4,yb-h*.5],top],u), sg=j%2?1:-1, pe=[p[0]+sg*h*.25,p[1]-h*.08];
+        stroke(g,[p,pe],{w:lw*.7,k:.6*al,col:[96,110,70],h:1,e:.6,tp:1,seed:sd+40+j});
+        for(const a of [-.7,0,.7]){ const ang=(sg>0?-.3:Math.PI+.3)+a, L=h*(.22+r()*.06)*sc, c=[pe[0]+Math.cos(ang)*L*.5,pe[1]+Math.sin(ang)*L*.5], yel=aut&&r()<.35;
+          const ca=Math.cos(ang), sa=Math.sin(ang), lp=(u,v)=>[pe[0]+ca*u*L-sa*v*L,pe[1]+sa*u*L+ca*v*L], lf=[lp(.08,0),lp(.35,-.2),lp(.7,-.14),[...lp(1,0),1],lp(.7,.15),lp(.35,.21)]; ix_fill(g,lf,yel?[190,168,104]:[112,132,96],(yel?.7:.62)*al,1); stroke(g,crPts([...lf,lf[0]],3),{w:lw*.5,k:.45*al,h:.8,e:.5,tp:1,seed:sd+k+j}); stroke(g,[[pe[0],pe[1]],[pe[0]+Math.cos(ang)*L*.85,pe[1]+Math.sin(ang)*L*.85]],{w:lw*.5,k:.4*al,h:1,e:.6,tp:1,seed:sd+j}); } }
+      // pods in clusters at the leaf joints
+      for(let j=0;j<(row?4:2);j++){ const p=crPt([[x,yb],[x+h*lean*.4,yb-h*.5],top],.3+r()*.4), a=Math.PI*.5+(r()-.5)*1.2, L=h*.22;
+        const pod=[p,[p[0]+Math.cos(a)*L*.5+L*.12,p[1]+Math.sin(a)*L*.5],[p[0]+Math.cos(a)*L,p[1]+Math.sin(a)*L]]; stroke(g,crPts(pod,4),{w:lw*2.6,k:.85*al,col:aut?[186,160,96]:[140,160,96],h:.8,e:.3,tp:1,seed:sd+90+j,prof:'c'}); stroke(g,crPts(pod,4),{w:lw*.6,k:.6*al,h:.8,e:.3,tp:1,seed:sd+95+j}); } } }
+  for(let k=0;k<30;k++){ const x=-s+r()*2*s; stroke(g,[[x,s*.004],[x+s*.03,s*.002]],{w:lw*.8,k:.35,h:.8,e:.4,tp:1,dry:.5,seed:sd+200+k}); }
+}];
+
+/* ---------- a low rounded hill (a "tortoise back"): soft wash, hemp-fibre strokes, moss dots, a few trees on the crown ---------- */
+SPRITES.knoll=[1.7,.55,(g,s,o)=>{ const sd=o.seed||31, r=mulberry(sd), lw=Math.max(.8,s*.005), hh=s*(o.hh||.32);
+  const top=[]; for(let k=0;k<=24;k++){ const u=k/24, x=-s*.8+u*s*1.6, y=-hh*Math.pow(Math.sin(Math.PI*u),.7)*(1+.06*Math.sin(u*17+sd))-hh*.08*Math.sin(u*Math.PI*3+sd); top.push([x,y]); }
+  const body=new Path2D(); top.forEach((p,i)=>i?body.lineTo(p[0],p[1]):body.moveTo(p[0],p[1])); body.lineTo(s*.8,0); body.lineTo(-s*.8,0); body.closePath();
+  const gr=g.createLinearGradient(0,-hh,0,0); gr.addColorStop(0,rgba(o.ochre?[176,112,72]:o.green?[110,134,108]:K,o.ochre?.5:o.green?.45:.32)); gr.addColorStop(1,rgba(K,.04)); g.fillStyle=gr; g.fill(body);
+  stroke(g,top,{w:lw*1.6,k:.75,h:.8,e:.5,tp:1,dry:.35,seed:sd,prof:'c'});
+  for(let k=0;k<22;k++){ const u=.08+r()*.84, p=crPt(top,u), d=hh*(.1+r()*.6), x=p[0]+(r()-.5)*s*.04; stroke(g,crPts([[x,p[1]+d*.15],[x+(u-.5)*s*.06,p[1]+d*.6],[x+(u-.5)*s*.1,p[1]+d]],4),{w:lw*.9,k:.35,h:.8,e:.3,tp:1,dry:.6,seed:sd+10+k,prof:'c'}); }
+  for(let k=0;k<26;k++){ const p=crPt(top,.1+r()*.8); g.fillStyle=rgba(K,.55+r()*.35); g.beginPath(); g.ellipse(p[0]+(r()-.5)*s*.02,p[1]+r()*hh*.08,s*(.004+r()*.004),s*(.003+r()*.003),r()*3,0,6.283); g.fill(); }
+  for(let k=0;k<(o.trees??4);k++){ const p=crPt(top,.25+k*.15+r()*.08), th=s*(.06+r()*.05); stroke(g,[[p[0],p[1]+s*.005],[p[0]+s*.004,p[1]-th]],{w:lw*1.2,k:.8,h:1,e:.6,tp:1,seed:sd+60+k});
+    for(let j=0;j<7;j++){ const a=-Math.PI*(.15+r()*.7); g.fillStyle=rgba(K,.5+r()*.3); g.beginPath(); g.ellipse(p[0]+Math.cos(a)*th*.35,p[1]-th*.75+Math.sin(a)*th*.3,th*.12,th*.06,a,0,6.283); g.fill(); } }
+}];
+
+/* ---------- a sandbar curving like an earring, the green water going round it ---------- */
+SPRITES.sandbar=[2.2,.3,(g,s,o)=>{ const sd=o.seed||37, r=mulberry(sd), lw=Math.max(.8,s*.004);
+  // a long spit seen from above the bank: its spine bends like the hook of an earring, thick in the middle, thinning to each tip
+  const C=u=>[-s*.98+u*s*1.96,-s*.1-s*.12*Math.sin(Math.PI*u)+s*.05*Math.sin(Math.PI*u*2)], T=u=>s*.13*Math.pow(Math.sin(Math.PI*u),.8)*(1+.15*Math.sin(u*11+sd));
+  const up=[], dn=[]; for(let k=0;k<=36;k++){ const u=k/36, c=C(u), t=T(u); up.push([c[0],c[1]-t*.55]); dn.push([c[0],c[1]+t*.45]); }
+  g.fillStyle=rgba([226,214,186],.92); g.fill(new Path2D(crShape(up,dn))); g.fillStyle=rgba(COL.ochre,.12); g.fill(new Path2D(crShape(up.map((p,i)=>[p[0],(p[1]+dn[i][1])/2]),dn)));
+  stroke(g,dn,{w:lw*1.3,k:.6,h:.8,e:.4,tp:1,dry:.4,seed:sd,prof:'c'}); stroke(g,up,{w:lw,k:.45,h:.8,e:.4,tp:1,dry:.5,seed:sd+1,prof:'c'});
+  for(let k=0;k<40;k++){ const u=.05+r()*.9, c=C(u); g.fillStyle=rgba(K,.15+r()*.2); g.beginPath(); g.ellipse(c[0]+(r()-.5)*s*.02,c[1]+(r()-.5)*T(u)*.6,s*.002,s*.0015,0,0,6.283); g.fill(); }
+  for(let k=0;k<14;k++){ const u=.15+r()*.7, c=C(u), y=c[1]-T(u)*.4; for(let j=0;j<3;j++) stroke(g,[[c[0]+j*s*.006,y],[c[0]+j*s*.006+s*.008,y-s*(.025+r()*.025)]],{w:lw*.8,k:.6,col:[120,120,80],h:1,e:.1,tp:1.3,seed:sd+10+k*3+j}); }
+  // the water's lines wrapping round the bar
+  for(let k=0;k<6;k++){ const off=(k<3?-1:1)*(s*.03+(k%3)*s*.022), P=[]; for(let j=0;j<=20;j++){ const u=-.04+j/20*1.08, c=C(clamp(u)), t=T(clamp(u)); P.push([c[0]+(u<0?u*s*.6:u>1?(u-1)*s*.6:0),c[1]+(off<0?-t*.55:t*.45)+off]); } stroke(g,P,{w:lw*.7,k:.3,h:.6,e:.3,tp:1,dry:.5,seed:sd+40+k}); }
+}];
+
+/* ---------- a fowler's net: two leaning bamboo poles, the mesh sagging between, a bird caught in it ---------- */
+SPRITES.mistnet=[1.7,1.0,(g,s,o)=>{ const sd=o.seed||41, r=mulberry(sd), lw=Math.max(.8,s*.004), L=[-s*.7,0], R=[s*.72,0], Lt=[-s*.66,-s*.9], Rt=[s*.75,-s*.86];
+  for(const [a,b,k] of [[L,Lt,0],[R,Rt,1]]){ stroke(g,ix_hand([a,b],s*.004,sd+k),{w:s*.018,k:.85,col:[150,140,90],h:1,e:.9,tp:1,seed:sd+k}); for(let j=1;j<6;j++){ const p=v_lerp(a,b,j/6); ix_ink(g,[[p[0]-s*.01,p[1]],[p[0]+s*.01,p[1]]],lw,.8,sd+5+j); } }
+  const top=u=>[lerp(Lt[0],Rt[0],u),lerp(Lt[1],Rt[1],u)+Math.sin(Math.PI*u)*s*.08], bot=u=>[lerp(L[0]+s*.03,R[0]-s*.03,u),-s*.12+Math.sin(Math.PI*u)*s*.03];
+  for(let k=0;k<=22;k++){ const u=k/22, a=top(u), b=bot(Math.min(1,u+.12)), c=bot(Math.max(0,u-.12)); ix_ink(g,[a,v_lerp(a,b,.5),b],lw*.5,.45,sd+20+k); ix_ink(g,[a,v_lerp(a,c,.5),c],lw*.5,.45,sd+50+k); }
+  ix_ink(g,Array.from({length:21},(_,k)=>top(k/20)),lw*1.1,.8,sd+80); ix_ink(g,Array.from({length:21},(_,k)=>bot(k/20)),lw,.65,sd+81);
+  for(let k=0;k<8;k++){ const p=[lerp(L[0],R[0],r()),-s*.02+(r()-.5)*s*.02], a=r()*3; stroke(g,[p,[p[0]+Math.cos(a)*s*.04,p[1]-Math.abs(Math.sin(a))*s*.015]],{w:lw*2,k:.8,col:k%2?COL.verm:COL.ochre,h:1,e:.1,tp:1.3,seed:sd+90+k,prof:'c'}); }
+  if(o.bird!==false){ g.save(); g.translate(s*.12,-s*.45); g.rotate(.5); figDraw(g,'pheasant',0,0,s*.55,1,{paint:true}); g.restore();
+    for(let k=0;k<6;k++){ const u=.42+k*.03, a=top(u), b=bot(u+.1); ix_ink(g,[v_lerp(a,b,.35),v_lerp(a,b,.62)],lw*.6,.55,sd+100+k); } }
+}];
+
+/* ---------- more room dressing: a panelled wainscot along the wall, and a warm/cool plaster tone that varies scene to scene ---------- */
+SETX.push((g,W,H,sp,L,layer)=>{ if(sp.s!=='room'||layer!=='mid'||!sp.wall) return;
+  const r=mulberry((sp.seed||7)*13+((sp.a||[]).length)*7), tone=r()<.5?[180,150,110]:[120,130,140];
+  g.fillStyle=rgba(tone,.08); g.fillRect(-W*.05,H*.1,W*1.1,H*.7);
+  const y0=H*.66, y1=H*.8, wd=[110,70,50], lw=Math.max(1,H*.0025);
+  g.fillStyle=rgba(wd,.22); g.fillRect(-W*.05,y0,W*1.1,y1-y0);
+  stroke(g,ix_hand([[-W*.05,y0],[W*1.05,y0]],H*.002,301),{w:lw*1.6,k:.7,h:.9,e:.6,tp:1,seed:301}); stroke(g,ix_hand([[-W*.05,y0+H*.012],[W*1.05,y0+H*.012]],H*.002,302),{w:lw*.8,k:.5,h:.9,e:.6,tp:1,seed:302});
+  const n=9; for(let k=0;k<n;k++){ const x0=-W*.05+k*W*1.1/n+W*.012, x1=x0+W*1.1/n-W*.024; const q=[[x0,y0+H*.025],[x1,y0+H*.025],[x1,y1-H*.015],[x0,y1-H*.015]];
+    g.fillStyle=rgba(K,.05); g.fill(ix_poly(q)); stroke(g,[...q,q[0]],{w:lw*.7,k:.45,h:.9,e:.6,tp:1,seed:310+k,prof:'i'});
+    const cx=(x0+x1)/2, cy=(y0+y1)/2+H*.005; stroke(g,crPts([[cx-W*.02,cy],[cx,cy-H*.012],[cx+W*.02,cy],[cx,cy+H*.012],[cx-W*.02,cy]],4),{w:lw*.6,k:.3,h:.9,e:.6,tp:1,seed:330+k,prof:'c'}); }
+});
+
+/* ---------- an open doorway in a windowless room: frame and threshold, the garden beyond — a ridge, a tree, the light ---------- */
+SETX.push((g,W,H,sp,L,layer)=>{ if(sp.s!=='room'||layer!=='mid'||sp.win!==false||sp.door===false) return;
+  const left=(sp.side||'right')==='right', x0=W*(left?.1:.72), w=W*.17, top=H*.2, bot=H*.8, r=mulberry((sp.seed||7)+91), lw=Math.max(1,H*.003);
+  g.save(); g.beginPath(); g.rect(x0,top,w,bot-top); g.clip(); g.fillStyle=rgba(P2,1); g.fillRect(x0,top,w,bot-top);
+  const tm=sp.tm||'day'; g.fillStyle=tm==='night'?rgba(K,.35):tm==='dusk'?rgba([200,160,120],.25):rgba([200,210,220],.18); g.fillRect(x0,top,w,bot-top);
+  const R=[]; for(let k=0;k<=12;k++){ const u=k/12; R.push([x0+u*w,H*(.58-.08*Math.sin(u*3+r()*2)-r()*.02)]); } g.fillStyle=rgba(K,.12); g.fill(ix_poly([...R,[x0+w,bot],[x0,bot]])); stroke(g,R,{w:lw,k:.45,h:.8,e:.5,tp:1,dry:.4,seed:5});
+  g.fillStyle=rgba(K,.06); g.fillRect(x0,H*.72,w,bot-H*.72);
+  if(tm==='night'){ g.fillStyle=rgba(P2,.9); g.fill(blobPath(x0+w*.7,H*.3,H*.02,H*.02,9,.08)); }
+  else { const tx=x0+w*(.3+r()*.4); stroke(g,[[tx,H*.74],[tx+w*.03,H*.5]],{w:lw*2,k:.8,h:1,e:.5,tp:1,seed:6}); for(let k=0;k<20;k++){ const a=r()*6.28, d=Math.sqrt(r())*w*.22; g.fillStyle=rgba(K,.3+r()*.3); g.beginPath(); g.ellipse(tx+w*.03+Math.cos(a)*d,H*.46+Math.sin(a)*d*.6,H*.008,H*.004,a,0,6.283); g.fill(); } }
+  g.restore();
+  const wd=[120,64,44]; for(const xx of [x0,x0+w]) stroke(g,[[xx,top-H*.01],[xx,bot]],{w:H*.014,k:.85,col:wd,h:1,e:.9,tp:1,seed:7});
+  stroke(g,[[x0-H*.01,top],[x0+w+H*.01,top]],{w:H*.016,k:.85,col:wd,h:1,e:.9,tp:1,seed:8}); stroke(g,[[x0,bot-H*.005],[x0+w,bot-H*.005]],{w:H*.01,k:.8,col:wd,h:1,e:.9,tp:1,seed:9});
+  for(const sg of [0,1]){ const xx=sg?x0+w+H*.004:x0-W*.05; g.fillStyle=rgba([150,90,60],.5); g.fillRect(sg?x0+w+H*.007:x0-W*.035,top,W*.028,bot-top); stroke(g,[[sg?x0+w+H*.007:x0-W*.035,top],[sg?x0+w+H*.007:x0-W*.035,bot]],{w:lw,k:.7,h:1,e:.9,tp:1,seed:10+sg}); } });
+
+// ===== 89g: a stone-lined canal in perspective with its sluice gate, and paddy fields with dikes and rows of seedlings
+// shared perspective: depth d in [0,1] from the near edge to the horizon; sc(d) is how much things shrink there
+const persp=(H,hy,y0,k=7)=>{ const sc=d=>1/(1+k*d); return { sc, y:d=>hy+(y0-hy)*sc(d) }; };
+XACT.canal2=(g,c)=>{ const {o,t,W,H,i,L}=c, hy=H*(o.hy??.56), y0=H*1.04, vx=W*(o.vx??.64), xl=W*(o.near?o.near[0]:.02), xr=W*(o.near?o.near[1]:.6), P=persp(H,hy,y0,o.k||7);
+  const bend=d=>Math.sin(d*Math.PI)*W*(o.bend??.03);
+  const X=(x0,d)=>vx+(x0-vx)*P.sc(d)+bend(d), lw=Math.max(1,H*.003), key='_cnl'+i+'_'+Math.round(W);
+  if(!L[key]){ const [cv,cg]=mk(W,H); const r=mulberry(70+i), D=[]; for(let j=0;j<=60;j++) D.push(Math.pow(j/60,1.2));
+    const faceW=d=>H*.05*P.sc(d), faceH=d=>H*.035*P.sc(d);
+    const Lt=D.map(d=>[X(xl,d),P.y(d)]), Rt=D.map(d=>[X(xr,d),P.y(d)]), Lw=D.map(d=>[X(xl,d)+faceW(d),P.y(d)+faceH(d)]), Rw=D.map(d=>[X(xr,d)-faceW(d),P.y(d)+faceH(d)]);
+    // water: pale, darker near the banks, lighter toward the far end
+    const wp=new Path2D(crShape(Lw,Rw)); const gr=cg.createLinearGradient(0,y0,0,hy); gr.addColorStop(0,rgba([150,176,170],.55)); gr.addColorStop(1,rgba([200,212,206],.4)); cg.fillStyle=gr; cg.fill(wp);
+    cg.save(); cg.clip(wp); for(let j=0;j<40;j++){ const d=Math.pow(r(),1.4), u=r(), y=P.y(d)+faceH(d)*1.2, x=lerp(X(xl,d)+faceW(d),X(xr,d)-faceW(d),u); stroke(cg,[[x-W*.05*P.sc(d),y],[x+W*.05*P.sc(d),y+H*.002]],{w:lw*P.sc(d)*1.5+.5,k:.18,col:P2,h:.6,e:.3,tp:1,seed:200+j}); } cg.restore();
+    // the stone facing of each bank: a dressed face with courses and joints, the coping on top
+    for(const [T,Wt,sg] of [[Lt,Lw,1],[Rt,Rw,-1]]){ cg.fillStyle=rgba([174,170,160],.85); cg.fill(new Path2D(crShape(T,Wt))); cg.fillStyle=rgba(K,sg>0?.08:.18); cg.fill(new Path2D(crShape(T,Wt)));
+      for(const f of [.35,.68]){ const C=T.map((p,j)=>v_lerp(p,Wt[j],f)); stroke(cg,C,{w:lw*.8,k:.4,h:.8,e:.6,tp:1,dry:.3,seed:210+f*10+sg}); }
+      for(let j=0;j<D.length;j+=2){ const a=T[j], b=Wt[j], m=v_lerp(a,b,.35), n=v_lerp(a,b,.68), off=(j/2)%2; stroke(cg,off?[a,m]:[m,n],{w:lw*.6*P.sc(D[j])+.4,k:.4,h:.8,e:.6,tp:1,seed:220+j}); }
+      stroke(cg,T,{w:lw*1.6,k:.85,h:.9,e:.4,tp:1,dry:.25,seed:230+sg,prof:'c'}); stroke(cg,Wt,{w:lw*1.2,k:.75,h:.9,e:.4,tp:1,dry:.3,seed:240+sg,prof:'c'});
+      // grass and a path along the top of the bank
+      for(let j=0;j<46;j++){ const d=Math.pow(r(),1.3), p=[X(sg>0?xl:xr,d)-sg*W*.008*P.sc(d),P.y(d)], l=H*.03*P.sc(d)*(.6+r()*.6); stroke(cg,[p,[p[0]+(r()-.5)*l*.6,p[1]-l]],{w:lw*P.sc(d)+.5,k:.6,col:[100,110,80],h:1,e:.1,tp:1.4,seed:250+j}); } }
+    // little ditches drawn off the far bank into the fields
+    for(const d of o.ditch||[]){ const p=[X(xr,d),P.y(d)], s_=P.sc(d); const P1=[p,[p[0]+W*.06*s_,p[1]-H*.004],[p[0]+W*.16*s_,p[1]-H*.01]]; stroke(cg,P1,{w:H*.02*s_,k:.4,col:[150,176,170],h:1,e:.6,tp:1,seed:260}); stroke(cg,P1.map(q=>[q[0],q[1]-H*.008*s_]),{w:lw*s_+.5,k:.6,h:.9,e:.5,tp:1,seed:261}); stroke(cg,P1.map(q=>[q[0],q[1]+H*.008*s_]),{w:lw*s_+.5,k:.6,h:.9,e:.5,tp:1,seed:262}); }
+    if(o.gate!=null){ const d=o.gate, s_=P.sc(d), ya=P.y(d), xa=X(xl,d), xb=X(xr,d), ph=H*.36*s_, pw=W*.03*s_, GW=[128,106,84];
+      // two stone piers, a timber lintel with a windlass, the gate planks half raised, water pouring out beneath
+      for(const [x,sg] of [[xa+W*.012*s_,1],[xb-W*.012*s_,-1]]){ const q=[[x-pw,ya+H*.04*s_],[x-pw,ya-ph],[x+pw,ya-ph],[x+pw,ya+H*.04*s_]]; cg.fillStyle=rgba([170,166,156],.95); cg.fill(ix_poly(q)); cg.fillStyle=rgba(K,.16); cg.fill(ix_poly([[x+pw*.2,q[0][1]],[x+pw*.2,q[1][1]],q[2],q[3]]));
+        for(let j=1;j<5;j++){ const y=ya+H*.04*s_-(ph+H*.04*s_)*j/5; stroke(cg,[[x-pw,y],[x+pw,y]],{w:lw*.7*s_+.4,k:.45,h:.8,e:.6,tp:1,seed:270+j}); }
+        stroke(cg,[q[0],q[1],q[2],q[3]],{w:lw*1.4*s_+.6,k:.85,h:.9,e:.6,tp:1,seed:280+sg,prof:'i'}); }
+      const ly=ya-ph-H*.012*s_; cg.fillStyle=rgba(GW,.9); cg.fill(ix_poly([[xa-pw*.6,ly],[xb+pw*.6,ly],[xb+pw*.6,ly+H*.02*s_],[xa-pw*.6,ly+H*.02*s_]])); stroke(cg,[[xa-pw*.6,ly],[xb+pw*.6,ly]],{w:lw*1.4*s_+.6,k:.85,h:.9,e:.6,tp:1,seed:290});
+      const dm=(xa+xb)/2, dy2=ly-H*.025*s_; cg.fillStyle=rgba([120,96,74],.9); cg.fill(ix_poly([[dm-W*.05*s_,dy2-H*.012*s_],[dm+W*.05*s_,dy2-H*.012*s_],[dm+W*.05*s_,dy2+H*.012*s_],[dm-W*.05*s_,dy2+H*.012*s_]]));
+      for(const sg of [-1,1]){ stroke(cg,[[dm+sg*W*.05*s_,dy2],[dm+sg*W*.07*s_,dy2],[dm+sg*W*.07*s_,dy2-H*.03*s_]],{w:lw*1.3*s_+.6,k:.85,h:1,e:.8,tp:1,seed:291+sg}); stroke(cg,[[dm+sg*W*.045*s_,ly],[dm+sg*W*.045*s_,dy2]],{w:lw*2*s_+.6,k:.85,col:GW,h:1,e:.9,tp:1,seed:293+sg}); }
+      const gt=ly+H*.02*s_+(ph*.45), gb=ya+H*.03*s_, gl=xa+W*.012*s_+pw, gr2=xb-W*.012*s_-pw, open=o.open??.35, pb=lerp(gb,gt,open);
+      cg.fillStyle=rgba(GW,.75); cg.fill(ix_poly([[gl,gt],[gr2,gt],[gr2,pb],[gl,pb]])); for(const x of [gl,gr2]) stroke(cg,[[x,ly+H*.02*s_],[x,gb]],{w:lw*1.6*s_+.6,k:.8,col:[90,72,50],h:1,e:.9,tp:1,seed:305}); for(let j=1;j<6;j++){ const y=lerp(gt,pb,j/6); stroke(cg,[[gl,y],[gr2,y]],{w:lw*.8*s_+.4,k:.6,h:.9,e:.6,tp:1,seed:300+j}); }
+      stroke(cg,[[gl,pb],[gr2,pb]],{w:lw*1.3*s_+.6,k:.85,h:.9,e:.6,tp:1,seed:310}); for(const x of [lerp(gl,gr2,.3),lerp(gl,gr2,.7)]) stroke(cg,[[x,gt-H*.03*s_],[x,pb]],{w:lw*s_+.5,k:.7,col:[90,72,50],h:1,e:.9,tp:1,seed:311});
+      L['_gate'+i]={gl,gr2,pb,gb,s_,ya}; }
+    L[key]=cv; }
+  put(g,L[key],0,0);
+  // the current: soft streaks drifting toward us; at the gate, foam tumbling out from under the planks
+  const n=o.flow||26, r=mulberry(90+i), gs=L['_gate'+i], dmin=gs?o.gate:1;
+  for(let j=0;j<n;j++){ const sp=.035+r()*.02, d=(((r()-t*sp)%1)+1)%1*dmin, u=.15+r()*.7, s_=P.sc(d), y=P.y(d)+H*.04*s_, x=lerp(X(xl,d)+H*.05*s_,X(xr,d)-H*.05*s_,u), l=W*.05*s_;
+    stroke(g,[[x-l,y-H*.002*s_],[x,y],[x+l*.7,y+H*.003*s_]],{w:Math.max(.6,lw*1.2*s_),k:.4,h:.6,e:.2,tp:1,dry:.3,seed:j+i,prof:'c'}); }
+  if(gs){ for(let j=0;j<10;j++){ const u=(j+.5)/10, x=lerp(gs.gl,gs.gr2,u), ph=(t*1.6+j*.37)%1, y=gs.gb-(gs.gb-gs.pb)*.3+ph*H*.03*gs.s_; stroke(g,[[x,y],[x+(r()-.5)*W*.01*gs.s_,y+H*.02*gs.s_]],{w:Math.max(.8,H*.006*gs.s_),k:.75*(1-ph),col:P2,h:1,e:.2,tp:1,seed:400+j}); } }
+};
+
+XACT.paddies2=(g,c)=>{ const {o,t,W,H,i,L}=c, key='_pdy'+i+'_'+Math.round(W);
+  if(!L[key]){ const [cv,cg]=mk(W,H), r=mulberry(110+i), hy=H*(o.hy??.6), y0=H*1.08, vx=W*(o.vx??.5), P=persp(H,hy,y0,o.k||6), lw=Math.max(1,H*.003), grown=o.grown||0;
+    const rows=o.rows||6, ds=[0]; for(let j=1;j<=rows;j++) ds.push(Math.min(.98,Math.pow(j/rows,1.15)*(1+(r()-.5)*.12))); ds.sort((a,b)=>a-b);
+    // each dike a wandering curve; its waviness and thickness shrink with distance
+    const ph=ds.map(()=>[r()*6,r()*6,2+r()*3,5+r()*4]);
+    const curve=a=>{ const d=ds[a], sc=P.sc(d), [p1,p2,k1,k2]=ph[a], out=[]; for(let j=0;j<=48;j++){ const x=-W*.7+j/48*W*2.4; out.push([x,P.y(d)+H*sc*(.022*Math.sin(x/W*k1+p1)+.01*Math.sin(x/W*k2*2+p2))]); } return out; };
+    const C=ds.map((_,a)=>curve(a)), yAt=(a,x)=>{ const Cc=C[a]; const f=(x+W*.7)/(W*2.4)*48, j=Math.max(0,Math.min(47,Math.floor(f))), u=f-j; return lerp(Cc[j][1],Cc[j+1][1],u); };
+    const conv=(x,d0,d1)=>vx+(x-vx)*P.sc(d1)/P.sc(d0);
+    for(let a=0;a<rows;a++){ const d0=ds[a], d1=ds[a+1], sc=P.sc(d0), nc=3+((r()*3)|0), xs=[-W*.7]; for(let k=0;k<nc;k++) xs.push(W*(-.2+(k+.3+r()*.5)/nc*1.4)); xs.push(W*1.7);
+      for(let k=0;k<xs.length-1;k++){ const xa=xs[k], xb=xs[k+1], xa1=conv(xa,d0,d1)+(r()-.5)*W*.02*sc, xb1=conv(xb,d0,d1)+(r()-.5)*W*.02*sc;
+        const top=[], bot=[]; for(let j=0;j<=10;j++){ const x=lerp(xa,xb,j/10); top.push([x,yAt(a,x)]); const x1=lerp(xa1,xb1,j/10); bot.push([x1,yAt(a+1,x1)]); }
+        const cell=[...top,...bot.slice().reverse()], tone=grown?[132+r()*30,156+r()*20,104]:[188+r()*20,204+r()*10,200]; cg.fillStyle=rgba(tone,.42+r()*.22); cg.fill(ix_poly(cell));
+        if(!grown&&r()<.7){ const m=v_lerp(top[5],bot[5],.45); cg.save(); cg.clip(ix_poly(cell)); stroke(cg,[[m[0]-W*.05*sc,m[1]],[m[0]+W*.06*sc,m[1]+H*.002]],{w:lw*sc*2.5+.5,k:.3,col:P2,h:.6,e:.3,tp:1,seed:a*7+k}); cg.restore(); }
+        // seedlings in rows heading for the vanishing point, ticks sized to their distance
+        const nr=Math.max(3,Math.round((xb-xa)/W*14*sc+2)); for(let s2=1;s2<nr;s2++){ const u=s2/nr; for(let m=0;m<5;m++){ const v=(m+.5)/5, xt=lerp(lerp(xa,xb,u),lerp(xa1,xb1,u),v), d=lerp(d0,d1,v), sc2=P.sc(d), y=lerp(yAt(a,lerp(xa,xb,u)),yAt(a+1,lerp(xa1,xb1,u)),v), h=H*(grown?.05:.03)*sc2*(.7+r()*.5);
+          if(sc2<.25&&r()<.55) continue; stroke(cg,[[xt,y],[xt-h*.3,y-h]],{w:Math.max(.5,lw*sc2),k:.72,col:[84,116,66],h:1,e:.1,tp:1.3,seed:a*100+k*10+m}); stroke(cg,[[xt,y],[xt+h*.35,y-h*.85]],{w:Math.max(.5,lw*sc2*.9),k:.6,col:[112,138,82],h:1,e:.1,tp:1.3,seed:a*100+k*10+m+5}); } }
+        if(k>0){ const Pd=[[xa,yAt(a,xa)],[lerp(xa,xa1,.5),lerp(yAt(a,xa),yAt(a+1,xa1),.5)+(r()-.5)*H*.006*sc],[xa1,yAt(a+1,xa1)]]; stroke(cg,Pd,{w:H*.012*sc+1,k:.3,col:[150,130,96],h:1,e:.8,tp:1,seed:560+a*9+k}); stroke(cg,Pd,{w:lw*sc+.5,k:.6,h:.9,e:.4,tp:1,dry:.3,seed:570+a*9+k,prof:'c'}); } } }
+    for(let a=0;a<=rows;a++){ const sc=P.sc(ds[a]), Pd=C[a]; stroke(cg,Pd,{w:H*.024*sc+1,k:.36,col:[150,130,96],h:1,e:1,tp:1,seed:500+a}); stroke(cg,Pd.map(p=>[p[0],p[1]+H*.007*sc]),{w:lw*1.2*sc+.5,k:.7,h:.9,e:.5,tp:1,dry:.3,seed:520+a,prof:'c'});
+      for(let j=0;j<26*sc+4;j++){ const p=Pd[(r()*Pd.length)|0]; stroke(cg,[p,[p[0]+(r()-.5)*H*.012*sc,p[1]-H*.02*sc]],{w:Math.max(.5,lw*sc),k:.55,col:[100,110,80],h:1,e:.1,tp:1.3,seed:540+j}); } }
+    L[key]=cv; }
+  put(g,L[key],0,0); };
+
+// ===== 89h: assets for Nos. 72–81 — dredgers at work, a lakeside pavilion, a tomb passage, a monk's stupa, a garden rock,
+// a donkey, claw prints in snow, a gateway with snow on its roof
+
+/* ---------- labourers dredging a pond: diggers bent over their spades, porters with baskets on poles going up the bank ---------- */
+function digger(g,x,y,h,ph,dir,sd){ g.save(); g.translate(x,y); g.scale(dir,1); const lw=Math.max(.7,h*.03), sw=Math.sin(ph), cl=[120,110,96];
+  // legs braced, back bent over, arms working the spade up and down
+  const hip=[0,-h*.48], sh=[h*.2,-h*.74+sw*h*.03], hd=[h*.3,-h*.8+sw*h*.04];
+  stroke(g,[[-h*.12,0],[-h*.06,-h*.24],hip],{w:h*.09,k:.8,col:cl,h:1,e:.7,tp:1,seed:sd}); stroke(g,[[h*.14,0],[h*.1,-h*.22],hip],{w:h*.09,k:.8,col:cl,h:1,e:.7,tp:1,seed:sd+1});
+  const back=[[-h*.06,-h*.42],[h*.04,-h*.66],sh,[h*.24,-h*.6],[h*.08,-h*.4]]; g.fillStyle=rgba(cl,.9); g.fill(new Path2D(cr(back,true))); stroke(g,crPts([[-h*.06,-h*.42],[h*.04,-h*.66],sh],4),{w:lw,k:.85,h:.9,e:.5,tp:1,seed:sd+2,prof:'c'});
+  g.fillStyle=rgba(FLESH,.9); g.fill(blobPath(hd[0],hd[1],h*.065,h*.06,sd+3,.1)); stroke(g,[[hd[0]-h*.09,hd[1]-h*.03],[hd[0],hd[1]-h*.09],[hd[0]+h*.1,hd[1]-h*.02]],{w:h*.035,k:.85,col:COL.straw,h:1,e:.9,tp:1,seed:sd+4});
+  const gr=[h*.34+sw*h*.04,-h*.5+sw*h*.12], tip=[gr[0]+h*.1,gr[1]+h*.42-sw*h*.08]; stroke(g,[[gr[0]-h*.12,gr[1]-h*.12],tip],{w:lw*1.2,k:.85,col:[110,80,50],h:1,e:.9,tp:1,seed:sd+5});
+  g.fillStyle=rgba([90,90,92],.9); g.fill(ix_poly([[tip[0]-h*.03,tip[1]-h*.02],[tip[0]+h*.04,tip[1]-h*.03],[tip[0]+h*.05,tip[1]+h*.06],[tip[0]-h*.02,tip[1]+h*.07]]));
+  stroke(g,[sh,[h*.28,-h*.62],gr],{w:h*.06,k:.8,col:cl,h:1,e:.7,tp:1,seed:sd+6}); g.restore(); }
+function porter(g,x,y,h,ph,dir,sd){ g.save(); g.translate(x,y); g.scale(dir,1); const lw=Math.max(.7,h*.03), s=Math.sin(ph), cl=[126,116,100];
+  stroke(g,[[-h*.03,-h*.46],[-h*.06-s*h*.08,-h*.22],[-h*.04-s*h*.14,0]],{w:h*.08,k:.8,col:cl,h:1,e:.7,tp:1,seed:sd}); stroke(g,[[h*.02,-h*.46],[h*.05+s*h*.08,-h*.22],[h*.06+s*h*.14,0]],{w:h*.08,k:.8,col:cl,h:1,e:.7,tp:1,seed:sd+1});
+  const body=[[-h*.08,-h*.44],[-h*.06,-h*.72],[h*.06,-h*.76],[h*.1,-h*.46]]; g.fillStyle=rgba(cl,.9); g.fill(new Path2D(cr(body,true))); stroke(g,crPts(body,4),{w:lw,k:.8,h:.9,e:.5,tp:1,seed:sd+2,prof:'c'});
+  g.fillStyle=rgba(FLESH,.9); g.fill(blobPath(h*.04,-h*.84,h*.06,h*.06,sd+3,.1)); stroke(g,[[-h*.05,-h*.86],[h*.04,-h*.93],[h*.13,-h*.86]],{w:h*.03,k:.85,col:COL.straw,h:1,e:.9,tp:1,seed:sd+4});
+  // the pole across the shoulder, a basket of earth swinging at each end
+  const pl=[-h*.42,-h*.72+s*h*.015], pr=[h*.46,-h*.76-s*h*.015]; stroke(g,[pl,[0,-h*.78],pr],{w:lw*1.3,k:.85,col:[150,120,70],h:1,e:.9,tp:1,seed:sd+5});
+  for(const [p,k] of [[pl,0],[pr,1]]){ const by=p[1]+h*.24, bx=p[0]+s*h*.02*(k?-1:1); stroke(g,[p,[bx-h*.07,by-h*.06]],{w:lw*.6,k:.7,h:1,e:.9,tp:1,seed:sd+6+k}); stroke(g,[p,[bx+h*.07,by-h*.06]],{w:lw*.6,k:.7,h:1,e:.9,tp:1,seed:sd+8+k});
+    const bk=[[bx-h*.09,by-h*.07],[bx+h*.09,by-h*.07],[bx+h*.07,by+h*.02],[bx-h*.07,by+h*.02]]; g.fillStyle=rgba(COL.straw,.85); g.fill(new Path2D(cr(bk,true))); g.fillStyle=rgba([110,90,70],.85); g.fill(blobPath(bx,by-h*.075,h*.08,h*.025,sd+10+k,.2)); stroke(g,crPts([...bk,bk[0]],3),{w:lw*.7,k:.75,h:.9,e:.5,tp:1,seed:sd+12+k}); }
+  stroke(g,[[h*.04,-h*.72],[h*.2,-h*.74]],{w:h*.05,k:.8,col:cl,h:1,e:.7,tp:1,seed:sd+14}); g.restore(); }
+XACT.diggers=(g,c)=>{ const {o,t,W,H,i}=c, n=o.n||14, r=mulberry(140+i), y0=c.V(o.y??.8)*H, x0=(o.x0??.1)*W, x1=(o.x1??.9)*W, h0=H*(o.h||.07);
+  const P=[]; for(let k=0;k<n;k++){ const dig=k%5<3, sp=.02+r()*.02, xx=dig?lerp(x0,x1,r()):x0+(((r()+t*sp*(k%2?1:-1))%1)+1)%1*(x1-x0), yy=y0+(r()-.5)*H*.08, dd=r()<.5?1:-1, ph=t*(dig?2.4:6)+r()*6; P.push([yy,dig,xx,dd,ph,k]); }
+  P.sort((a,b)=>a[0]-b[0]); for(const [yy,dig,xx,dd,ph,k] of P){ const hh=h0*(.85+(yy-y0)/H*1.5); (dig?digger:porter)(g,xx,yy,hh,ph,dig?dd:(k%2?1:-1),k+i*20); } };
+
+/* ---------- a lakeside pavilion on a stone platform: hip-and-gable roof with lifted corners, brackets, four columns, railings ---------- */
+SPRITES.pavilion=[1.5,1.3,(g,s,o)=>{ const sd=o.seed||43, r=mulberry(sd), lw=Math.max(1,s*.006), st=[176,172,162], col=[150,62,44], rf=ROOF;
+  // platform: dressed stone with a lit top edge, steps at the front
+  const pt=-s*.16, pl=-s*.6, pr=s*.6, bk=-s*.24; ix_fill(g,[[pl,0],[pl,pt],[pr,pt],[pr,0]],st,.75); ix_fill(g,[[pl+s*.04,pt],[pl+s*.08,bk],[pr-s*.08,bk],[pr-s*.04,pt]],st,.5);
+  ix_ink(g,ix_hand([[pl,pt],[pr,pt]],s*.003,sd),lw*1.5,.85,sd); ix_ink(g,ix_hand([[pl,0],[pr,0]],s*.003,sd+1),lw*1.3,.75,sd+1); ix_ink(g,[[pl,0],[pl,pt]],lw*1.2,.8,sd+2); ix_ink(g,[[pr,0],[pr,pt]],lw*1.2,.8,sd+3);
+  for(let k=1;k<3;k++) ix_ink(g,ix_hand([[pl,pt*k/3],[pr,pt*k/3]],s*.003,sd+4+k),lw*.6,.45,sd+4+k,{dry:.3}); for(let k=0;k<9;k++){ const x=pl+(k+.5)*(pr-pl)/9, y=pt*((k%2)?1/3:2/3); ix_ink(g,[[x,y],[x,y+pt/3]],lw*.6,.4,sd+10+k); }
+  for(let k=0;k<3;k++){ const y=-k*s*.05, w2=s*(.12-k*.012); ix_fill(g,[[-w2,s*.0+y],[w2,y],[w2,y-s*.05],[-w2,y-s*.05]].map(p=>[p[0],p[1]]),st,.85); ix_ink(g,[[-w2,y-s*.05],[w2,y-s*.05]],lw,.8,sd+20+k); }
+  // columns: two at the back, two at the front; lattice railings between the front ones and along the sides
+  const cTop=-s*.78, cs=[[-s*.42,bk+s*.02,.7],[s*.42,bk+s*.02,.7],[-s*.5,pt,1],[s*.5,pt,1]];
+  for(const [x,y,f] of cs.slice(0,2)){ ix_fill(g,[[x-s*.018,y],[x-s*.016,cTop+s*.06],[x+s*.016,cTop+s*.06],[x+s*.018,y]],col,.7); ix_ink(g,[[x-s*.018,y],[x-s*.016,cTop+s*.06]],lw,.7,sd+30); ix_ink(g,[[x+s*.018,y],[x+s*.016,cTop+s*.06]],lw,.7,sd+31); }
+  // back wall glimpsed between: a lattice screen, darker
+  ix_fill(g,[[-s*.4,bk],[-s*.4,cTop+s*.08],[s*.4,cTop+s*.08],[s*.4,bk]],K,.07); ix_fill(g,[[-s*.4,cTop+s*.08],[s*.4,cTop+s*.08],[s*.4,cTop+s*.2],[-s*.4,cTop+s*.2]],K,.1); for(let k=1;k<10;k++){ const x=-s*.4+k*s*.08; ix_ink(g,[[x,cTop+s*.08],[x,cTop+s*.2]],lw*.5,.3,sd+40+k); }
+  for(const [x,y] of cs.slice(2)){ const sh=[[x-s*.024,y],[x-s*.021,cTop+s*.04],[x+s*.021,cTop+s*.04],[x+s*.024,y]]; ix_fill(g,sh,col,.85); ix_fill(g,[[x+s*.004,y],[x+s*.005,cTop+s*.04],[x+s*.021,cTop+s*.04],[x+s*.024,y]],K,.2);
+    ix_ink(g,ix_hand([sh[0],sh[1]],s*.002,sd+60),lw*1.2,.85,sd+60); ix_ink(g,ix_hand([sh[3],sh[2]],s*.002,sd+61),lw*1.2,.85,sd+61); ix_fill(g,blob(x,y+s*.004,s*.04,s*.012,sd+62,.08,10),st,.95,1); }
+  for(const [a,b] of [[-s*.5,-s*.14],[s*.14,s*.5]]){ const ry=pt-s*.12; ix_ink(g,ix_hand([[a,ry],[b,ry]],s*.002,sd+70),lw*1.4,.85,sd+70); ix_ink(g,ix_hand([[a,pt-s*.02],[b,pt-s*.02]],s*.002,sd+71),lw,.75,sd+71);
+    for(let k=1;k<6;k++){ const x=lerp(a,b,k/6); ix_ink(g,[[x,ry],[x,pt-s*.02]],lw*.7,.6,sd+72+k); } ix_ink(g,[[a,ry+s*.05],[b,ry+s*.05]],lw*.6,.5,sd+79); }
+  // bracket band and architrave
+  const ay=cTop+s*.04; ix_fill(g,[[-s*.56,ay],[s*.56,ay],[s*.56,ay-s*.05],[-s*.56,ay-s*.05]],col,.6); ix_ink(g,ix_hand([[-s*.56,ay],[s*.56,ay]],s*.002,sd+80),lw*1.3,.85,sd+80); ix_ink(g,ix_hand([[-s*.56,ay-s*.05],[s*.56,ay-s*.05]],s*.002,sd+81),lw,.8,sd+81);
+  for(let k=0;k<9;k++){ const x=-s*.48+k*s*.12, y=ay-s*.05; ix_fill(g,[[x-s*.025,y],[x+s*.025,y],[x+s*.03,y-s*.03],[x-s*.03,y-s*.03]],[120,140,150],.8); ix_ink(g,[[x-s*.03,y-s*.03],[x+s*.03,y-s*.03]],lw*.8,.75,sd+82+k); ix_ink(g,[[x,y],[x,y-s*.03]],lw*.5,.5,sd+92+k); }
+  // the roof: a gable on top, broad eaves sweeping out and lifting at the corners, tile ribs
+  const ey=ay-s*.09, eL=-s*.74, eR=s*.74;
+  const eave=[[eL,ey-s*.1,1],[eL+s*.08,ey-s*.03],[-s*.4,ey+s*.005],[0,ey+s*.012],[s*.4,ey+s*.005],[eR-s*.08,ey-s*.03],[eR,ey-s*.1,1]];
+  const ridgeY=ey-s*.34, rid=[[-s*.3,ridgeY],[0,ridgeY+s*.006],[s*.3,ridgeY]], top=[[eL,ey-s*.1,1],[-s*.46,ey-s*.18],[-s*.3,ridgeY+s*.04],[-s*.3,ridgeY],[s*.3,ridgeY],[s*.3,ridgeY+s*.04],[s*.46,ey-s*.18],[eR,ey-s*.1,1]];
+  const roof=[...crPts(eave,6),...crPts(top.slice().reverse(),6)]; ix_fill(g,roof,rf,.82);
+  // gable triangle, lighter, with its bargeboards
+  const gb=[[-s*.22,ridgeY+s*.01],[s*.22,ridgeY+s*.01],[s*.3,ey-s*.2],[-s*.3,ey-s*.2]]; ix_fill(g,gb,[200,190,170],.6); ix_ink(g,[gb[0],gb[3]],lw,.75,sd+100); ix_ink(g,[gb[1],gb[2]],lw,.75,sd+101);
+  for(let k=0;k<18;k++){ const u=(k+.5)/18, a=crPt(eave,u), b=[lerp(-s*.3,s*.3,u),ey-s*.2+Math.abs(u-.5)*s*.05]; if(Math.abs(u-.5)<.26&&b[1]<ey-s*.19){ } stroke(g,[a,v_lerp(a,b,.75)],{w:lw*.8,k:.5,h:.9,e:.5,tp:1,seed:sd+110+k}); }
+  stroke(g,crPts(eave,6),{w:lw*2.2,k:.9,h:.9,e:.5,tp:1,seed:sd+130,prof:'c'}); stroke(g,crPts(eave.map(p=>[p[0],p[1]+s*.012,p[2]]),6),{w:lw,k:.6,h:.9,e:.5,tp:1,seed:sd+131,prof:'c'});
+  stroke(g,crPts(top,6),{w:lw*1.6,k:.85,h:.9,e:.5,tp:1,seed:sd+132,prof:'c'});
+  // ridge with its end ornaments (chiwei), curled corner tips
+  ix_fill(g,[[-s*.32,ridgeY-s*.02],[s*.32,ridgeY-s*.02],[s*.32,ridgeY+s*.012],[-s*.32,ridgeY+s*.012]],rf,.95); ix_ink(g,[[-s*.32,ridgeY-s*.02],[s*.32,ridgeY-s*.02]],lw*1.3,.9,sd+133);
+  for(const sg of [-1,1]){ const cw=[[sg*s*.3,ridgeY+s*.01],[sg*s*.31,ridgeY-s*.07],[sg*s*.35,ridgeY-s*.09],[sg*s*.36,ridgeY-s*.06],[sg*s*.34,ridgeY-s*.04],[sg*s*.34,ridgeY+s*.01]]; ix_fill(g,cw,rf,.95,1); stroke(g,crPts(cw,4),{w:lw,k:.85,h:.9,e:.5,tp:1,seed:sd+134+sg,prof:'c'});
+    stroke(g,crPts([[sg*s*.66,ey-s*.08],[sg*s*.74,ey-s*.1],[sg*s*.78,ey-s*.15]],4),{w:lw*1.8,k:.9,h:1,e:.3,tp:1,seed:sd+136+sg,prof:'c'});
+    stroke(g,crPts([[sg*s*.3,ridgeY+s*.04],[sg*s*.5,ey-s*.15],[sg*s*.7,ey-s*.11]],5),{w:lw*1.4,k:.8,h:.9,e:.4,tp:1,seed:sd+138+sg,prof:'c'}); }
+}];
+
+/* ---------- an old tomb: an earth mound, the passage cut into it framed by stone, half fallen; weeds and a broken stele ---------- */
+SPRITES.tomb=[1.7,.7,(g,s,o)=>{ const sd=o.seed||47, r=mulberry(sd), lw=Math.max(1,s*.006), hh=s*.42;
+  const top=[]; for(let k=0;k<=26;k++){ const u=k/26, x=-s*.82+u*s*1.64; top.push([x,-hh*Math.pow(Math.sin(Math.PI*u),.75)*(1+.05*Math.sin(u*13+sd))]); }
+  const body=ix_poly([...top,[s*.82,0],[-s*.82,0]]); const gr=g.createLinearGradient(0,-hh,0,0); gr.addColorStop(0,rgba([150,140,110],.55)); gr.addColorStop(1,rgba([120,110,90],.25)); g.fillStyle=gr; g.fill(body);
+  stroke(g,top,{w:lw*1.6,k:.75,h:.8,e:.5,tp:1,dry:.4,seed:sd,prof:'c'});
+  for(let k=0;k<26;k++){ const p=crPt(top,.06+r()*.88), d=hh*(.1+r()*.6); stroke(g,[[p[0],p[1]+d*.1],[p[0]+(r()-.5)*s*.02,p[1]+d]],{w:lw*.8,k:.3,h:.8,e:.3,tp:1,dry:.6,seed:sd+10+k}); }
+  // the passage mouth: stone jambs and a lintel, one jamb leaning; darkness inside; fallen blocks before it
+  const dx=s*(o.dx??.12), dw=s*.13, dh=s*.2; ix_fill(g,[[dx-dw,0],[dx-dw*.8,-dh],[dx+dw*.8,-dh],[dx+dw,0]],K,.85);
+  ix_fill(g,[[dx-dw*.8,-dh],[dx+dw*.8,-dh],[dx+dw*.6,-dh*.6],[dx-dw*.6,-dh*.6]],[60,56,50],.6);
+  for(const sg of [-1,1]){ const j=[[dx+sg*dw,0],[dx+sg*dw*1.25,0],[dx+sg*dw*1.0+(sg>0?s*.012:0),-dh*1.05],[dx+sg*dw*.78,-dh]]; ix_fill(g,j,[170,166,156],.92); ix_ink(g,[...j,j[0]],lw,.8,sd+40+sg);
+    for(let k=1;k<4;k++){ const y=-dh*k/4; ix_ink(g,[[dx+sg*dw*(1-.05*k),y],[dx+sg*dw*(1.25-.05*k),y]],lw*.6,.5,sd+42+k); } }
+  const lin=[[dx-dw*1.3,-dh],[dx+dw*1.35,-dh-s*.012],[dx+dw*1.3,-dh-s*.05],[dx-dw*1.25,-dh-s*.045]]; ix_fill(g,lin,[160,156,146],.95); ix_ink(g,[...lin,lin[0]],lw*1.2,.85,sd+46);
+  stroke(g,[[dx-dw*.3,-dh-s*.012],[dx-dw*.1,-dh-s*.03],[dx+dw*.05,-dh-s*.045]],{w:lw*.8,k:.6,h:.8,e:.3,tp:1,seed:sd+47,prof:'c'});
+  for(let k=0;k<4;k++){ const bx=dx-dw*1.4+k*dw*.9+(r()-.5)*s*.02, b=wob([[bx,s*.01],[bx+s*.06,s*.012],[bx+s*.055,-s*.03],[bx+s*.005,-s*.028]],s*.006,sd+50+k); ix_fill(g,b,[170,166,156],.9); ix_ink(g,[...b,b[0]],lw*.8,.75,sd+55+k); }
+  for(let k=0;k<30;k++){ const p=k<18?crPt(top,r()):[lerp(-s*.8,s*.8,r()),0], l=s*(.03+r()*.06); stroke(g,[p,[p[0]+(r()-.5)*l*.5,p[1]-l]],{w:lw*1.1,k:.7,col:[110,112,80],h:1,e:.1,tp:1.4,seed:sd+60+k,prof:'c'}); }
+}];
+
+/* ---------- a monk's stupa: plinth, lotus seat, bell-shaped body, a little canopy and a finial of rings ---------- */
+SPRITES.stupa=[.8,1.6,(g,s,o)=>{ const sd=o.seed||53, r=mulberry(sd), lw=Math.max(1,s*.008), st=o.fresh?[196,192,182]:[170,166,156];
+  const tier=(y,w,h,sh,k)=>{ const q=[[-w,y],[w,y],[w*.98,y-h],[-w*.98,y-h]]; ix_fill(g,q,st,.9); ix_fill(g,[[w*.35,y],[w,y],[w*.98,y-h],[w*.35,y-h]],K,sh); ix_ink(g,ix_hand([q[3],q[2]],s*.003,sd+k),lw*1.1,.8,sd+k); ix_ink(g,ix_hand([q[0],q[1]],s*.003,sd+k+1),lw*1.2,.85,sd+k+1); ix_ink(g,[q[0],q[3]],lw,.8,sd+k+2); ix_ink(g,[q[1],q[2]],lw,.8,sd+k+3); return y-h; };
+  let y=0; y=tier(y,s*.3,s*.08,.18,0); y=tier(y,s*.25,s*.05,.14,5); y=tier(y,s*.22,s*.12,.16,10);
+  for(let k=0;k<4;k++){ const x=-s*.15+k*s*.1; ix_ink(g,[[x,y+s*.11],[x,y+s*.01]],lw*.7,.5,sd+15+k); }
+  y=tier(y,s*.26,s*.04,.14,20);
+  // lotus seat: a row of upturned petals
+  const ly=y; for(let k=0;k<7;k++){ const x=-s*.24+k*s*.08, pt=[[x-s*.045,ly],[x-s*.04,ly-s*.05],[x,ly-s*.08,1],[x+s*.04,ly-s*.05],[x+s*.045,ly]]; ix_fill(g,pt,st,.95,1); stroke(g,crPts(pt,4),{w:lw*.9,k:.8,h:.9,e:.5,tp:1,seed:sd+30+k,prof:'c'}); } y=ly-s*.07;
+  // bell body, a little fuller at the shoulder, never a true dome
+  const bw=s*.2, bh=s*.42, body=[[-bw*.92,y],[-bw*1.04,y-bh*.35],[-bw*.95,y-bh*.75],[-bw*.55,y-bh*.97],[0,y-bh*1.02],[bw*.55,y-bh*.96],[bw*.96,y-bh*.74],[bw*1.05,y-bh*.36],[bw*.94,y]];
+  ix_fill(g,body,st,.95,1); g.save(); g.clip(new Path2D(cr(body,true))); ix_fill(g,[[bw*.2,y],[bw*.3,y-bh],[bw*1.2,y-bh],[bw*1.2,y]],K,.16); g.restore(); stroke(g,crPts(body,5),{w:lw*1.4,k:.85,h:.9,e:.5,tp:1,dry:.2,seed:sd+40,prof:'c'});
+  // a niche on its face with the monk's name, faint
+  const nx=-bw*.1, ny=y-bh*.45; ix_fill(g,[[nx-s*.05,ny+s*.1],[nx-s*.05,ny-s*.04],[nx,ny-s*.08],[nx+s*.05,ny-s*.04],[nx+s*.05,ny+s*.1]],K,.2,1);
+  for(let k=0;k<4;k++) stroke(g,[[nx-s*.008,ny-s*.03+k*s*.03],[nx+s*.01,ny-s*.02+k*s*.03]],{w:lw*.8,k:o.fresh?.8:.35,h:.8,e:.4,tp:1,seed:sd+45+k,prof:'c'});
+  y-=bh*1.0; y=tier(y,s*.1,s*.04,.14,50); const cy=y; const can=[[-s*.16,cy-s*.02],[s*.16,cy-s*.02],[s*.12,cy-s*.06],[-s*.12,cy-s*.06]]; ix_fill(g,can,st,.95); ix_ink(g,[...can,can[0]],lw,.85,sd+55);
+  // finial: stacked rings tapering to a pearl
+  y=cy-s*.06; for(let k=0;k<5;k++){ const w2=s*(.06-k*.008); const ring=[[-w2,y],[w2,y],[w2*.9,y-s*.03],[-w2*.9,y-s*.03]]; ix_fill(g,ring,st,.95); ix_ink(g,[ring[0],ring[1]],lw*.9,.8,sd+60+k); y-=s*.035; }
+  ix_fill(g,blob(0,y-s*.03,s*.03,s*.035,sd+66,.08,9),st,.95,1); stroke(g,crPts([...blob(0,y-s*.03,s*.03,s*.035,sd+66,.08,9)],3),{w:lw,k:.85,h:.9,e:.5,tp:1,seed:sd+67,prof:'c'});
+  if(!o.fresh) for(let k=0;k<30;k++){ const xx=(r()-.5)*s*.5, yy=-r()*s*.9; g.fillStyle=rgba(r()<.6?MALA:K,.15+r()*.2); g.beginPath(); g.ellipse(xx,yy,s*(.004+r()*.008),s*(.003+r()*.005),r()*3,0,6.283); g.fill(); }
+}];
+
+/* ---------- a garden rock: tall and lean, pierced with holes, wrinkled and folded, on a low stone base ---------- */
+SPRITES.taihu=[.9,1.7,(g,s,o)=>{ const sd=o.seed||59, r=mulberry(sd), lw=Math.max(1,s*.008), H2=s*(o.tall||(1.15+r()*.5)), n1=noise1(sd), n2=noise1(sd+5);
+  const base=o.base!==false; let y0=0; if(base){ const b=[[-s*.32,0],[-s*.34,-s*.06],[-s*.24,-s*.1],[s*.24,-s*.1],[s*.34,-s*.06],[s*.32,0]]; ix_fill(g,b,[150,120,90],.8,1); stroke(g,crPts(b,4),{w:lw*1.2,k:.85,h:.9,e:.6,tp:1,seed:sd,prof:'c'}); for(let k=0;k<5;k++){ const x=-s*.24+k*s*.12; stroke(g,crPts([[x,-s*.02],[x+s*.03,-s*.05],[x+s*.06,-s*.02]],3),{w:lw*.7,k:.6,h:.9,e:.4,tp:1,seed:sd+1+k}); } y0=-s*.09; }
+  // silhouette: narrow waist, swelling top that leans over, edges notched by fbm
+  const w0=.12+r()*.08, w1=.06+r()*.08, kk=1+r()*1.4, ph0=r()*2, w2=(r()-.3)*.14, Ls=[], Rs=[], N=30; for(let k=0;k<=N;k++){ const f=k/N, y=y0-f*H2, wd=s*(w0+w1*Math.sin(f*Math.PI*kk+ph0)+w2*f*f), lean=s*.12*f*f*(o.lean??1);
+    Ls.push([lean-wd+(fbm(n1,f*6,3)-.5)*s*.16,y]); Rs.push([lean+wd*.9+(fbm(n2,f*6+3,3)-.5)*s*.16,y]); }
+  const topC=[]; for(let k=0;k<=6;k++){ const u=k/6; topC.push([lerp(Ls[N][0],Rs[N][0],u),Ls[N][1]-Math.sin(Math.PI*u)*s*.06*(.5+r())]); }
+  const outline=[...Ls,...topC.slice(1,-1),...Rs.slice().reverse()]; const pth=new Path2D(cr(outline,true));
+  g.fillStyle=rgba(o.wood?[150,118,86]:[186,188,182],.96); g.fill(pth); g.save(); g.clip(pth); if(o.wood) for(let k=0;k<30;k++){ const xx=-s*.3+r()*s*.6; stroke(g,crPts([[xx,y0],[xx+(r()-.5)*s*.06,y0-H2*.5],[xx+(r()-.5)*s*.1+s*.12*.5,y0-H2]],5),{w:lw*.8,k:.35,col:[80,60,40],h:.9,e:.4,tp:1,seed:sd+200+k,prof:'c'}); }
+  // shading: the right flank and the undersides darker, washed in soft layers
+  for(let k=0;k<7;k++){ const f=(k+.5)/7, y=y0-f*H2, c=v_lerp(Ls[Math.round(f*N)],Rs[Math.round(f*N)],.75); wash(g,blobPath(c[0],y,s*.18,s*.12,sd+10+k,.4),K,.24,s*.03,.2); }
+  // wrinkle strokes (folds and grooves running down the stone)
+  for(let k=0;k<26;k++){ const f=r(), i=Math.round(f*N), a=v_lerp(Ls[i],Rs[i],.1+r()*.8), L=s*(.08+r()*.18); stroke(g,crPts([a,[a[0]+(r()-.5)*s*.06,a[1]+L*.5],[a[0]+(r()-.5)*s*.08,a[1]+L]],4),{w:lw*(.7+r()*.8),k:.4+r()*.3,h:.8,e:.3,tp:1,dry:.5,seed:sd+20+k,prof:'c'}); }
+  // holes: a shadowed rim, a darker cavity set toward the top; some go right through and show the paper beyond
+  for(let k=0;k<(o.holes??6);k++){ const f=.12+k/(o.holes??6)*.8+(r()-.5)*.06, i=Math.round(f*N), c=v_lerp(Ls[i],Rs[i],.25+r()*.5), rw=s*(.04+r()*.05), rh=rw*(.7+r()*.6), rot=r()*3, thru=r()<.35;
+    const rim=blob(c[0],c[1],rw*1.35,rh*1.3,sd+40+k,.2,10,rot), hole=blob(c[0],c[1]-rh*.12,rw,rh,sd+50+k,.22,10,rot);
+    wash(g,new Path2D(cr(rim,true)),K,.28,s*.012,.1); ix_fill(g,hole,thru?P2:K,thru?1:.78,1); if(!thru) ix_fill(g,blob(c[0]-rw*.15,c[1]-rh*.3,rw*.55,rh*.45,sd+55+k,.2,9,rot),K,.6,1); else ix_fill(g,blob(c[0],c[1]-rh*.1,rw,rh*.9,sd+50+k,.22,10,rot).map(p=>[p[0],p[1]]),[230,226,214],.6,1);
+    stroke(g,crPts([...hole,hole[0]],3),{w:lw*1.3,k:.85,h:.9,e:.4,tp:1,seed:sd+60+k,prof:'c'});
+    stroke(g,crPts(hole.slice(1,5).map(p=>[p[0],p[1]+rh*.28]),3),{w:lw*1.4,k:.55,col:P2,h:.8,e:.3,tp:1,seed:sd+70+k}); }
+  // the lit left flank, a soft light band
+  g.fillStyle=rgba(P2,.35); g.fill(new Path2D(cr([...Ls.map(p=>[p[0]+s*.02,p[1]]),...Ls.slice().reverse().map(p=>[p[0]+s*.08,p[1]])],true)));
+  g.restore();
+  stroke(g,crPts(Ls,2),{w:lw*1.8,k:.85,h:.9,e:.5,tp:1,dry:.3,seed:sd+80,prof:'c'}); stroke(g,crPts(Rs,2),{w:lw*2.2,k:.9,h:.9,e:.5,tp:1,dry:.3,seed:sd+81,prof:'c'}); stroke(g,crPts(topC,3),{w:lw*1.6,k:.85,h:.9,e:.5,tp:1,dry:.3,seed:sd+82,prof:'c'});
+  for(let k=0;k<14;k++){ const i=(r()*N)|0, p=r()<.5?Ls[i]:Rs[i]; g.fillStyle=rgba(K,.6+r()*.3); g.beginPath(); g.ellipse(p[0],p[1],s*(.005+r()*.006),s*(.003+r()*.004),r()*3,0,6.283); g.fill(); }
+}];
+
+/* ---------- a donkey: long ears, upright mane, barrel body, pale muzzle and belly; standing, walking or braying ---------- */
+function donkeyItems(pose){ // feet at y=0, ~1000 units to the ear tips, facing right; stocky barrel, short legs, big head
+  const it=[], ink=.85, coat=[134,126,118], dark=[112,105,98], pale=[222,216,202], bray=pose==='bray', sw=pose==='walk'?1:0;
+  const back=[[-330,-540],[-180,-575],[20,-565],[170,-575],[260,-610]], belly=[[-320,-380],[-180,-320],[20,-318],[170,-345],[270,-420]];
+  const body=[[-370,-470],...back,[300,-540],[300,-450],...belly.slice().reverse(),[-360,-410]];
+  // legs built joint by joint: wide forearm or thigh, knobbed knee or angled hock, slim cannon, fetlock, short pastern, small dark hoof
+  const limb=(P,W_)=>{ const L=[], R=[]; for(let i=0;i<P.length;i++){ const a=P[Math.max(0,i-1)], b=P[Math.min(P.length-1,i+1)], d=v_nrm(v_sub(b,a)), n=[-d[1],d[0]]; L.push(v_add(P[i],v_mul(n,W_[i]/2))); R.push(v_sub(P[i],v_mul(n,W_[i]/2))); } return {L,R}; };
+  const rot=(P,ang)=>{ const o=P[0], c=Math.cos(ang), s_=Math.sin(ang); return P.map(p=>{ const d=v_sub(p,o); return [o[0]+d[0]*c-d[1]*s_,o[1]+d[0]*s_+d[1]*c]; }); };
+  const leg=(x,front,ang,dk)=>{ let P=front?[[x,-410],[x+2,-300],[x+4,-210],[x+6,-130],[x+8,-55],[x+16,-22],[x+20,0]]:[[x,-430],[x-24,-300],[x-40,-205],[x-32,-120],[x-24,-55],[x-14,-22],[x-8,0]];
+    const W_=front?[96,72,58,34,44,34,42]:[112,70,56,34,44,34,42]; P=rot(P,ang); const {L,R}=limb(P,W_), f=P[P.length-1];
+    it.push(['f',crShape(L.slice(0,-1),R.slice(0,-1)),.95,dk?dark:coat,1],['s',cr(L.slice(1,-1)),3.2,ink,'c'],['s',cr(R.slice(1,-1)),3.2,ink,'c']);
+    it.push(['f',cr([L[4],L[5],R[5],R[4]],true),.55,pale,1]);
+    const hf=[[f[0]-26,f[1]+2],[f[0]-22,f[1]-30],[f[0]+22,f[1]-34],[f[0]+32,f[1]+2]]; it.push(['f',cr(hf,true),.92,K,0]); };
+  leg(-255,0,sw*.22,1); leg(205,1,-sw*.18,1); leg(-180,0,-sw*.2,0); leg(250,1,sw*.2,0);
+  it.push(['f',cr(body,true),.94,coat,2],['f',cr([[-290,-400],[-160,-340],[60,-338],[230,-380],[170,-430],[-200,-430]],true),.75,pale,4]);
+  it.push(['s',cr(back),5,ink,'c'],['s',cr(belly),4,ink,'c'],['s',cr([[-370,-470],[-360,-410],[-320,-380]]),4,ink,'c']);
+  it.push(['s',cr([[-310,-552],[-80,-574],[140,-572],[240,-600]]),3,.55,'n'],['s',cr([[175,-585],[165,-520],[158,-460]]),3,.45,'n']);
+  it.push(['s',cr([[-362,-490],[-410,-410],[-420,-290]]),11,ink,'n'],['f',cr([[-432,-320],[-452,-240],[-412,-200],[-392,-252],[-406,-312]],true),.9,K,1]);
+  // a thick neck to a big head: level, or thrown up with the mouth open to bray
+  const hd=bray?{hx:440,hy:-790,ang:-.6}:{hx:470,hy:-650,ang:.32};
+  const nk=bray?[[230,-470],[250,-590],[330,-740],[400,-800],[450,-720],[380,-600],[320,-470]]:[[230,-470],[250,-600],[340,-690],[420,-700],[440,-620],[360,-540],[320,-460]];
+  it.push(['f',cr(nk,true),.94,coat,2],['s',cr(nk.slice(0,4)),4.5,ink,'c'],['s',cr(nk.slice(4)),4,ink,'c']);
+  const c=Math.cos(hd.ang), s=Math.sin(hd.ang), T=(u,v)=>[hd.hx+u*c-v*s,hd.hy+u*s+v*c];
+  const head=[T(-110,-80),T(10,-88),T(120,-62),T(185,-15),T(195,45),T(155,82),T(40,96),T(-90,78),T(-130,5)];
+  it.push(['f',cr(head,true),.94,coat,2],['f',cr([T(100,-50),T(185,-12),T(195,45),T(155,80),T(95,72),T(80,5)],true),.88,pale,3],['f',cr([T(-90,30),T(-40,60),T(10,40),T(-30,10)],true),.35,pale,3],['s',cr(head,true),4.5,ink,'c']);
+  it.push(['f',cr([T(162,2),T(172,14),T(162,24),T(152,12)],true),.9,K,0]);
+  if(bray) it.push(['f',cr([T(125,50),T(195,58),T(162,108),T(118,90)],true),.85,[96,46,44],1],['s',cr([T(115,52),T(195,58)]),3,ink,'n'],['s',cr([T(115,90),T(162,108)]),3,ink,'n']);
+  else it.push(['s',cr([T(128,60),T(178,55)]),3,ink,'n']);
+  it.push(['f',cr([T(-28,-36),T(-6,-48),T(14,-34),T(-8,-24)],true),.95,K,0],['s',cr([T(-40,-54),T(16,-52)]),2.5,.7,'n'],['f',cr([T(-20,-40),T(-12,-44),T(-8,-38)],true),.9,P2,0]);
+  for(const [dx,a,k] of [[-95,-1.85,0],[-60,-1.5,1]]){ const e0=T(dx,-70), L=250, A=a+hd.ang*.7, tip=[e0[0]+Math.cos(A)*L,e0[1]+Math.sin(A)*L], n=[Math.cos(A+1.57)*44,Math.sin(A+1.57)*44];
+    const ear=[[e0[0]-n[0]*.8,e0[1]-n[1]*.8],v_add(v_lerp(e0,tip,.45),v_mul(n,-1.05)),[tip[0],tip[1],1],v_add(v_lerp(e0,tip,.45),v_mul(n,1.05)),[e0[0]+n[0]*.8,e0[1]+n[1]*.8]];
+    it.push(['f',cr(ear,true),.94,k?coat:dark,2],['f',cr([v_lerp(e0,tip,.12),v_add(v_lerp(e0,tip,.45),v_mul(n,.5)),v_lerp(e0,tip,.8)],true),.55,pale,2],['f',cr([v_lerp(e0,tip,.78),v_add(v_lerp(e0,tip,.86),v_mul(n,.75)),[tip[0],tip[1],1],v_add(v_lerp(e0,tip,.86),v_mul(n,-.75))],true),.9,K,0],['s',cr(ear),3.5,ink,'c']); }
+  let mn=''; for(let k=0;k<10;k++){ const p=v_lerp(T(-100,-70),bray?[260,-600]:[260,-610],k/9); mn+=cr([p,[p[0]-18,p[1]-46]])+' '; } it.push(['s',mn,4.5,.85,'n']);
+  return it; }
+defFig('donkey',{stand:paintFig(donkeyItems('stand')),walk:paintFig(donkeyItems('walk')),bray:paintFig(donkeyItems('bray'))});
+XACT.donkey=(g,c)=>{ const {o,t,x,y,H,dir,u}=c, mv=o.m&&u>0&&u<1, s=H*(o.ss||.2); if(mv) figCycle(g,'donkey',['stand','walk'],t*2.2,x,y,s,dir); else figSprite(g,'donkey',o.pose||'stand',x,y,s,dir);
+  if(o.pack){ const bx=x-dir*s*.02, by=y-s*.64; const pk=[[bx-s*.18,by+s*.02],[bx-s*.16,by-s*.12],[bx+s*.14,by-s*.13],[bx+s*.17,by+s*.02],[bx+s*.1,by+s*.1],[bx-s*.12,by+s*.1]]; g.fillStyle=rgba(COL.straw,.9); g.fill(new Path2D(cr(pk,true))); stroke(g,crPts([...pk,pk[0]],3),{w:Math.max(1,s*.008),k:.8,h:.9,e:.5,tp:1,seed:7,prof:'c'}); stroke(g,[[bx-s*.02,by-s*.13],[bx,by+s*.1]],{w:Math.max(1,s*.01),k:.7,col:[110,80,50],h:1,e:.9,tp:1,seed:8}); }
+  if(o.pose==='bray'&&o.say!==false) sayMarks(g,x+dir*s*.6,y-s*.95,s*.2,t); };
+
+/* ---------- claw prints of a goose in snow mud: three-toed marks walking off and stopping where it took wing ---------- */
+XACT.claws=(g,c)=>{ const {o,x,y,H,W,i}=c, n=o.n||9, r=mulberry(170+i), s=H*(o.ss||.03), dx=W*(o.step||.035);
+  for(let k=0;k<n;k++){ const px=x+k*dx*(o.dir||1)+(r()-.5)*s*.3, py=y+(k%2?s*.5:-s*.1)+(r()-.5)*s*.2, a=-.15+(r()-.5)*.25, depth=.75*(1-k/n*.4);
+    for(const t of [-.55,0,.55]){ const ang=a+t-Math.PI/2*(o.dir||1)*0, L=s*(t===0?1.1:.85), e=[px+Math.cos(ang+(o.dir||1)*0)*L*(o.dir||1),py+Math.sin(ang)*L*.45-L*.1*(t===0?1:.5)];
+      stroke(g,[[px,py],[lerp(px,e[0],.6),lerp(py,e[1],.6)+s*.03],e],{w:Math.max(1,s*.18),k:depth,h:.9,e:.2,tp:1,seed:k*3+t*10+i,prof:'c'}); }
+    g.fillStyle=rgba(K,depth*.6); g.fill(blobPath(px-s*.1*(o.dir||1),py+s*.05,s*.12,s*.07,k+i,.3)); } };
+
+/* ---------- an old plum: gnarled trunk in dry brush, angular branches with short spurs, outlined white blossoms and dark buds ---------- */
+SPRITES.plum=[1.6,1.3,(g,s,o)=>{ const sd=o.seed||67, r=mulberry(sd), lw=Math.max(1,s*.008), lean=o.lean??.3;
+  const trunk=[[0,0],[-s*.06,-s*.18],[s*.05,-s*.34],[s*.02,-s*.5],[s*.12*lean+s*.06,-s*.62]];
+  stroke(g,crPts(trunk,6),{w:s*.075,k:.88,h:1,e:.45,tp:1,dry:.55,seed:sd,prof:'c'}); stroke(g,crPts(trunk.map(p=>[p[0]+s*.012,p[1]]),6),{w:s*.02,k:.4,col:P2,h:1,e:.3,tp:1,dry:.7,seed:sd+1});
+  for(let k=0;k<6;k++){ const p=crPt(trunk,.2+r()*.7); g.fillStyle=rgba(K,.7); g.fill(blobPath(p[0]+(r()-.5)*s*.04,p[1],s*.012,s*.008,sd+2+k,.4)); }
+  const tips=[]; const branch=(p,a,L,w,depth,k)=>{ // zigzag: each limb turns at a knot, sprouting short spurs
+    let q=p, ang=a; const pts=[q]; for(let j=0;j<3;j++){ ang+=(r()-.5)*.9; q=[q[0]+Math.cos(ang)*L/3,q[1]+Math.sin(ang)*L/3]; pts.push(q); }
+    stroke(g,pts,{w,k:.88,h:1,e:.35,tp:1,dry:.35,seed:sd+k,prof:'c'}); tips.push(q);
+    for(let j=1;j<pts.length;j++) if(r()<.8){ const b=ang+(r()<.5?1:-1)*(.6+r()*.6), l=L*(.12+r()*.12), e=[pts[j][0]+Math.cos(b)*l,pts[j][1]+Math.sin(b)*l]; stroke(g,[pts[j],e],{w:w*.45,k:.85,h:1,e:.2,tp:1,seed:sd+k*7+j}); tips.push(e); }
+    if(depth>0) for(let j=0;j<2;j++){ const pp=pts[1+j*2>3?3:1+j*2]; branch(pp,ang+(j?.7:-.7)+(r()-.5)*.4,L*.6,w*.6,depth-1,k*3+j+1); } };
+  const top=crPt(trunk,1); branch(top,-Math.PI/2-.9,s*.55,s*.03,2,10); branch(top,-Math.PI/2+.6,s*.5,s*.026,2,20); branch(crPt(trunk,.6),-Math.PI+.4,s*.4,s*.024,1,30);
+  // blossoms: five irregular petal outlines round a dark eye, many buds; densest at the tips
+  const nb=o.n||40; for(let k=0;k<nb;k++){ const t=tips[(r()*tips.length)|0], c=[t[0]+(r()-.5)*s*.08,t[1]+(r()-.5)*s*.06], R=s*(.016+r()*.01);
+    if(r()<(o.buds?.85:.3)){ g.fillStyle=rgba(o.buds&&r()<.5?[160,60,50]:K,.85); g.fill(blobPath(c[0],c[1],R*.32,R*.48,sd+100+k,.3,r()*3)); continue; }
+    const rot=r()*6.28; for(let q=0;q<5;q++){ const a=rot+q*1.257, px=c[0]+Math.cos(a)*R*.62, py=c[1]+Math.sin(a)*R*.62, pp=blobPath(px,py,R*.5,R*.42,sd+200+k*5+q,.2,a);
+      g.fillStyle=rgba(o.pink?[236,200,200]:P2,1); g.fill(pp); g.strokeStyle=rgba(K,.55); g.lineWidth=Math.max(.5,lw*.5); g.stroke(pp); }
+    for(let q=0;q<6;q++){ const a=r()*6.28; stroke(g,[[c[0],c[1]],[c[0]+Math.cos(a)*R*.5,c[1]+Math.sin(a)*R*.5]],{w:Math.max(.4,lw*.35),k:.75,h:1,e:.3,tp:1,seed:q}); }
+    g.fillStyle=rgba(o.pink?ZHU:[200,170,60],.85); g.fill(blobPath(c[0],c[1],R*.16,R*.16,sd+300+k,.2)); }
+}];
+
+/* ---------- a gatehouse with side walls: tiled roof (snow-laden if asked), two studded doors shut or ajar, a lantern ---------- */
+SPRITES.gatehouse=[2.4,1.0,(g,s,o)=>{ const sd=o.seed||71, r=mulberry(sd), lw=Math.max(1,s*.007), snow=!!o.snow, wallC=[214,206,190], red=[140,58,42];
+  // side walls with tile copings
+  for(const sg of [-1,1]){ const x0=sg*s*.36, x1=sg*s*1.18, wt=-s*.42; ix_fill(g,[[x0,0],[x1,0],[x1,wt],[x0,wt]],wallC,.9); ix_fill(g,[[x0,0],[x1,0],[x1,-s*.06],[x0,-s*.06]],[160,156,146],.8);
+    ix_ink(g,ix_hand([[x0,wt],[x1,wt]],s*.003,sd+sg),lw,.7,sd+sg); ix_ink(g,ix_hand([[x0,0],[x1,0]],s*.003,sd+2+sg),lw*1.2,.8,sd+2+sg);
+    const cp=[[x0,wt+s*.01],[x1+sg*s*.02,wt+s*.01],[x1+sg*s*.02,wt-s*.035],[x0,wt-s*.05]]; ix_fill(g,cp,ROOF,.85); ix_ink(g,[cp[3],cp[2]],lw*1.2,.85,sd+4+sg);
+    for(let k=0;k<14;k++){ const x=lerp(x0,x1,(k+.5)/14); ix_ink(g,[[x,wt-s*.045],[x,wt+s*.008]],lw*.6,.6,sd+6+k); }
+    if(snow){ const sn=[]; for(let k=0;k<=12;k++){ const x=lerp(x0,x1+sg*s*.02,k/12); sn.push([x,wt-s*.05-s*(.012+r()*.012)]); } ix_fill(g,[...sn,[x1+sg*s*.02,wt-s*.035],[x0,wt-s*.05]],P2,1,1); stroke(g,sn,{w:lw*.8,k:.35,h:.8,e:.5,tp:1,seed:sd+30+sg}); }
+    for(let k=0;k<6;k++){ const x=lerp(x0,x1,r()), y=wt+s*.05+r()*s*.25; stroke(g,[[x,y],[x+(r()-.5)*s*.02,y+s*.06]],{w:lw*.6,k:.25,h:.8,e:.3,tp:1,dry:.6,seed:sd+40+k}); } }
+  // the gate bay: posts, lintel, two doors with rows of studs and ring knockers
+  const gw=s*.32, gt=-s*.62; for(const sg of [-1,1]){ const x=sg*gw; ix_fill(g,[[x-s*.03,0],[x-s*.026,gt],[x+s*.026,gt],[x+s*.03,0]],red,.85); ix_ink(g,[[x-s*.03,0],[x-s*.026,gt]],lw*1.2,.85,sd+50+sg); ix_ink(g,[[x+s*.03,0],[x+s*.026,gt]],lw*1.2,.85,sd+52+sg);
+    ix_fill(g,blob(x,-s*.005,s*.05,s*.014,sd+54+sg,.08,9),[170,166,156],.95,1); }
+  const dt=-s*.5, ajar=o.open?s*.06:0; for(const sg of [-1,1]){ const dx0=sg*s*.004, dx1=sg*(gw-s*.03); const dr=[[dx0+sg*ajar,-s*.01],[dx1,-s*.01],[dx1,dt],[dx0+sg*ajar,dt]]; ix_fill(g,dr,red,.82); ix_fill(g,dr,K,.08); ix_ink(g,[...dr,dr[0]],lw*1.1,.85,sd+60+sg);
+    for(let rw=0;rw<5;rw++) for(let cl=0;cl<4;cl++){ const x=lerp(dx0+sg*ajar,dx1,(cl+.6)/4.6), y=lerp(-s*.06,dt+s*.05,rw/4); ix_fill(g,blob(x,y,s*.006,s*.006,sd+70+rw*4+cl,.15,7),[196,160,80],.95,1); }
+    const kn=[sg*s*.05+sg*ajar,-s*.26]; stroke(g,crPts(blob(kn[0],kn[1]+s*.02,s*.02,s*.022,sd+90+sg,.1,9),3).concat([crPts(blob(kn[0],kn[1]+s*.02,s*.02,s*.022,sd+90+sg,.1,9),3)[0]]),{w:lw*1.2,k:.85,col:[150,120,60],h:1,e:.8,tp:1,seed:sd+92}); }
+  if(o.open){ ix_fill(g,[[-s*.004-ajar,-s*.01],[s*.004+ajar,-s*.01],[s*.004+ajar,dt],[-s*.004-ajar,dt]],K,.8); }
+  ix_fill(g,[[-gw-s*.05,dt],[gw+s*.05,dt],[gw+s*.05,gt],[-gw-s*.05,gt]],red,.6); ix_ink(g,ix_hand([[-gw-s*.05,dt],[gw+s*.05,dt]],s*.002,sd+95),lw*1.2,.85,sd+95);
+  ix_fill(g,[[-s*.12,dt-s*.02],[s*.12,dt-s*.02],[s*.12,gt+s*.02],[-s*.12,gt+s*.02]],[60,70,80],.85); for(let k=0;k<2;k++) stroke(g,[[-s*.02+k*s*.04-s*.015,dt-s*.035],[-s*.02+k*s*.04+s*.012,gt+s*.04]],{w:lw*2,k:.9,col:[210,180,90],h:1,e:.4,tp:1,seed:sd+96+k,prof:'c'});
+  // roof over the gate, eaves lifting at the corners; brackets beneath
+  const ey=gt-s*.02, eL=-s*.6, eR=s*.6, ridgeY=gt-s*.28;
+  const eave=[[eL,ey-s*.08,1],[eL+s*.08,ey-s*.02],[0,ey+s*.01],[eR-s*.08,ey-s*.02],[eR,ey-s*.08,1]], top=[[eL,ey-s*.08,1],[-s*.32,ridgeY+s*.05],[-s*.36,ridgeY],[s*.36,ridgeY],[s*.32,ridgeY+s*.05],[eR,ey-s*.08,1]];
+  for(let k=0;k<7;k++){ const x=-gw+k*gw/3; ix_fill(g,[[x-s*.02,gt],[x+s*.02,gt],[x+s*.024,gt-s*.025],[x-s*.024,gt-s*.025]],[120,140,150],.85); }
+  ix_fill(g,[...crPts(eave,6),...crPts(top.slice().reverse(),6)],ROOF,.85);
+  for(let k=0;k<16;k++){ const u=(k+.5)/16, a=crPt(eave,u), b=[lerp(-s*.36,s*.36,u),ridgeY+s*.01]; stroke(g,[a,v_lerp(a,b,.85)],{w:lw*.7,k:.5,h:.9,e:.5,tp:1,seed:sd+100+k}); }
+  stroke(g,crPts(eave,6),{w:lw*2,k:.9,h:.9,e:.5,tp:1,seed:sd+120,prof:'c'}); stroke(g,crPts(top,6),{w:lw*1.4,k:.85,h:.9,e:.5,tp:1,seed:sd+121,prof:'c'});
+  ix_fill(g,[[-s*.38,ridgeY-s*.025],[s*.38,ridgeY-s*.025],[s*.38,ridgeY+s*.01],[-s*.38,ridgeY+s*.01]],ROOF,.95);
+  for(const sg of [-1,1]){ const cw=[[sg*s*.36,ridgeY+s*.01],[sg*s*.37,ridgeY-s*.06],[sg*s*.41,ridgeY-s*.08],[sg*s*.42,ridgeY-s*.05],[sg*s*.4,ridgeY-s*.03],[sg*s*.4,ridgeY+s*.01]]; ix_fill(g,cw,ROOF,.95,1); stroke(g,crPts(cw,4),{w:lw,k:.85,h:.9,e:.5,tp:1,seed:sd+122+sg,prof:'c'}); }
+  if(snow){ const sn=[]; for(let k=0;k<=14;k++){ const u=k/14, a=crPt(eave,u), b=[lerp(-s*.36,s*.36,u),ridgeY]; sn.push(v_lerp(a,b,.12)); } const sn2=[]; for(let k=0;k<=14;k++){ const u=k/14; sn2.push([lerp(-s*.37,s*.37,u),ridgeY-s*.03-s*.012*r()]); }
+    ix_fill(g,[...sn2,...sn.slice().reverse()],P2,.96,1); stroke(g,sn,{w:lw,k:.4,h:.8,e:.5,tp:1,seed:sd+130}); for(let k=0;k<9;k++){ const p=crPt(eave,(k+.5)/9); stroke(g,[[p[0],p[1]],[p[0],p[1]+s*(.015+r()*.02)]],{w:lw*1.4,k:.25,col:[200,210,220],h:1,e:.1,tp:1,seed:sd+140+k}); } }
+  if(o.lamp){ const lx=gw*.6, ly=gt+s*.08; stroke(g,[[lx,gt],[lx,ly-s*.04]],{w:lw*.6,k:.8,h:1,e:.9,tp:1,seed:sd+150}); const lp=blob(lx,ly,s*.03,s*.04,sd+151,.06,10); ix_fill(g,lp,ZHU,.85,1); stroke(g,crPts([...lp,lp[0]],3),{w:lw*.7,k:.8,h:.9,e:.5,tp:1,seed:sd+152}); }
+}];
+defFig('site___jar0',{a:paintFig(JAR.map(x=>x))});
+XACT.winejar=(g,c)=>{ const {o,x,y,H}=c; figDraw(g,o.plain?'site___jar0':'site___jar',x,y,H*(o.ss||.1)*2.4,1,{paint:true}); };
+
+// ===== 89i: the Eight Sights of Fengxiang — stone drums, a hound, temple murals, a mouse, a stone dragon spout,
+// a phoenix, a many-storeyed pavilion
+
+/* ---------- a stone drum: a squat, rounded boulder dressed into a drum, columns of worn archaic script running round it ---------- */
+SPRITES.stonedrum=[1.3,1.25,(g,s,o)=>{ const sd=o.seed||73, r=mulberry(sd), lw=Math.max(1,s*.008), st=[156,150,136], w=s*.5, h=s*(.85+r()*.15);
+  // silhouette: flat-ish top, bulging flanks, a little lopsided, a chipped shoulder
+  const L=[], R=[], N=20; for(let k=0;k<=N;k++){ const f=k/N, y=-f*h, bulge=Math.sin(Math.PI*(.15+f*.75)), wd=w*(.78+.24*bulge)*(1+(r()-.5)*.05); L.push([-wd,y]); R.push([wd*(1+(f>.8?-.06:0)),y]); }
+  const topL=L[N], topR=R[N], top=[topL,[lerp(topL[0],topR[0],.3),topL[1]-s*.035],[lerp(topL[0],topR[0],.7),topR[1]-s*.03],topR];
+  const body=[...L,...top.slice(1,-1),...R.slice().reverse()]; const pth=new Path2D(cr(body,true));
+  g.fillStyle=rgba(st,.95); g.fill(pth); g.save(); g.clip(pth);
+  // rounded modelling: dark right flank, a lit band at left, the top surface paler
+  const gr=g.createLinearGradient(-w,0,w,0); gr.addColorStop(0,rgba(P2,.22)); gr.addColorStop(.35,rgba(P2,0)); gr.addColorStop(.75,rgba(K,.12)); gr.addColorStop(1,rgba(K,.32)); g.fillStyle=gr; g.fillRect(-w*1.3,-h-s*.1,w*2.6,h+s*.2);
+  g.fillStyle=rgba(P2,.25); g.fill(new Path2D(cr([[-w*.9,-h+s*.02],[0,-h-s*.035],[w*.9,-h+s*.02],[0,-h+s*.06]],true)));
+  // columns of script: archaic graphs, worn to smudges in places, following the drum's curve
+  const cols=o.cols||7; for(let c=0;c<cols;c++){ const u=(c+.5)/cols*1.6-.8, cx=Math.sin(u*1.2)*w*.9, sq=Math.cos(u*1.2);
+    for(let j=0;j<7;j++){ const cy=-h*.12-j*h*.115, worn=r()<(o.worn??.35); if(worn){ g.fillStyle=rgba(K,.08+r()*.1); g.fill(blobPath(cx,cy,s*.03*sq,s*.03,sd+c*10+j,.4)); continue; }
+      const gs=s*.03; for(let q=0;q<3+((r()*3)|0);q++){ const a=r()*6.28, l=gs*(.5+r()*.8), x0=cx+(r()-.5)*gs*sq, y0=cy+(r()-.5)*gs; const P=[[x0,y0],[x0+Math.cos(a)*l*sq*.6,y0+Math.sin(a)*l*.6],[x0+Math.cos(a+.6)*l*sq,y0+Math.sin(a+.6)*l]];
+        stroke(g,crPts(P,3),{w:Math.max(.6,lw*.8*sq),k:.65,h:.9,e:.6,tp:1,seed:sd+c*100+j*10+q,prof:'c'}); } } }
+  // pits, cracks, a broken flake off the shoulder
+  for(let k=0;k<40;k++){ const x=(r()-.5)*w*1.8, y=-r()*h; g.fillStyle=rgba(K,.15+r()*.25); g.beginPath(); g.ellipse(x,y,s*(.003+r()*.006),s*(.002+r()*.004),r()*3,0,6.283); g.fill(); }
+  for(let k=0;k<3;k++){ const x=(r()-.5)*w, y=-h*(.2+r()*.6); stroke(g,[[x,y],[x+s*.04,y+s*.06],[x+s*.02,y+s*.14]],{w:lw*.7,k:.6,h:.8,e:.3,tp:1,seed:sd+500+k,prof:'c'}); }
+  wash(g,blobPath(w*.62,-h*.9,s*.12,s*.06,sd+510,.4),K,.2,s*.02,.4);
+  g.restore();
+  stroke(g,crPts(L,2),{w:lw*1.6,k:.85,h:.9,e:.5,tp:1,dry:.3,seed:sd+520,prof:'c'}); stroke(g,crPts(R,2),{w:lw*2,k:.88,h:.9,e:.5,tp:1,dry:.3,seed:sd+521,prof:'c'}); stroke(g,crPts(top,4),{w:lw*1.4,k:.8,h:.9,e:.5,tp:1,dry:.3,seed:sd+522,prof:'c'});
+  // the hollow scooped in the top when it served as a mortar
+  if(o.mortar){ const m=blob(0,-h-s*.005,w*.35,s*.04,sd+530,.1,10); ix_fill(g,m,K,.5,1); stroke(g,crPts([...m,m[0]],3),{w:lw,k:.7,h:.9,e:.5,tp:1,seed:sd+531}); }
+  for(let k=0;k<10;k++){ const x=(r()-.5)*w*2, l=s*(.03+r()*.05); stroke(g,[[x,s*.004],[x+(r()-.5)*l*.4,-l]],{w:lw,k:.6,col:[110,112,80],h:1,e:.1,tp:1.4,seed:sd+540+k}); }
+}];
+
+/* ---------- a hound: deep chest, tucked belly, long legs, a whip of a tail ---------- */
+function houndItems(pose){ const it=[], ink=.85, coat=[196,160,96], dark=[160,126,74], pale=[232,216,180], sw=pose==='run'?1:0;
+  const limb=(P,W_)=>{ const L=[], R=[]; for(let i=0;i<P.length;i++){ const a=P[Math.max(0,i-1)], b=P[Math.min(P.length-1,i+1)], d=v_nrm(v_sub(b,a)), n=[-d[1],d[0]]; L.push(v_add(P[i],v_mul(n,W_[i]/2))); R.push(v_sub(P[i],v_mul(n,W_[i]/2))); } return {L,R}; };
+  const rot=(P,ang)=>{ const o=P[0], c=Math.cos(ang), s_=Math.sin(ang); return P.map(p=>{ const d=v_sub(p,o); return [o[0]+d[0]*c-d[1]*s_,o[1]+d[0]*s_+d[1]*c]; }); };
+  const leg=(x,front,ang,dk)=>{ let P=front?[[x,-440],[x+6,-300],[x+4,-170],[x+14,-60],[x+40,0]]:[[x,-470],[x-60,-320],[x-20,-200],[x-34,-70],[x-4,0]]; const W_=front?[70,46,34,30,32]:[110,60,40,30,32]; P=rot(P,ang);
+    const {L,R}=limb(P,W_), f=P[P.length-1]; it.push(['f',crShape(L,R),.95,dk?dark:coat,1],['s',cr(L),3,ink,'c'],['s',cr(R),3,ink,'c'],['f',cr([[f[0]-22,f[1]+2],[f[0]-14,f[1]-20],[f[0]+30,f[1]-18],[f[0]+36,f[1]+2]],true),.9,dk?dark:coat,0],['s',cr([[f[0]-20,f[1]+2],[f[0]+36,f[1]+2]]),3,ink,'n']); };
+  leg(-260,0,sw*.5,1); leg(200,1,-sw*.6,1);
+  const back=[[-330,-560],[-160,-600],[60,-590],[200,-600]], belly=[[-320,-470],[-160,-430],[0,-380],[160,-330],[240,-400]];
+  const body=[[-360,-520],...back,[260,-560],[280,-460],...belly.slice().reverse(),[-350,-480]]; it.push(['f',cr(body,true),.95,coat,2],['f',cr([[150,-350],[250,-420],[270,-480],[200,-460],[100,-380]],true),.7,pale,3]);
+  it.push(['s',cr(back),4.5,ink,'c'],['s',cr(belly),4,ink,'c']);
+  leg(-200,0,-sw*.45,0); leg(250,1,sw*.7,0);
+  it.push(['s',cr([[-350,-540],[-440,-600],[-520,-640],[-560,-620]]),14,ink,'n'],['s',cr([[-350,-540],[-440,-600],[-520,-640]]),10,.6,'n']);
+  const neck=[[180,-590],[260,-700],[340,-760],[400,-720],[330,-600],[280,-480]]; it.push(['f',cr(neck,true),.95,coat,2],['s',cr(neck.slice(0,4)),4,ink,'c'],['s',cr(neck.slice(3)),3.5,ink,'c']);
+  const head=[[310,-780],[380,-820],[460,-800],[560,-760],[580,-730],[540,-712],[440,-700],[360,-700],[320,-730]]; it.push(['f',cr(head,true),.95,coat,2],['f',cr([[480,-740],[575,-735],[545,-714],[470,-712]],true),.6,pale,1],['s',cr(head,true),4,ink,'c']);
+  it.push(['f',cr([[566,-748],[584,-742],[578,-728],[562,-734]],true),.95,K,0],['f',cr([[430,-782],[446,-788],[452,-776],[436,-772]],true),.95,K,0],['s',cr([[500,-716],[560,-716]]),2.5,ink,'n']);
+  const ear=[[370,-800],[340,-760],[330,-700],[352,-690],[380,-740],[400,-790]]; it.push(['f',cr(ear,true),.95,dark,1],['s',cr(ear),3,ink,'c']);
+  it.push(['s',cr([[300,-660],[330,-650],[370,-660]]),5,.85,'n'],['s',cr([[340,-650],[348,-620]]),4,.85,'n']);
+  return it; }
+defFig('hound',{stand:paintFig(houndItems('stand')),run:paintFig(houndItems('run'))});
+XACT.hound=(g,c)=>{ const {o,t,x,y,H,dir,u}=c, mv=o.m&&u>0&&u<1, s=H*(o.ss||.16); if(mv) figCycle(g,'hound',['stand','run'],t*3,x,y,s,dir); else figSprite(g,'hound','stand',x,y,s,dir);
+  if(o.lead){ const hx=x-dir*s*.0+dir*s*.32, hy=y-s*.66, P=[[hx,hy],[lerp(hx,o.lead[0]*c.W,.5),Math.max(hy,o.lead[1]*c.H)+s*.12],[o.lead[0]*c.W,o.lead[1]*c.H]]; stroke(g,crPts(P,6),{w:Math.max(1,s*.01),k:.85,col:ZHU,h:1,e:.9,tp:1,seed:5}); } };
+
+/* ---------- a field mouse ---------- */
+XACT.mouse=(g,c)=>{ const {o,t,x,y,H,dir,i}=c, s=H*(o.ss||.03), hop=Math.abs(Math.sin(t*5+i))*s*.15*(o.still?0:1); g.save(); g.translate(x,y-hop); g.scale(dir,1);
+  const body=[[-s*.6,-s*.05],[-s*.55,-s*.4],[-s*.1,-s*.55],[s*.35,-s*.4],[s*.62,-s*.18],[s*.55,-s*.04],[0,0]]; g.fillStyle=rgba([140,120,100],.95); g.fill(new Path2D(cr(body,true))); stroke(g,crPts([...body,body[0]],3),{w:Math.max(.6,s*.04),k:.85,h:.9,e:.5,tp:1,seed:3,prof:'c'});
+  g.fillStyle=rgba([150,128,108],1); g.fill(blobPath(s*.18,-s*.48,s*.14,s*.12,4,.15)); g.fillStyle=rgba(K,.9); g.fill(blobPath(s*.42,-s*.3,s*.04,s*.035,5,.1)); g.fill(blobPath(s*.62,-s*.13,s*.03,s*.025,6,.1));
+  stroke(g,crPts([[-s*.6,-s*.08],[-s*1.0,-s*.02],[-s*1.3,-s*.2]],4),{w:Math.max(.5,s*.03),k:.8,h:1,e:.3,tp:1,seed:7});
+  for(const a of [-.25,0,.25]) stroke(g,[[s*.6,-s*.12],[s*.95,-s*.12+a*s*.4]],{w:Math.max(.4,s*.012),k:.7,h:1,e:.3,tp:1,seed:8}); g.restore(); };
+
+/* ---------- a temple wall painting: aged plaster in a frame of timbers, the painted scene inside, flaking at the edges ---------- */
+SPRITES.mural=[2.1,1.25,(g,s,o)=>{ const sd=o.seed||79, r=mulberry(sd), lw=Math.max(1,s*.006), W2=s*.98, top=-s*1.15, pic=o.pic||'nirvana', plaster=[226,214,190];
+  ix_fill(g,[[-W2,0],[W2,0],[W2,top],[-W2,top]],plaster,.96); const gr=g.createLinearGradient(0,top,0,0); gr.addColorStop(0,rgba(K,.08)); gr.addColorStop(1,rgba([150,120,80],.12)); g.fillStyle=gr; g.fillRect(-W2,top,W2*2,-top);
+  g.save(); g.clip(ix_poly([[-W2,0],[W2,0],[W2,top],[-W2,top]]));
+  const fig=(x,y,h,dir,ink)=>{ g.save(); g.globalAlpha=ink; scholar(g,x,y,h,0,0,dir); g.restore(); };
+  if(pic==='nirvana'){ // the Buddha lying on his right side between twin sala trees, a halo behind his head, mourners at his feet
+    for(const tx of [-s*.6,s*.62]){ stroke(g,crPts([[tx,-s*.05],[tx-s*.02,-s*.45],[tx+s*.03,-s*.8]],6),{w:s*.03,k:.7,col:[110,80,60],h:1,e:.5,tp:1,dry:.4,seed:sd+(tx>0?1:0)});
+      for(let k=0;k<26;k++){ const a=r()*6.28, d=Math.sqrt(r())*s*.2; g.fillStyle=rgba(r()<.6?[96,128,96]:[140,160,110],.5); g.fill(blobPath(tx+Math.cos(a)*d,-s*.85+Math.sin(a)*d*.6,s*.04,s*.025,sd+10+k,.3,a)); } }
+    // the couch, then the Buddha: head on his right hand, shoulder and hip rising under the robe, feet laid together
+    const bx=-s*.05, by=-s*.26; ix_fill(g,[[bx-s*.46,by+s*.04],[bx+s*.46,by+s*.04],[bx+s*.43,by+s*.16],[bx-s*.43,by+s*.16]],[150,96,64],.65); ix_ink(g,[[bx-s*.46,by+s*.04],[bx+s*.46,by+s*.04]],lw,.75,sd+29);
+    const robe=[[bx-s*.44,by+s*.04],[bx-s*.44,by-s*.01],[bx-s*.38,by-s*.04],[bx-s*.2,by-s*.06],[bx-s*.02,by-s*.12],[bx+s*.1,by-s*.08],[bx+s*.24,by-s*.13],[bx+s*.32,by-s*.16],[bx+s*.36,by-s*.08],[bx+s*.36,by+s*.04]];
+    ix_fill(g,robe,[188,84,52],.82,1); for(let k=0;k<6;k++){ const x=bx-s*.32+k*s*.11; stroke(g,crPts([[x,by-s*.06+Math.abs(k-2.5)*s*.004],[x+s*.05,by-s*.01],[x+s*.04,by+s*.035]],4),{w:lw*.9,k:.55,h:.9,e:.4,tp:1,seed:sd+30+k,prof:'c'}); }
+    stroke(g,crPts(robe,5),{w:lw*1.3,k:.8,h:.9,e:.5,tp:1,seed:sd+36,prof:'c'});
+    for(const dy of [0,s*.022]) ix_fill(g,blob(bx-s*.45,by-s*.005+dy,s*.025,s*.012,sd+44+dy,.1,8),FLESH,.95,1);
+    const hx=bx+s*.4, hy=by-s*.17; const halo=blob(hx,hy,s*.13,s*.12,sd+37,.04,16); ix_fill(g,halo,[226,196,120],.42,1); stroke(g,crPts([...halo,halo[0]],3),{w:lw*1.2,k:.6,col:[190,140,60],h:.9,e:.6,tp:1,seed:sd+38});
+    stroke(g,crPts([[bx+s*.34,by-s*.02],[bx+s*.4,by-s*.08],[hx+s*.02,hy+s*.04]],4),{w:s*.03,k:.9,col:FLESH,h:1,e:.7,tp:1,seed:sd+41});
+    const face=blob(hx,hy,s*.042,s*.052,sd+39,.06,10); ix_fill(g,face,FLESH,.98,1); stroke(g,crPts([...face,face[0]],3),{w:lw*.8,k:.7,h:.9,e:.5,tp:1,seed:sd+42}); ix_fill(g,blob(hx-s*.005,hy-s*.045,s*.04,s*.022,sd+40,.2,8),[60,62,86],.92,1);
+    stroke(g,[[hx+s*.008,hy],[hx+s*.024,hy-s*.002]],{w:lw*.7,k:.8,h:1,e:.5,tp:1,seed:sd+43});
+    // a canopy hung above, and mourners: disciples at his feet, a king with hands raised
+    stroke(g,crPts([[bx-s*.2,-s*.92],[bx+s*.05,-s*.95],[bx+s*.3,-s*.92]],5),{w:s*.03,k:.6,col:[150,80,60],h:1,e:.8,tp:1,seed:sd+45}); for(let k=0;k<7;k++){ const x=bx-s*.18+k*s*.08; stroke(g,[[x,-s*.92],[x+s*.005,-s*.82]],{w:lw*1.6,k:.5,col:[120,140,170],h:1,e:.3,tp:1,seed:sd+46+k}); }
+    for(let k=0;k<4;k++) fig(-s*.62+k*s*.12,-s*.05,s*.3,1,.85);
+    g.save(); g.globalAlpha=.85; XFIG.king(g,{x:s*.53,y:-s*.05,h:s*.32,t:0,o:{},dir:-1,walking:false,ph:0,W:0,H:0,L:{}}); g.restore(); }
+  else if(pic==='crowd'){ // barbarian kings and ghost lords pressing forward in ranks, heads thrust out
+    const kinds=['nuo','king','nuo','warrior','official','nuo','elder'];
+    for(let row=0;row<3;row++){ const y=-s*(.62-row*.26), h=s*(.36+row*.06); for(let k=0;k<6;k++){ const x=-W2*.8+k*W2*.32+(row%2)*W2*.16+(r()-.5)*s*.04, kd=kinds[(k+row*3)%kinds.length];
+      g.save(); g.globalAlpha=.88; if(kd==='warrior') warrior(g,x,y,h,0,{dir:1}); else XFIG[kd](g,{x,y,h,t:0,o:{},dir:1,walking:false,ph:0,W:0,H:0,L:{}}); g.restore(); } } }
+  else if(pic==='disciples'){ // thin disciples, bones like cranes', ash-grey hearts
+    for(let k=0;k<7;k++) fig(-W2*.75+k*W2*.25,-s*.08-(k%2)*s*.05,s*(.5+(k%3)*.04),k%2?-1:1,.8); }
+  else if(pic==='bamboo'){ // two clumps of bamboo before a gate, joints white with snow, leaves crossing every which way
+    for(const bx of [-s*.45,s*.4]){ const T=bambooStalks(g,bx,-s*.02,s*1.0,sd+(bx>0?2:1),4); bambooLeaves(g,T,s*.16,0,0); } }
+  g.restore();
+  // flaking plaster and stains
+  for(let k=0;k<12;k++){ const x=(r()<.5?-1:1)*W2*(.7+r()*.3), y=top*(.1+r()*.85), f=blob(x,y,s*(.02+r()*.05),s*(.015+r()*.03),sd+300+k,.3,8); ix_fill(g,f,[200,186,160],.9,1); stroke(g,crPts([...f,f[0]],3),{w:lw*.6,k:.4,h:.8,e:.4,tp:1,seed:sd+320+k}); }
+  for(let k=0;k<4;k++){ const x=-W2+r()*W2*2; wash(g,blobPath(x,top*.1,s*.04,s*.2,sd+340+k,.3),[140,110,70],.12,s*.03,.2); }
+  // framing timbers: posts and a lintel, red lacquer gone brown
+  for(const sg of [-1,1]){ const x=sg*W2; ix_fill(g,[[x-s*.035,s*.005],[x+s*.035,s*.005],[x+s*.035,top-s*.06],[x-s*.035,top-s*.06]],[120,60,44],.9); ix_ink(g,[[x-s*.035,s*.005],[x-s*.035,top-s*.06]],lw*1.3,.85,sd+400+sg); ix_ink(g,[[x+s*.035,s*.005],[x+s*.035,top-s*.06]],lw*1.3,.85,sd+402+sg); }
+  ix_fill(g,[[-W2-s*.05,top],[W2+s*.05,top],[W2+s*.05,top-s*.07],[-W2-s*.05,top-s*.07]],[120,60,44],.9); ix_ink(g,ix_hand([[-W2-s*.05,top],[W2+s*.05,top]],s*.002,sd+410),lw*1.4,.85,sd+410);
+  ix_ink(g,ix_hand([[-W2,0],[W2,0]],s*.002,sd+411),lw*1.3,.8,sd+411);
+}];
+
+/* ---------- a stone chi-dragon head set in a bank, water pouring from its open mouth into the lake ---------- */
+SPRITES.chispout=[4.4,.9,(g,s,o)=>{ const sd=o.seed||83, r=mulberry(sd), lw=Math.max(1,s*.008), st=[150,156,146], E=s*(o.wide?2.15:.62);
+  // the stone bank it is set into: courses of dressed blocks, running off the picture when wide
+  const bt=-s*.62; ix_fill(g,[[-E,0],[E,0],[E,bt],[-E,bt]],[176,172,162],.9); for(let k=1;k<5;k++){ const y=bt*k/5; ix_ink(g,ix_hand([[-E,y],[E,y]],s*.003,sd+k),lw*.7,.45,sd+k,{dry:.3}); for(let j=0;j<Math.ceil(2*E/(s*.26));j++){ const x=-E+(j+(k%2)*.5)*s*.26; if(x<E) ix_ink(g,[[x,y],[x,y-bt/5]],lw*.6,.4,sd+10+k*5+j); } }
+  ix_ink(g,ix_hand([[-E,bt],[E,bt]],s*.003,sd+30),lw*1.4,.85,sd+30); for(let k=0;k<14*(E/(s*.62));k++){ const x=-E+r()*E*2; stroke(g,[[x,bt],[x+(r()-.5)*s*.03,bt-s*(.03+r()*.05)]],{w:lw,k:.6,col:[100,110,80],h:1,e:.1,tp:1.4,seed:sd+40+k}); }
+  // the dragon head: brow ridges, bulging eye, curled snout, horns swept back, jaws open
+  const hx=s*.02, hy=-s*.36; const head=[[hx-s*.2,hy-s*.12],[hx-s*.05,hy-s*.18],[hx+s*.12,hy-s*.15],[hx+s*.22,hy-s*.08],[hx+s*.26,hy-s*.01],[hx+s*.2,hy+s*.02],[hx+s*.06,hy+s*.0],[hx+s*.2,hy+s*.06],[hx+s*.18,hy+s*.12],[hx+s*.02,hy+s*.12],[hx-s*.16,hy+s*.08],[hx-s*.22,hy-s*.02]];
+  ix_fill(g,head,st,.95,1); g.save(); g.clip(new Path2D(cr(head,true))); ix_fill(g,[[hx,hy+s*.04],[hx+s*.3,hy+s*.04],[hx+s*.3,hy+s*.2],[hx,hy+s*.2]],K,.18); g.restore(); stroke(g,crPts([...head,head[0]],4),{w:lw*1.5,k:.88,h:.9,e:.5,tp:1,seed:sd+50,prof:'c'});
+  ix_fill(g,[[hx+s*.06,hy+s*.0],[hx+s*.2,hy+s*.03],[hx+s*.2,hy+s*.06],[hx+s*.06,hy+s*.04]],K,.75); for(let k=0;k<4;k++){ const x=hx+s*(.09+k*.03); stroke(g,[[x,hy+s*.01],[x+s*.005,hy+s*.025]],{w:lw*.8,k:.9,col:P2,h:1,e:.3,tp:1,seed:sd+52+k}); }
+  ix_fill(g,blob(hx+s*.04,hy-s*.09,s*.04,s*.03,sd+56,.08,10),P2,.95,1); ix_fill(g,blob(hx+s*.05,hy-s*.09,s*.018,s*.018,sd+57,.08,8),K,.95,1); stroke(g,crPts([[hx-s*.02,hy-s*.12],[hx+s*.04,hy-s*.15],[hx+s*.1,hy-s*.12]],4),{w:lw*1.6,k:.85,h:.9,e:.5,tp:1,seed:sd+58,prof:'c'});
+  for(const [a,l] of [[-2.6,.28],[-2.85,.24]]) stroke(g,crPts([[hx-s*.06,hy-s*.14],[hx-s*.06+Math.cos(a)*s*l*.5,hy-s*.14+Math.sin(a)*s*l*.5-s*.03],[hx-s*.06+Math.cos(a)*s*l,hy-s*.14+Math.sin(a)*s*l]],5),{w:lw*2.6,k:.8,h:1,e:.3,tp:1,seed:sd+60,prof:'c'});
+  for(let k=0;k<5;k++){ const a=-2.2-k*.25; stroke(g,crPts([[hx-s*.16,hy+s*.02],[hx-s*.16+Math.cos(a)*s*.12,hy+s*.02+Math.sin(a)*s*.06],[hx-s*.16+Math.cos(a)*s*.2,hy+s*.08+Math.sin(a)*s*.02]],4),{w:lw*1.2,k:.6,h:.9,e:.3,tp:1,seed:sd+62+k,prof:'c'}); }
+  stroke(g,crPts([[hx+s*.2,hy-s*.06],[hx+s*.27,hy-s*.1],[hx+s*.3,hy-s*.05]],3),{w:lw*1.2,k:.75,h:.9,e:.3,tp:1,seed:sd+70,prof:'c'});
+  for(let k=0;k<20;k++){ g.fillStyle=rgba(r()<.5?MALA:K,.2+r()*.2); g.beginPath(); g.ellipse(hx+(r()-.5)*s*.4,hy+(r()-.5)*s*.2,s*.004,s*.003,0,0,6.283); g.fill(); }
+}];
+// the stream falling from the spout: a few wavering strands and a splash, animated
+XACT.spout=(g,c)=>{ const {o,t,x,y,H,i}=c, len=H*(o.len||.16), w=H*(o.w||.012);
+  for(let k=0;k<5;k++){ const off=(k-2)*w*.25, P=[]; for(let j=0;j<=10;j++){ const u=j/10; P.push([x+off+u*u*w*1.4+Math.sin(t*6+k+u*8)*w*.08,y+u*len]); } stroke(g,P,{w:Math.max(1,w*.35),k:.35,col:[220,232,236],h:1,e:.6,tp:1,seed:k+i}); stroke(g,P,{w:Math.max(.6,w*.1),k:.35,h:1,e:.5,tp:1,seed:k+i+9}); }
+  for(let k=0;k<8;k++){ const ph=(t*1.5+k*.13)%1, a=-Math.PI*(.15+k/8*.7); stroke(g,[[x+w*1.4,y+len],[x+w*1.4+Math.cos(a)*H*.03*ph,y+len+Math.sin(a)*H*.02*ph]],{w:Math.max(.8,H*.003),k:.5*(1-ph),col:P2,h:1,e:.3,tp:1,seed:k}); } };
+
+/* ---------- a phoenix in flight: crest, long neck, broad wings, the tail streaming in long eyed plumes ---------- */
+function phoenixItems(up){ const it=[], ink=.85, body=[60,130,120], wing=[70,110,140], gold=[210,170,70], red=[196,70,50];
+  const tail=[[-150,-480],[-420,-430],[-700,-380],[-900,-420]]; for(let k=0;k<5;k++){ const off=(k-2)*50, P=[[-150,-480],[-380,-440+off*.5],[-640,-400+off],[-880,-430+off*1.6+(k%2)*40]];
+    it.push(['f',ribbon(P,40,14,6),.8,k%2?gold:body,2],['s',cr(P),3,ink,'n']); const e=P[3]; it.push(['f',cr([[e[0]-40,e[1]-22],[e[0]+10,e[1]-26],[e[0]+30,e[1]],[e[0]+5,e[1]+24],[e[0]-40,e[1]+18]],true),.9,red,1],['f',cr([[e[0]-14,e[1]-8],[e[0]+6,e[1]-8],[e[0]+6,e[1]+8],[e[0]-14,e[1]+8]],true),.9,K,0]); }
+  const wy=up?-860:-300; const W1=[[-80,-520],[-140,wy*.6-200],[-40,wy],[120,wy*.9],[200,wy*.55-200],[120,-520]]; it.push(['f',cr(W1,true),.85,wing,2]);
+  for(let k=0;k<6;k++){ const a=v_lerp(W1[1],W1[4],k/5), b=v_lerp([-20,-520],[100,-520],k/5); it.push(['s',cr([b,v_lerp(b,a,.6),a]),3,.7,'c']); }
+  it.push(['s',cr(W1,true),3.5,ink,'c']);
+  const bd=[[-200,-500],[-60,-560],[120,-560],[240,-600],[300,-640],[310,-600],[240,-540],[120,-470],[-80,-450]]; it.push(['f',cr(bd,true),.92,body,2],['f',cr([[100,-500],[240,-560],[260,-540],[140,-480]],true),.6,gold,2],['s',cr(bd,true),4,ink,'c']);
+  const hd=[[300,-640],[340,-680],[390,-670],[420,-650],[380,-630],[330,-610]]; it.push(['f',cr(hd,true),.95,red,1],['s',cr(hd,true),3,ink,'c'],['f',cr([[350,-660],[362,-664],[364,-652],[352,-650]],true),.95,K,0],['f',cr([[415,-652],[450,-640],[412,-638]],true),.95,gold,0]);
+  for(let k=0;k<3;k++) it.push(['s',cr([[330+k*16,-676],[310+k*20,-740-k*14],[330+k*24,-760-k*10]]),3,.85,'n']);
+  const W2=[[-40,-520],[-20,wy*.55-260],[100,wy*.95+40],[240,wy*.75],[200,-520]]; it.push(['f',cr(W2,true),.9,[90,140,170],2]); for(let k=0;k<5;k++){ const a=v_lerp(W2[1],W2[3],k/4), b=v_lerp([0,-520],[180,-520],k/4); it.push(['s',cr([b,v_lerp(b,a,.65),a]),3,.7,'c']); } it.push(['s',cr(W2,true),3.5,ink,'c']);
+  return it; }
+defFig('phoenix',{up:paintFig(phoenixItems(1)),down:paintFig(phoenixItems(0))});
+XACT.phoenix=(g,c)=>{ const {o,t,x,y,H,dir}=c, f=Math.sin(t*2.2)*.5+.5; figDraw(g,'phoenix',x,y,H*(o.ss||.2),dir,{a:'up',b:'down',u:f,paint:true}); };
+
+/* ---------- a many-storeyed pavilion (ge): stone base, storeys stepping in, each with its balcony and eaves ---------- */
+SPRITES.ge=[1.4,2.6,(g,s,o)=>{ const sd=o.seed||89, r=mulberry(sd), lw=Math.max(1,s*.006), n=o.n||4, col=[150,62,44], st=[176,172,162];
+  const bh=s*.22; ix_fill(g,[[-s*.62,0],[s*.62,0],[s*.58,-bh],[-s*.58,-bh]],st,.9); for(let k=1;k<4;k++) ix_ink(g,ix_hand([[-s*.6,-bh*k/4],[s*.6,-bh*k/4]],s*.003,sd+k),lw*.6,.45,sd+k,{dry:.3}); ix_ink(g,[[-s*.58,-bh],[s*.58,-bh]],lw*1.4,.85,sd+5); ix_ink(g,[[-s*.62,0],[s*.62,0]],lw*1.2,.8,sd+6);
+  let y=-bh, w=s*.46; for(let k=0;k<n;k++){ const fh=s*(.36-k*.03), top=y-fh;
+    // storey: columns, a lattice front with a door or windows, a balcony on the upper storeys
+    ix_fill(g,[[-w,y],[w,y],[w,top],[-w,top]],[214,206,190],.85); const nc=4; for(let j=0;j<=nc;j++){ const x=-w+j*2*w/nc; ix_fill(g,[[x-s*.014,y],[x+s*.014,y],[x+s*.012,top],[x-s*.012,top]],col,.85); ix_ink(g,[[x-s*.014,y],[x-s*.012,top]],lw,.75,sd+10+k*10+j); }
+    for(let j=0;j<nc;j++){ const x0=-w+j*2*w/nc+s*.02, x1=-w+(j+1)*2*w/nc-s*.02; ix_fill(g,[[x0,y-fh*.1],[x1,y-fh*.1],[x1,top+fh*.12],[x0,top+fh*.12]],K,.1); for(let q=1;q<4;q++){ const x=lerp(x0,x1,q/4); ix_ink(g,[[x,y-fh*.1],[x,top+fh*.12]],lw*.5,.35,sd+30+k*20+j*4+q); } ix_ink(g,[[x0,lerp(y,top,.5)],[x1,lerp(y,top,.5)]],lw*.5,.35,sd+50+k*10+j); }
+    if(k>0){ const ry=y-fh*.22; ix_fill(g,[[-w-s*.05,y+s*.01],[w+s*.05,y+s*.01],[w+s*.05,y-s*.012],[-w-s*.05,y-s*.012]],col,.8); ix_ink(g,ix_hand([[-w-s*.05,ry],[w+s*.05,ry]],s*.002,sd+60+k),lw*1.2,.85,sd+60+k);
+      for(let j=0;j<=12;j++){ const x=-w-s*.05+j*(2*w+s*.1)/12; ix_ink(g,[[x,ry],[x,y]],lw*.6,.6,sd+70+k*13+j); } }
+    // eaves for this storey: wide, lifting at the ends, tile ribs
+    const ey=top-s*.02, eW=w+s*.2+(n-k)*s*.02, eh=s*.12, eave=[[-eW,ey-s*.06,1],[-eW+s*.08,ey-s*.01],[0,ey+s*.012],[eW-s*.08,ey-s*.01],[eW,ey-s*.06,1]], up=[[-eW,ey-s*.06,1],[-w*.9,ey-eh],[w*.9,ey-eh],[eW,ey-s*.06,1]];
+    for(let j=0;j<9;j++){ const x=-w+j*w/4; ix_fill(g,[[x-s*.016,top],[x+s*.016,top],[x+s*.02,top-s*.025],[x-s*.02,top-s*.025]],[120,140,150],.85); }
+    ix_fill(g,[...crPts(eave,6),...crPts(up.slice().reverse(),6)],ROOF,.86); for(let j=0;j<18;j++){ const u=(j+.5)/18, a=crPt(eave,u), b=[lerp(-w*.9,w*.9,u),ey-eh]; stroke(g,[a,v_lerp(a,b,.9)],{w:lw*.6,k:.45,h:.9,e:.5,tp:1,seed:sd+100+k*20+j}); }
+    stroke(g,crPts(eave,6),{w:lw*1.9,k:.9,h:.9,e:.5,tp:1,seed:sd+140+k,prof:'c'}); for(const sg of [-1,1]) stroke(g,crPts([[sg*(eW-s*.06),ey-s*.05],[sg*eW,ey-s*.06],[sg*(eW+s*.03),ey-s*.1]],3),{w:lw*1.6,k:.9,h:1,e:.3,tp:1,seed:sd+150+k+sg,prof:'c'});
+    y=ey-eh; w*=.86; }
+  // top roof ridge and finial
+  ix_fill(g,[[-w*.8,y+s*.01],[w*.8,y+s*.01],[w*.4,y-s*.08],[-w*.4,y-s*.08]],ROOF,.95); ix_ink(g,[[-w*.4,y-s*.08],[w*.4,y-s*.08]],lw*1.3,.9,sd+170);
+  stroke(g,[[0,y-s*.08],[0,y-s*.26]],{w:lw*2,k:.85,h:1,e:.8,tp:1,seed:sd+171}); for(let k=0;k<4;k++) ix_fill(g,blob(0,y-s*.12-k*s*.035,s*(.03-k*.004),s*.012,sd+172+k,.1,8),[190,160,90],.95,1);
+  if(o.bell) for(const sg of [-1,1]) stroke(g,[[sg*s*.62,-bh-s*.4],[sg*s*.62,-bh-s*.34]],{w:lw,k:.8,h:1,e:.8,tp:1,seed:sd+180});
+}];
+
+/* ---------- fish strung through the gills on a willow switch, held up or hung on a branch ---------- */
+XACT.fishstring=(g,c)=>{ const {o,t,x,y,H,i}=c, s=H*(o.ss||.16), sw=Math.sin(t*1.4+i)*.04;
+  const P=[[x-s*.3,y-s*.6],[x,y-s*.68],[x+s*.32,y-s*.58]]; stroke(g,crPts(P,6),{w:Math.max(1,s*.018),k:.85,col:[110,120,70],h:1,e:.4,tp:1,seed:3,prof:'c'});
+  for(let k=0;k<5;k++){ const lf=crPt(P,.1+k*.2), a=-1.2+(k%2)*2.4; stroke(g,[lf,[lf[0]+Math.cos(a)*s*.08,lf[1]+Math.sin(a)*s*.03]],{w:Math.max(1,s*.025),k:.6,col:[110,140,80],h:1,e:.1,tp:1.3,seed:5+k}); }
+  for(let k=0;k<(o.n||3);k++){ const p=crPt(P,.2+k*.3), ang=Math.PI/2+sw*(k%2?1:-1); g.save(); g.translate(p[0],p[1]); g.rotate(ang-Math.PI/2+Math.PI/2); g.rotate(Math.PI/2); figDraw(g,'carp',0,0,s*.42,k%2?1:-1,{paint:true}); g.restore();
+    stroke(g,[[p[0],p[1]],[p[0],p[1]+s*.05]],{w:Math.max(.6,s*.008),k:.8,h:1,e:.8,tp:1,seed:9}); } };
+
+/* ---------- a Sumeru dais: waisted plinth with lotus mouldings, for an image to sit on ---------- */
+SPRITES.dais=[1.3,.5,(g,s,o)=>{ const sd=o.seed||97, r=mulberry(sd), lw=Math.max(1,s*.007), st=o.wood?[120,60,44]:[176,170,158];
+  const band=(y0,y1,w0,w1,k,dk)=>{ const q=[[-w0,y0],[w0,y0],[w1,y1],[-w1,y1]]; ix_fill(g,q,st,.92); ix_fill(g,[[w0*.4,y0],[w0,y0],[w1,y1],[w1*.4,y1]],K,dk); ix_ink(g,ix_hand([q[3],q[2]],s*.002,sd+k),lw*1.1,.8,sd+k); ix_ink(g,[q[0],q[3]],lw,.75,sd+k+1); ix_ink(g,[q[1],q[2]],lw,.75,sd+k+2); };
+  band(0,-s*.06,s*.6,s*.6,0,.15); band(-s*.06,-s*.1,s*.56,s*.5,5,.12); band(-s*.1,-s*.24,s*.42,s*.42,10,.16);
+  for(let k=0;k<6;k++){ const x=-s*.42+(k+.5)*s*.14; ix_fill(g,[[x-s*.05,-s*.12],[x+s*.05,-s*.12],[x+s*.05,-s*.22],[x-s*.05,-s*.22]],K,.12); ix_ink(g,[[x-s*.05,-s*.12],[x-s*.05,-s*.22],[x+s*.05,-s*.22],[x+s*.05,-s*.12]],lw*.6,.5,sd+20+k); }
+  band(-s*.24,-s*.28,s*.5,s*.56,30,.1);
+  for(let k=0;k<9;k++){ const x=-s*.52+k*s*.13, pt=[[x-s*.065,-s*.28],[x-s*.05,-s*.31],[x,-s*.34,1],[x+s*.05,-s*.31],[x+s*.065,-s*.28]]; ix_fill(g,pt,st,.98,1); stroke(g,crPts(pt,4),{w:lw*.9,k:.8,h:.9,e:.5,tp:1,seed:sd+40+k,prof:'c'}); }
+  ix_ink(g,ix_hand([[-s*.58,-s*.335],[s*.58,-s*.335]],s*.002,sd+60),lw*1.2,.8,sd+60);
+}];
+XACT.ding2=(g,c)=>{ const {o,t,x,y,H,i}=c, s=H*(o.ss||.14), sink=o.sink??.4; g.save(); g.beginPath(); g.rect(x-s*2,y-s*3,s*4,s*3*(1-0)+s*(-sink)); g.rect(x-s*2,y-s*sink,0,0); g.clip(); figDraw(g,'ding',x,y,s,1,{paint:true}); g.restore();
+  g.save(); g.globalAlpha=.35; g.beginPath(); g.rect(x-s*2,y-s*sink,s*4,s*2); g.clip(); figDraw(g,'ding',x,y,s,1,{paint:true}); g.restore();
+  for(let k=0;k<3;k++){ const w=s*(.7+k*.35+((t*.3+k*.33)%1)*.3); stroke(g,[[x-w,y-s*sink+k*s*.03],[x,y-s*sink+k*s*.03+s*.02],[x+w,y-s*sink+k*s*.03]],{w:Math.max(.8,H*.002),k:.4,h:.6,e:.3,tp:1,seed:k+i,prof:'c'}); } };
+
+/* ---------- a fishing rod held out over the water: tapering bamboo, the line hanging slack to the surface (with no hook, if asked) ---------- */
+XACT.rod=(g,c)=>{ const {o,t,x,y,W,H,i}=c, tx=W*(o.x1??.7), ty=H*(o.y1??.4), wy=H*(o.wy??.86), sway=Math.sin(t*.9+i)*H*.004;
+  const P=[[x,y],[lerp(x,tx,.5),lerp(y,ty,.5)-H*.02],[tx,ty+sway]]; stroke(g,crPts(P,8),{w:Math.max(1.5,H*.008),k:.85,col:[150,130,80],h:1,e:.25,tp:1,seed:3});
+  stroke(g,crPts([[tx,ty+sway],[tx+W*.004,lerp(ty,wy,.5)],[tx+W*.006,wy]],6),{w:Math.max(.6,H*.0015),k:.7,h:1,e:.8,tp:1,seed:4});
+  for(let k=0;k<2;k++){ const ph=(t*.4+k*.5)%1, rw=W*(.01+ph*.04); stroke(g,[[tx-rw,wy+H*.004],[tx+W*.006,wy+H*.006],[tx+rw+W*.012,wy+H*.004]],{w:Math.max(.6,H*.002),k:.5*(1-ph),h:.6,e:.3,tp:1,seed:5+k,prof:'c'}); } };
+
+/* ---------- an oil lamp on a tall stand: splayed foot, slim shaft with a knop, a shallow dish, the wick's flame and its glow ---------- */
+XACT.lamp2=(g,c)=>{ const {o,t,x,y,H,i}=c, h=H*(o.ss||.3), lw=Math.max(1,H*.0025), br=[96,84,60], fy=y-h, fl=1+Math.sin(t*7+i)*.08+Math.sin(t*13)*.05;
+  const gr=g.createRadialGradient(x,fy-h*.05,0,x,fy-h*.05,h*.9); gr.addColorStop(0,'rgba(255,214,140,.32)'); gr.addColorStop(.4,'rgba(255,200,120,.12)'); gr.addColorStop(1,'rgba(255,200,120,0)'); g.fillStyle=gr; g.fillRect(x-h,fy-h,h*2,h*2);
+  const foot=[[x-h*.16,y],[x-h*.12,y-h*.04],[x-h*.03,y-h*.08],[x+h*.03,y-h*.08],[x+h*.12,y-h*.04],[x+h*.16,y]]; g.fillStyle=rgba(br,.9); g.fill(new Path2D(cr(foot,true))); stroke(g,crPts(foot,4),{w:lw,k:.85,h:.9,e:.5,tp:1,seed:3,prof:'c'});
+  stroke(g,[[x,y-h*.07],[x,fy+h*.04]],{w:Math.max(1.5,h*.025),k:.85,col:br,h:1,e:.9,tp:1,seed:4}); g.fillStyle=rgba(br,.95); g.fill(blobPath(x,y-h*.5,h*.03,h*.02,5,.15));
+  const dish=[[x-h*.11,fy],[x-h*.08,fy+h*.035],[x+h*.08,fy+h*.035],[x+h*.11,fy]]; g.fillStyle=rgba(br,.95); g.fill(new Path2D(cr(dish,true))); stroke(g,crPts(dish,3),{w:lw,k:.85,h:.9,e:.5,tp:1,seed:6,prof:'c'});
+  stroke(g,[[x+h*.02,fy],[x+h*.05,fy-h*.02]],{w:lw,k:.9,h:1,e:.5,tp:1,seed:7});
+  const f=[[x+h*.05,fy-h*.015],[x+h*.03,fy-h*.06*fl],[x+h*.055,fy-h*.13*fl],[x+h*.075,fy-h*.06*fl]]; g.fillStyle='rgba(255,190,90,.95)'; g.fill(new Path2D(cr(f,true))); g.fillStyle='rgba(255,240,200,.95)'; g.fill(new Path2D(cr(f.map(p=>[x+h*.055+(p[0]-x-h*.055)*.5,fy-h*.02+(p[1]-fy+h*.02)*.6]),true)));
+  if(o.smoke) stroke(g,crPts([[x+h*.055,fy-h*.14],[x+h*.07,fy-h*.25],[x+h*.04,fy-h*.36]],4),{w:lw,k:.2,h:.6,e:.1,tp:1,seed:8,prof:'c'}); };
+
+/* ---------- a low boulder with a flattish top, for sitting or kneeling on ---------- */
+SPRITES.boulder=[1.5,.7,(g,s,o)=>{ const sd=o.seed||101, r=mulberry(sd), lw=Math.max(1,s*.008), hh=s*(o.hh||.34);
+  const P=[[-s*.68,0],[-s*.7,-hh*.4],[-s*.55,-hh*.85],[-s*.25,-hh],[s*.15,-hh*.98],[s*.45,-hh*.9],[s*.66,-hh*.55],[s*.7,0]]; const pth=new Path2D(cr(P,true));
+  g.fillStyle=rgba([180,180,172],.96); g.fill(pth); g.save(); g.clip(pth);
+  const gr=g.createLinearGradient(-s*.7,0,s*.7,0); gr.addColorStop(0,rgba(P2,.15)); gr.addColorStop(.6,rgba(K,.08)); gr.addColorStop(1,rgba(K,.3)); g.fillStyle=gr; g.fillRect(-s*.8,-hh*1.2,s*1.6,hh*1.3);
+  g.fillStyle=rgba(P2,.3); g.fill(new Path2D(cr([[-s*.5,-hh*.86],[-s*.2,-hh*.97],[s*.4,-hh*.88],[s*.1,-hh*.78]],true)));
+  for(let k=0;k<14;k++){ const x=-s*.6+r()*s*1.2, y=-hh*(.2+r()*.6); stroke(g,crPts([[x,y],[x+s*.03,y+hh*.15],[x+s*.01,y+hh*.35]],3),{w:lw*(.8+r()),k:.4,h:.8,e:.3,tp:1,dry:.5,seed:sd+k,prof:'c'}); }
+  g.restore(); stroke(g,crPts(P,4),{w:lw*1.8,k:.85,h:.9,e:.5,tp:1,dry:.3,seed:sd+30,prof:'c'});
+  for(let k=0;k<12;k++){ const p=crPt(P,.1+r()*.8); g.fillStyle=rgba(K,.7); g.beginPath(); g.ellipse(p[0],p[1],s*.006,s*.004,r()*3,0,6.283); g.fill(); }
+  for(let k=0;k<10;k++){ const x=-s*.7+r()*s*1.4; stroke(g,[[x,0],[x+(r()-.5)*s*.03,-s*(.04+r()*.05)]],{w:lw,k:.6,col:[100,110,80],h:1,e:.1,tp:1.4,seed:sd+50+k}); }
+}];
+
+// ===== 89j: the Fengxiang residence garden (Nos. 100–121) — peonies, fruiting trees, a red plank bridge
+
+/* ---------- a peony bush: deep-cut leaves, a few huge many-petalled blooms, some buds ---------- */
+SPRITES.peony=[1.6,.9,(g,s,o)=>{ const sd=o.seed||131, r=mulberry(sd), lw=Math.max(.8,s*.006), col=o.col||[214,90,110];
+  // leaves: three-lobed, dark green with ink veins, massed as a low mound
+  for(let k=0;k<70;k++){ const a=-Math.PI*(.05+r()*.9), d=s*(.1+r()*.55), x=Math.cos(a)*d*1.05, y=-s*.02+Math.sin(a)*d*.62, L=s*(.1+r()*.07), ang=a+(r()-.5)*1.2;
+    const ca=Math.cos(ang), sa=Math.sin(ang), lp=(u,v)=>[x+ca*u*L-sa*v*L,y+sa*u*L+ca*v*L], lf=[lp(0,0),lp(.4,-.32),lp(.62,-.2),[...lp(1,-.05),1],lp(.7,.14),lp(.85,.4),lp(.45,.3)];
+    ix_fill(g,lf,r()<.3?[92,120,80]:[70,100,70],.72,1); stroke(g,[lp(0,0),lp(.8,0)],{w:lw*.6,k:.5,h:1,e:.4,tp:1,seed:k}); }
+  // blooms: layered petal rings, each petal its own ragged blob, a yellow heart
+  const nb=o.n||5; for(let k=0;k<nb;k++){ const bx=(k-(nb-1)/2)*s*.26+(r()-.5)*s*.08, by=-s*(.24+r()*.16), R=s*(.12+r()*.04);
+    stroke(g,[[bx,by+R*.6],[bx+(r()-.5)*s*.04,-s*.02]],{w:lw*1.2,k:.7,col:[90,110,70],h:1,e:.6,tp:1,seed:k+70});
+    for(let ring=0;ring<3;ring++){ const rr=R*(1-ring*.28), np=7+ring; for(let q=0;q<np;q++){ const a=q/np*6.283+ring*.4+r()*.2, px=bx+Math.cos(a)*rr*.55, py=by+Math.sin(a)*rr*.38, pp=blobPath(px,py,rr*.42,rr*.3,sd+k*40+ring*10+q,.3,a);
+      g.fillStyle=rgba(col.map(c=>Math.min(255,c+ring*14)),.9); g.fill(pp); g.strokeStyle=rgba(K,.35); g.lineWidth=Math.max(.4,lw*.5); g.stroke(pp); } }
+    g.fillStyle=rgba([230,190,80],.95); g.fill(blobPath(bx,by,R*.16,R*.12,sd+k,.3)); }
+  for(let k=0;k<3;k++){ const bx=(r()-.5)*s*1.0, by=-s*(.3+r()*.15); g.fillStyle=rgba([110,140,90],.95); g.fill(blobPath(bx,by,s*.025,s*.032,sd+300+k,.2)); g.fillStyle=rgba(col,.9); g.fill(blobPath(bx,by-s*.022,s*.016,s*.014,sd+310+k,.2)); }
+}];
+
+/* ---------- a fruiting tree: the leafy crown of the ordinary tree, hung with fruit (pears, cherries, jujubes, pomegranates) ---------- */
+SPRITES.fruit=[1.5,1.3,(g,s,o)=>{ const sd=o.seed||137, r=mulberry(sd+1), tips=leafTree(g,0,0,s,sd,{lean:o.lean||0,bare:o.bare,autumn:o.autumn});
+  const fc=o.col||[200,60,50], fr=s*(o.size||.022); for(let k=0;k<(o.n||30);k++){ const t=tips[(r()*tips.length)|0], cr=s*.16, a=r()*6.283, d=Math.sqrt(r())*cr, x=t[0]+Math.cos(a)*d, y=t[1]+Math.sin(a)*d*.7+s*.02;
+    if(o.flower){ for(let q=0;q<5;q++){ const b=q*1.257+r(); g.fillStyle=rgba(fc,.9); g.fill(blobPath(x+Math.cos(b)*fr*.6,y+Math.sin(b)*fr*.6,fr*.5,fr*.38,sd+k*5+q,.25,b)); } g.fillStyle=rgba([230,200,90],.9); g.fill(blobPath(x,y,fr*.25,fr*.25,sd+k,.2)); continue; }
+    stroke(g,[[x,y-fr*1.6],[x,y-fr*.8]],{w:Math.max(.5,fr*.15),k:.7,h:1,e:.6,tp:1,seed:k});
+    const fp=blobPath(x,y,fr*(o.long?.7:1),fr*(o.long?1.25:1),sd+k,.12); g.fillStyle=rgba(fc,.92); g.fill(fp); g.strokeStyle=rgba(K,.5); g.lineWidth=Math.max(.5,fr*.12); g.stroke(fp);
+    g.fillStyle=rgba(P2,.45); g.fill(blobPath(x-fr*.3,y-fr*.3,fr*.25,fr*.2,sd+k+500,.2)); }
+}];
+
+/* ---------- a short plank bridge with vermilion railings over the pond ---------- */
+SPRITES.flatbridge=[2.2,.6,(g,s,o)=>{ const sd=o.seed||139, lw=Math.max(1,s*.006), red=[176,60,44], wd=[130,100,70], L=-s, R=s, dk=-s*.12, n=6;
+  for(let k=0;k<=3;k++){ const x=lerp(L*.8,R*.8,k/3); stroke(g,[[x,dk],[x,s*.08]],{w:s*.03,k:.85,col:wd,h:1,e:.9,tp:1,seed:sd+k}); }
+  const deck=[[L,dk],[R,dk],[R,dk+s*.04],[L,dk+s*.04]]; ix_fill(g,deck,wd,.85); ix_ink(g,ix_hand([[L,dk],[R,dk]],s*.002,sd+5),lw*1.3,.85,sd+5); ix_ink(g,ix_hand([[L,dk+s*.04],[R,dk+s*.04]],s*.002,sd+6),lw,.75,sd+6);
+  for(let k=0;k<20;k++){ const x=lerp(L,R,(k+.5)/20); ix_ink(g,[[x,dk],[x,dk+s*.04]],lw*.5,.4,sd+10+k); }
+  const ry=dk-s*.2; for(let k=0;k<=n;k++){ const x=lerp(L,R,k/n); ix_fill(g,[[x-s*.015,dk],[x+s*.015,dk],[x+s*.013,ry-s*.03],[x-s*.013,ry-s*.03]],red,.9); ix_ink(g,[[x-s*.015,dk],[x-s*.013,ry-s*.03]],lw,.8,sd+40+k); }
+  for(const y of [ry,ry+s*.08]){ const P=ix_hand([[L,y],[R,y]],s*.003,sd+50+y); stroke(g,P,{w:s*.018,k:.85,col:red,h:1,e:.9,tp:1,seed:sd+51}); ix_ink(g,P.map(p=>[p[0],p[1]-s*.009]),lw*.8,.75,sd+52); }
+  for(let k=0;k<n;k++){ const x0=lerp(L,R,k/n), x1=lerp(L,R,(k+1)/n); for(let q=1;q<4;q++){ const x=lerp(x0,x1,q/4); ix_ink(g,[[x,ry+s*.08],[x,dk]],lw*.6,.6,sd+60+k*4+q); } }
+}];
+
+/* ---------- lightning: a forked bolt flickering out of the cloud base, and the sky lit for a moment ---------- */
+XACT.lightning=(g,c)=>{ const {o,t,x,y,W,H,i}=c, per=o.per||3.2, ph=((t+i*.7)%per)/per; if(ph>.12) return; const a=1-ph/.12, r=mulberry(Math.floor((t+i*.7)/per)*7+i);
+  g.fillStyle=rgba(P2,.25*a); g.fillRect(0,0,W,H);
+  const bolt=(x0,y0,len,ang,w,depth)=>{ const P=[[x0,y0]]; let px=x0, py=y0; const n=8; for(let k=0;k<n;k++){ px+=Math.cos(ang)*len/n+(r()-.5)*len*.12; py+=Math.sin(ang)*len/n; P.push([px,py]); }
+    stroke(g,P,{w:w*3,k:.25*a,col:[230,236,255],h:1,e:.2,tp:1,seed:depth}); stroke(g,P,{w,k:.95*a,col:P2,h:1,e:.2,tp:1,seed:depth+1}); stroke(g,P,{w:w*.4,k:.6*a,col:[120,130,160],h:1,e:.2,tp:1,seed:depth+2});
+    if(depth<2) for(let k=0;k<2;k++){ const p=P[2+((r()*5)|0)]; bolt(p[0],p[1],len*.45,ang+(r()<.5?-1:1)*(.4+r()*.4),w*.6,depth+1); } };
+  bolt(x,y,H*(o.len||.5),Math.PI/2+(r()-.5)*.4,Math.max(1.5,H*.006),0); };
+
+/* ---------- a canopy bed: platform with a cusped apron, four posts, a lattice frieze, curtains tied back; the sleeper inside ---------- */
+XACT.bed=(g,c)=>{ const {o,t,x,y,W,H,i}=c, s=W*(o.s||.34), lw=Math.max(1,s*.005), wd=[118,58,40], dk=y-s*.2, top=y-s*.98, cur=o.cur||[196,206,214], sd=7+i;
+  const hx=s*.5, bx=s*.46, by=dk-s*.05;
+  // inside: back panel and canopy shade
+  ix_fill(g,[[-bx+x,by],[bx+x,by],[bx+x,top+s*.07],[-bx+x,top+s*.07]],[214,206,190],.9); ix_fill(g,[[-bx+x,top+s*.07],[bx+x,top+s*.07],[bx+x,top+s*.2],[-bx+x,top+s*.2]],K,.1);
+  for(let k=1;k<12;k++){ const xx=x-bx+k*2*bx/12; ix_ink(g,[[xx,by-s*.02],[xx,by-s*.22]],lw*.6,.5,sd+k); } ix_ink(g,ix_hand([[x-bx,by-s*.22],[x+bx,by-s*.22]],s*.002,sd+20),lw*1.2,.8,sd+20);
+  for(const sg of [-1,1]) stroke(g,[[x+sg*bx,by+s*.02],[x+sg*bx,top+s*.06]],{w:s*.02,k:.85,col:wd,h:1,e:.9,tp:1,seed:sd+30+sg});
+  // the mat and the sleeper
+  ix_fill(g,[[x-hx*.96,dk],[x+hx*.96,dk],[x+bx,by],[x-bx,by]],[200,186,150],.9); for(let k=0;k<8;k++){ const u=(k+.5)/8; ix_ink(g,[[lerp(x-hx*.96,x+hx*.96,u),dk],[lerp(x-bx,x+bx,u),by]],lw*.5,.35,sd+40+k); }
+  if(o.sleep!==false){ const P=s*.84/.95; figSprite(g,'sleep2','a',x,dk+P*.11,P,o.dir||1); }
+  // platform front with cusped apron and short feet
+  const fr=[[x-hx,dk],[x+hx,dk],[x+hx,y-s*.08],[x-hx,y-s*.08]]; ix_fill(g,fr,wd,.88); ix_fill(g,[[x-hx,dk],[x+hx,dk],[x+hx,dk+s*.03],[x-hx,dk+s*.03]],K,.2);
+  for(let k=0;k<4;k++){ const x0=x-hx+s*.04+k*(2*hx-s*.08)/4, x1=x0+(2*hx-s*.08)/4-s*.02; ix_ink(g,[[x0,dk+s*.045],[x1,dk+s*.045],[x1,y-s*.11],[x0,y-s*.11],[x0,dk+s*.045]],lw*.7,.5,sd+50+k); }
+  const apr=[[x-hx,y-s*.08],[x-hx+s*.06,y-s*.04],[x-s*.15,y-s*.06],[x,y-s*.035],[x+s*.15,y-s*.06],[x+hx-s*.06,y-s*.04],[x+hx,y-s*.08]]; ix_fill(g,apr,wd,.9,1); stroke(g,crPts(apr,4),{w:lw,k:.8,h:.9,e:.5,tp:1,seed:sd+60,prof:'c'});
+  for(const sg of [-1,1]) ix_fill(g,[[x+sg*hx,y-s*.08],[x+sg*(hx-s*.035),y-s*.08],[x+sg*(hx-s*.03),y],[x+sg*(hx+s*.005),y]],wd,.95);
+  ix_ink(g,ix_hand([[x-hx,dk],[x+hx,dk]],s*.002,sd+61),lw*1.4,.9,sd+61); ix_ink(g,[[x-hx,y-s*.08],[x+hx,y-s*.08]],lw,.8,sd+62);
+  // front posts, frieze with lattice
+  for(const sg of [-1,1]){ const P=[[x+sg*hx,dk],[x+sg*hx,top]]; stroke(g,P,{w:s*.026,k:.9,col:wd,h:1,e:.9,tp:1,seed:sd+70+sg}); ix_ink(g,P.map(p=>[p[0]-s*.013,p[1]]),lw*.8,.8,sd+72+sg); }
+  const fz=[[x-hx-s*.02,top],[x+hx+s*.02,top],[x+hx+s*.02,top+s*.07],[x-hx-s*.02,top+s*.07]]; ix_fill(g,fz,wd,.85); ix_ink(g,[fz[0],fz[1]],lw*1.3,.9,sd+80); ix_ink(g,[fz[3],fz[2]],lw,.85,sd+81);
+  for(let k=0;k<14;k++){ const xx=x-hx+(k+.5)*2*hx/14; ix_fill(g,blob(xx,top+s*.035,s*.018,s*.02,sd+90+k,.15,7),[200,170,110],.75,1); ix_ink(g,[[xx-s*.02,top+s*.035],[xx+s*.02,top+s*.035]],lw*.5,.5,sd+110+k); }
+  // curtains: hanging from the frieze, gathered and tied back at each front post, the folds drawn as long wavering strokes
+  const sway=Math.sin(t*.7+i)*s*.006*(o.wind?3:1);
+  for(const sg of [-1,1]){ const xo=x+sg*hx, tieY=dk-s*.32, inner=x+sg*(hx-s*.26);
+    const C=[[xo,top+s*.07],[inner,top+s*.07],[inner+sg*s*.06+sway,tieY-s*.2],[xo-sg*s*.02,tieY],[xo-sg*s*.04,tieY+s*.08],[xo-sg*s*.02,dk-s*.02],[xo,dk-s*.02]];
+    ix_fill(g,C,cur,.62,1); for(let k=0;k<6;k++){ const f=(k+.5)/6, a=[lerp(xo,inner,f),top+s*.07], b=[lerp(xo-sg*s*.02,xo-sg*s*.005,f),tieY]; stroke(g,[a,v_lerp(a,b,.5).map((v,j)=>j?v:v+sway*f),b],{w:lw*.8,k:.45,h:.9,e:.5,tp:1,seed:sd+130+k+sg*10,prof:'c'}); }
+    stroke(g,crPts(C.slice(1,6),5),{w:lw*1.1,k:.7,h:.9,e:.5,tp:1,seed:sd+150+sg,prof:'c'});
+    stroke(g,[[xo-sg*s*.05,tieY-s*.01],[xo+sg*s*.01,tieY+s*.01]],{w:lw*2.4,k:.9,col:ZHU,h:1,e:.8,tp:1,seed:sd+160}); stroke(g,[[xo-sg*s*.03,tieY],[xo-sg*s*.035,tieY+s*.09]],{w:lw,k:.85,col:ZHU,h:1,e:.3,tp:1,seed:sd+161}); }
+};
+
+/* ---------- a long snake gliding into a gully: scaled body in S-curves, the front half already gone into the dark ---------- */
+XACT.snake=(g,c)=>{ const {o,t,x,y,W,H,i,u}=c, L=W*(o.len||.5), wdt=H*(o.w||.036), into=o.into??.5, prog=clamp(o.m?u:.5), lw=Math.max(.8,H*.002);
+  const gx=x+L*.5; // gully mouth at the right end
+  const P=[]; const N=40; for(let k=0;k<=N;k++){ const f=k/N, s_=f*L-prog*L*into; P.push([x+s_,y+Math.sin(f*Math.PI*3.2+t*1.4)*H*.055*(1-f*.3)]); }
+  const vis=P.filter(p=>p[0]<gx); if(vis.length<3) return;
+  // the gully: an earth bank rising at the right, a dark ragged cleft cut into it swallowing the head end
+  const bank=[[gx-H*.06,y+H*.08],[gx-H*.02,y-H*.1],[gx+H*.1,y-H*.2],[gx+H*.3,y-H*.22],[gx+H*.42,y-H*.1],[gx+H*.46,y+H*.08]]; g.fillStyle=rgba([150,140,110],.85); g.fill(new Path2D(cr(bank,true)));
+  for(let k=0;k<12;k++){ const p=crPt(bank.slice(1,5),k/11); stroke(g,[[p[0],p[1]],[p[0]+H*.01,p[1]+H*.08]],{w:lw,k:.3,h:.8,e:.3,tp:1,dry:.6,seed:20+k}); }
+  stroke(g,crPts(bank.slice(0,6),4),{w:lw*1.6,k:.8,h:.9,e:.5,tp:1,dry:.3,seed:30,prof:'c'});
+  // body: a ribbon tapering to the tail, scales as little hooked strokes, a pale belly line
+  const w=k=>wdt*(.35+.65*Math.min(1,k/(vis.length*.3)))*(k<3?.5:1); const Lp=[], Rp=[];
+  for(let k=0;k<vis.length;k++){ const a=vis[Math.max(0,k-1)], b=vis[Math.min(vis.length-1,k+1)], d=v_nrm(v_sub(b,a)), n=[-d[1],d[0]], ww=w(k)/2; Lp.push(v_add(vis[k],v_mul(n,ww))); Rp.push(v_sub(vis[k],v_mul(n,ww))); }
+  const body=new Path2D(crShape(Lp,Rp)); g.fillStyle=rgba([104,110,72],.95); g.fill(body); g.save(); g.clip(body);
+  for(let k=1;k<vis.length;k+=1){ const p=vis[k], q=Rp[k]; stroke(g,[[p[0]-wdt*.3,p[1]-wdt*.2],[p[0],p[1]],[p[0]-wdt*.3,p[1]+wdt*.2]],{w:lw*.7,k:.55,h:.8,e:.4,tp:1,seed:k}); }
+  stroke(g,Rp.map(p=>[p[0],p[1]-wdt*.12]),{w:wdt*.25,k:.4,col:[200,190,140],h:1,e:.6,tp:1,seed:3}); g.restore();
+  stroke(g,Lp,{w:lw*1.2,k:.85,h:.9,e:.5,tp:1,seed:4,prof:'c'}); stroke(g,Rp,{w:lw,k:.8,h:.9,e:.5,tp:1,seed:5,prof:'c'});
+  const cl=[[gx-H*.025,y+H*.07],[gx-H*.02,y-H*.02],[gx+H*.01,y-H*.08],[gx+H*.03,y-H*.13],[gx+H*.05,y-H*.06],[gx+H*.045,y+H*.0],[gx+H*.06,y+H*.07]]; ix_fill(g,cl,K,.88,1); stroke(g,crPts(cl,3),{w:lw*1.3,k:.9,h:.9,e:.5,tp:1,dry:.3,seed:6,prof:'c'});
+  // the near lip of the cleft over the snake's body, so it truly goes in
+  g.save(); g.beginPath(); g.rect(gx-H*.03,y-H*.2,H*.12,H*.3); g.clip(); g.restore();
+  if(prog*into<.02){ const hd=P[P.length-1]; ix_fill(g,blob(hd[0],hd[1],wdt*.8,wdt*.55,9,.1,9),[96,104,70],.95,1); } };
+
+/* ---------- a silkworm rack: bamboo uprights, shelves of woven trays heaped with white cocoons ---------- */
+SPRITES.silkrack=[1.4,1.25,(g,s,o)=>{ const sd=o.seed||151, r=mulberry(sd), lw=Math.max(1,s*.006), bam=[160,140,90], tray=[190,170,120], n=o.n||4;
+  for(const sg of [-1,1]) for(const d of [0,1]){ const x=sg*s*(.5-d*.04), top=-s*1.1+d*s*.04; stroke(g,ix_hand([[x,0],[x,top]],s*.003,sd+sg+d*3),{w:s*.022,k:.85,col:bam,h:1,e:.9,tp:1,seed:sd+sg+d}); for(let k=1;k<6;k++) ix_ink(g,[[x-s*.012,top*k/6],[x+s*.012,top*k/6]],lw*.8,.7,sd+10+k); }
+  for(let k=0;k<n;k++){ const y=-s*(.18+k*.24); for(const sg of [-1,1]) stroke(g,[[sg*s*.52,y+s*.045],[-sg*s*.02,y+s*.055]],{w:s*.012,k:.8,col:bam,h:1,e:.9,tp:1,seed:sd+70+k}); const tr=blob(0,y,s*.5,s*.075,sd+20+k,.07,16); ix_fill(g,tr,tray,.92,1); stroke(g,crPts([...tr,tr[0]].map(p=>[p[0]*.93,y+(p[1]-y)*.78-s*.006]),3),{w:lw*.8,k:.5,h:.9,e:.6,tp:1,seed:sd+80+k});
+    for(let j=0;j<16;j++){ const a=j/16*6.283; ix_ink(g,[[Math.cos(a)*s*.48,y+Math.sin(a)*s*.066],[Math.cos(a)*s*.3,y+Math.sin(a)*s*.04]],lw*.4,.35,sd+30+j); }
+    stroke(g,crPts([...tr,tr[0]],3),{w:lw*1.2,k:.8,h:.9,e:.6,tp:1,seed:sd+40+k,prof:'c'});
+    for(let j=0;j<(o.leaves?10:26);j++){ const cx=(r()-.5)*s*.8, cy=y-s*.01-r()*s*.03; if(o.leaves){ ix_fill(g,blob(cx,cy,s*.04,s*.015,sd+100+j,.2,8,r()*3),[110,140,90],.85,1); continue; } ix_fill(g,blob(cx,cy,s*.018,s*.011,sd+100+k*30+j,.12,8,r()*.8),[246,242,226],1,1); stroke(g,crPts(blob(cx,cy,s*.018,s*.011,sd+100+k*30+j,.12,8,r()*.8),3),{w:lw*.5,k:.5,h:.9,e:.6,tp:1,seed:j}); }
+    for(const sg of [-1,1]) ix_ink(g,[[sg*s*.5,y+s*.06],[sg*s*.42,y+s*.075]],lw,.8,sd+60+k); }
+}];
+
+/* ---------- a torch held aloft: a pine-splint bundle bound with cord, the flame licking upward, sparks and smoke ---------- */
+XACT.torch=(g,c)=>{ if(c.o.bearer){ const {o,t,H,dir,u}=c, bh=H*o.bearer, mv=o.m&&u>0&&u<1, by=c.L.ground?c.L.ground(c.x):c.y; villager(g,c.x,by,bh,mv?t*7:0,mv?1:0,dir,''); XACT.torch(g,Object.assign({},c,{o:Object.assign({},o,{bearer:0,ss:bh*.42/H}),x:c.x+dir*bh*.15,y:by-bh*.4})); return; }
+  const {o,t,x,y,H,i}=c, h=H*(o.ss||.12), lw=Math.max(1,H*.0025), fl=1+Math.sin(t*9+i)*.12+Math.sin(t*17+i)*.06, tip=[x+h*.12,y-h];
+  const gr=g.createRadialGradient(tip[0],tip[1],0,tip[0],tip[1],h*1.4); gr.addColorStop(0,'rgba(255,200,120,.32)'); gr.addColorStop(1,'rgba(255,190,110,0)'); g.fillStyle=gr; g.fillRect(tip[0]-h*1.4,tip[1]-h*1.4,h*2.8,h*2.8);
+  stroke(g,[[x,y],[tip[0],tip[1]+h*.1]],{w:Math.max(2,h*.07),k:.9,col:[110,80,50],h:1,e:.9,tp:1,seed:3}); for(let k=0;k<3;k++){ const p=v_lerp([x,y],tip,.55+k*.12); stroke(g,[[p[0]-h*.04,p[1]],[p[0]+h*.04,p[1]+h*.01]],{w:lw*.8,k:.8,h:1,e:.6,tp:1,seed:4+k}); }
+  const F=[[tip[0]-h*.08,tip[1]+h*.08],[tip[0]-h*.1,tip[1]-h*.12*fl],[tip[0]-h*.02,tip[1]-h*.34*fl],[tip[0]+h*.04,tip[1]-h*.2*fl],[tip[0]+h*.1,tip[1]-h*.3*fl],[tip[0]+h*.1,tip[1]+h*.06]];
+  g.fillStyle='rgba(240,140,60,.9)'; g.fill(new Path2D(cr(F,true))); g.fillStyle='rgba(255,226,150,.95)'; g.fill(new Path2D(cr(F.map(p=>[tip[0]+(p[0]-tip[0])*.5,tip[1]+(p[1]-tip[1])*.55]),true)));
+  for(let k=0;k<5;k++){ const ph=(t*1.3+k*.21+i*.1)%1; g.fillStyle=`rgba(255,180,90,${(1-ph)*.9})`; g.fill(blobPath(tip[0]+Math.sin(k*3+t)*h*.15*ph,tip[1]-h*(.3+ph*.8),h*.012,h*.012,k,.2)); }
+  stroke(g,crPts([[tip[0],tip[1]-h*.3],[tip[0]+h*.08,tip[1]-h*.6],[tip[0]-h*.04,tip[1]-h*.9]],4),{w:h*.06,k:.12,h:.6,e:.1,tp:1,seed:9,prof:'c'}); };
+XACT.bookcase=(g,c)=>{ const {o,x,y,H,dir}=c; figDraw(g,'bookcase',x,y,H*(o.ss||.4),dir,{paint:true}); };
+
+/* ---------- a water-powered trip-hammer: an undershot wheel turning in the race, cams on its axle tipping a long beam whose head thumps a mortar, under a thatched shed ---------- */
+XACT.shuidui=(g,c)=>{ const {o,t,x,y,H,i}=c, s=H*(o.ss||.3), lw=Math.max(1,s*.006), wd=[120,90,60], th=COL.straw, ang=t*1.2;
+  // the race and its water
+  ix_fill(g,wob([[x-s*.9,y],[x+s*.1,y],[x+s*.1,y-s*.08],[x-s*.9,y-s*.06]],s*.004,3),[160,184,186],.7); for(let k=0;k<6;k++){ const ph=(t*.8+k/6)%1, xx=x-s*.9+ph*s*1.0; stroke(g,[[xx,y-s*.04],[xx+s*.08,y-s*.03]],{w:lw,k:.5,col:P2,h:.6,e:.3,tp:1,seed:k}); }
+  // the wheel: rim drawn as a ring of short hand strokes between paddles, spokes, a hub
+  const wx=x-s*.45, wy=y-s*.28, R=s*.26; for(let k=0;k<12;k++){ const a=ang+k/12*6.283, b=ang+(k+1)/12*6.283, r1=R*(1+(k%3-1)*.012);
+    stroke(g,[[wx+Math.cos(a)*r1,wy+Math.sin(a)*r1],[wx+Math.cos(b)*R,wy+Math.sin(b)*R]],{w:lw*2,k:.85,col:wd,h:1,e:.9,tp:1,seed:10+k});
+    stroke(g,[[wx+Math.cos(a)*R*.18,wy+Math.sin(a)*R*.18],[wx+Math.cos(a)*R,wy+Math.sin(a)*R]],{w:lw*1.2,k:.8,col:wd,h:1,e:.9,tp:1,seed:30+k});
+    const p=[wx+Math.cos(a)*R,wy+Math.sin(a)*R], q=[wx+Math.cos(a)*R*1.22,wy+Math.sin(a)*R*1.22]; stroke(g,[p,q],{w:lw*4,k:.85,col:wd,h:1,e:.9,tp:1,seed:50+k}); }
+  ix_fill(g,blob(wx,wy,R*.14,R*.14,7,.1,8),wd,.95,1);
+  for(let k=0;k<5;k++){ const a=Math.PI*(.15+k*.12)+Math.sin(t*3+k)*.1; stroke(g,[[wx+Math.cos(a)*R*1.2,wy+Math.sin(a)*R*1.2],[wx+Math.cos(a)*R*1.4,wy+Math.sin(a)*R*1.4]],{w:lw*1.4,k:.6,col:P2,h:1,e:.2,tp:1,seed:70+k}); }
+  // the axle running to the cams, the beam on its pivot, the hammer head lifting and dropping
+  stroke(g,[[wx,wy],[x+s*.2,wy]],{w:lw*3,k:.9,col:wd,h:1,e:.9,tp:1,seed:80});
+  const lift=Math.max(0,Math.sin(ang*3))*.16, pv=[x+s*.36,y-s*.22]; stroke(g,[[pv[0],y],[pv[0],pv[1]]],{w:lw*3,k:.85,col:wd,h:1,e:.9,tp:1,seed:81});
+  const bA=[x+s*.2,wy+s*.02], bB=[x+s*.8,pv[1]-s*.04], rot=(lift)*(1), mid=pv, rp=p=>{ const d=v_sub(p,mid), c_=Math.cos(rot), s_=Math.sin(rot); return [mid[0]+d[0]*c_-d[1]*s_,mid[1]+d[0]*s_+d[1]*c_]; };
+  const A=rp(bA), B=rp(bB); stroke(g,[A,B],{w:lw*4,k:.9,col:wd,h:1,e:.9,tp:1,seed:82}); const hd=[B[0]-s*.04,B[1]], hb=[hd[0],hd[1]+s*.16]; stroke(g,[hd,hb],{w:lw*7,k:.9,col:[90,70,50],h:1,e:.9,tp:1,seed:83});
+  const mort=[[x+s*.66,y],[x+s*.66,y-s*.08],[x+s*.86,y-s*.08],[x+s*.86,y]]; ix_fill(g,wob(mort,s*.003,4),[170,166,156],.95); ix_ink(g,[...mort,mort[0]],lw*1.2,.85,84);
+  if(lift<.02) for(let k=0;k<4;k++) stroke(g,[[x+s*.76,y-s*.09],[x+s*.76+(k-1.5)*s*.05,y-s*.15]],{w:lw,k:.5,h:1,e:.2,tp:1,seed:85+k});
+  // shed: two posts and a thatched roof over the hammer
+  for(const xx of [x+s*.2,x+s*.95]) stroke(g,[[xx,y],[xx,y-s*.62]],{w:lw*2.5,k:.85,col:wd,h:1,e:.9,tp:1,seed:90});
+  const roof=[[x+s*.1,y-s*.58],[x+s*.55,y-s*.82],[x+s*1.05,y-s*.58],[x+s*1.0,y-s*.54],[x+s*.15,y-s*.54]]; ix_fill(g,roof,th,.9,0); for(let k=0;k<14;k++){ const u=k/13; stroke(g,[[lerp(x+s*.12,x+s*1.02,u),y-s*.55],[lerp(x+s*.3,x+s*.8,u),y-s*.76]],{w:lw*.7,k:.5,h:.9,e:.4,tp:1,seed:100+k}); } ix_ink(g,[roof[0],roof[1],roof[2]],lw*1.4,.85,120); };
+
+// ===== 89k: garden plants (Ziyou's eleven garden poems, Nos. 188–198) — each drawn from its own habit of growth
+
+const pl_leaf=(g,p,ang,L,W,col,a,sd,lw,vein=true)=>{ const c=Math.cos(ang), s=Math.sin(ang), T=(u,v)=>[p[0]+c*u*L-s*v*L,p[1]+s*u*L+c*v*L];
+  const lf=[T(0,0),T(.3,-W*.9),T(.65,-W*.75),[...T(1,0),1],T(.65,W*.75),T(.3,W*.9)]; ix_fill(g,lf,col,a,1); stroke(g,crPts([...lf,lf[0]],3),{w:lw*.6,k:.5,h:.8,e:.5,tp:1,seed:sd,prof:'c'}); if(vein) stroke(g,[T(.05,0),T(.85,0)],{w:lw*.5,k:.45,h:1,e:.4,tp:1,seed:sd+1}); };
+const pl_stem=(g,P,w,col,sd,k=.85)=>stroke(g,crPts(P,6),{w,k,col,h:1,e:.5,tp:1,seed:sd,prof:'c'});
+const GREEN=[92,120,78], GREEN2=[120,146,92], DRY=[176,150,96];
+
+SPRITES.plant=[1.6,1.5,(g,s,o)=>{ const k=o.k||'grape', sd=o.seed||211, r=mulberry(sd), lw=Math.max(.8,s*.005);
+  if(k==='grape'){ // a bamboo trellis sagging under vines, broad lobed leaves, hanging bunches
+    const top=-s*.9; for(const x of [-s*.6,0,s*.6]) stroke(g,ix_hand([[x,0],[x,top]],s*.004,sd+x),{w:s*.02,k:.85,col:[150,130,80],h:1,e:.9,tp:1,seed:sd});
+    for(const y of [top,top+s*.06]) stroke(g,ix_hand([[-s*.66,y],[s*.66,y+s*.02]],s*.004,sd+y),{w:s*.014,k:.85,col:[150,130,80],h:1,e:.9,tp:1,seed:sd+3});
+    pl_stem(g,[[-s*.5,0],[-s*.52,-s*.4],[-s*.4,top]],s*.025,[110,84,60],sd+4); pl_stem(g,[[-s*.4,top],[0,top-s*.02],[s*.3,top+s*.04],[s*.62,top]],s*.012,[110,84,60],sd+5);
+    for(let j=0;j<30;j++){ const x=-s*.62+r()*s*1.24, y=top+(r()-.3)*s*.14; const ang=Math.PI*.5+(r()-.5)*1.6; pl_leaf(g,[x,y],ang,s*(.1+r()*.05),.55,r()<.3?GREEN2:GREEN,.85,sd+10+j,lw); }
+    const nb=o.n||(o.sag?7:5); for(let j=0;j<nb;j++){ const bx=-s*.5+j*s*1.0/(nb-1)+(r()-.5)*s*.05, by=top+s*.08, L=s*(o.sag?.24:.16);
+      for(let q=0;q<22;q++){ const u=q/22, w=(1-u)*s*.06, x=bx+(r()-.5)*w*2, y=by+u*L; ix_fill(g,blob(x,y,s*.014,s*.016,sd+100+j*30+q,.1,8),o.ripe?[80,60,100]:[140,170,110],.92,1); } }
+    if(o.sag) stroke(g,ix_hand([[0,top],[s*.1,top+s*.12]],s*.002,9),{w:s*.02,k:.85,col:[150,130,80],h:1,e:.9,tp:1,seed:9}); }
+  else if(k==='hollyhock'){ // tall spires, saucer flowers stacked up the stems, rough round leaves
+    for(let j=0;j<3;j++){ const x=-s*.3+j*s*.3, ht=s*(1.0+r()*.3), bd=(r()-.5)*s*.16, P=[[x,0],[x+bd*.3,-ht*.5],[x+bd,-ht]]; pl_stem(g,P,s*.016,GREEN,sd+j);
+      for(let q=0;q<5;q++){ const p=crPt(P,.1+q*.12); pl_leaf(g,p,q%2?-.3:Math.PI+.3,s*.14,.8,GREEN,.85,sd+20+j*5+q,lw); }
+      for(let q=0;q<7;q++){ const p=crPt(P,.4+q*.085), R=s*(.05-q*.004), col=[[220,90,110],[236,200,210],[200,60,80]][j]; ix_fill(g,blob(p[0]+(q%2?R*.5:-R*.5),p[1],R,R*.9,sd+50+j*7+q,.14,10),col,.92,1); ix_fill(g,blob(p[0]+(q%2?R*.5:-R*.5),p[1],R*.25,R*.25,sd+70+j*7+q,.1,6),[230,210,120],.9,1); } } }
+  else if(k==='knotweed'){ // drooping pink spikes on jointed red stems
+    for(let j=0;j<6;j++){ const x=-s*.45+j*s*.18, ht=s*(.6+r()*.25), P=[[x,0],[x+s*.04,-ht*.5],[x+s*.12,-ht],[x+s*.2,-ht*.9]]; pl_stem(g,P.slice(0,3),s*.012,[150,70,60],sd+j);
+      for(let q=1;q<4;q++){ const p=crPt(P.slice(0,3),q/4); stroke(g,[[p[0]-s*.01,p[1]],[p[0]+s*.012,p[1]]],{w:lw*1.5,k:.8,h:1,e:.5,tp:1,seed:q}); pl_leaf(g,p,q%2?-.5:Math.PI+.5,s*.16,.32,GREEN,.85,sd+30+j*3+q,lw); }
+      const sp=[P[2],[P[2][0]+s*.06,P[2][1]+s*.02],[P[2][0]+s*.1,P[2][1]+s*.12]]; for(let q=0;q<14;q++){ const p=crPt(sp,q/13); ix_fill(g,blob(p[0],p[1],s*.012,s*.016,sd+60+j*14+q,.15,7),[214,110,130],.9,1); } } }
+  else if(k==='daylily'){ // arching strap leaves, a few tall scapes with trumpet flowers
+    for(let j=0;j<16;j++){ const sg=j%2?1:-1, L=s*(.3+r()*.25), a=-Math.PI/2+sg*(.3+r()*.9); const P=[[0,0],[Math.cos(a)*L*.5,Math.sin(a)*L*.6],[Math.cos(a)*L+sg*L*.2,Math.sin(a)*L*.6+L*.2]]; stroke(g,crPts(P,6),{w:s*.03,k:.75,col:j%3?GREEN:GREEN2,h:1,e:.1,tp:1.2,seed:sd+j,prof:'c'}); }
+    for(let j=0;j<3;j++){ const x=(j-1)*s*.12, top=-s*(.75+r()*.15); pl_stem(g,[[x,0],[x+(r()-.5)*s*.04,top]],s*.01,GREEN,sd+40+j);
+      for(let q=0;q<2;q++){ const a=(q?.4:-.5)-Math.PI/2*0, fx=x+(q?1:-1)*s*.05, fy=top+s*.03; for(let p=0;p<5;p++){ const b=-Math.PI/2+(p-2)*.38; pl_leaf(g,[fx,fy],b+(q?.3:-.3),s*.08,.3,[236,150,60],.95,sd+60+j*10+q*5+p,lw,false); } ix_fill(g,blob(fx,fy,s*.012,s*.012,sd+90+j,.2,6),[200,100,40],.9,1); } } }
+  else if(k==='morningglory'){ // a wattle fence, the vine twining along it, heart-shaped leaves and trumpets
+    const ht=s*.5; for(let j=0;j<8;j++){ const x=-s*.7+j*s*.2; stroke(g,ix_hand([[x,0],[x+s*.01,-ht]],s*.003,sd+j),{w:s*.016,k:.85,col:[140,120,80],h:1,e:.9,tp:1,seed:sd+j}); }
+    for(const y of [-ht*.3,-ht*.7]) for(let j=0;j<7;j++){ const x0=-s*.7+j*s*.2; stroke(g,[[x0,y+s*.01],[x0+s*.1,y-s*.01],[x0+s*.2,y+s*.01]],{w:s*.01,k:.8,col:[150,130,90],h:1,e:.9,tp:1,seed:sd+20+j}); }
+    const V=[]; for(let j=0;j<=30;j++){ const u=j/30; V.push([-s*.7+u*s*1.4,-ht*(.4+.35*Math.sin(u*9+sd))]); } pl_stem(g,V,lw*1.6,GREEN,sd+40);
+    for(let j=0;j<16;j++){ const p=crPt(V,r()), a=r()*6.28; pl_leaf(g,p,a,s*.08,.7,GREEN,.85,sd+50+j,lw); }
+    for(let j=0;j<9;j++){ const p=crPt(V,(j+.5)/9), a=-Math.PI/2+(r()-.5)*1.2, c=Math.cos(a), sn=Math.sin(a), T=(u,v)=>[p[0]+c*u-sn*v,p[1]+sn*u+c*v], L=s*.07;
+      const tr=[T(0,-L*.08),T(L*.6,-L*.15),T(L,-L*.45),T(L*1.05,0),T(L,L*.45),T(L*.6,L*.15),T(0,L*.08)]; ix_fill(g,tr,o.col||[110,100,190],.92,1); stroke(g,crPts(tr,3),{w:lw*.6,k:.6,h:.8,e:.4,tp:1,seed:j}); ix_fill(g,blob(T(L,0)[0],T(L,0)[1],L*.12,L*.38,j,.1,8,a),P2,.6,1); } }
+  else if(k==='reed'){ // tall reeds, strap leaves flagging off the stems, silver-white plumes bending in wind
+    for(let j=0;j<9;j++){ const x=-s*.5+j*s*.12+(r()-.5)*s*.04, ht=s*(.9+r()*.35), bend=s*(.1+r()*.08)*(o.wind??1), P=[[x,0],[x+bend*.2,-ht*.5],[x+bend,-ht]];
+      pl_stem(g,P,s*.01,o.dry?DRY:GREEN,sd+j); for(let q=1;q<4;q++){ const p=crPt(P,q*.22), a=(q%2?.25:-.25)+Math.PI*(q%2?0:1); stroke(g,crPts([p,[p[0]+Math.cos(a)*s*.12,p[1]-s*.06],[p[0]+Math.cos(a)*s*.22,p[1]+s*.02]],4),{w:s*.016,k:.75,col:o.dry?DRY:GREEN2,h:1,e:.1,tp:1.2,seed:sd+20+j*3+q,prof:'c'}); }
+      if(o.plume!==false){ const tp=P[2]; for(let q=0;q<12;q++){ const sp=(q-6)*s*.006; stroke(g,crPts([[tp[0],tp[1]+q*s*.006],[tp[0]+s*.05,tp[1]-s*.02+sp],[tp[0]+s*.1+sp*.5,tp[1]+s*.03+sp*1.4]],4),{w:s*.02,k:.8,col:[230,226,214],h:1,e:.1,tp:1.3,seed:sd+60+j*10+q,prof:'c'}); } } } }
+  else if(k==='melon'){ // a sprawling vine over the ground, broad lobed leaves going brown, a few melons
+    const V=[]; for(let j=0;j<=30;j++){ const u=j/30; V.push([-s*.7+u*s*1.4,-s*.05-Math.sin(u*7+sd)*s*.04]); } pl_stem(g,V,lw*2,o.dry?DRY:GREEN,sd);
+    for(let j=0;j<14;j++){ const p=crPt(V,r()), a=-Math.PI/2+(r()-.5)*1.6; pl_leaf(g,p,a,s*.13,.9,o.dry&&r()<.6?[170,140,90]:GREEN,.85,sd+10+j,lw); }
+    for(let j=0;j<(o.n||3);j++){ const x=-s*.45+j*s*.42, y=-s*.04; const m=blob(x,y,s*.12,s*.08,sd+40+j,.06,14,(r()-.5)*.4); ix_fill(g,m,o.dry?[200,180,90]:[150,170,90],.95,1); for(let q=0;q<5;q++) stroke(g,[[x-s*.1+q*s*.05,y-s*.06],[x-s*.1+q*s*.05+s*.01,y+s*.06]],{w:lw*.8,k:.45,col:[90,110,60],h:1,e:.4,tp:1,seed:q}); stroke(g,crPts([...m,m[0]],3),{w:lw,k:.8,h:.9,e:.5,tp:1,seed:sd+50+j,prof:'c'}); } }
+  else if(k==='calamus'){ // sword-leaved calamus among rocks by a gully, knotted roots showing
+    const rk=[[-s*.5,0],[-s*.45,-s*.12],[-s*.2,-s*.16],[s*.05,-s*.1],[s*.3,-s*.18],[s*.5,-s*.08],[s*.52,0]]; ix_fill(g,rk,[170,170,160],.9,1); stroke(g,crPts(rk,4),{w:lw*1.4,k:.8,h:.9,e:.5,tp:1,dry:.3,seed:sd,prof:'c'});
+    for(let j=0;j<14;j++){ const x=-s*.3+r()*s*.6, a=-Math.PI/2+(r()-.5)*.6, L=s*(.18+r()*.14), b=[x,-s*.12]; stroke(g,[b,[b[0]+Math.cos(a)*L*.6,b[1]+Math.sin(a)*L*.6],[b[0]+Math.cos(a)*L+(r()-.5)*s*.03,b[1]+Math.sin(a)*L]],{w:s*.014,k:.8,col:GREEN,h:1,e:.1,tp:1.2,seed:sd+10+j}); }
+    const root=[]; for(let j=0;j<=12;j++){ const u=j/12; root.push([-s*.3+u*s*.6,-s*.11+Math.sin(u*14)*s*.012]); } stroke(g,root,{w:s*.024,k:.85,col:[150,120,80],h:1,e:.8,tp:1,seed:sd+40}); for(let j=1;j<12;j++) stroke(g,[[root[j][0],root[j][1]-s*.012],[root[j][0],root[j][1]+s*.012]],{w:lw,k:.8,h:1,e:.5,tp:1,seed:j}); }
+  else if(k==='chrys'){ // a clump of chrysanthemums: deeply cut leaves, many-rayed heads
+    for(let j=0;j<6;j++){ const x=-s*.35+j*s*.14, ht=s*(.4+r()*.2), bd=(r()-.5)*s*.14, P=[[x,0],[x+bd*.25,-ht*.45],[x+bd,-ht]]; pl_stem(g,P,s*.01,GREEN,sd+j); for(let q=1;q<4;q++){ const p=crPt(P,q*.25); pl_leaf(g,p,q%2?-.4:Math.PI+.4,s*.08,.6,GREEN,.85,sd+20+j*3+q,lw); }
+      const hd=P[2], R=s*(.05+r()*.02), col=o.col||[226,190,70]; for(let q=0;q<18;q++){ const a=q/18*6.283+r()*.1; stroke(g,[[hd[0],hd[1]],[hd[0]+Math.cos(a)*R,hd[1]+Math.sin(a)*R*.7]],{w:s*.012,k:.9,col,h:1,e:.3,tp:1,seed:q}); } ix_fill(g,blob(hd[0],hd[1],R*.25,R*.2,j,.2,7),[190,140,50],.95,1); } }
+  else if(k==='umbel'){ // lovage and angelica: feathery leaves, flat umbels of tiny white flowers
+    for(let j=0;j<5;j++){ const x=-s*.3+j*s*.15, ht=s*(.5+r()*.2), bd=(r()-.5)*s*.14, P=[[x,0],[x+bd*.3,-ht*.5],[x+bd,-ht]]; pl_stem(g,P,s*.012,GREEN,sd+j);
+      for(let q=0;q<4;q++){ const p=crPt(P,.15+q*.15), a=q%2?-.6:Math.PI+.6; for(let m=0;m<5;m++) pl_leaf(g,[p[0]+Math.cos(a)*m*s*.025,p[1]+Math.sin(a)*m*s*.02],a+(m%2?.6:-.6),s*.045,.4,GREEN2,.85,sd+30+j*20+q*5+m,lw,false); }
+      if(!o.dry){ const hd=P[2]; for(let q=0;q<9;q++){ const a=-Math.PI*(.1+q/8*.8), e=[hd[0]+Math.cos(a)*s*.07,hd[1]+Math.sin(a)*s*.04]; stroke(g,[hd,e],{w:lw*.7,k:.7,col:GREEN,h:1,e:.6,tp:1,seed:q}); ix_fill(g,blob(e[0],e[1],s*.012,s*.008,q+j*10,.3,6),P2,.95,1); } } } }
+  else if(k==='cypress'){ // a cypress: straight trunk, foliage in dense flattened sprays stacked in an irregular column
+    const ht=s*(o.h||1.1); stroke(g,ix_hand([[0,0],[s*.01,-ht*.95]],s*.006,sd),{w:s*.045,k:.85,col:[100,80,60],h:1,e:.6,tp:1,dry:.4,seed:sd});
+    for(let j=0;j<14;j++){ const y=-ht*(.22+j*.055), w=s*(.26-j*.012)*(.8+r()*.4), sg=j%2?1:-1, cx=sg*w*.35;
+      wash(g,blobPath(cx,y,w*.6,s*.05,sd+j,.35),[60,86,70],.35,s*.012,.2);
+      for(let q=0;q<16;q++){ const a=(sg>0?0:Math.PI)+(r()-.5)*1.1, l=w*(.4+r()*.6), x0=cx*.3; const P=[[x0,y],[x0+Math.cos(a)*l*.5,y+Math.sin(a)*l*.2-s*.012],[x0+Math.cos(a)*l,y+Math.sin(a)*l*.25]];
+        stroke(g,P,{w:s*.012,k:.75,col:q%3?[64,92,74]:[90,120,90],h:1,e:.2,tp:1.2,seed:sd+j*20+q,prof:'c'}); for(let m=1;m<3;m++){ const p=crPt(P,m/3); stroke(g,[p,[p[0]+Math.cos(a+.8)*l*.15,p[1]-l*.08]],{w:s*.007,k:.65,col:[64,92,74],h:1,e:.2,tp:1,seed:m}); } } } }
+}];
+
+/* ---------- a bamboo rat: a fat, round-backed burrower, short legs, tiny eyes and ears, two orange incisors ---------- */
+XACT.bamboorat=(g,c)=>{ const {o,t,x,y,H,dir,i}=c, s=H*(o.ss||.12), lw=Math.max(.8,s*.02), br=Math.sin(t*2+i)*.02; g.save(); g.translate(x,y); g.scale(dir,1);
+  const body=[[-s*.55,-s*.05],[-s*.6,-s*.3],[-s*.4,-s*.55],[-s*.05,-s*.64*(1+br)],[s*.3,-s*.56],[s*.5,-s*.38],[s*.6,-s*.22],[s*.55,-s*.08],[s*.3,0],[-s*.3,0]];
+  g.fillStyle=rgba([158,136,112],.97); g.fill(new Path2D(cr(body,true))); g.save(); g.clip(new Path2D(cr(body,true))); g.fillStyle=rgba(P2,.25); g.fill(new Path2D(cr([[-s*.4,-s*.5],[0,-s*.6],[s*.3,-s*.5],[0,-s*.45]],true)));
+  for(let k=0;k<70;k++){ const r=mulberry(k+i*50), px=-s*.55+r()*s*1.1, py=-s*.62+r()*s*.58; stroke(g,[[px,py],[px-s*.05,py+s*.03]],{w:lw*.7,k:.45,col:[90,74,60],h:1,e:.3,tp:1,seed:k}); }
+  g.fillStyle=rgba(K,.15); g.fill(new Path2D(cr([[-s*.6,-s*.05],[s*.55,-s*.08],[s*.4,-s*.2],[-s*.5,-s*.2]],true))); g.restore();
+  stroke(g,crPts([...body,body[0]],3),{w:lw*.9,k:.85,h:.9,e:.5,tp:1,seed:3,prof:'c'});
+  ix_fill(g,blob(s*.32,-s*.42,s*.03,s*.025,4,.1,7),K,.95,1); { const ear=blob(s*.16,-s*.56,s*.06,s*.05,5,.12,8); ix_fill(g,ear,[200,160,150],.95,1); stroke(g,crPts([...ear,ear[0]],3),{w:lw,k:.8,h:.9,e:.5,tp:1,seed:5}); }
+  ix_fill(g,[[s*.56,-s*.16],[s*.6,-s*.16],[s*.6,-s*.06],[s*.56,-s*.07]],[230,150,60],.95); ix_fill(g,blob(s*.6,-s*.24,s*.035,s*.025,6,.1,7),[120,90,90],.9,1);
+  for(let k=0;k<4;k++) stroke(g,[[s*.6,-s*.22],[s*.8,-s*.26+k*s*.03]],{w:lw*.4,k:.7,h:1,e:.3,tp:1,seed:k});
+  for(const fx of [-s*.35,-s*.18,s*.18,s*.32]){ const ft=[[fx-s*.05,-s*.08],[fx+s*.04,-s*.08],[fx+s*.06,0],[fx-s*.06,0]]; ix_fill(g,ft,[200,160,140],.95,1); stroke(g,crPts(ft,3),{w:lw*.8,k:.8,h:.9,e:.5,tp:1,seed:fx|0}); for(let q=0;q<3;q++) stroke(g,[[fx-s*.04+q*s*.04,0],[fx-s*.05+q*s*.04,s*.02]],{w:lw*.6,k:.8,h:1,e:.3,tp:1,seed:q}); }
+  g.restore(); };
+
+/* ---------- a grass fire running across the reed beds: a ragged front of flame tongues, the glow, black smoke rolling off downwind ---------- */
+XACT.wildfire=(g,c)=>{ const {o,t,W,H,i}=c, y=c.V(o.y??.86)*H, x0=W*(o.x0??0), x1=W*(o.x1??1), n=o.n||26, r=mulberry(500+i), hh=H*(o.hh||.12);
+  const gr=g.createLinearGradient(0,y-hh*2.5,0,y); gr.addColorStop(0,'rgba(220,120,60,0)'); gr.addColorStop(1,'rgba(220,120,60,.28)'); g.fillStyle=gr; g.fillRect(x0,y-hh*2.5,x1-x0,hh*2.5);
+  for(let k=0;k<n;k++){ const x=lerp(x0,x1,(k+r())/n), h=hh*(.5+r()*.8)*(1+.25*Math.sin(t*6+k*1.7)), w=hh*(.18+r()*.14), lean=(o.wind??1)*hh*.25;
+    const F=[[x-w,y],[x-w*.8,y-h*.35],[x-w*.2+lean*.5,y-h*.7],[x+lean,y-h],[x+w*.3+lean*.6,y-h*.55],[x+w*.9,y-h*.2],[x+w,y]];
+    g.fillStyle='rgba(214,96,44,.85)'; g.fill(new Path2D(cr(F,true))); g.fillStyle='rgba(250,190,90,.9)'; g.fill(new Path2D(cr(F.map(p=>[x+(p[0]-x)*.5,y+(p[1]-y)*.55]),true)));
+    stroke(g,crPts(F.slice(1,6),3),{w:Math.max(.8,H*.002),k:.5,col:[150,50,30],h:.9,e:.4,tp:1,seed:k,prof:'c'}); }
+  for(let k=0;k<(o.smoke??6);k++){ const sx=lerp(x0,x1,(k+.5)/(o.smoke??6)), ph=(t*.25+k*.17)%1; for(let q=0;q<5;q++){ const u=(q/5+ph)%1, xx=sx+u*W*.12*(o.wind??1), yy=y-hh-u*H*.45, rr=H*(.03+u*.07);
+    g.fillStyle=`rgba(50,46,44,${.28*(1-u)})`; g.fill(blobPath(xx,yy,rr,rr*.7,k*10+q,.35)); } }
+  for(let k=0;k<12;k++){ const ph=(t*.9+k*.083)%1; g.fillStyle=`rgba(255,170,80,${1-ph})`; g.fill(blobPath(lerp(x0,x1,((k*.37)%1))+ph*W*.05,y-hh-ph*H*.3,H*.004,H*.004,k,.2)); } };
+
+/* ---------- a heap of worn-out brushes against the wall, splayed tips and split bamboo shafts, with a brush pot ---------- */
+SPRITES.brushheap=[1.6,.8,(g,s,o)=>{ const sd=o.seed||233, r=mulberry(sd), lw=Math.max(.8,s*.005);
+  const n=o.n||70; for(let k=0;k<n;k++){ const x=(r()-.5)*s*1.3*(1-k/n*.5), y=-r()*s*.4*(k/n), a=(r()-.5)*2.6, L=s*(.22+r()*.1), e=[x+Math.cos(a)*L,y+Math.sin(a)*L*.3-s*.02];
+    stroke(g,[[x,y],e],{w:s*.012,k:.85,col:r()<.5?[170,140,90]:[140,110,70],h:1,e:.9,tp:1,seed:sd+k}); stroke(g,[[x,y],e],{w:lw*.4,k:.6,h:1,e:.9,tp:1,seed:sd+k+500});
+    const tip=[x-Math.cos(a)*s*.05,y-Math.sin(a)*s*.015]; for(let q=0;q<4;q++) stroke(g,[[x,y],[tip[0]+(r()-.5)*s*.03,tip[1]+(r()-.5)*s*.02]],{w:lw*1.2,k:.85,h:1,e:.2,tp:1.3,seed:sd+k*4+q}); }
+  const px=s*.62, pot=[[px-s*.08,0],[px-s*.09,-s*.24],[px+s*.09,-s*.24],[px+s*.08,0]]; ix_fill(g,wob(pot,s*.003,3),[120,140,130],.92); ix_ink(g,[...pot],lw*1.2,.85,7);
+  for(let k=0;k<6;k++){ const x=px-s*.06+k*s*.024; stroke(g,[[x,-s*.22],[x+(k-2.5)*s*.02,-s*.5]],{w:s*.012,k:.85,col:[160,130,80],h:1,e:.9,tp:1,seed:k}); stroke(g,[[x+(k-2.5)*s*.02,-s*.5],[x+(k-2.5)*s*.023,-s*.56]],{w:s*.016,k:.9,h:1,e:.2,tp:1.2,seed:k+9}); }
+}];
+
+/* ---------- a standing musician with a pipa held across her body: pear-shaped body, crescent sound holes, frets and the bent pegbox ---------- */
+function pipaDraw(g,x,y,L,ang,sd){ // (x,y) = bottom of the body; L = total length; ang = tilt from vertical
+  g.save(); g.translate(x,y); g.rotate(ang); const lw=Math.max(.6,L*.012), wd=[150,92,54];
+  const body=[[0,0],[-L*.17,-L*.06],[-L*.2,-L*.22],[-L*.13,-L*.4],[-L*.04,-L*.5],[L*.04,-L*.5],[L*.13,-L*.4],[L*.2,-L*.22],[L*.17,-L*.06]];
+  ix_fill(g,body,wd,.95,1); ix_fill(g,body.slice(4,9).concat([[0,-L*.05]]),K,.12,1); stroke(g,crPts([...body,body[0]],3),{w:lw*1.3,k:.85,h:.9,e:.5,tp:1,seed:sd,prof:'c'});
+  ix_fill(g,[[-L*.12,-L*.12],[L*.12,-L*.12],[L*.11,-L*.15],[-L*.11,-L*.15]],[90,60,40],.9);
+  for(const sg of [-1,1]) stroke(g,crPts([[sg*L*.06,-L*.3],[sg*L*.09,-L*.27],[sg*L*.1,-L*.24]],3),{w:lw*1.2,k:.9,h:1,e:.6,tp:1,seed:sd+sg,prof:'c'});
+  ix_fill(g,[[-L*.035,-L*.5],[L*.035,-L*.5],[L*.025,-L*.86],[-L*.025,-L*.86]],[120,72,44],.95); for(let k=0;k<6;k++){ const yy=-L*(.54+k*.05); ix_fill(g,[[-L*.04,yy],[L*.04,yy],[L*.035,yy-L*.012],[-L*.035,yy-L*.012]],[226,214,190],.95); }
+  ix_fill(g,[[-L*.03,-L*.86],[L*.03,-L*.86],[L*.07,-L*.98],[L*.01,-L*1.0]],[90,60,40],.95); for(let k=0;k<4;k++){ const yy=-L*(.88+k*.03), sg=k%2?1:-1; stroke(g,[[0,yy],[sg*L*.07,yy-L*.01]],{w:lw*1.4,k:.9,h:1,e:.7,tp:1,seed:k}); }
+  for(let k=0;k<4;k++){ const xx=-L*.018+k*L*.012; stroke(g,[[xx,-L*.13],[xx*.6,-L*.86]],{w:Math.max(.4,lw*.3),k:.7,col:P2,h:1,e:1,tp:1,seed:k}); }
+  g.restore(); }
+XFIG.pipa=(g,c)=>{ const {x,y,h,t,dir,o}=c; figSprite(g,'woman','stand',x,y,h,dir); const pa=dir*(-.38+Math.sin(t*1.3)*.02), bx=x+dir*h*.07, by=y-h*.34, L=h*.42; pipaDraw(g,bx,by,L,pa,7);
+  const hand=(u,v)=>{ const c_=Math.cos(pa), s_=Math.sin(pa); return [bx+(u*L)*c_-(v*L)*s_, by+(u*L)*s_+(v*L)*c_]; }; for(const [u,v] of [[.06,-.2],[-.01,-.7]]){ const p=hand(u,v); g.fillStyle=rgba(FLESH,.98); g.fill(blobPath(p[0],p[1],h*.018,h*.014,3,.2)); g.strokeStyle=rgba(K,.6); g.lineWidth=Math.max(.5,h*.003); g.stroke(blobPath(p[0],p[1],h*.018,h*.014,3,.2)); }
+  if(o.play!==false){ const ph=(t*2)%1; stroke(g,[[x+dir*h*.12,y-h*.5],[x+dir*h*(.16+ph*.06),y-h*(.56+ph*.04)]],{w:Math.max(.6,h*.006),k:.35*(1-ph),h:1,e:.3,tp:1,seed:3}); } };

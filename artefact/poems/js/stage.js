@@ -1,0 +1,103 @@
+'use strict';
+// Directed scenes: the stage — drawActor, and D(), which turns a scene spec into build() and draw().
+
+/* ============ directed scenes: the stage ============ */
+const SKY_T={moon:1,sun:1,stars:1,clouds:1,rays:1,birds:1};
+function stars(g,W,H,t,P,y1){ for(const [x,y,s,sp,ph] of P){ const a=.5+.5*Math.sin(t*(1+sp*2)+ph*6); g.fillStyle=rgba(P2,.5+.5*a); g.beginPath(); g.arc(x*W,y*H*y1,(.6+s*1.4)*H/600,0,6.283); g.fill(); } }
+function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
+  const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, x=V(o.x??.5)*W, y=(o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):V(o.y??.8)*H)+H*(o.dy||0), dir=o.dir||1, sz=V(o.s??.2)*W, h=V(o.h??.12)*H;
+  const c=L.spr[i]; if(c){ const z=V(o.zoom??1); g.drawImage(c,x-c.ax*z,y-c.ay*z,c.cw*z,c.ch*z); return; }
+  const walking=o.walk&&(!o.m||(t>o.m[0]&&t<o.m[1])), ph=walking?t*7:0;
+  switch(ty){
+    case 'fig': { const k=o.k||'scholar';
+      if(k==='scholar') scholar(g,x,y,h,ph,walking?1:0,dir);
+      else if(k==='warrior') warrior(g,x,y,h,t,o);
+      else if(k==='villager') villager(g,x,y,h,ph,walking?1:0,dir,o.load||'',o.v||0);
+      else if(k==='child') child(g,x,y,h,t,o);
+      else if(k==='sleeper') sleeper(g,x,y,h*2.4,t);
+      else if(k==='sitter'||k==='monk') sitter(g,x,y,h,{dir,cup:o.cup,qin:o.qin,read:o.read,monk:k==='monk'||o.monk,v:o.v});
+      else if(k==='rider'||k==='horse'){ g.save(); if(dir<0){ g.translate(x,0); g.scale(-1,1); g.translate(-x,0); } rider(g,x,y,h,{ph:walking?t*6:0,walk:walking?1:0,droop:o.droop||0,t,ra:k==='rider'?1:0}); g.restore(); }
+      else if(k==='monkstand') monkStand(g,x,y,h,dir);
+      else if(typeof XFIG!=='undefined'&&XFIG[k]) XFIG[k](g,{x,y,h,t,o,dir,walking,ph,W,H,L});
+      if(o.fan){ const fx=x+dir*h*.22, fy=y-h*.58, a=Math.sin(t*2)*.4; g.save(); g.translate(fx,fy); g.rotate(a*dir); g.fillStyle=rgba(P2,.95); g.beginPath(); g.moveTo(0,0); g.arc(0,-h*.12,h*.1,Math.PI*.15,Math.PI*.85,true); g.closePath(); g.fill(); g.strokeStyle=rgba(K,.7); g.lineWidth=1; g.stroke(); g.restore(); }
+      if(o.say&&t>o.say[0]&&t<o.say[1]) sayMarks(g,x+dir*h*.12,y-h*.86,h*.25,t);
+      break; }
+    case 'boat': boat(g,x,y,sz,t,{fig:o.fig??'fisher',canopy:o.canopy,dir,ph:o.ph||i}); break;
+    case 'junk': junk(g,x,y,sz,t,Object.assign({ph:i},o)); break;
+    case 'raft': raft(g,x,y,sz,t,{dir,ph:i}); break;
+    case 'birds': { const n=o.n||5, sc=V(o.bs??.016)*H; for(let k=0;k<n;k++){ const row=Math.ceil(k/2), sd=k%2?1:-1, vx=o.v?row*sc*2.2:(k%3)*sc*3, vy=o.v?sd*row*sc*1.1:((k*7)%5-2)*sc*1.6;
+      bird(g,x-dir*vx,y+vy+Math.sin(t*2+k)*sc*.4,sc,t*(o.fast?9:6)+k*1.3,dir,o.al??.8); } break; }
+    case 'cavalry': cavalry(g,x,y,h,t,o.n||9,dir); break;
+    case 'army': army(g,x,y,h,t,o.n||14,dir,o.still?0:1); break;
+    case 'arrows': arrows(g,x,y,V(o.x1)*W,V(o.y1)*H,t,o.n||8,o.rate||.6); break;
+    case 'monkey': monkey(g,x,y,h,t,o); break;
+    case 'deer': deer(g,x,y,h,t,o); break;
+    case 'moon': moonC(g,x,y,V(o.r??.07)*H,o.k||0); if(o.glint&&L.water) glints(g,x,L.water+H*.03,H*.92,W*.07,t,P2,.85); break;
+    case 'sun': sunDisc(g,x,y,V(o.r??.045)*H); if(o.glint&&L.water) glints(g,x,L.water+H*.03,H*.8,W*.05,t,ZHU,.35); break;
+    case 'stars': stars(g,W,H,t,L.P[i],o.y1??.55); break;
+    case 'clouds': { const n=o.n||4, spr=V(o.spread??0); for(let k=0;k<n;k++){ const cs=L.cl[k%3], bx=(k+.5)/n, xx=(bx+(bx-.5)*spr*1.2+t*.004*(o.drift??1))*W, yy=y+((k*37)%7-3)*H*.012-spr*H*.03*(k%2);
+      g.save(); g.globalAlpha*=(1-spr*.9); g.drawImage(cs,xx-cs.cw/2,yy-cs.ch/2,cs.cw,cs.ch); if(o.dark) g.drawImage(cs,xx-cs.cw/2,yy-cs.ch/2,cs.cw,cs.ch); g.restore(); } break; }
+    case 'redmist': { const a=V(o.al??.25), mc=o.col==='y'?[186,150,96]:ZHU; for(let k=0;k<6;k++){ const xx=W*(k/5)+Math.sin(t*.3+k)*W*.03, yy=y+Math.sin(k*2.1)*H*.03, rr=W*.22; g.save(); g.translate(xx,yy); g.scale(1,.25); const gr=g.createRadialGradient(0,0,0,0,0,rr); gr.addColorStop(0,rgba(mc,a)); gr.addColorStop(1,rgba(mc,0)); g.fillStyle=gr; g.fillRect(-rr,-rr,rr*2,rr*2); g.restore(); } break; }
+    case 'mist': mist2(g,W,y,H*(o.mh||.1),V(o.al??.7)*g.globalAlpha,t*.01*(o.drift??1)); break;
+    case 'rays': rays(g,x,y,W,H,t,V(o.al??.12)); break;
+    case 'dust': for(const [px,py,s,sp,pp] of L.P[i]){ const xx=x+(px-.5)*W*(o.w||.3)+Math.sin(t*.4+pp*6)*W*.01, yy=y+(py-.5)*H*(o.hh||.3)+Math.sin(t*.3+pp*5)*H*.01; g.fillStyle=rgba(P2,.55+s*.4); g.beginPath(); g.arc(xx,yy,(1+s*1.6)*H/600,0,6.283); g.fill(); } break;
+    case 'dew': for(const [px,py,s,sp] of L.P[i]){ const yy=y-H*.25+((py*H*.4+t*H*(.08+sp*.08))%(H*.4)), xx=x+(px-.5)*W*.2; g.fillStyle=rgba(P2,.95); g.strokeStyle=rgba(K,.35); g.lineWidth=.6; g.beginPath(); g.arc(xx,yy,(1+s*1.5)*H/600,0,6.283); g.fill(); g.stroke(); } break;
+    case 'leaves': if(o.talisman) talisman(g,W,H,t,L.P[i],o.wind||0); else fallers(g,W,H,t,L.P[i],o.kind||'leaf',o.wind||0); break;
+    case 'lamps': lampsRow(g,x,V(o.x1)*W,y,o.n||8,t,H); break;
+    case 'smoke': smoke(g,x,y,H*(o.len||.25),t); break;
+    case 'falls': waterfall(g,x,y,V(o.y1)*H,W*(o.w||.015),t,o); break;
+    case 'fish': fishes(g,W,y,V(o.y1??.95)*H,t,o.n||3,7+i); break;
+    case 'banner': stroke(g,[[x,y],[x,y+H*(o.pole||.3)]],{w:Math.max(1.5,H*.005),k:.85,h:1,e:.9,tp:1,seed:i}); flagW(g,x,y,H*(o.fs||.14),t,o.char||'',o.wind??1); break;
+    case 'seal': sealStamp(g,x,y,H*(o.ss||.1),u); break;
+    case 'say': sayMarks(g,x,y,H*.03,t); break;
+    case 'pot': cookPot(g,x,y,H*(o.ss||.08),t); break;
+    case 'jade': jadePend(g,x,y,H*(o.ss||.1),t); break;
+    case 'drum': drumSet(g,x,y,H*(o.ss||.1),t); break;
+    case 'dark': { const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,rgba(K,.5*V(o.al??.4))); gr.addColorStop(1,rgba(K,.25*V(o.al??.4))); g.fillStyle=gr; g.fillRect(-W,0,W*3,H); break; }
+    case 'beam': if(L.win){ const [wx,wy,ww,wh]=L.win; g.fillStyle=rgba(P2,V(o.al??.22)); g.beginPath(); g.moveTo(wx,wy+wh); g.lineTo(wx+ww,wy+wh); g.lineTo(V(o.x1)*W,H*.8); g.lineTo(x,H*.8); g.closePath(); g.fill(); } break;
+    case 'flowers': { const r=mulberry(30+i); for(let k=0;k<(o.n||4);k++){ const bx=x+(r()-.5)*W*.06, P=flow(bx,y,-1.57+(r()-.5)*.8,H*(.06+r()*.07),Math.sin(t*1.1+k)*.12,.05,.5,1,t,k,10), tp=P[P.length-1];
+      stroke(g,P,{w:1.1,k:.6,h:1,e:.4,tp:1,seed:4}); for(let j=0;j<3;j++) blossom(g,tp[0]+(r()-.5)*H*.03,tp[1]+(r()-.5)*H*.02,H*(.007+r()*.004),j,o.red??r()<.5); } break; }
+    default: if(typeof XACT!=='undefined'&&XACT[ty]) XACT[ty](g,{o,t,L,W,H,x,y,h,sz,dir,u,V,i,Dur});
+  }
+}
+function D(sp){
+  return { side:sp.side||'right', dur:sp.dur||14, cps:sp.cps||.48, desc:sp.d||'', sealAt:sp.seal,
+  build(W,H){ const seed=sp.seed||7, L=buildSet(sp,W,H,seed);
+    if(typeof perchify==='function') perchify(sp,L,W,H);
+    if(typeof varify==='function') varify(sp);
+    if(typeof normScale==='function') normScale(sp,L,W,H);
+    L.spr=(sp.a||[]).map(([ty,o])=>SPRITES[ty]?makeSprite(ty,o,(Array.isArray(o.s)?o.s[0]:(o.s||.2))*W):null);
+    L.cl=[cloudPuff(W*.22,seed+1),cloudPuff(W*.17,seed+2),cloudPuff(W*.26,seed+3)];
+    L.P={rain:sp.wx==='rain'?particles(140,seed):null,snow:sp.wx==='snow'?particles(110,seed):null};
+    (sp.a||[]).forEach(([ty,o],i)=>{ if(ty==='stars'||ty==='leaves'||ty==='dew'||ty==='dust') L.P[i]=particles(o.n||(ty==='stars'?40:18),seed+i); });
+    return L; },
+  draw(g,W,H,t,L,Dur){
+    const pan=(t/Dur-.5)*W*.03*(sp.pan??1), off={sky:-pan*.3,mid:-pan*.6,fg:-pan}, M=L.M, acts=sp.a||[];
+    put(g,L.paper); put(g,L.bg,off.sky-M,0);
+    // solid things (boats, people, animals, carts) are drawn far-to-near by where they stand, so a nearer one hides what is behind it
+    const SOLID={boat:1,junk:1,raft:1,fig:1,dragonboat:1,whale:1,sedan:1,chariot:1,deer:1,whitedeer:1,hare:1,tiger:1,monkey:1};
+    const order=z=>{ const L_=acts.map((a,i)=>[a,i]).filter(([[ty,o]])=>(o.z||(SKY_T[ty]?'sky':o.y==='g'?'fg':'mid'))===z), slots=[], sol=[];
+      L_.forEach((e,k)=>{ if(SOLID[e[0][0]]){ slots.push(k); sol.push(e); } });
+      const yOf=([[ty,o]])=>{ const m=o.m||[Math.max(0,o.t?o.t[0]:0),Math.min(Dur,o.t?o.t[1]:Dur)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1))), V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, x=V(o.x??.5)*W;
+        return (o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):V(o.y??.8)*H)+H*(o.dy||0); };
+      sol.sort((a,b)=>yOf(a)-yOf(b)); slots.forEach((k,j)=>L_[k]=sol[j]); return L_; };
+    const run=z=>order(z).forEach(([[ty,o],i])=>{
+      const t0=o.t?o.t[0]:-1, t1=o.t?o.t[1]:Dur+5; if(t<t0||t>t1) return;
+      const al=(t0<=0?1:sstep(t0,t0+.9,t))*(t1>=Dur?1:1-sstep(t1-.9,t1,t)); if(al<=.01) return;
+      const m=o.m||[Math.max(0,t0),Math.min(Dur,t1)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1)));
+      g.save(); g.translate(off[z],0); if(z==='sky'&&L.win){ g.beginPath(); g.rect(L.win[0],L.win[1],L.win[2],L.win[3]); g.clip(); }
+      if(z==='sky'&&typeof CELEST!=='undefined'&&CELEST[ty]&&!o.front){ if(L.clipBg) g.clip(L.clipBg); if(L.clipMid){ g.translate(off.mid-off[z],0); g.clip(L.clipMid); g.translate(off[z]-off.mid,0); } }
+      if(o.ghost){ const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, gx=V(o.x??.5)*W, gy=(o.y==='g'?H*.9:o.y==='r'?H*.6:V(o.y??.8)*H)-H*.12, rr=H*(o.halo||.22);
+        const hg=g.createRadialGradient(gx,gy,0,gx,gy,rr); hg.addColorStop(0,rgba(P2,.75*al)); hg.addColorStop(1,rgba(P2,0)); g.fillStyle=hg; g.fillRect(gx-rr,gy-rr,rr*2,rr*2); }
+      g.globalAlpha=al*(o.ghost?.55:1); const cl=z==='sky'&&typeof CELEST!=='undefined'&&CELEST[ty]&&o.glint&&L.water; drawActor(g,ty,cl?Object.assign({},o,{glint:0}):o,t,L,W,H,Dur,i,u); g.restore();
+      if(cl){ g.save(); g.translate(off[z],0); g.globalAlpha=al; const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, gx=V(o.x??.5)*W; if(ty==='moon') glints(g,gx,L.water+H*.03,H*.92,W*.07,t,P2,.85); else if(ty==='sun') glints(g,gx,L.water+H*.03,H*.8,W*.05,t,ZHU,.35); g.restore(); } });
+    run('sky'); put(g,L.mid,off.mid-M,0);
+    if(L.water) waterLines(g,W,L.water+3,H,t,sp.seed||7,.36);
+    run('mid'); put(g,L.fg,off.fg-M,0); run('fg');
+    if(sp.s==='room'&&L.win){ g.save(); g.beginPath(); g.rect(L.win[0],L.win[1],L.win[2],L.win[3]); g.clip(); }
+    if(L.P.snow) snowfall(g,W,H,t,L.P.snow,sp.wind||0); if(L.P.rain) rainfall(g,W,H,t,L.P.rain,sp.wind||0);
+    if(sp.s==='room'&&L.win) g.restore();
+    if(sp.mem){ const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.62); vg.addColorStop(0,rgba(P2,0)); vg.addColorStop(1,rgba(P2,.9)); g.fillStyle=vg; g.fillRect(0,0,W,H); g.fillStyle='rgba(170,140,100,.07)'; g.fillRect(0,0,W,H); }
+    veil(g,W,H,this.side,.42); grain(g,W,H);
+  } };
+}

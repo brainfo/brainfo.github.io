@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Poems in Ink</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="brand"><span class="chop" lang="zh-Hant" aria-hidden="true">詩畫</span><span>Poems in Ink</span></div>
+    <nav class="shelf" id="shelf" aria-label="Poems">
+      <button class="book" id="pPrev" type="button" aria-label="Previous poem">‹</button>
+      <button class="book" id="idxBtn" type="button" aria-expanded="false" aria-controls="idx">目錄<span class="num" id="pnum"></span></button>
+      <button class="book" id="pNext" type="button" aria-label="Next poem">›</button>
+      <button class="book" id="pRand" type="button">隨機 Random</button>
+    </nav>
+  </header>
+  <section class="idx" id="idx" hidden>
+    <div class="idx-top"><input id="q" type="search" autocomplete="off" placeholder="Search, e.g. 赤壁 or 明月" aria-label="Search poems"><span class="qn" id="qn"></span></div>
+    <ol class="idx-list" id="idxList"></ol>
+  </section>
+
+  <section class="head">
+    <h1 id="ptitle" lang="zh-Hant"></h1>
+    <p class="byline"><span class="zh" id="pauthor" lang="zh-Hant"></span><span id="pauthorEn"></span></p>
+    <p class="en-title" id="penTitle"></p>
+  </section>
+
+  <figure class="mount">
+    <div class="mount-inner">
+      <div class="scroll" id="scroll">
+        <canvas id="stage" role="img" aria-label="Animated ink painting"></canvas>
+        <div class="ins right" id="ins" aria-hidden="true" lang="zh-Hant"></div>
+      </div>
+    </div>
+  </figure>
+
+  <div class="deck">
+    <button class="btn" id="prev" type="button" aria-label="Previous couplet"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="btn primary" id="play" type="button" aria-label="Pause"></button>
+    <button class="btn" id="next" type="button" aria-label="Next couplet"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <ol class="track" id="track" aria-label="Couplets"></ol>
+  </div>
+
+  <section class="reading">
+    <div class="gloss">
+      <p class="eyebrow" id="eyebrow"></p>
+      <p class="en" id="en"></p>
+      <p class="note" id="note"></p>
+      <p class="about" id="about"></p>
+      <p class="hint"><kbd>Space</kbd> plays or pauses. <kbd>←</kbd> <kbd>→</kbd> move between couplets.</p>
+    </div>
+    <div class="pv" id="pv" lang="zh-Hant"></div>
+  </section>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/poems/taibai.js"></script>
+<script src="js/ink.js"></script>
+<script src="js/poems/yansheng.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/figures/people.js"></script>
+<script src="js/figures/places.js"></script>
+<script src="js/figures/creatures.js"></script>
+<script src="js/figures/props.js"></script>
+<script src="js/figures/wiring.js"></script>
+<script src="js/stage.js"></script>
+<script src="data/helpers.js"></script>
+<script src="data/poems-001-028.js"></script>
+<script src="data/poems-029-056.js"></script>
+<script src="data/poems-057-084.js"></script>
+<script src="data/poems-085-114.js"></script>
+<script src="data/poems-115-142.js"></script>
+<script src="data/poems-143-170.js"></script>
+<script src="data/poems-171-198.js"></script>
+<script src="data/poems-199-226.js"></script>
+<script src="data/poems-227-254.js"></script>
+<script src="data/poems-255-273.js"></script>
+<script src="js/player.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
