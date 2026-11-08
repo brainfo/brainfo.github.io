@@ -57,10 +57,10 @@ DIRP.push(
  about:'Snow on the Yangtze, written to Su Zhe’s rhymes “in the manner of Ouyang Xiu”: without the stock comparisons (salt, jade, cranes, egrets, willow-down, butterflies, flying, dancing) and without the usual words for white.',
  c:[
  ['Neck drawn in, I slept the night like a frozen tortoise;','when snow came, only the traveller knew it first.','凍龜','A tortoise numb with cold, drawn into its shell.',
-  S('right','room','night',[['bed',{x:.34,y:.88,s:.36}],['lamp2',{x:.58,y:.9,ss:.3}]],{view:'sky',wx:'snow',win:[.62,.14,.2,.3]})],
+  S('right','room','night',[['bed',{x:.34,y:.88,s:.36}],['lamp2',{x:.58,y:.9,ss:.3}]],{view:'sky',wx:'snow',wxt:['l2','end'],win:[.62,.14,.2,.3],cam:[[1,.5,.5],[1.2,.55,.45]]})],
  ['Up at dawn by the river, it stretches without end;','the treetops are full of wind, and the cold blows harder.','',' ',
-  S('left','shore','dawn',[['snowcover',{}],['tree',{x:.3,y:'g',s:.2,bare:1,seed:171}],['tree',{x:.44,y:'g',s:.15,bare:1,seed:172}],['fig',{k:'scholar',x:.6,y:'g',h:.15,dir:-1}],
-   ['junk',{x:.82,y:.56,s:.16,banner:false,z:'sky'}]],{wx:'snow',wind:2,far:'mtn'})],
+  S('left','shore','dawn',[['snowcover',{}],['tree',{x:.3,y:'g',s:.2,bare:1,seed:171}],['tree',{x:.44,y:'g',s:.15,bare:1,seed:172}],['fig',{k:'scholar',x:[.72,.6],y:'g',h:.15,dir:-1,walk:1,mv:1}],
+   ['junk',{x:.78,y:.56,s:.16,banner:false,z:'sky'}],['leaves',{kind:'leaf',wind:3.5,n:24,at:2}]],{wx:'snow',wind:2,far:'mtn',cam:[[1,.5,.5],[1.22,.47,.58]]})],
  ['The green hills are like young men','whose beards have all turned grey in a single night.','滄浪髭','Beards gone grey-white: the snow on the hills.',
   S('right','valley','day',[['snowcover',{}],['pine',{x:.3,y:'r',dy:.02,s:.1,seed:173}],['pine',{x:.66,y:'r',dy:.02,s:.09,seed:174}]],{wx:'snow',fx:.48,far:'mtn'})],
  ['Now I know the warmth of yang dwells in running water:','a foot deep on the sand, and no ice on the river.','陽氣','The yang breath, the warm principle of nature.',

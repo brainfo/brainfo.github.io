@@ -21,6 +21,26 @@ function layerClip(sp,L,W,H,ty,o,z,u,off,C){ C=C||{};
   if(!L.hasBank||z!=='mid'||o.x==null||o.y==='g') return null;
   const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, x=V(o.x)*W, y=(o.y==='r'?(L.ridge?L.ridge(x):H*.6):V(o.y??.8)*H)+H*(o.dy||0);
   return y<L.ground(x)-H*.015?(C.c||(C.c=crestPath(L,W,H,off.fg))):null; }
+// A couplet is painted as two moments: line 1, then line 2. Times in t, m, say, act, cm and wxt may name them instead of
+// seconds: 'l1' (line 1 starts being written), 'l1e' (line 1 fully written), 'l2', 'l2e' (the same for line 2), 'end' (the
+// scene's end), each with an optional offset ('l2+1.5', 'l2e-.5'). Shorthands on an actor: at:1 = shown during line 1 and
+// gone as line 2 begins, at:2 = arrives with line 2 (the two cross-fade); mv:1 / mv:2 / mv:12 = moves while line 1 / line 2 /
+// both are written. sp.lens = the two lines' lengths in characters (set by prepare(); 7 and 7 if missing).
+function beatTimes(sp){ const c=sp.cps||.48, [n1,n2]=sp.lens||[7,7], st=n=>n>9?c*.7:c, l1=.5, l2=l1+n1*st(n1)+.3;
+  return {l1, l1e:l1+(n1-1)*st(n1)+.9, l2, l2e:l2+(n2-1)*st(n2)+.9, end:sp.dur||14}; }
+function beatTime(B,v){ if(typeof v!=='string') return v; const m=/^(l1e?|l2e?|end)([+-]\d*\.?\d+)?$/.exec(v.replace(/\s+/g,''));
+  if(!m) throw new Error('unknown beat time '+v); return Math.round((B[m[1]]+(m[2]?+m[2]:0))*100)/100; }
+function resolveBeats(sp){ const B=sp.__B=beatTimes(sp), T=v=>beatTime(B,v);
+  for(const [,o] of sp.a||[]){ if(!o) continue;
+    if(o.at===1&&!o.t) o.t=[-1,T('l2+.6')]; else if(o.at===2&&!o.t) o.t=[T('l2-.3'),B.end+2];
+    if(o.mv&&!o.m) o.m=o.mv===1?[B.l1,T('l1e')]:o.mv===2?[B.l2,T('l2e+1')]:[B.l1,T('l2e+1')];
+    for(const k of ['t','m','say']) if(Array.isArray(o[k])) o[k]=o[k].map(T);
+    if(Array.isArray(o.act)) o.act=[o.act[0],T(o.act[1]),o.act[2]!=null?T(o.act[2]):B.end+5]; }
+  for(const k of ['cm','wxt']) if(Array.isArray(sp[k])) sp[k]=sp[k].map(T);
+  return B; }
+// the camera at time t: zoom z about the point (x,y) of the painting, moving from cam[0] to cam[1] over cm (default: while line 2 is written)
+function camAt(sp,t){ if(!sp.cam) return null; const [a,b]=sp.cam, B=sp.__B||beatTimes(sp), cm=sp.cm||[B.l2,B.l2e+1.5], u=ease(clamp((t-cm[0])/((cm[1]-cm[0])||1)));
+  const z=Math.max(1,lerp(a[0],b[0],u)), hw=.5/z; return {z,x:clamp(lerp(a[1],b[1],u),hw,1-hw),y:clamp(lerp(a[2],b[2],u),hw,1-hw)}; }
 // where actor j of a scene stands at time t: its foot, its height in px and which way it faces
 function actorAt(L,j,t,W,H,Dur){ const [ty,o]=L.acts[j]||[], t0=o&&o.t?o.t[0]:-1, t1=o&&o.t?o.t[1]:Dur+5; if(!o) return null;
   const m=o.m||[Math.max(0,t0),Math.min(Dur,t1)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1))), V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v;
@@ -36,14 +56,19 @@ function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
         for(let q=0;q<=14;q++){ const xx=x0+w*(.08+.84*q/14), yv=yy+Math.sin(q*1.25+ph)*H*.0016; q?g.lineTo(xx,yv):g.moveTo(xx,yv); } g.stroke(); } g.restore(); return; }
     g.drawImage(c,x-c.ax*z,y-c.ay*z,c.cw*z,c.ch*z); return; }
   const walking=o.walk&&(!o.m||(t>o.m[0]&&t<o.m[1])), ph=walking?t*7:0;
+  if(o.act&&!walking&&!o.__act){ // act: [pose, t0, t1] — the figure or animal takes that pose from t0 to t1 (a short cross-fade either side)
+    const [pz,a0,a1]=o.act, w=sstep(a0,a0+.5,t)*(a1>=Dur?1:1-sstep(a1-.5,a1,t)), ga=g.globalAlpha, o1=Object.assign({},o,{__act:1}), o2=Object.assign({},o,{pose:pz,[pz]:1,__act:1}); // (some kinds take a pose by name, others a flag: howl, sing, wave, cup …)
+    if(w<=.01) drawActor(g,ty,o1,t,L,W,H,Dur,i,u); else if(w>=.99) drawActor(g,ty,o2,t,L,W,H,Dur,i,u);
+    else { g.globalAlpha=ga*(1-w); drawActor(g,ty,Object.assign(o1,{say:0}),t,L,W,H,Dur,i,u); g.globalAlpha=ga*w; drawActor(g,ty,o2,t,L,W,H,Dur,i,u); g.globalAlpha=ga; }
+    return; }
   switch(ty){
     case 'fig': { const k=o.k||'scholar';
-      if(k==='scholar') scholar(g,x,y,h,ph,walking?1:0,dir);
+      if(k==='scholar') scholar(g,x,y,h,ph,walking?1:0,dir,o.pose);
       else if(k==='warrior') warrior(g,x,y,h,t,o);
       else if(k==='villager') villager(g,x,y,h,ph,walking?1:0,dir,o.load||'',o.v||0);
       else if(k==='child') child(g,x,y,h,t,o);
       else if(k==='sleeper') sleeper(g,x,y,h*2.4,t);
-      else if(k==='sitter'||k==='monk') sitter(g,x,y,h,{dir,cup:o.cup,qin:o.qin,read:o.read,monk:k==='monk'||o.monk,v:o.v});
+      else if(k==='sitter'||k==='monk') sitter(g,x,y,h,{dir,cup:o.cup,qin:o.qin,read:o.read,monk:k==='monk'||o.monk,v:o.v,pose:o.pose});
       else if(k==='rider'||k==='horse'){ g.save(); if(dir<0){ g.translate(x,0); g.scale(-1,1); g.translate(-x,0); } rider(g,x,y,h,{ph:walking?t*6:0,walk:walking?1:0,droop:o.droop||0,t,ra:k==='rider'?1:0}); g.restore(); }
       else if(k==='monkstand') monkStand(g,x,y,h,dir);
       else if(typeof XFIG!=='undefined'&&XFIG[k]) XFIG[k](g,{x,y,h,t,o,dir,walking,ph,W,H,L});
@@ -92,6 +117,7 @@ function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
   }
 }
 function D(sp){
+  resolveBeats(sp);
   return { side:sp.side||'right', dur:sp.dur||14, cps:sp.cps||.48, desc:sp.d||'', sealAt:sp.seal,
   build(W,H){ const seed=sp.seed||7, L=buildSet(sp,W,H,seed);
     if(typeof perchify==='function') perchify(sp,L,W,H);
@@ -105,6 +131,7 @@ function D(sp){
     return L; },
   draw(g,W,H,t,L,Dur){
     const pan=(t/Dur-.5)*W*.03*(sp.pan??1), off={sky:-pan*.3,mid:-pan*.6,fg:-pan}, M=L.M, acts=sp.a||[];
+    const cam=camAt(sp,t); g.save(); if(cam){ g.translate(W/2,H/2); g.scale(cam.z,cam.z); g.translate(-cam.x*W,-cam.y*H); }
     put(g,L.paper); put(g,L.bg,off.sky-M,0);
     // solid things (boats, people, animals, carts) are drawn far-to-near by where they stand, so a nearer one hides what is behind it
     const SOLID={boat:1,junk:1,raft:1,fig:1,dragonboat:1,whale:1,sedan:1,chariot:1,deer:1,whitedeer:1,hare:1,tiger:1,monkey:1};
@@ -130,8 +157,10 @@ function D(sp){
     if(L.water){ g.save(); g.clip(C.w||(C.w=waterPath(sp,L,W,H,off.fg))); waterLines(g,W,L.water+3,H,t,sp.seed||7,.36); g.restore(); }
     run('mid'); put(g,L.fg,off.fg-M,0); run('fg');
     if(sp.s==='room'&&L.win){ g.save(); g.beginPath(); g.rect(L.win[0],L.win[1],L.win[2],L.win[3]); g.clip(); }
-    if(L.P.snow) snowfall(g,W,H,t,L.P.snow,sp.wind||0); if(L.P.rain) rainfall(g,W,H,t,L.P.rain,sp.wind||0);
+    { const wa=sp.wxt?sstep(sp.wxt[0],sp.wxt[0]+1.5,t)*(sp.wxt[1]>=Dur?1:1-sstep(sp.wxt[1]-1.5,sp.wxt[1],t)):1; // wxt: [t0,t1] — the rain or snow comes on at t0 and stops at t1
+      if(wa>.01){ g.save(); g.globalAlpha=wa; if(L.P.snow) snowfall(g,W,H,t,L.P.snow,sp.wind||0); if(L.P.rain) rainfall(g,W,H,t,L.P.rain,sp.wind||0); g.restore(); } }
     if(sp.s==='room'&&L.win) g.restore();
+    g.restore();
     if(sp.mem){ const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.62); vg.addColorStop(0,rgba(P2,0)); vg.addColorStop(1,rgba(P2,.9)); g.fillStyle=vg; g.fillRect(0,0,W,H); g.fillStyle='rgba(170,140,100,.07)'; g.fillRect(0,0,W,H); }
     veil(g,W,H,this.side,.42); grain(g,W,H);
   } };

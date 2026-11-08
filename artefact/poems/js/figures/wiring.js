@@ -7,7 +7,7 @@ function figMid(name,a,b){ const F=FIG[name], id=a+'>'+b; if(!F[id]){ const A=F[
 function figCycle(g,name,keys,p,x,y,h,dir){ const n=keys.length, f=((p%n)+n)%n, i0=Math.floor(f), u=f-i0, a=keys[i0], b=keys[(i0+1)%n];
   const key=u<.25?a:u<.75?figMid(name,a,b):b; figSprite(g,name,key,x,y,h,dir); }
 const WK4=['A','B','C','D'];
-function scholar(g,x,y,h,ph,walk,dir=1){ if(walk) figCycle(g,'sch2',['walkA','walkB','walkC','walkD'],ph/6.283*4*.8,x,y,h,dir); else figSprite(g,'sch2','stand',x,y,h,dir); }
+function scholar(g,x,y,h,ph,walk,dir=1,pose){ if(walk) figCycle(g,'sch2',['walkA','walkB','walkC','walkD'],ph/6.283*4*.8,x,y,h,dir); else figSprite(g,'sch2',pose==='wave'||pose==='point'?pose:'stand',x,y,h,dir); }
 function sleeper(g,x,y,w,t){ figSprite(g,'sleep2','a',x,y,w*.9,1); }
 function monkStand(g,x,y,h,dir=1){ figSprite(g,'monk2','stand',x,y,h,dir); }
 function warrior(g,x,y,h,t,o={}){ figSprite(g,'general',o.big?'big':'stand',x,y,h,o.dir||1); }
@@ -706,7 +706,7 @@ function villager(g,x,y,h,ph,walk,dir=1,load='',v=0){ let nm=load==='wood'?'port
 const SITV=[null,{young:1,hat:'hood',col:[120,150,180]},{hat:'futou',beard:'short',col:[150,130,110]},{bald:1,hat:'wisps',beard:'bushy',grey:1,col:COL.grey}];
 for(let v=1;v<SITV.length;v++){ const o=Object.assign({hs:1.1},SITV[v]), P=i=>paintFig(i,o.col);
   defFig('sitv'+v,{lap:P(sitterItems(RIG.sitLap,o)),qin:P(sitterItems(RIG.sitQin,Object.assign({front:QIN,qinHands:1},o))),cup:P(sitterItems(RIG.sitCup,Object.assign({top:JAR},o))),read:P(sitterItems(RIG.sitRead,Object.assign({top:SCROLL},o)))}); }
-function sitter(g,x,y,h,o={}){ const nm=o.monk?'msit2':o.v?'sitv'+o.v:'sit2', key=o.monk?'lap':o.qin?'qin':o.cup?'cup':o.read?'read':'lap'; figSprite(g,nm,key,x,y,h*1.45,o.dir||1); }
+function sitter(g,x,y,h,o={}){ const nm=o.monk?'msit2':o.v?'sitv'+o.v:'sit2', key=o.monk?'lap':['lap','qin','cup','read'].includes(o.pose)?o.pose:o.qin?'qin':o.cup?'cup':o.read?'read':'lap'; figSprite(g,nm,key,x,y,h*1.45,o.dir||1); }
 // a second scholar: soft gauze cap, short beard, robe of brown
 personFig('schb',{hat:'futou',beard:'short',tone:.07,hs:1.04,bag:160,paint:[150,128,104]},['stand','walkA','walkB','walkC','walkD','wave','point']);
 XFIG.schb=(g,c)=>{ if(c.walking) figCycle(g,'schb',['walkA','walkB','walkC','walkD'],c.ph/6.283*4*.8,c.x,c.y,c.h,c.dir); else figSprite(g,'schb',c.o.pose||'stand',c.x,c.y,c.h,c.dir); };
@@ -765,7 +765,7 @@ const CARRYW=o=>Object.assign({},o,{elN:[0,-450],wrN:[96,-470],elF:[130,-470],wr
 const BOYV=[null,{hair:'tufts2',col:COL.teal,sash:COL.verm},{hair:'shaved',col:COL.ochre,sash:COL.indigo},{hair:'tufts2',col:[150,160,190],sash:COL.ochre},{hair:'shaved',col:[190,120,110],sash:COL.teal,bib:1}];
 for(let v=1;v<BOYV.length;v++){ const o=BOYV[v]; defFig('boy'+v,{stand:kidItems(RIG.kidStand,o),wave:kidItems(RIG.kidWave,o),runA:kidItems(RIG.kidRunA,o),runB:kidItems(RIG.kidRunB,o)}); }
 function child(g,x,y,h,t,o={}){ const run=o.run||(Array.isArray(o.x)&&o.walk), nm=o.v?'boy'+(((o.v-1)%4)+1):'child2'; g.save(); g.translate(0,-Math.abs(Math.sin(t*4+(o.ph||0)))*h*.03);
-  if(run) figCycle(g,nm,['runA','runB'],t*3,x,y,h,o.dir||1); else figSprite(g,nm,o.wave?'wave':'stand',x,y,h,o.dir||1); g.restore(); }
+  if(run) figCycle(g,nm,['runA','runB'],t*3,x,y,h,o.dir||1); else figSprite(g,nm,o.wave||o.pose==='wave'?'wave':'stand',x,y,h,o.dir||1); g.restore(); }
 // page boy: horn tufts, his master's qin on his back, books in his arms; walks behind at a steady pace
 { const o={hair:'tufts2',col:[130,150,120],sash:COL.ochre,back:qinBack,carry:booksCarry};
   defFig('page',{stand:kidItems(RIG.kidCarry,o),walkA:kidItems(CARRYW(RIG.kidWalkA),o),walkB:kidItems(CARRYW(RIG.kidWalkB),o)}); }

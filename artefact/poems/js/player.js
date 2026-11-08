@@ -155,7 +155,7 @@ function prepare(p){
   if(!p.dir||p.lines) return p;
   const lines=p.text.split(/[，。？！；、：]/).map(x=>x.trim()).filter(Boolean), pl=[]; p.text.replace(/[^，。？！；、：]+([，。？！；、：])/g,(_,q)=>{ pl.push(q); return _; });
   Object.assign(p,{lines,punctList:pl,titleLines:[p.title],author:'蘇軾',era:'北宋',authorEn:'Su Shi',eraEn:'Northern Song',seal:'子瞻',paper:'xuan',enTitle:'',
-    couplets:p.c.map(c=>({en:[c[0],c[1]],k:c[2],note:c[3]})),scenes:p.c.map((c,i)=>{ if(c[4]&&c[4].seed==null&&p.n>12) c[4].seed=p.n*37+i*11+3; return D(c[4]); }),
+    couplets:p.c.map(c=>({en:[c[0],c[1]],k:c[2],note:c[3]})),scenes:p.c.map((c,i)=>{ if(c[4]&&c[4].seed==null&&p.n>12) c[4].seed=p.n*37+i*11+3; if(c[4]) c[4].lens=[[...(lines[i*2]||'')].length,[...(lines[i*2+1]||'')].length]; return D(c[4]); }),
     about:p.about});
   return p;
 }
