@@ -111,7 +111,8 @@ function pagoda(g,x,y,s){ let yy=y; for(let i=0;i<5;i++){ const w=s*(.42-i*.05),
     g.fillStyle=rgba(P2,.95); g.fillRect(x-w*.3,yy-h*.7,w*.6,h*.7); stroke(g,[[x-w*.3,yy],[x-w*.3,yy-h*.7]],{w:Math.max(1,s*.012),k:.7,h:1,e:.6,tp:1,seed:i}); stroke(g,[[x+w*.3,yy],[x+w*.3,yy-h*.7]],{w:Math.max(1,s*.012),k:.6,h:1,e:.6,tp:1,seed:i+9});
     wash(g,roofPath(x,yy-h*.7,w*1.15,h*.42),K,.6,.6,.6); yy-=h*1.05; }
   stroke(g,[[x,yy+s*.02],[x,yy-s*.16]],{w:Math.max(1.2,s*.014),k:.85,h:1,e:.5,tp:1,seed:7}); }
-function fishes(g,W,y0,y1,t,n,seed){ const r=mulberry(seed); for(let i=0;i<n;i++){ const sp=.04+r()*.04, ph=r(), x=((ph+t*sp)%1.2-.1)*W, y=lerp(y0,y1,r())+Math.sin(t*1.5+i)*4, s=W*.012*(.8+r()*.5), tw=Math.sin(t*8+i)*.35;
+// lo(x): the deepest a fish may swim at x (above the near bank's crest), so each keeps to open water
+function fishes(g,W,y0,y1,t,n,seed,lo){ const r=mulberry(seed); for(let i=0;i<n;i++){ const sp=.04+r()*.04, ph=r(), x=((ph+t*sp)%1.2-.1)*W, y=lerp(y0,lo?Math.max(y0,Math.min(y1,lo(x))):y1,r())+Math.sin(t*1.5+i)*4, s=W*.012*(.8+r()*.5), tw=Math.sin(t*8+i)*.35;
   g.save(); g.translate(x,y); g.rotate(Math.sin(t*1.5+i)*.08); g.fillStyle=rgba(K,.4); g.beginPath(); g.ellipse(0,0,s,s*.32,0,0,6.283); g.fill(); g.beginPath(); g.moveTo(-s*.9,0); g.lineTo(-s*1.5,-s*.4+tw*s*.3); g.lineTo(-s*1.5,s*.4+tw*s*.3); g.closePath(); g.fill(); g.restore(); } }
 function reeds(n,x0,x1,y,h,seed){ const r=mulberry(seed), a=[]; for(let k=0;k<n;k++) a.push({x:lerp(x0,x1,r()),y:y+r()*h*.1,len:h*(.4+r()*.6),a:-1.57+(r()-.5)*.6,b:(r()-.5)*.6,w:h*(.012+r()*.01),ph:r()*6,k:.4+r()*.4}); return a; }
 function swayGrass(g,G,t,wind){ for(const s of G){ const P=flow(s.x,s.y,s.a,s.len,s.b+Math.sin(t*1.3+s.ph+s.x*.01)*(.15+.15*wind),.1,.6,1.2,t,s.ph,12); stroke(g,P,{w:s.w,k:s.k,h:.9,e:.05,tp:1.3,jit:.05,seed:3}); } }
@@ -172,7 +173,7 @@ function buildSet(sp,W,H,seed){
     if(sp.bed===true){ g.save(); g.translate(W*.26,H*.8); figDraw(g,'couch',0,0,W*.2,1,{paint:true}); g.restore(); } }
   if(typeof SETX!=='undefined') SETX.forEach(f=>f(g,W,H,sp,L,'mid'));
   [c,g]=lay(); L.fg=c;
-  if((S==='shore'||S==='valley'||S==='field'||sp.bank)&&!sp.flat){ const bank=ridge(W,H,{base:sp.bankY??.93,amp:.06,freq:1.3,seed:seed+7,dark:.5,fade:.07,tex:.2}); put(g,bank.c,-M,0); L.ground=x=>bank.yAt(x+M); }
+  if((S==='shore'||S==='valley'||S==='field'||sp.bank)&&!sp.flat){ const bank=ridge(W,H,{base:sp.bankY??.93,amp:.06,freq:1.3,seed:seed+7,dark:.5,fade:.07,tex:.2}); put(g,bank.c,-M,0); L.ground=x=>bank.yAt(x+M); L.hasBank=1; }
   if(S==='room') L.ground=()=>H*.8;
   if(typeof SETX!=='undefined') SETX.forEach(f=>f(g,W,H,sp,L,'fg'));
   if(S!=='room'&&typeof skyClips==='function') skyClips(L,W,H,sp);

@@ -148,7 +148,7 @@ DIRP.push(
  ['An old hand is good for a busy prefecture;','his lofty heart was tired of waiting at court.','承明','The Chengming hall, where scholars attended the emperor.',
   S('right','room','day',[['fig',{k:'official',x:.5,y:.88,h:.48,dir:-1}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
  ['He takes on the ribbon of Dongyang for a while,','to wash his hat-strings in the clear Canglang.','滄浪','“When the Canglang is clear I wash my hat-strings.”',
-  S('left','shore','day',[['fig',{k:'official',x:.4,y:'g',h:.44,dir:1}],['waves',{y:.94,rows:2}]],{far:'mtn',bankY:.96})],
+  S('left','shore','day',[['fig',{k:'official',x:.4,y:'g',h:.44,dir:1}],['waves',{y:.84,rows:2}]],{far:'mtn',bankY:.96})],
  ['Dongyang has fine hills and waters;','before you arrive, your mind is clear.','',' ',
   S('right','valley','day',[['falls',{x:.62,y:.4,y1:.88,w:.02}],['pine',{x:.3,y:'r',dy:.03,s:.26,seed:2271}]],{fx:.62})],
  ['Passing home, the old folk rejoice;','outside the walls they meet you with jugs and gruel.','',' ',

@@ -265,7 +265,7 @@ DIRP.push(
  ['Suddenly, out of the dust,','they come to face your face of ice and snow.','',' ',
   S('left','field','day',[['taihu',{x:.5,y:.97,s:.16,seed:93,z:'fg'}],['fig',{k:'official',x:.76,y:'g',h:.42,dir:-1}]],{bank:1,wx:'snow'})],
  ['Lean bones rise up, stern and cold;','green roots rinsed by murmuring water.','',' ',
-  S('right','shore','day',[['taihu',{x:.4,y:.97,s:.18,base:false,seed:95,lean:-.8,z:'fg'}],['taihu',{x:.58,y:.95,s:.12,base:false,seed:97}],['waves',{y:.9,rows:2}]],{far:'mtn',bankY:.97})],
+  S('right','shore','day',[['taihu',{x:.4,y:.97,s:.18,base:false,seed:95,lean:-.8,z:'fg'}],['taihu',{x:.58,y:.95,s:.12,base:false,seed:97}],['waves',{y:.86,rows:2}]],{far:'mtn',bankY:.97})],
  ['Of the men of Tang only the Duke of Qizhang','loved stones beyond anyone of old.','奇章','Niu Sengru, Duke of Qizhang, the great Tang collector of rocks.',
   S('left','field','day',[['taihu',{x:.36,y:.97,s:.16,seed:99,z:'fg'}],['fig',{k:'official',x:.6,y:'g',h:.44,dir:-1}]],{bank:1})],
  ['He had every one marked as the Niu family’s,','the carving and chiselling spotted all over them.','',' ',

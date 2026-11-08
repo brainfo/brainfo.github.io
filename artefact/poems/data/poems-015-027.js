@@ -232,7 +232,7 @@ DIRP.push(
  ['The flat sand stretches so vast;','dimly one makes out the piles of stones.','石蕝','Markers of piled stones.',
   S('right','shore','day',[['stonegrid',{y:.66,y1:.95,rows:5,cols:8}]],{far:'mtn',bankY:.6})],
  ['Criss-cross they cover the riverside;','year after year the sand and water gnaw at them.','',' ',
-  S('left','shore','day',[['stonegrid',{y:.7,y1:.96,rows:4,cols:7}],['waves',{y:.62,rows:2}]],{far:'mtn',bankY:.64,pan:2})],
+  S('left','shore','day',[['stonegrid',{y:.7,y1:.96,rows:4,cols:7}],['waves',{y:.6,rows:3}]],{far:'mtn',bankY:.76,pan:2})],
  ['Kongming has long been dead;','who can still make out the ranks?','孔明','Zhuge Liang (181–234), chancellor of Shu Han.',
   S('right','shore','dusk',[['stonegrid',{y:.72,y1:.96,rows:4,cols:7}],['clouds',{y:.4,n:3}],['fig',{k:'zhuge',x:.5,y:.44,h:.18,ghost:1,halo:.24,z:'sky',t:[3,16]}]],{far:'mtn',bankY:.66})],
  ['Divine generalship cannot be learned;','from of old, no secret was handed down.','',' ',

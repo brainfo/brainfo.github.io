@@ -9,7 +9,7 @@ DIRP.push(
  ['Its flying eaves overlook the old road;','its high signboard watches the travellers.','',' ',
   S('right','field','day',[['pavilion',{x:.4,y:.78,s:.16}],['inscribe',{x:.418,y:.565,text:'招隱',cols:2,cs:.03,z:'fg',m:[0,1]}],['fig',{k:'rider',x:[-.15,.66],y:'g',h:.22,walk:1,dir:1,m:[0,13]}],['fig',{k:'peddler',x:[1.05,.5],y:'g',dy:.04,h:.2,walk:1,dir:-1,load:'basket',m:[1,13],z:'fg'}]],{bank:1})],
  ['It can’t yet make a lord a recluse,','but it may wash off the dust of the road.','',' ',
-  S('left','shore','day',[['willow',{x:.86,y:'g',s:.26}],['pavilion',{x:.5,y:'g',s:.22}],['fig',{k:'sitter',x:.5,y:'g',dy:-.085,h:.12,dir:-1,cup:1}],['fig',{k:'horse',x:.76,y:'g',h:.2,dir:-1}],['waves',{y:.9,rows:2,t:[3.2,16]}]],{far:'mtn'})],
+  S('left','shore','day',[['willow',{x:.86,y:'g',s:.26}],['pavilion',{x:.5,y:'g',s:.22}],['fig',{k:'sitter',x:.5,y:'g',dy:-.085,h:.12,dir:-1,cup:1}],['fig',{k:'horse',x:.76,y:'g',h:.2,dir:-1}],['waves',{y:.8,rows:2,t:[3.2,16]}]],{far:'mtn'})],
  ['Thatched roofs divide the hamlets;','kitchen smoke leans against the city gate.','',' ',
   S('right','field','dusk',[['wall',{x:.32,y:.74,s:.15,noperch:1}],['hut',{x:.52,y:.8,s:.08,seed:3}],['hut',{x:.6,y:.81,s:.07,seed:4}],['hut',{x:.14,y:.8,s:.07,seed:5}],['hut',{x:.7,y:.85,s:.08,seed:6}],['smoke',{x:.52,y:.74,len:.22,t:[3.2,16]}],['smoke',{x:.7,y:.79,len:.22,t:[3.6,16]}],['smoke',{x:.14,y:.75,len:.18,t:[4,16]}]],{bank:1})],
  ['Through a gap in the woods the lake’s light leaks;','at the bright window the wild feeling is new.','',' ',

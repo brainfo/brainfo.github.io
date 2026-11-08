@@ -175,7 +175,7 @@ DIRP.push(
  about:BOAT8('the sixth.'),
  c:[
  ['Ten thousand hollows howl with the earth’s piping;','a blast of wind scatters the heavenly pool.','地籟','“The piping of earth”, from the Zhuangzi: the wind in the hollows.',
-  S('right','river','night',[['clouds',{y:.3,n:7,dark:1}],['lightning',{x:.6,y:.3,len:.4}],['waves',{y:.72,rows:6}],['tree',{x:.14,y:'g',s:.36,lean:-.5,seed:2451,z:'fg'}]],{far:'mtn',wind:4,wx:'rain',bank:1})],
+  S('right','river','night',[['clouds',{y:.3,n:7,dark:1}],['lightning',{x:.6,y:.3,len:.4}],['waves',{y:.6,rows:6}],['tree',{x:.14,y:'g',s:.36,lean:-.5,seed:2451,z:'fg'}]],{far:'mtn',wind:4,wx:'rain',bank:1})],
  ['The din and turmoil last a moment;','then the Dipper and the Winnower hang again.','斗 · 箕','The Dipper and the Winnowing Basket: the stars.',
   S('left','river','night',[['stars',{n:60}],['constel',{}],['boat',{x:.5,y:.86,s:.24,fig:'scholar'}]],{far:'mtn'})]
  ]},
