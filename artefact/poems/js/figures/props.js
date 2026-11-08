@@ -779,7 +779,7 @@ SPRITES.mural=[2.1,1.25,(g,s,o)=>{ const sd=o.seed||79, r=mulberry(sd), lw=Math.
     for(let row=0;row<3;row++){ const y=-s*(.62-row*.26), h=s*(.36+row*.06); for(let k=0;k<6;k++){ const x=-W2*.8+k*W2*.32+(row%2)*W2*.16+(r()-.5)*s*.04, kd=kinds[(k+row*3)%kinds.length];
       g.save(); g.globalAlpha=.88; if(kd==='warrior') warrior(g,x,y,h,0,{dir:1}); else XFIG[kd](g,{x,y,h,t:0,o:{},dir:1,walking:false,ph:0,W:0,H:0,L:{}}); g.restore(); } } }
   else if(pic==='disciples'){ // thin disciples, bones like cranes', ash-grey hearts
-    for(let k=0;k<7;k++) fig(-W2*.75+k*W2*.25,-s*.08-(k%2)*s*.05,s*(.5+(k%3)*.04),k%2?-1:1,.8); }
+    const n=o.n||7; for(let k=0;k<n;k++) fig(-W2*.75+k*W2*1.5/(n-1||1),-s*.08-(k%2)*s*.05,s*(.5+(k%3)*.04),k%2?-1:1,.8); } // n: how many (default 7)
   else if(pic==='bamboo'){ // two clumps of bamboo before a gate, joints white with snow, leaves crossing every which way
     for(const bx of [-s*.45,s*.4]){ const T=bambooStalks(g,bx,-s*.02,s*1.0,sd+(bx>0?2:1),4); bambooLeaves(g,T,s*.16,0,0); } }
   g.restore();
