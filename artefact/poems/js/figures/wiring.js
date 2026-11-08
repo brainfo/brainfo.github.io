@@ -519,7 +519,7 @@ function perchify(sp,L,W,H){ if(sp._perched||sp.noperch) return; sp._perched=1; 
     const top=kind==='hill'?.42:.6, ss=Math.max(.24,Math.min(top,yb-.07)), seatH={summit:.62,ledge:.56,cliff:.6,hill:.3}[kind], seat=yb-ss*seatH;
     const view=o.view||(seat<hz-.08?'below':seat>hz+.1?'above':'level');
     const seed=(sp.seed||7)*31+i*17+Math.round(x*100);
-    acts[i]=['seat',{x,y:yb,ss,b,kind,view,seed,side:x<.5?1:-1,z:o.z,from:ty}]; }); }
+    acts[i]=['seat',Object.assign({x,y:yb,ss,b,kind,view,seed,side:x<.5?1:-1,z:o.z,from:ty},o.t?{t:o.t}:{},o.m?{m:o.m}:{},o.ghost?{ghost:o.ghost,halo:o.halo}:{})]; }); } // keeps the building's time window (at:1|2), so it can fade in with its line
 
 // ===== 94: waterfalls — never a strip of white hung in the air: the water pours from a notch in a cliff,
 // falls as several strands down a dark wet channel between rock walls, pines lean over the rim, spray rises from the foot
