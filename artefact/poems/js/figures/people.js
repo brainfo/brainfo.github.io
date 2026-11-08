@@ -138,7 +138,7 @@ function hoof(L){ const {C,F,H}=L, d=v_nrm(v_sub(H,F)), s=[d[1],-d[0]], len=Math
   const tip=v_add(C,v_mul(d,len)), toe=v_add(tip,v_mul(s,32*LEGW)), heel=v_add(tip,v_mul(s,-22*LEGW)), cf=v_add(C,v_mul(s,17*LEGW)), cb=v_add(C,v_mul(s,-16*LEGW));
   return {d:`M ${n1(cf[0])} ${n1(cf[1])} L ${n1(toe[0])} ${n1(toe[1])} L ${n1(heel[0])} ${n1(heel[1])} L ${n1(cb[0])} ${n1(cb[1])} Z`, line:cr([cb,cf])}; }
 function legItems2(L,ink,tone,shade){ const hf=hoof(L), sh=L.back.slice(1,8), shIn=sh.map((p,i)=>v_lerp(p,L.front[i+1],.38));
-  return [['f',crShape(L.front,L.back),tone],['f',crShape(sh,shIn),shade],
+  return [['o',crShape(L.front,L.back),1],['f',crShape(L.front,L.back),tone],['f',crShape(sh,shIn),shade],
     ['s',cr(L.front.slice(1)),4.2,ink,'i'],['s',cr(L.back),4.6,ink,'n'],['d',hf.d,ink*.85],['s',hf.line,2.2,ink*.6,'i',1]]; }
 // walk: each leg loops through landing (F), mid-stance (V), push-off (B), folded swing (S)
 const FORE_CFG={F:[[254,-182],[286,-62],[300,0]],V:[[212,-182],[214,-60],[230,0]],B:[[178,-184],[140,-68],[130,-2]],S:[[258,-208],[206,-104],[196,-62]]};
@@ -149,6 +149,7 @@ function horseBody(o){ const b=HB;
   const sil=[b.chestLow,b.ptShoulder,b.chestUp,b.neckU1,b.neckU2,b.throat,b.jowlB,b.jowl,b.jaw,b.chin,b.lipLo,b.lipUp,b.muzzle,b.noseTop,b.face,b.brow,b.forehead,b.poll,b.crest1,b.crest2,b.crest3,b.crest4,b.withers,b.back1,b.back2,b.loin,b.hip,b.croup,b.tailRoot,b.butt1,b.buttPt,b.thighIn,b.thighIn2,b.stifleIn,b.belly1,b.belly2,b.belly3,b.belly4,b.elbow,b.chestIn];
   const thin=o.thin, ink=.9;
   return [
+   ['o',cr(sil,true),1], // an opaque ground under the wash, so what is behind the horse does not show through
    ['f',cr(sil,true),o.tone??.12],
    // volume: shadow under the barrel, neck, buttock and jaw
    ['f',cr([[196,-350],[124,-338],[30,-332],[-70,-342],[-156,-364],[-200,-380],[-150,-420],[-50,-396],[50,-392],[150,-400],[206,-384]],true),.17],
