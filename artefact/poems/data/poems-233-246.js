@@ -9,13 +9,13 @@ DIRP.push(
  ['The Ink Gentleman on the wall can’t speak,','but seeing him still dissolves a hundred cares.','墨君','“The Ink Gentleman”: Wen Tong’s ink bamboo.',
   S('right','room','day',[['fig',{k:'sitter',x:.7,y:.88,h:.42,dir:-1}]],{win:false,cols:[.03,.97],floor:1,wall:1,scroll:[.34,'bamboo',.22]})],
  ['How much more a friend like you,','your plain integrity stern enough to shame the autumn frost.','',' ',
-  S('left','field','day',[['bamboo',{x:.62,y:.99,s:.44,z:'fg'}],['fig',{k:'scholar',x:.32,y:'g',h:.44,dir:1}]],{bank:1,wx:'snow'})],
+  S('left','field','dawn',[['snowcover',{}],['tree',{x:.86,y:'g',s:.44,autumn:1,seed:2331}],['leaves',{kind:'leaf',n:12,wind:1}],['bamboo',{x:.62,y:.99,s:.44,z:'fg'}],['fig',{k:'scholar',x:.4,y:'g',h:.34,dir:1}]],{bank:1})],
  ['Clear poems and a strong brush are nothing to count;','free and easy, levelling all things, you follow Zhuangzi.','',' ',
-  S('right','room','day',[['desk',{x:.46,y:.9,s:.2}],['fig',{k:'sitter',x:.76,y:.88,h:.42,dir:-1}]],{win:[.14,.12,.12,.18],cols:[.03,.97],floor:1,wall:1,scroll:[.28,'bamboo',.12]})],
+  S('right','room','day',[['desk',{x:.46,y:.9,s:.2}],['fig',{k:'sitter',x:.7,y:.88,h:.42,dir:-1}],['butterflies',{x:.5,y:.5,n:2,ss:.03,t:[4,16]}]],{win:[.14,.12,.12,.18],cols:[.03,.97],floor:1,wall:1,scroll:[.3,'bamboo',.12]})],
  ['Stripped of office and sent off, you don’t notice;','combing at dawn, who gathers up the hair that falls?','',' ',
-  S('left','room','dawn',[['fig',{k:'elder',x:.56,y:.9,h:.46,dir:-1}]],{win:[.14,.12,.14,.2],view:'sky',cols:[.03,.97],floor:1,wall:1})],
+  S('left','room','dawn',[['beam',{x:.36,x1:.62,al:[0,.3],t:[3,16],m:[3,8]}],['fig',{k:'elder',x:.5,y:.9,h:.46,dir:-1}]],{win:[.2,.12,.14,.22],view:'sky',cols:[.03,.97],floor:1,wall:1})],
  ['By the river the tangled hills are red as ochre;','Lingyang stands at the top of a thousand hills.','',' ',
-  S('right','peaks','dusk',[['clouds',{y:.6,n:4}],['site',{v:'village',x:.6,y:.56,ss:.12,z:'sky'}]],{fx:.6})],
+  S('right','river','dusk',[['knoll',{x:.1,y:.52,s:.22,hh:.3,trees:0,seed:861,ochre:1}],['knoll',{x:.3,y:.52,s:.2,hh:.34,trees:0,seed:865,ochre:1}],['knoll',{x:.72,y:.52,s:.22,hh:.3,trees:0,seed:863,ochre:1}],['knoll',{x:.48,y:.52,s:.36,hh:.46,trees:0,seed:862,ochre:1}],['wall',{x:.48,y:.24,s:.05}],['knoll',{x:.26,y:.97,s:.5,hh:.2,trees:0,seed:864,ochre:1,z:'fg'}],['boat',{x:[.82,.6],y:.7,s:.12,fig:'scholar',dir:-1,m:[0,14]}]],{far:'layers',bank:1})],
  ['You know how hard a long parting is;','now and then send me the Ink Gentleman to ease my sorrow.','',' ',
   S('left','room','night',[['fig',{k:'sitter',x:.66,y:.88,h:.42,dir:-1}],['lamp2',{x:.3,y:.9,ss:.36}]],{win:false,cols:[.03,.97],floor:1,wall:1,scroll:[.5,'bamboo',.2]})]
  ]},
@@ -26,32 +26,32 @@ DIRP.push(
  ['I love your east chamber where you entertain guests;','look at me, an idle official, not even counted.','',' ',
   S('right','room','night',[['fig',{k:'official',x:.66,y:.88,h:.44,dir:-1}],['fig',{k:'sitter',x:.34,y:.88,h:.4,dir:1}],['lamp2',{x:.5,y:.9,ss:.36}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
  ['With my staff I come so often — you’re not yet tired of it;','to live close by, why shouldn’t I move?','',' ',
-  S('left','field','day',[['fig',{k:'elder',x:[.2,.5],y:'g',h:.42,walk:1,m:[0,12]}],['gatehouse',{x:.76,y:.86,s:.18}]],{bank:1})],
+  S('left','field','day',[['hut',{x:.2,y:'g',s:.26,seed:3}],['gatehouse',{x:.86,y:.9,s:.26}],['fig',{k:'elder',x:[.36,.62],y:'g',dy:.02,h:.2,walk:1,dir:1,m:[0,12]}]],{bank:1})],
  ['Don’t use your poems to startle the falling leaves;','gradually I’m glad to spare the wine cups.','',' ',
-  S('right','field','dusk',[['leaves',{kind:'leaf',n:16,wind:1}],['tree',{x:.4,y:'g',s:.34,autumn:1,seed:2341}]],{bank:1})],
+  S('right','field','dusk',[['leaves',{kind:'leaf',n:18,wind:1}],['tree',{x:.36,y:'g',s:.42,autumn:1,seed:2341}],['fig',{k:'sitter',x:.52,y:'g',h:.26,dir:-1,cup:1}]],{bank:1})],
  ['Let’s agree to spend a bright moon night by the pond,','late at night together watching the sky in the water.','',' ',
-  S('left','river','night',[['moon',{x:.4,y:.2,r:.05}],['reflect',{x:.4,y:.8}],['fig',{k:'sitter',x:.7,y:'g',h:.32,dir:-1}],['fig',{k:'sitter',x:.82,y:'g',h:.32,dir:-1}]],{far:'mtn',hz:.6,bank:1})]
+  S('left','river','night',[['moon',{x:.42,y:.2,r:.05,glint:1}],['stars',{n:30,y1:.4}],['willow',{x:.94,y:'g',s:.3}],['lotus',{x0:.2,x1:.5,y:.74,n:7}],['fig',{k:'sitter',x:.66,y:'g',h:.3,dir:-1}],['fig',{k:'sitter',x:.78,y:'g',h:.3,dir:-1}]],{far:'flat',hz:.6,bank:1})]
  ]},
 {n:235, title:"送蔡冠卿知饒州",
  text:"吾觀蔡子與人遊，掀豗笑語無不可。平生儻蕩不驚俗，臨事迂闊乃過我。橫前坑阱衆所畏，布路金珠誰不裹。爾來變化驚何速，昔號剛强今亦頗。憐君獨守廷尉法，晚歲却理鄱陽柂。莫嗟天驥逐羸牛，欲試良玉須猛火。世事徐觀真夢寐，人生不信長轗軻。知君决獄有陰功，他日老人酬魏顆。",
  about:SEND('Cai Guanqing','be prefect of Raozhou'),
  c:[
  ['I watch Master Cai in company:','loud talk and laughter, nothing he can’t do.','',' ',
-  S('right','room','day',[['fig',{k:'official',x:.4,y:.88,h:.46,dir:1,say:[0,12]}],['fig',{k:'sitter',x:.7,y:.88,h:.4,dir:-1}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
+  S('right','room','day',[['fig',{k:'official',x:.36,y:.88,h:.46,dir:1,say:[.5,12]}],['fig',{k:'sitter',x:.6,y:.88,h:.4,dir:-1,cup:1,say:[4.5,12]}],['fig',{k:'sitter',x:.78,y:.88,h:.4,dir:-1}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
  ['All his life free and easy, not shocking the world,','but in affairs more stubborn even than me.','',' ',
-  S('left','field','day',[['fig',{k:'official',x:.5,y:'g',h:.46,dir:-1}],['ox',{x:.24,y:'g',h:.26}]],{bank:1})],
+  S('left','field','day',[['willow',{x:.86,y:'g',s:.32}],['fig',{k:'official',x:[.3,.56],y:'g',h:.26,walk:1,dir:1,m:[0,10],say:[4.5,10]}],['fig',{k:'scholar',x:[.16,.42],y:'g',h:.25,walk:1,dir:1,m:[0,10]}]],{bank:1})],
  ['Pits ahead across the road that all men fear;','gold and pearls along the way — who won’t pocket them?','',' ',
-  S('right','field','day',[['path',{x:.3,y:.96,x1:.7,y1:.6,turns:4}],['jade',{x:.5,y:.88,ss:.08}]],{bank:1})],
+  S('right','field','day',[['path',{x:.3,y:.98,x1:.66,y1:.6,turns:4,sw:.07,fh:.05,fig:false}],['chest',{x:.5,y:.92,s:.15,t:[4,16]}],['jade',{x:.5,y:.79,ss:.06,ghost:1,halo:.3,t:[4,16]}],['fig',{k:'official',x:[.1,.32],y:'g',h:.2,walk:1,dir:1,m:[0,9]}]],{bank:1,flat:1})],
  ['Lately how fast things change!','Once called hard and strong, now they bend a little too.','',' ',
   S('left','field','dusk',[['willow',{x:.5,y:'g',s:.34}]],{bank:1,wind:2})],
  ['I pity you, alone keeping the law of the High Court,','late in life steering the rudder at Poyang.','鄱陽','Raozhou, on Lake Poyang.',
-  S('right','river','day',[['junk',{x:.5,y:.82,s:.3}]],{far:'flat',wind:1})],
+  S('right','river','day',[['junk',{x:[.34,.5],y:.8,s:.3,poet:1,m:[0,14]}]],{far:'flat',wind:1})],
  ['Don’t sigh that a heavenly steed follows a lean ox;','to test good jade you need a fierce fire.','',' ',
-  S('left','field','day',[['fig',{k:'horse',x:.4,y:'g',h:.4,dir:1}],['ox',{x:.66,y:'g',h:.26,dir:-1}]],{bank:1})],
+  S('left','field','day',[['ox',{x:[.5,.74],y:'g',h:.28,dir:1,t:[-1,7.5],m:[0,8]}],['fig',{k:'horse',x:[.28,.5],y:'g',h:.32,dir:1,t:[-1,7.5],m:[0,8]}],['wildfire',{y:.97,x0:.4,x1:.72,hh:.2,n:12,t:[5,16]}],['jade',{x:.56,y:.76,ss:.09,ghost:1,halo:.35,t:[5.5,16]}]],{bank:1})],
  ['Watched slowly, the world’s affairs are truly a dream;','I don’t believe a man’s life is always unlucky.','',' ',
-  S('right','sky','dusk',[['clouds',{y:.5,n:6}],['moon',{x:.6,y:.3,r:.04}]])],
+  S('right','valley','dusk',[['moon',{x:.6,y:.24,r:.045}],['clouds',{y:.26,n:6,dark:1,t:[-1,7.5]}],['clouds',{y:.5,n:3}],['fig',{k:'sitter',x:.3,y:'g',h:.26,dir:1}]],{fx:.6,bank:1})],
  ['I know your judgements carry hidden merit;','some day an old man will repay you, as one did Wei Ke.','魏顆','Wei Ke spared a concubine; her father’s ghost tripped his enemy with knotted grass.',
-  S('left','field','dusk',[['fig',{k:'elder',x:.4,y:'g',h:.42,dir:1,ghost:1}],['grass',{x0:0,x1:1,y:.99,n:60,hh:.14,z:'fg'}]],{bank:1})]
+  S('left','field','dusk',[['grass',{x0:0,x1:1,y:.99,n:60,hh:.14,z:'fg'}],['fig',{k:'elder',x:.4,y:'g',h:.34,dir:1,ghost:1,halo:.2}],['cavalry',{x:[1.1,.72],y:'g',h:.3,n:1,dir:-1,t:[4.5,16],m:[4.5,9]}]],{bank:1})]
  ]},
 {n:236, title:"宋叔達家聽琵琶",
  text:"數絃已品龍香撥，半面猶遮鳳尾槽。新曲從翻玉連鎖，舊聲終愛鬰輪袍。夢回只記歸舟字，賦罷雙垂紫錦絛。何異烏孫送公主，碧天無際雁行高。",
@@ -62,9 +62,9 @@ DIRP.push(
  ['New tunes, she plays “Jade Chain”;','of the old ones, she still loves “Yulun Robe”.','',' ',
   S('left','room','night',[['fig',{k:'pipa',x:.6,y:.9,h:.5,dir:-1}],['fig',{k:'sitter',x:.28,y:.88,h:.4,dir:1}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
  ['Waking from the dream, I recall only the words “homeward boat”;','the song done, a pair of purple brocade tassels hang down.','',' ',
-  S('right','river','night',[['moon',{x:.7,y:.22,r:.04}],['boat',{x:.4,y:.84,s:.26,fig:'scholar'}]],{far:'mtn'})],
+  S('right','river','night',[['moon',{x:.7,y:.22,r:.04,glint:1}],['boat',{x:[.3,.5],y:.8,s:.26,fig:'scholar',m:[0,14]}]],{far:'mtn',mem:1})],
  ['How unlike the princess sent to the Wusun,','in the boundless blue sky the wild geese flying high?','烏孫','The Han princess married to the king of the Wusun, said to have played the pipa on the road.',
-  S('left','field','dusk',[['geese',{x:[.9,.2],y:.24,n:6,ss:.03,dir:-1,m:[0,14]}],['fig',{k:'pipa',x:.4,y:'g',h:.42,dir:1}],['fig',{k:'horse',x:.62,y:'g',h:.36,dir:1}]],{flat:1,far:'flat',wind:2})]
+  S('left','field','day',[['geese',{x:[.95,.25],y:[.3,.16],n:6,ss:.03,dir:-1,m:[0,14]}],['fig',{k:'zhaojun',x:[.3,.6],y:'g',h:.3,walk:1,dir:1,m:[0,13]}],['dust',{x:.4,y:.92,w:.4,hh:.08,n:14}]],{flat:1,far:'flat',wind:2})]
  ]},
 {n:237, title:"次韵子由初到陳州二首  其一",
  text:"道喪雖云久，吾猶及老成。如今各衰晚，那更治刑名。懶惰便樗散，疏狂託聖明。阿奴須碌碌，門戶要全生。",
@@ -77,16 +77,16 @@ DIRP.push(
  ['Lazy, I’m useless timber;','wild and careless, I trust to a wise ruler.','',' ',
   S('right','field','day',[['tree',{x:.5,y:'g',s:.4,seed:2371,lean:-.4}],['fig',{k:'sleeper',x:.3,y:.96,h:.16,z:'fg'}]],{bank:1})],
  ['You, my little brother, must be ordinary,','to keep the family whole.','阿奴','A pet name for a younger brother.',
-  S('left','field','day',[['gatehouse',{x:.6,y:.88,s:.22}],['fig',{k:'scholar',x:.3,y:'g',h:.42,dir:1}]],{bank:1})]
+  S('left','field','day',[['gatehouse',{x:.72,y:.9,s:.26,open:1}],['fig',{k:'scholar',x:[.2,.6],y:'g',dy:.02,h:.2,walk:1,dir:1,m:[0,11]}],['fig',{k:'child',x:.72,y:'g',dy:.02,h:.12,dir:-1,t:[4.5,16]}]],{bank:1})]
  ]},
 {n:238, title:"次韵子由初到陳州二首  其二",
  text:"舊隠三年別，杉松好在不。我今尚眷眷，此意恐悠悠。閉戶時尋夢，無人可說愁。還來送別處，雙淚寄南州。",
  about:'Answering Ziyou at Chenzhou, second of two.',
  c:[
  ['Three years since I left my old retreat —','are the firs and pines still well?','',' ',
-  S('right','valley','day',[['pine',{x:.4,y:'r',dy:.03,s:.3,seed:2381}],['plant',{k:'cypress',x:.62,y:.99,s:.3,z:'fg'}]],{fx:.5})],
+  S('right','valley','day',[['hut',{x:.5,y:'r',dy:.03,s:.12,seed:5}],['pine',{x:.38,y:'r',dy:.03,s:.3,seed:2381}],['pine',{x:.66,y:'r',dy:.04,s:.22,seed:2382}],['plant',{k:'cypress',x:.2,y:.99,s:.3,z:'fg'}]],{fx:.5,mem:1})],
  ['I still long for them;','I fear the feeling is far and vague.','',' ',
-  S('left','sky','dusk',[['clouds',{y:.6,n:5}],['geese',{x:[.9,.2],y:.36,n:4,ss:.03,dir:-1,m:[0,14]}]])],
+  S('left','shore','dusk',[['mist',{y:.5,mh:.14,al:[.3,.8],m:[0,8]}],['geese',{x:[.85,.15],y:[.32,.22],n:4,ss:.03,dir:-1,m:[0,14]}],['fig',{k:'scholar',x:.7,y:'g',h:.26,dir:-1}]],{far:'mtn'})],
  ['Shutting the door I go seeking dreams;','there’s no one to tell my sorrow to.','',' ',
   S('right','room','night',[['bed',{x:.4,y:.86,s:.36}],['lamp2',{x:.78,y:.9,ss:.34}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
  ['I go back to where we parted,','and send two tears to the southern prefecture.','',' ',
@@ -97,13 +97,13 @@ DIRP.push(
  about:SEND('Liu Shu (Daoyuan), the historian, going home to see his father at Nankang'),
  c:[
  ['Yan Ying was not six feet tall,','but his lofty integrity towered above Mount Shouyang.','晏嬰','Yan Ying, the small minister of Qi.',
-  S('right','peaks','day',[['fig',{k:'official',x:.24,y:.98,h:.38,dir:1,z:'fg'}]],{fx:.62})],
+  S('right','peaks','day',[['fig',{k:'official',x:.26,y:'g',h:.26,dir:1}]],{fx:.62,bank:1})],
  ['In blue gown and white hair, he doesn’t sigh for himself;','wealth and rank are up to heaven — why hurry?','',' ',
   S('left','field','day',[['fig',{k:'elder',x:.5,y:'g',h:.44,dir:-1}]],{bank:1})],
  ['Ten years behind closed doors, delighting in solitude;','a hundred in gold buying books to gather up the lost.','',' ',
   S('right','room','day',[['bookcase',{x:.3,y:.9,ss:.44}],['bookcase',{x:.54,y:.9,ss:.44}],['fig',{k:'sitter',x:.8,y:.88,h:.4,dir:-1,read:1}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
  ['Lately at the Eastern Library he plays with red and black ink,','borrowing the old histories to condemn the treacherous and strong.','',' ',
-  S('left','room','day',[['desk',{x:.46,y:.9,s:.2,vase:false}],['fig',{k:'sitter',x:.74,y:.88,h:.42,dir:-1}]],{win:[.14,.12,.12,.18],cols:[.03,.97],floor:1,wall:1})],
+  S('left','room','day',[['bookcase',{x:.32,y:.9,ss:.4}],['desk',{x:.54,y:.9,s:.2,vase:false}],['fig',{k:'sitter',x:.78,y:.88,h:.42,dir:-1}]],{win:[.14,.12,.12,.18],cols:[.03,.97],floor:1,wall:1})],
  ['Kong Rong would not bow to Cao Cao;','Ji An always held Zhang Tang cheap.','',' ',
   S('right','room','day',[['fig',{k:'king',x:.7,y:.88,h:.48,dir:-1}],['fig',{k:'official',x:.36,y:.88,h:.46,dir:1}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
  ['Though he has no whip or blade,','his tongue strikes with wind and frost.','',' ',
@@ -111,35 +111,35 @@ DIRP.push(
  ['He says that in stillness he watches the vulgar world,','like a man not drinking watching drunken madness.','',' ',
   S('right','room','night',[['fig',{k:'sitter',x:.24,y:.88,h:.4,dir:1}],['fig',{k:'sleeper',x:.56,y:.84,h:.16}],['fig',{k:'sitter',x:.8,y:.88,h:.4,dir:-1,cup:1}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
  ['Clothes in disorder, dancing again and again;','bystanders roar with laughter at a thousand scenes.','',' ',
-  S('left','room','night',[['fig',{k:'scholar',x:.5,y:.88,h:.44,dir:1}],['fig',{k:'sitter',x:.24,y:.88,h:.4,dir:1,say:[0,12]}],['fig',{k:'sitter',x:.8,y:.88,h:.4,dir:-1,say:[1,12]}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
+  S('left','room','night',[['fig',{k:'schdance',x:.5,y:.88,h:.44,dir:1}],['fig',{k:'sitter',x:.26,y:.88,h:.4,dir:1,say:[4.5,12]}],['fig',{k:'sitter',x:.78,y:.88,h:.4,dir:-1,say:[5,12]}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
  ['Our friends, fluttering, have nearly all gone;','only you and I still linger.','',' ',
   S('right','field','dusk',[['fig',{k:'scholar',x:.4,y:'g',h:.42,dir:1}],['fig',{k:'scholar',x:.54,y:'g',h:.42,dir:-1}],['geese',{x:[.6,1.1],y:.3,n:5,ss:.03,m:[0,12]}]],{bank:1})],
  ['The world casts you off, you alone are generous to me;','dare I love myself, fearing you’ll be hurt?','',' ',
   S('left','room','day',[['fig',{k:'sitter',x:.36,y:.88,h:.4,dir:1}],['fig',{k:'sitter',x:.64,y:.88,h:.4,dir:-1}]],{win:[.8,.12,.12,.18],cols:[.03,.97],floor:1,wall:1})],
  ['This morning you came to say goodbye — how sudden!','Your heart already flies with the travelling geese.','',' ',
-  S('right','field','dawn',[['geese',{x:[.3,1.1],y:[.4,.2],n:5,ss:.04,m:[0,12]}],['fig',{k:'rider',x:.5,y:'g',h:.38,dir:1}]],{bank:1})],
+  S('right','field','dawn',[['geese',{x:[.6,-.1],y:[.4,.2],n:5,ss:.04,dir:-1,m:[0,12]}],['fig',{k:'scholar',x:.72,y:'g',h:.3,dir:-1}],['fig',{k:'rider',x:[.56,.22],y:'g',h:.34,dir:-1,m:[2,13]}]],{bank:1})],
  ['The master of Mount Lu is a gentleman of old,','who hung up his cap twenty years ago, his temples not yet grey.','匡廬先生','Liu Huan, Daoyuan’s father, who retired to Mount Lu.',
   S('left','valley','day',[['hut',{x:.6,y:'r',dy:.03,s:.18}],['fig',{k:'elder',x:.36,y:'g',h:.44,dir:1}],['falls',{x:.82,y:.5,y1:.9,w:.014}]],{fx:.6,bank:1})],
  ['He’ll set his son on his knee like Wendu’s father,','and in his joy the neighbours will cook pigs and sheep.','文度','Wang Tanzhi (Wendu), whose father held him on his knee even when he was grown.',
-  S('right','field','day',[['hut',{x:.6,y:'g',s:.22}],['pig',{x:.3,y:.98,ss:.4,z:'fg'}],['sheep',{x:.44,y:.97,ss:.34,z:'fg'}],['fig',{k:'elder',x:.8,y:'g',h:.42,dir:-1}]],{bank:1})],
+  S('right','field','day',[['willow',{x:.62,y:'g',s:.3}],['fig',{k:'elder',x:.5,y:'g',h:.3,dir:-1}],['fig',{k:'scholar',x:.4,y:'g',h:.29,dir:1}],['fig',{k:'villager',x:[0,.3],y:'g',dy:.02,h:.29,walk:1,dir:1,t:[4.5,16],m:[4.5,11]}],['sheep',{x:[-.1,.18],y:.98,ss:.45,dir:1,z:'fg',t:[4.5,16],m:[4.5,11]}],['pig',{x:[-.18,.07],y:.99,ss:.42,dir:1,z:'fg',t:[4.5,16],m:[4.5,11]}],['stove',{x:.74,y:.95,ss:.2,t:[4.5,16]}],['smoke',{x:.76,y:.8,len:.2,t:[5,16]}]],{bank:1})],
  ['When you get home, mention my name;','some day in a plain cap let me climb to his hall.','',' ',
-  S('left','river','dusk',[['boat',{x:[.4,.9],y:.84,s:.26,fig:'scholar',m:[0,12]}],['fig',{k:'scholar',x:.2,y:'g',h:.42,dir:1,z:'fg'}]],{far:'mtn',bank:1})]
+  S('left','river','dusk',[['boat',{x:[.4,.9],y:.84,s:.26,fig:'scholar',m:[0,12]}],['fig',{k:'scholar',x:.28,y:'g',h:.42,dir:1,z:'fg'}]],{far:'mtn',bank:1})]
  ]},
 {n:240, title:"出都來陳所乘船上有題小詩八首不知何人有感於余心者聊爲和之  其一",
  text:"蛙鳴青草泊，蟬噪垂楊浦。吾行亦偶然，及此新過雨。",
  about:BOAT8('the first.'),
  c:[
  ['Frogs croak at the green-grass mooring;','cicadas shrill on the bank of drooping willows.','',' ',
-  S('right','river','day',[['frogs',{x:.4,y:.92,n:3}],['willow',{x:.14,y:'g',s:.34,z:'fg'}],['boat',{x:.6,y:.84,s:.26,fig:'scholar'}]],{far:'mtn',bank:1})],
+  S('right','river','day',[['grass',{x0:0,x1:.7,y:.97,n:50,hh:.1,z:'fg'}],['frogs',{x:.44,y:.95,n:3,z:'fg'}],['willow',{x:.14,y:'g',s:.34,z:'fg'}],['willow',{x:.3,y:'g',s:.26,z:'fg'}],['boat',{x:[.8,.6],y:.84,s:.26,fig:'scholar',dir:-1,m:[0,9]}]],{far:'mtn',bank:1})],
  ['My journey too is by chance:','I happen here just after the rain.','',' ',
-  S('left','river','day',[['boat',{x:[.3,.6],y:.84,s:.28,fig:'scholar',m:[0,12]}],['clouds',{y:.3,n:4}]],{far:'mtn',wx:'rain'})]
+  S('left','river','day',[['clouds',{y:.24,n:6,dark:1,t:[-1,7]}],['sun',{x:.66,y:.26,r:.04,glint:1,t:[4,16]}],['rays',{x:.66,y:.2,al:.1,t:[4.5,16]}],['mist',{y:.55,mh:.1,al:[.7,.3],m:[0,12]}],['boat',{x:[.3,.6],y:.84,s:.28,fig:'scholar',m:[0,12]}]],{far:'mtn'})]
  ]},
 {n:241, title:"出都來陳所乘船上有題小詩八首不知何人有感於余心者聊爲和之  其二",
  text:"鳥樂忘罝罦，魚樂忘鈎餌。何必擇所安，滔滔天下是。",
  about:BOAT8('the second.'),
  c:[
  ['Happy birds forget the nets;','happy fish forget the hook and bait.','',' ',
-  S('right','river','day',[['birds',{x:[.2,.7],y:.3,n:5}],['fish',{y:.82,y1:.97,n:8}]],{far:'mtn'})],
+  S('right','river','day',[['mistnet',{x:.24,y:.97,s:.26,bird:false,z:'fg'}],['birds',{x:[.1,.6],y:[.5,.3],n:5,t:[0,16]}],['boat',{x:.6,y:.74,s:.16,fig:'fisher'}],['fish',{y:.8,y1:.95,n:8,t:[4,16]}]],{far:'mtn',bank:1})],
  ['Why choose where to be at ease?','The whole world is rolling waters.','滔滔','From the Analects: “The whole world is a flood.”',
   S('left','river','dusk',[['waves',{y:.72,rows:6}],['boat',{x:.5,y:.82,s:.22,fig:'scholar'}]],{far:'flat'})]
  ]},
@@ -148,9 +148,9 @@ DIRP.push(
  about:BOAT8('the third.'),
  c:[
  ['Kitchen smoke stirs in the village;','the morning light is still faint.','',' ',
-  S('right','shore','dawn',[['site',{v:'village',x:.5,y:.66,ss:.24,z:'sky'}],['smoke',{x:.46,y:.6,len:.2,z:'sky'}],['smoke',{x:.56,y:.6,len:.2,z:'sky'}]],{far:'mtn',bankY:.97})],
+  S('right','shore','dawn',[['tree',{x:.36,y:.5,s:.05,seed:21}],['hut',{x:.42,y:.5,s:.05,seed:3}],['hut',{x:.5,y:.5,s:.045,seed:5}],['tree',{x:.55,y:.5,s:.05,seed:22}],['hut',{x:.6,y:.5,s:.05,seed:7}],['smoke',{x:.43,y:.46,len:.16,t:[1,16]}],['smoke',{x:.6,y:.46,len:.16,t:[2,16]}],['mist',{y:.52,mh:.08,al:[.6,.3],m:[0,10]}],['boat',{x:[.2,.4],y:.78,s:.22,fig:'rower',m:[0,14]}]],{far:'mtn',bankY:.97})],
  ['Fields and gardens fine everywhere —','Tao Yuanming, why not go home?','',' ',
-  S('left','field','day',[['paddies2',{hy:.58,vx:.5,rows:5,grown:1}],['hut',{x:.7,y:.66,s:.12,z:'sky'}]],{flat:1,far:'mtn'})]
+  S('left','field','day',[['paddies2',{hy:.58,vx:.5,rows:5,grown:1}],['willow',{x:.63,y:.665,s:.07,z:'sky'}],['hut',{x:.7,y:.665,s:.12,z:'sky'}],['willow',{x:.78,y:.665,s:.07,z:'sky'}],['willow',{x:.83,y:.665,s:.06,z:'sky'}]],{flat:1,far:'mtn'})]
  ]},
 {n:243, title:"出都來陳所乘船上有題小詩八首不知何人有感於余心者聊爲和之  其四",
  text:"我行無疾徐，輕楫信溶漾。船留村市鬧，閘發寒波漲。",
@@ -159,16 +159,16 @@ DIRP.push(
  ['I travel neither fast nor slow,','the light oars trusting the swell.','',' ',
   S('right','river','day',[['boat',{x:[.3,.6],y:.84,s:.3,fig:'rower',m:[0,14]}]],{far:'flat'})],
  ['The boat stops and the village market bustles;','the sluice opens, and the cold waves rise.','',' ',
-  S('left','river','day',[['canal2',{gate:.1,open:.7,hy:.6,vx:.5,near:[.1,.9],flow:44}],['stall',{x:.84,y:.66,ss:.12,z:'sky'}]],{far:'none',hz:.6})]
+  S('left','river','day',[['canal2',{gate:.2,open:.7,hy:.6,vx:.36,near:[-.04,.62],flow:44}],['boat',{x:.3,y:.85,s:.28,fig:'rower'}],['willow',{x:.66,y:'g',s:.3}],['stall',{x:.84,y:'g',ss:.26}],['fig',{k:'villager',x:.74,y:'g',h:.26,dir:1,load:'basket',say:[1,7]}],['fig',{k:'peddler',x:.95,y:'g',h:.26,dir:-1,say:[2,8]}]],{far:'none',hz:.6,bank:1,bankY:.96})]
  ]},
 {n:244, title:"出都來陳所乘船上有題小詩八首不知何人有感於余心者聊爲和之  其五",
  text:"舟人苦炎熱，宿此喬木灣。清月未及上，黑雲如頹山。",
  about:BOAT8('the fifth.'),
  c:[
  ['The boatmen, suffering from the heat,','moor for the night at a bay of tall trees.','',' ',
-  S('right','shore','dusk',[['tree',{x:.3,y:'g',s:.4,seed:2441}],['tree',{x:.46,y:'g',s:.34,seed:2442}],['boat',{x:.66,y:.86,s:.26,fig:'sleeper'}]],{far:'mtn',bankY:.8})],
+  S('right','shore','dusk',[['tree',{x:.14,y:'g',s:.5,seed:2441}],['tree',{x:.3,y:'g',s:.44,seed:2442}],['tree',{x:.44,y:'g',s:.36,seed:2443}],['boat',{x:[.86,.6],y:.83,s:.28,fig:'rower',dir:-1,m:[0,9]}]],{far:'mtn'})],
  ['The clear moon not yet up,','black clouds like a collapsing mountain.','',' ',
-  S('left','river','night',[['clouds',{y:.26,n:8,dark:1}],['boat',{x:.56,y:.86,s:.24,fig:'sleeper'}]],{far:'mtn',wind:1})]
+  S('left','shore','night',[['clouds',{y:.1,n:8,dark:1,drift:2}],['clouds',{y:.18,n:9,dark:1,drift:3}],['clouds',{y:.26,n:9,dark:1,drift:2}],['clouds',{y:.36,n:7,dark:1,drift:4}],['tree',{x:.86,y:'g',s:.5,seed:2441}],['tree',{x:.72,y:'g',s:.42,seed:2442}],['boat',{x:.5,y:.83,s:.26,fig:'sleeper',dir:-1}]],{far:'mtn',wind:1})]
  ]},
 {n:245, title:"出都來陳所乘船上有題小詩八首不知何人有感於余心者聊爲和之  其六",
  text:"萬竅號地籟，衝風散天池。喧豗瞬息間，還掛斗與箕。",
@@ -184,8 +184,8 @@ DIRP.push(
  about:BOAT8('the seventh.'),
  c:[
  ['The Ying is not the Han,','but it too is green as grapes.','蒲萄綠','Li Bai: “The Han river, green as grape-wine.”',
-  S('right','river','day',[['waves',{y:.76,rows:3}],['plant',{k:'grape',x:.2,y:'g',s:.3,ripe:1,z:'fg'}]],{far:'mtn',bank:1})],
+  S('right','river','day',[['weed',{y:.66,y1:.92,n:22}],['waves',{y:.76,rows:3}],['plant',{k:'grape',x:.2,y:'g',s:.3,ripe:1,z:'fg'}],['boat',{x:[.8,.56],y:.72,s:.18,fig:'scholar',dir:-1,m:[0,14]}]],{far:'mtn',bank:1})],
  ['If only there were a Xiangyang lad','to sing the Bronze Dyke song.','銅鞮','The “Bronze Dyke” song of Xiangyang, sung by the children in Li Bai’s poem.',
-  S('left','shore','day',[['fig',{k:'child',x:.5,y:'g',h:.28,dir:-1,say:[0,16]}],['boat',{x:.24,y:.8,s:.24,fig:'scholar'}]],{far:'mtn'})]
+  S('left','shore','day',[['willow',{x:.86,y:'g',s:.3}],['fig',{k:'child',x:.66,y:'g',h:.28,dir:-1,ghost:1,halo:.2,say:[4,16],t:[3,16]}],['boat',{x:.36,y:.8,s:.26,fig:'scholar'}]],{far:'mtn'})]
  ]}
 );
