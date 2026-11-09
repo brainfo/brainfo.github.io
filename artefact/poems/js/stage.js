@@ -131,7 +131,7 @@ function D(sp){
     L.acts=sp.a;
     L.spr=(sp.a||[]).map(([ty,o])=>SPRITES[ty]?makeSprite(ty,o,(Array.isArray(o.s)?o.s[0]:(o.s||.2))*W):null);
     L.cl=[cloudPuff(W*.22,seed+1),cloudPuff(W*.17,seed+2),cloudPuff(W*.26,seed+3)];
-    L.P={rain:sp.wx==='rain'?particles(140,seed):null,snow:sp.wx==='snow'?particles(110,seed):null};
+    L.P={rain:sp.wx==='rain'||sp.wx==='storm'?particles(sp.wx==='storm'?240:140,seed):null,snow:sp.wx==='snow'?particles(110,seed):null};
     (sp.a||[]).forEach(([ty,o],i)=>{ if(ty==='stars'||ty==='leaves'||ty==='dew'||ty==='dust') L.P[i]=particles(o.n||(ty==='stars'?40:18),seed+i); });
     return L; },
   draw(g,W,H,t,L,Dur){
@@ -163,7 +163,7 @@ function D(sp){
     run('mid'); put(g,L.fg,off.fg-M,0); run('fg');
     if(sp.s==='room'&&L.win){ g.save(); g.beginPath(); g.rect(L.win[0],L.win[1],L.win[2],L.win[3]); g.clip(); }
     { const wa=sp.wxt?sstep(sp.wxt[0],sp.wxt[0]+1.5,t)*(sp.wxt[1]>=Dur?1:1-sstep(sp.wxt[1]-1.5,sp.wxt[1],t)):1; // wxt: [t0,t1] — the rain or snow comes on at t0 and stops at t1
-      if(wa>.01){ g.save(); g.globalAlpha=wa; if(L.P.snow) snowfall(g,W,H,t,L.P.snow,sp.wind||0); if(L.P.rain) rainfall(g,W,H,t,L.P.rain,sp.wind||0); g.restore(); } }
+      if(wa>.01){ g.save(); g.globalAlpha=wa; if(L.P.snow) snowfall(g,W,H,t,L.P.snow,sp.wind||0); if(L.P.rain) rainfall(g,W,H,t,L.P.rain,sp.wind??(sp.wx==='storm'?2.5:0)); g.restore(); } }
     if(sp.s==='room'&&L.win) g.restore();
     g.restore();
     if(sp.mem){ const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.62); vg.addColorStop(0,rgba(P2,0)); vg.addColorStop(1,rgba(P2,.9)); g.fillStyle=vg; g.fillRect(0,0,W,H); g.fillStyle='rgba(170,140,100,.07)'; g.fillRect(0,0,W,H); }
