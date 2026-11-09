@@ -4,7 +4,7 @@
 DIRP.push(
 // Summer 1072, at Hangzhou: five quatrains written drunk at the Lake-View Tower on the West Lake
 {n:301, title:"六月二十七日望湖樓醉書五絕  其一",
- text:"黑雲飜墨未遮山，白雨跳珠亂入船。卷地風來忽吹散，望湖樓下水如天。",
+ text:"黑雲翻墨未遮山，白雨跳珠亂入船。卷地風來忽吹散，望湖樓下水如天。",
  about:'On the twenty-seventh day of the sixth month of 1072, his first summer as vice-prefect of Hangzhou, Su Shi was out on the West Lake when a summer storm broke and blew over. Drunk, he wrote five quatrains at the Lake-View Tower on the shore; this first one is the storm.',
  c:[
  ['Black clouds, like spilt ink, have not yet hidden the hills;','white rain, like leaping pearls, bounces wildly into the boat.','',' ',
