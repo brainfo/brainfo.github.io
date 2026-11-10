@@ -73,6 +73,7 @@ function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
       if(walking&&!WALKS[k]&&!o.__bob){ // a kind drawn with no walk cycle steps along with a small bob and rock, so it does not glide
         const b=Math.abs(Math.sin(ph*.5)), a=Math.sin(ph*.5)*.022*dir; g.save(); g.translate(x,y); g.rotate(a); g.translate(-x,-y-b*h*.022);
         drawActor(g,ty,Object.assign({},o,{__bob:1,walk:0}),t,L,W,H,Dur,i,u); g.restore(); break; }
+      const idle=!walking&&!o.still&&!o.__bob&&k!=='sleeper'; if(idle){ const b=Math.sin(t*1.15+i*2.1+x*.02), sw=Math.sin(t*.55+i*1.3)*.0045; g.save(); g.translate(x,y); g.rotate(sw); g.scale(1,1+b*.006); g.translate(-x,-y); }
       if(k==='scholar') scholar(g,x,y,h,ph,walking?1:0,dir,o.pose);
       else if(k==='warrior') warrior(g,x,y,h,t,o);
       else if(k==='villager') villager(g,x,y,h,ph,walking?1:0,dir,o.load||'',o.v||0);
@@ -82,6 +83,7 @@ function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
       else if(k==='rider'||k==='horse'){ g.save(); if(dir<0){ g.translate(x,0); g.scale(-1,1); g.translate(-x,0); } rider(g,x,y,h,{ph:walking?t*6:0,walk:walking?1:0,droop:o.droop||0,t,ra:k==='rider'?1:0}); g.restore(); }
       else if(k==='monkstand') monkStand(g,x,y,h,dir);
       else if(typeof XFIG!=='undefined'&&XFIG[k]) XFIG[k](g,{x,y,h,t,o,dir,walking,ph,W,H,L});
+      if(idle) g.restore();
       if(o.fan){ const fx=x+dir*h*.22, fy=y-h*.58, a=Math.sin(t*2)*.4; g.save(); g.translate(fx,fy); g.rotate(a*dir); g.fillStyle=rgba(P2,.95); g.beginPath(); g.moveTo(0,0); g.arc(0,-h*.12,h*.1,Math.PI*.15,Math.PI*.85,true); g.closePath(); g.fill(); g.strokeStyle=rgba(K,.7); g.lineWidth=1; g.stroke(); g.restore(); }
       if(o.say&&t>o.say[0]&&t<o.say[1]) sayMarks(g,x+dir*h*.12,y-h*.86,h*.25,t);
       break; }
@@ -166,7 +168,7 @@ function D(sp){
     run('sky');
     if(L.hasBank){ g.save(); g.clip(C.c||(C.c=crestPath(L,W,H,off.fg))); put(g,L.mid,off.mid-M,0); g.restore(); } else put(g,L.mid,off.mid-M,0);
     if(L.water){ g.save(); g.clip(C.w||(C.w=waterPath(sp,L,W,H,off.fg))); waterLines(g,W,L.water+3,H,t,sp.seed||7,.36); g.restore(); }
-    run('mid'); put(g,L.fg,off.fg-M,0); run('fg');
+    run('mid'); put(g,L.fg,off.fg-M,0); if(L.tufts){ g.save(); g.translate(off.fg,0); bankGrass(g,L.tufts,t,L.wind||0); g.restore(); } run('fg');
     if(sp.s==='room'&&L.win){ g.save(); g.beginPath(); g.rect(L.win[0],L.win[1],L.win[2],L.win[3]); g.clip(); }
     { const wa=sp.wxt?sstep(sp.wxt[0],sp.wxt[0]+1.5,t)*(sp.wxt[1]>=Dur?1:1-sstep(sp.wxt[1]-1.5,sp.wxt[1],t)):1; // wxt: [t0,t1] — the rain or snow comes on at t0 and stops at t1
       if(wa>.01){ g.save(); g.globalAlpha=wa; if(L.P.snow) snowfall(g,W,H,t,L.P.snow,sp.wind||0); if(L.P.rain) rainfall(g,W,H,t,L.P.rain,sp.wind??(sp.wx==='storm'?2.5:0)); g.restore(); } }
