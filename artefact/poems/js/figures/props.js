@@ -1115,10 +1115,12 @@ XACT.bamboorat=(g,c)=>{ const {o,t,x,y,H,dir,i}=c, s=H*(o.ss||.12), lw=Math.max(
 /* ---------- a grass fire running across the reed beds: a ragged front of flame tongues, the glow, black smoke rolling off downwind ---------- */
 XACT.wildfire=(g,c)=>{ const {o,t,W,H,i}=c, y=c.V(o.y??.86)*H, x0=W*(o.x0??0), x1=W*(o.x1??1), n=o.n||26, r=mulberry(500+i), hh=H*(o.hh||.12);
   const gr=g.createLinearGradient(0,y-hh*2.5,0,y); gr.addColorStop(0,'rgba(220,120,60,0)'); gr.addColorStop(1,'rgba(220,120,60,.28)'); g.fillStyle=gr; g.fillRect(x0,y-hh*2.5,x1-x0,hh*2.5);
-  for(let k=0;k<n;k++){ const x=lerp(x0,x1,(k+r())/n), h=hh*(.5+r()*.8)*(1+.25*Math.sin(t*6+k*1.7)), w=hh*(.18+r()*.14), lean=(o.wind??1)*hh*.25;
-    const F=[[x-w,y],[x-w*.8,y-h*.35],[x-w*.2+lean*.5,y-h*.7],[x+lean,y-h],[x+w*.3+lean*.6,y-h*.55],[x+w*.9,y-h*.2],[x+w,y]];
-    g.fillStyle='rgba(214,96,44,.85)'; g.fill(new Path2D(cr(F,true))); g.fillStyle='rgba(250,190,90,.9)'; g.fill(new Path2D(cr(F.map(p=>[x+(p[0]-x)*.5,y+(p[1]-y)*.55]),true)));
-    stroke(g,crPts(F.slice(1,6),3),{w:Math.max(.8,H*.002),k:.5,col:[150,50,30],h:.9,e:.4,tp:1,seed:k,prof:'c'}); }
+  // three ranks of tongues, each a wash that is brightest at the root and thins to nothing at the tip; every tongue licks and leans on its own beat
+  const wd=o.wind??1, tongue=(x,w,h,sw)=>{ const lean=wd*h*.22+sw; g.moveTo(x-w,y); g.bezierCurveTo(x-w*1.15,y-h*.34,x-w*.15+sw*.4,y-h*.56,x+lean,y-h); g.bezierCurveTo(x+w*.45+sw*.3,y-h*.62,x+w*1.25,y-h*.3,x+w,y); g.closePath(); };
+  for(const [m,hs,ws,c0,c1,a0] of [[1.35,1.5,1.25,[150,40,26],[196,66,34],.62],[1,1,1,[214,92,40],[236,140,56],.8],[.8,.55,.6,[244,176,84],[252,216,136],.9]]){
+    const gg=g.createLinearGradient(0,y-hh*hs*1.5,0,y); gg.addColorStop(0,rgba(c0,0)); gg.addColorStop(.45,rgba(c0,a0*.55)); gg.addColorStop(1,rgba(c1,a0)); g.fillStyle=gg; g.beginPath();
+    for(let k=0,nn=Math.round(n*m);k<nn;k++){ const x=lerp(x0,x1,(k+r())/nn), ph=r()*6.283, h=hh*hs*(.55+r()*.75)*(1+.22*Math.sin(t*(5+r()*3)+ph)), w=hh*ws*(.16+r()*.14); tongue(x,w,h,Math.sin(t*(3+r()*2)+ph)*h*.1); }
+    g.fill(); }
   for(let k=0;k<(o.smoke??6);k++){ const sx=lerp(x0,x1,(k+.5)/(o.smoke??6)), ph=(t*.25+k*.17)%1; for(let q=0;q<5;q++){ const u=(q/5+ph)%1, xx=sx+u*W*.12*(o.wind??1), yy=y-hh-u*H*.45, rr=H*(.03+u*.07);
     g.fillStyle=`rgba(50,46,44,${.28*(1-u)})`; g.fill(blobPath(xx,yy,rr,rr*.7,k*10+q,.35)); } }
   for(let k=0;k<12;k++){ const ph=(t*.9+k*.083)%1; g.fillStyle=`rgba(255,170,80,${1-ph})`; g.fill(blobPath(lerp(x0,x1,((k*.37)%1))+ph*W*.05,y-hh-ph*H*.3,H*.004,H*.004,k,.2)); } };

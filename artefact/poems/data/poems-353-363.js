@@ -8,11 +8,10 @@ DIRP.push(
  about:'Four quatrains written at Yanguan, the county on the north shore of the Qiantang estuary north-east of Hangzhou, in the winter of 1072. This first one is on the Thousand-Buddha Pavilion of the South Temple, which a monk had raised high in an old town half lost to the sea.',
  c:[
  ['Of the old town’s homes, half are now under the sea’s waves;','the master came to build, and at once it could rise high.','古邑','The old town: Yanguan (modern Haining), on the north shore of the Qiantang estuary, where the sea ate into the land.',
-  S('right','town','day',[['waves',{y:.66,rows:4}],['hut',{x:.14,y:.8,s:.12,sink:.4}],['hut',{x:.3,y:.75,s:.1,sink:.45,seed:3}],['hut',{x:.72,y:.78,s:.11,sink:.35,seed:5}],['hut',{x:.4,y:'r',s:.06,seed:7}],
-   ['ge',{x:.54,y:'r',s:.12,n:5,zoom:[.25,1],at:2,mv:2}],['fig',{k:'monkstand',x:[-.08,.3],y:'g',h:.22,dir:1,walk:1,at:2,mv:2}]],{tx:.5,bank:1})],
+  S('right','town','day',[['waves',{y:.68,rows:4}],['hut',{x:.16,y:.76,s:.08,sink:.45}],['hut',{x:.3,y:.72,s:.07,sink:.5,seed:3}],['hut',{x:.74,y:.74,s:.075,sink:.4,seed:5}],['hut',{x:.36,y:'r',s:.05,seed:7,noperch:1}],['hut',{x:.7,y:'r',s:.045,seed:9,noperch:1}],
+   ['ge',{x:.54,y:'r',s:.12,n:5,zoom:[.25,1],at:2,mv:2}],['fig',{k:'monkstand',x:[-.08,.3],y:'g',h:.17,dir:1,walk:1,at:2,mv:2,noscale:1}]],{tx:.5,bank:1})],
  ['A thousand in gold all spent, he himself has nothing left to do;','he sits and watches the incense smoke wind round the white curls.','白毫','The white curl of hair between a Buddha’s brows, one of the marks of a Buddha, said to give out light; here on the thousand Buddhas of the pavilion.',
-  S('left','room','day',[['buddha',{x:.64,y:.88,s:.3}],['fig',{k:'sitter',x:.38,y:.88,h:.32,monk:1,dir:1}],['desk',{x:.64,y:.94,s:.12,vase:false,incense:1,at:2}],['smoke',{x:.61,y:.9,len:.5,at:2}]],
-   {win:false,bed:false,cols:[.03,.97],cam:[[1,.5,.5],[1.25,.58,.5]]})]
+  S('left','room','day',[['buddha',{x:.64,y:.88,s:.3}],['fig',{k:'sitter',x:.38,y:.88,h:.32,monk:1,dir:1}],['desk',{x:.64,y:.92,s:.12,vase:false,incense:1,at:2}],['smoke',{x:.61,y:.88,len:.48,at:2}]],{win:false,door:false,bed:false,cols:[.03,.97],cam:[[1,.5,.5],[1.2,.56,.52]]})]
  ]},
 {n:354, title:"鹽官絕句四首 北寺悟空禪師塔",
  text:"已將世界等微塵，空裏浮花夢裏身。豈爲龍顏更分別，只應天眼識天人。",
@@ -24,7 +23,7 @@ DIRP.push(
    {fx:.62,far:'range',cam:[[1.3,.44,.72],[1,.5,.5]],cm:['l1','l1e+.5']})],
  ['Would he make any distinction for a dragon face?','It was only that a heavenly eye knew a man of heaven.','龍顏','The dragon face: an emperor’s. The future emperor Xuanzong of the Tang is said to have hidden as a novice among the master’s monks, and the master saw what he was.',
   S('left','valley','day',[['temple',{x:.72,y:'r',s:.14}],['pine',{x:.24,y:'g',s:.28}],['fig',{k:'sitter',x:.34,y:'g',h:.2,monk:1,dir:1}],['fig',{k:'monkstand',x:.52,y:'g',h:.24,dir:-1}],['fig',{k:'monkstand',x:.64,y:'g',h:.24,dir:-1}],
-   ['clouds',{y:.26,n:3,at:2}],['dragon',{x:[.98,.66],y:[.2,.3],ss:.2,dir:-1,ghost:1,z:'sky',at:2,mv:2}],['rays',{x:.64,y:.3,al:[0,.16],mv:2}]],{mem:1,fx:.72})]
+   ['clouds',{y:.2,n:3,at:2}],['dragon',{x:[.98,.5],y:[.1,.2],ss:.2,dir:-1,ghost:1,z:'sky',at:2,mv:2}],['rays',{x:.6,y:.24,al:[0,.16],mv:2}]],{mem:1,fx:.72})]
  ]},
 {n:355, title:"鹽官絕句四首 塔前古檜",
  text:"當年雙檜是雙童，相對無言老更恭。庭雪到腰埋不死，如今化作兩蒼龍。",
@@ -42,11 +41,11 @@ DIRP.push(
  about:'The last Yanguan quatrain: the white cock kept by the monk Shuang, a bird with a broken tail that, the poem says, had once feared the cooking pot and now lived in the temple.',
  c:[
  ['The cock with the broken tail once feared the cooking pot;','these years it listens to the Dharma and keeps the monk company in his practice.','斷尾','Zuo zhuan: a cock was seen pecking off its own tail; a servant explained that it was afraid of being chosen for a sacrifice.',
-  S('right','valley','day',[['temple',{x:.66,y:'r',s:.14}],['ding',{x:.24,y:.97,ss:.16,z:'fg',at:1}],['rooster',{x:.44,y:.97,ss:.22,dir:1,z:'fg'}],
+  S('right','valley','day',[['temple',{x:.66,y:'r',s:.14}],['ding',{x:.24,y:.97,ss:.16,z:'fg',at:1}],['rooster',{x:.44,y:.97,ss:.18,dir:1,z:'fg'}],
    ['fig',{k:'sitter',x:.6,y:'g',h:.26,monk:1,read:1,dir:-1,at:2}]],{fx:.66})],
  ['Still, you will have to set up a lotus clock after all:','old, and afraid of wind and frost, it may not crow.','蓮花漏','The lotus clock: a water clock with a float shaped like a lotus, for keeping the hours — here the hours of the monks’ worship before dawn.',
-  S('left','valley','dawn',[['temple',{x:.72,y:'r',s:.14}],['desk',{x:.44,y:.97,s:.12,vase:false,z:'fg'}],['winejar',{x:.5,y:.875,ss:.1,plain:1,z:'fg'}],['spout',{x:.56,y:.875,len:.09,w:.005,z:'fg'}],['bowl',{x:.58,y:.985,ss:.045,z:'fg'}],
-   ['fig',{k:'monkstand',x:[-.05,.28],y:'g',h:.26,dir:1,walk:1,mv:1}],['rooster',{x:.66,y:.97,ss:.22,dir:-1,z:'fg'}],['leaves',{kind:'leaf',n:20,wind:3,at:2}],['snowcover',{at:2}]],{fx:.72})]
+  S('left','valley','dawn',[['temple',{x:.72,y:'r',s:.14}],['desk',{x:.44,y:.97,s:.12,vase:false,z:'fg'}],['winejar',{x:.47,y:.875,ss:.2,plain:1,z:'fg'}],['spout',{x:.555,y:.86,len:.1,w:.005,z:'fg'}],['bowl',{x:.585,y:.985,ss:.05,z:'fg'}],
+   ['fig',{k:'monkstand',x:[-.05,.28],y:'g',h:.26,dir:1,walk:1,mv:1}],['rooster',{x:.7,y:.97,ss:.18,dir:-1,z:'fg'}],['leaves',{kind:'leaf',n:20,wind:3,at:2}],['snowcover',{at:2}]],{fx:.72})]
  ]},
 // Winter of 1072, at Hangzhou
 {n:357, title:"送張軒民寺丞赴省試",
@@ -71,11 +70,10 @@ DIRP.push(
  about:'Master Chong of the Liuhe Temple, on Yuelun Hill above the Qiantang River south of Hangzhou, had put a sluice across a mountain stream to hold it in a pool, with a pavilion over the water.',
  c:[
  ['I would let the clear stream flow as it pleases —','but how could I bear to let its ice and snow fall on the sandbars?','冰雪','Ice and snow: the stream’s clear, cold water.',
-  S('right','town','day',[['pagoda',{x:.4,y:'r',s:.05}],['temple',{x:.52,y:'r',s:.1}],['falls',{x:.46,y:.46,y1:.63,w:.01}],['sandbar',{x:.5,y:.72,s:.16}],['falls',{bare:1,x:.47,y:.62,y1:[.63,.7],w:.008,z:'fg',at:2,mv:2}]],
-   {tx:.44,cam:[[1.25,.42,.44],[1.25,.5,.64]]})],
+  S('right','town','day',[['pagoda',{x:.34,y:'r',s:.07,noperch:1}],['temple',{x:.54,y:'r',s:.09,noperch:1}],['falls',{x:.45,y:.5,y1:.63,w:.01}],['sandbar',{x:.5,y:.76,s:.2}]],{tx:.44,cam:[[1.25,.44,.42],[1.25,.48,.6]]})],
  ['Once out of the hills it is sure to be fouled by the river’s tide;','so, for the mountain monk, it can stay a little longer.','江潮','The tide of the Qiantang River, which runs past the foot of the Liuhe Temple’s hill.',
-  S('right','shore','day',[['pine',{x:.14,y:'g',s:.28}],['waves',{y:[.5,.56],rows:3,mv:1}],['mist',{y:[.52,.58],mh:.035,al:.9,mv:1}],['redmist',{y:.56,al:[0,.2],col:'y',mv:1}],
-   ['pav',{x:.42,y:.6,s:.12,sink:.25,at:2}],['fig',{k:'monkstand',x:.64,y:'g',h:.26,dir:-1,at:2}]],{})]
+  S('right','shore','day',[['pine',{x:.14,y:'g',s:.28}],['waves',{y:[.5,.56],rows:3,mv:1,at:1}],['mist',{y:[.52,.58],mh:.035,al:.9,mv:1,at:1}],['redmist',{y:.56,al:[0,.2],col:'y',mv:1,at:1}],
+   ['pav',{x:.44,y:.7,s:.16,sink:.2,at:2}],['fig',{k:'monkstand',x:.66,y:'g',h:.26,dir:-1,at:2}]],{far:'mtn'})]
  ]},
 {n:359, title:"和致仕張郎中春晝",
  text:"投紱歸來萬事輕，消磨未盡只風情。舊因蓴菜求長假，新爲楊枝作短行。不禱自安緣壽骨，苦藏難沒是詩名。淺斟杯酒紅生頰，細琢歌詞穩稱聲。蝸殼卜居心自放，蠅頭寫字眼能明。盛衰閱過君應笑，寵辱年來我亦平。跪履數從圯下老，逸書閑問濟南生。東風屈指無多日，只恐先春鶗鴂鳴。",

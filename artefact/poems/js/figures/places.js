@@ -145,9 +145,7 @@ SPRITES.pav=[1.8,1.2,(g,s)=>figDraw(g,'pav2',-s*.06,0,s*1.3,1,{paint:true})];
 SPRITES.tower=[1.8,1.6,(g,s)=>figDraw(g,'tower2',-s*.06,0,s*1.25,1,{paint:true})];
 SPRITES.temple=[2.1,1.3,(g,s)=>figDraw(g,'temple2',-s*.08,0,s*1.25,1,{paint:true})];
 SPRITES.hut=[1.25,.85,(g,s,o)=>inkHut(g,0,0,s,o.seed||3)];
-// a town wall on a hill stands on a footing of rock, so its ends do not hang past the slope
-SPRITES.wall=[2.9,1.25,(g,s,o)=>{ if(o.y==='r'&&!o.sink){ g.save(); g.beginPath(); g.rect(-s*2,-s*.03,s*4,s); g.clip(); inkRock(g,0,s*.22,s*3.15,s*.22,(o.seed||4)+9,.62); g.restore(); }
-  figDraw(g,'wall2',0,0,s*1.95,1,{a:['a','b','c'][(o.seed||4)%3],paint:true}); }];
+SPRITES.wall=[2.9,1.25,(g,s,o)=>figDraw(g,'wall2',0,0,s*1.95,1,{a:['a','b','c'][(o.seed||4)%3],paint:true})];
 SPRITES.pagoda=[.9,1.3,(g,s)=>figDraw(g,'pagoda2',0,0,s*.95,1,{paint:true})];
 
 // ===== sites: each mountain temple composed for its poem, set into its own rock, with stairs, terraces and walls

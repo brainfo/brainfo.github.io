@@ -12,7 +12,7 @@ DIRP.push(
  ['In vain we hear that old Wei’s single classic lives on;','we do not see the time of Marquis Tian and the ten thousand bushels.','韋叟 · 恬侯萬石','The Han minister Wei Xian taught his sons the classics, and one became chancellor; hence the saying “Better to leave a son one classic than a basket of gold.” Shi Fen and his four sons each drew two thousand bushels, so he was called Lord Ten Thousand Bushels; his son Shi Qing became chancellor, posthumously Marquis Tian.',
   S('left','valley','day',[['hut',{x:.66,y:'r',s:.1}],['pine',{x:.3,y:'g',s:.36}],['fig',{k:'sitter',x:.44,y:'g',h:.3,read:1,dir:1}],['clouds',{y:.3,n:4,at:2}],['chariot',{x:[.5,.66],y:.34,h:.16,ghost:1,halo:.2,z:'sky',rider:'scholar',noscale:1,at:2,mv:2}]],{fx:.6,bank:1})],
  ['Poor and ill, he knew only the joy of doing good;','free and easy, he regretted only that he gave up office so late.','爲善樂','Asked what was the greatest joy at home, Liu Cang, Prince of Dongping, answered, “Doing good.”',
-  S('right','shore','day',[['willow',{x:.2,y:'g',s:.32}],['fig',{k:'elder',x:.36,y:'g',h:.26,dir:1,say:['l1+.5','l1e'],at:1}],['fig',{k:'tattered',x:.48,y:'g',h:.25,dir:-1,at:1}],['fig',{k:'elder',x:[.36,.6],y:'g',h:.26,dir:1,walk:1,at:2,mv:2}],['boat',{x:[.86,.74],y:.66,s:.12,fig:'fisher',dir:-1,at:2,mv:2}]],{})],
+  S('right','shore','day',[['willow',{x:.2,y:'g',s:.32}],['fig',{k:'elder',x:.36,y:'g',h:.26,dir:1,say:['l1+.5','l1e'],at:1}],['fig',{k:'tattered',x:.48,y:'g',h:.25,dir:-1,at:1}],['fig',{k:'elder',x:[.36,.52],y:'g',h:.26,dir:1,walk:1,at:2,mv:2}],['boat',{x:[.86,.74],y:.66,s:.12,fig:'fisher',dir:-1,at:2,mv:2}]],{})],
  ['Seven years since we parted — truly like a dream;','I still remember his bearing, spare as a lean crane.','',' ',
   S('left','shore','dusk',[['mist',{y:.56,mh:.16,al:.7}],['fig',{k:'scholar',x:.36,y:'g',h:.28,dir:1}],['cloudS',{x:.66,y:.44,ss:.18,at:2}],['fig',{k:'elder',x:.66,y:.42,h:.16,dir:-1,ghost:1,halo:.2,z:'sky',noscale:1,at:2}],['geese',{x:[.96,.78],y:[.2,.26],n:1,ss:.1,dir:-1,at:2,mv:2}]],{})]
  ]},
@@ -21,11 +21,11 @@ DIRP.push(
  about:'Seeing off Cen, an official with the title of editorial director (著作), in Su Shi’s first year at Hangzhou. The poem plays on four words, laziness and stillness, clumsiness and straightness, setting Cen’s virtues beside Su Shi’s own failings.',
  c:[
  ['The lazy often seem still,','but are the still of the lazy kind?','',' ',
-  S('left','shore','day',[['willow',{x:.24,y:'g',s:.32}],['fig',{k:'sleeper',x:.36,y:.92,h:.2}],['pine',{x:.82,y:'g',s:.34}],['fig',{k:'sitter',x:.7,y:'g',h:.26,dir:-1}]],{cam:[[1.25,.36,.62],[1.25,.68,.62]]})],
+  S('left','shore','day',[['willow',{x:.34,y:'g',s:.32}],['fig',{k:'sleeper',x:.46,y:.92,h:.2}],['pine',{x:.88,y:'g',s:.34}],['fig',{k:'sitter',x:.76,y:'g',h:.26,dir:-1}]],{cam:[[1.25,.44,.62],[1.25,.62,.62]]})],
  ['Clumsiness comes close to straightness,','but is straightness then clumsy?','',' ',
   S('right','field','day',[['hut',{x:.2,y:'r',s:.1}],['bamboo',{x:.62,y:'g',s:.3}],['fig',{k:'farmer',x:.44,y:'g',h:.28,dir:1,work:1,at:1}],['fig',{k:'farmer',x:.44,y:'g',h:.28,dir:1,at:2}]],{})],
  ['You, sir, are still and straight,','at ease, rolling up or unfolding with the times.','卷舒','To roll up and to unroll: to withdraw from office or come forward as the times allow.',
-  S('left','shore','day',[['pine',{x:.7,y:'g',s:.36}],['fig',{k:'official',x:.56,y:'g',h:.28,dir:-1}],['clouds',{y:.34,n:5,drift:2,at:2}],['mist',{y:.5,mh:.12,al:[0,.7],mv:2}]],{far:'mtn'})],
+  S('left','shore','day',[['pine',{x:.72,y:'g',s:.36}],['fig',{k:'official',x:.46,y:'g',h:.28,dir:-1}],['clouds',{y:.34,n:5,drift:2,at:2}],['mist',{y:.5,mh:.12,al:[0,.7],mv:2}]],{far:'mtn'})],
  ['Alas, and what am I?','Yet we got on, with joy to spare.','',' ',
   S('right','shore','day',[['willow',{x:.24,y:'g',s:.32}],['fig',{k:'sitter',x:.4,y:'g',h:.26,dir:1,act:['cup','l2e']}],['winejar',{x:.48,y:.97,ss:.18,z:'fg'}],['fig',{k:'official',x:[1.08,.6],y:'g',h:.27,dir:-1,walk:1,at:2,mv:2}]],{})],
  ['I never meant to go against the world;','it is the world that differs from me.','',' ',
@@ -35,13 +35,13 @@ DIRP.push(
  ['Everyone laughs at my wildness;','you alone pity my folly.','',' ',
   S('left','valley','day',[['fig',{k:'schdance',x:.46,y:'g',h:.26,dir:1,at:1}],['fig',{k:'scholar',x:.46,y:'g',h:.26,dir:1,at:2}],['fig',{k:'villager',x:.7,y:'g',h:.25,dir:-1,say:['l1','l1e+1'],at:1}],['fig',{k:'farmer',x:.78,y:'g',h:.25,dir:-1,say:['l1+.5','l1e+1'],at:1}],['fig',{k:'child',x:.62,y:'g',h:.16,dir:-1,at:1}],['fig',{k:'official',x:[1.1,.62],y:'g',h:.26,dir:-1,walk:1,at:2,mv:2}]],{})],
  ['In time the straight will be vindicated;','the still will not stay at home for ever.','',' ',
-  S('right','valley','day',[['clouds',{y:.3,n:4}],['sun',{x:.3,y:[.42,.22],r:.04,mv:1}],['pine',{x:.22,y:'g',s:.4}],['hut',{x:.52,y:'g',s:.26}],['fig',{k:'scholar',x:.36,y:'g',h:.26,dir:1}],['fig',{k:'rider',x:[1.12,.76],y:'g',h:.26,dir:-1,walk:1,at:2,mv:2}]],{fx:.6})],
+  S('right','valley','day',[['clouds',{y:.3,n:4}],['sun',{x:.3,y:[.42,.22],r:.04,mv:1}],['pine',{x:.14,y:'g',s:.4}],['hut',{x:.57,y:'g',s:.26}],['fig',{k:'scholar',x:.32,y:'g',h:.26,dir:1}],['fig',{k:'rider',x:[1.12,.8],y:'g',h:.26,dir:-1,walk:1,at:2,mv:2}]],{fx:.6})],
  ['But my laziness and clumsiness are a sickness','that will not yield to needle or medicine.','',' ',
   S('left','room','day',[['fig',{k:'sleeper',x:.4,y:.88,h:.22}],['stove',{x:.8,y:.88,ss:.2,at:2}],['smoke',{x:.8,y:.76,len:.15,at:2}],['fig',{k:'maid',x:[1.08,.64],y:.88,h:.36,dir:-1,walk:1,at:2,mv:2,act:['tray','l2e+.5']}]],{win:[.6,.14,.24,.3]})],
  ['At parting I wondered why the wine was thin —','it was already mixed with tears of farewell.','',' ',
   S('right','shore','dusk',[['junk',{x:.7,y:.7,s:.26,banner:false}],['willow',{x:.18,y:'g',s:.3}],['fig',{k:'drinker',x:.36,y:'g',h:.26,dir:1,at:1}],['fig',{k:'schweep',x:.36,y:'g',h:.26,dir:1,at:2}],['fig',{k:'official',x:.52,y:'g',h:.26,dir:-1}]],{})],
  ['Surely there will be a time to meet again,','but I fear our ways, in office and out, will drift apart.','出處','Going out to serve, or staying at home in retirement.',
-  S('left','shore','dusk',[['willow',{x:.2,y:'g',s:.3}],['fig',{k:'scholar',x:.34,y:'g',h:.26,dir:1,say:['l1','l1e'],act:['wave','l2+.3']}],['junk',{x:[.62,1.2],y:.7,s:.26,sail:1,poet:1,mv:2}]],{})],
+  S('left','shore','dusk',[['willow',{x:.2,y:'g',s:.3}],['fig',{k:'scholar',x:.34,y:'g',h:.26,dir:1,say:['l1','l1e'],act:['wave','l2+.3']}],['junk',{x:[.62,1.2],y:.7,s:.26,sail:1,poet:1,m:['l2','l2e+2']}]],{})],
  ['Only my dreams of my old hills','will follow you to my cottage.','',' ',
   S('right','river','night',[['moon',{x:.24,y:.2,r:.035}],['fig',{k:'sitter',x:.3,y:'g',h:.22,dir:1}],['junk',{x:[.5,.62],y:.62,s:.12,sail:1,dir:1,mv:12}],['clouds',{y:.36,n:4,at:2}],['site',{v:'hermit',x:.62,y:.4,ss:.2,ghost:1,halo:.2,z:'sky',at:2}]],{far:'mtn',bank:1})]
  ]},
@@ -69,7 +69,7 @@ DIRP.push(
  about:'Liu Shu (style Daoyuan), the historian who worked with Sima Guang on his great chronicle, fell out with Wang Anshi and left the capital to be near his parents at Lushan. He sent Su Shi a poem, and Su Shi matched it.',
  c:[
  ['How would I dare, in these clear times, complain that I am not tolerated?','I only sigh that our Way goes east with you.','吾道東','When his disciple Zheng Xuan went home to the east, the Han scholar Ma Rong sighed, “My Way has gone east.”',
-  S('left','town','day',[['wall',{x:.34,y:'r',s:.09,noscale:1}],['fig',{k:'schb',x:.5,y:'g',h:.3,dir:-1,act:['bow','l1'],at:1}],['boat',{x:[.5,.84],y:.84,s:.24,fig:'scholar',canopy:1,at:2,mv:2}]],{bank:1,tx:.34})],
+  S('left','town','day',[['wall',{x:.34,y:'r',s:.09,noscale:1}],['fig',{k:'scholar',v:0,x:.34,y:'g',h:.24,dir:1,act:['wave','l2+.4']}],['fig',{k:'schb',x:.48,y:'g',h:.24,dir:-1,at:1}],['boat',{x:[.56,.78],y:.84,s:.22,fig:'scholar',canopy:1,at:2,mv:2}]],{bank:1,tx:.34})],
  ['Your talk, sitting there, was enough to make Huainan afraid;','only when you went home did we know the north of Ji was empty.','淮南 · 冀北','The Prince of Huainan, plotting rebellion, feared only the upright Ji An. When Bole, the judge of horses, passed through the north of Ji, said Han Yu, its herds were left empty of good horses.',
   S('right','field','day',[['willow',{x:.18,y:'g',s:.3}],['fig',{k:'sitter',x:.36,y:'g',h:.24,dir:1,say:['l1','l1e'],at:1}],['fig',{k:'official',x:.5,y:'g',h:.26,dir:-1}],['fig',{k:'rider',x:[.38,1.2],y:'g',dy:.03,h:.26,dir:1,walk:1,at:2,mv:2}]],{flat:1,cam:[[1.2,.42,.6],[1,.5,.5]],cm:['l2','end-2']})],
  ['The lone crane need not be startled by night or dawn;','in the flock of crows, who can yet tell the male from the female?','烏之雌雄','From the Book of Songs: “All say, ‘We are wise’ — but who can tell the male crow from the female?”',
@@ -84,7 +84,7 @@ DIRP.push(
  ['Confucius grieved for the world, Jieyu played the madman;','Zang and Gu were different, yet in the end both lost their sheep.','接輿 · 臧穀','Jieyu, the madman of Chu, sang past Confucius’ carriage, mocking him. In Zhuangzi the servants Zang and Gu both lost their sheep, one while reading a book, the other while gambling.',
   S('right','field','day',[['chariot',{x:.32,y:'g',h:.5,rider:'scholar',dir:1,noscale:1,at:1}],['fig',{k:'tattered',x:.6,y:'g',h:.3,dir:-1,say:['l1','l1e'],at:1}],['fig',{k:'sitter',x:.3,y:'g',h:.3,read:1,dir:1,at:2}],['fig',{k:'herdboy',x:.44,y:'g',h:.26,dir:-1,at:2}],['sheep',{x:.62,y:.97,ss:.4,dir:1,z:'fg',t:['l2-.4','l2e']}],['sheep',{x:.74,y:.98,ss:.36,dir:-1,z:'fg',t:['l2-.2','l2e+.3']}]],{mem:1})],
  ['The man of Wu set out his Rhapsody on Heroic Men in vain;','Marquis Huan at first laughed at the man of Yue’s prescription.','豪士賦 · 越人','Lu Ji, from Wu, wrote his Rhapsody on Heroic Men to warn the overbearing Prince of Qi, who ignored it and was killed. The physician Bian Que, Qin Yueren, warned Marquis Huan that he was ill; the marquis laughed, and died.',
-  S('left','room','day',[['dais',{x:.66,y:.92,s:.2}],['fig',{k:'king',x:.66,y:.86,h:.36,dir:-1,say:['l2+.5','l2e+1']}],['fig',{k:'schb',x:.4,y:.88,h:.36,dir:1,act:['bow','l1'],at:1}],['fig',{k:'elder',x:.4,y:.88,h:.36,dir:1,at:2}]],{win:false,cols:[.03,.97]})],
+  S('left','room','day',[['dais',{x:.66,y:.92,s:.2}],['fig',{k:'king',x:.66,y:.86,h:.36,dir:-1,say:['l2+.5','l2e+1']}],['fig',{k:'bower',x:.4,y:.88,h:.36,dir:1,at:1}],['fig',{k:'elder',x:.4,y:.88,h:.36,dir:1,at:2}]],{win:false,cols:[.03,.97]})],
  ['A great name that never decays — what use is it in the end?','To drink every day and mind nothing is also a good plan.','日飲無何','When the Han minister Yuan Ang was sent to the restive king of Wu, his nephew advised him: drink every day, and meddle in nothing.',
   S('right','field','day',[['stele',{x:.3,y:'g',s:.16}],['grass',{x0:.1,x1:.5,y:.97,n:40,hh:.12,autumn:1,z:'fg'}],['tree',{x:.66,y:'g',s:.38,seed:2953}],['fig',{k:'sitter',x:.6,y:'g',h:.22,dir:-1,cup:1,at:2}],['winejar',{x:.66,y:.97,ss:.2,z:'fg',at:2}]],{})],
  ['Alone I close the old volumes and mourn the rise and fall;','before the window the mountain rain pours all night.','',' ',
@@ -95,11 +95,11 @@ DIRP.push(
  about:'Liu Shu had sent a poem to Zhang Shimin, and Su Shi matched it: a mocking poem on men who climb to office by way of the classics.',
  c:[
  ['Humanity and righteousness: the great shortcut;','the Songs and the Documents: a wayside lodge.','捷徑 · 旅亭','Lu Cangyong of the Tang lived as a hermit on Mount Zhongnan until he was summoned to office, and Sima Chengzhen called the mountain “a shortcut to office”. Zhuangzi calls humanity and righteousness the inns of the former kings, good for one night’s stay.',
-  S('left','valley','day',[['wall',{x:.44,y:'r',s:.1}],['path',{x:.26,y:.9,x1:.42,y1:.42,turns:6,sw:.05,fh:.06,walkU:1,m:['l1','l2e']}],['pav',{x:.74,y:'g',s:.22,at:2}],['fig',{k:'horse',x:.56,y:'g',h:.2,dir:1,at:2}]],{fx:.44})],
+  S('left','valley','day',[['wall',{x:.44,y:'r',s:.1}],['path',{x:.26,y:.9,x1:.395,y1:.6,turns:5,sw:.05,fh:.06,walkU:1,m:['l1','l2e']}],['pav',{x:.76,y:'g',s:.22,at:2}],['fig',{k:'horse',x:.52,y:'g',h:.2,dir:1,at:2}]],{fx:.44})],
  ['They boast to each other of their trailing seal-ribbons,','and still chant “Green, green the wheat.”','麥青青','In Zhuangzi two Confucians rob a grave by the Songs and Rites, chanting “Green, green the wheat on the slopes of the mound …” as they pry the pearl from the dead man’s mouth.',
   S('right','field','day',[['mounds',{x:.64,y:.92,s:.3}],['fig',{k:'official',x:.26,y:'g',h:.26,dir:1,say:['l1','l2e']}],['fig',{k:'official',x:.4,y:'g',h:.26,dir:-1,say:['l1+1','l1e+.5'],at:1}],['fig',{k:'spademan',x:.52,y:'g',h:.26,dir:1,at:2}],['grass',{x0:.56,x1:.8,y:.9,n:30,hh:.08,at:2}]],{})],
  ['Why trouble to screech over a rotten rat?','The high goose is by nature lost in the far sky.','腐鼠','In Zhuangzi an owl with a rotten rat screeches at a passing phoenix, afraid it wants the rat: so Huizi feared Zhuangzi wanted his post as minister.',
-  S('left','valley','dusk',[['tree',{x:.42,y:'g',s:.46,bare:1,seed:2963}],['hawk',{x:[.66,.47],y:[.3,.9],ss:.2,dir:-1,dive:1,mv:1}],['mouse',{x:.45,y:.92,ss:.07,still:1}],['geese',{x:[.6,.86],y:[.36,.14],n:1,ss:.14,at:2,mv:2}]],{})],
+  S('left','valley','dusk',[['tree',{x:.42,y:'g',s:.46,bare:1,seed:2963}],['mouse',{x:.5,y:.925,ss:.07,still:1,z:'fg'}],['hawk',{x:[.7,.53],y:[.3,.86],ss:.2,dir:-1,mv:1}],['geese',{x:[.6,.86],y:[.36,.14],n:1,ss:.14,at:2,mv:2}]],{})],
  ['No need to shout at the wild and mad;','when the wine runs out, they will slowly sober up.','',' ',
   S('right','shore','dawn',[['fig',{k:'schdance',x:.42,y:'g',h:.26,dir:1,at:1}],['fig',{k:'sitter',x:.42,y:'g',h:.22,dir:1,at:2}],['winejar',{x:.54,y:.98,ss:.22,z:'fg'}],['moon',{x:.7,y:[.2,.4],r:.035,mv:2}],['dark',{al:[.45,0],mv:2,z:'fg'}]],{})]
  ]},
@@ -108,9 +108,9 @@ DIRP.push(
  about:'Zhang Jifu of the Bureau of Operations (職方) was going to Fujian as fiscal commissioner. Su Shi saw him off at the Liuhe Temple, above the Qiantang River at Hangzhou, and wrote this there.',
  c:[
  ['I envy you your lofty bearing, like a luan bird or a crane;','about to come down to the rivers and lakes, you fly away again.','鸞鶴','The luan, a bird of the phoenix kind, and the crane: the mounts of immortals.',
-  S('right','town','day',[['pagoda',{x:.22,y:'r',s:.12}],['geese',{x:[.4,.56],y:[.16,.5],n:1,ss:.24,noscale:1,at:1,mv:1}],['geese',{x:[.56,.82],y:[.5,.12],n:1,ss:.24,noscale:1,at:2,mv:2}]],{tx:.22})],
+  S('right','town','day',[['pagoda',{x:.22,y:'r',s:.12}],['phoenix',{x:[.36,.52],y:[.2,.54],ss:.2,dir:1,at:1,mv:1}],['phoenix',{x:[.52,.76],y:[.54,.26],ss:.2,dir:1,at:2,mv:2}]],{tx:.22})],
  ['Leaving the men of Wu to complain in vain that you would not stay;','the green hills stretch on and on along the road to the Seven Min.','七閩','Fujian, anciently the land of the seven Min peoples.',
-  S('left','shore','day',[['fig',{k:'oldfarmer',x:.22,y:'g',h:.24,dir:1}],['fig',{k:'villager',x:.3,y:'g',h:.24,dir:1,say:['l1','l1e+.5']}],['fig',{k:'farmwife',x:.4,y:'g',h:.24,dir:1,say:['l1+1','l1e+1']}],['junk',{x:[.6,.8],y:.62,s:.14,sail:1,mv:12}]],{far:'range',cam:[[1.3,.42,.7],[1,.5,.5]],cm:['l2','end-2']})],
+  S('left','shore','day',[['fig',{k:'oldfarmer',x:.22,y:'g',h:.24,dir:1}],['fig',{k:'villager',x:.3,y:'g',h:.24,dir:1,say:['l1','l1e+.5']}],['fig',{k:'farmwife',x:.4,y:'g',h:.24,dir:1,say:['l1+1','l1e+1']}],['junk',{x:[.6,.8],y:.62,s:.14,sail:1,mv:12}]],{far:'range',cam:[[1.25,.5,.64],[1,.5,.5]],cm:['l2','end-2']})],
  ['Before the gate the river rolls away, heaving up the sky;','behind the temple a clear pool, a ring of green jade.','江水','The Qiantang River below the Liuhe Temple, where the tidal bore runs in from the sea.',
   S('right','shore','day',[['gatehouse',{x:.3,y:'g',s:.14,open:1}],['pagoda',{x:.62,y:.5,s:.06}],['waves',{y:.56,rows:5,at:1}],['sun',{x:.46,y:.26,r:.035,glint:1}],['eddy',{x:.62,y:.76,r:.08,n:4,at:2}]],{wind:2})],
  ['You are like the great river, a thousand li a day;','I am like this water at the bottom of a thousand hills.','',' ',
@@ -121,9 +121,9 @@ DIRP.push(
  about:'The Tianzhu temples lie in the hills west of the West Lake at Hangzhou; the Lingan (“Responsive”) Guanyin Hall held a famous image of the bodhisattva. Su Shi went there in the rain.',
  c:[
  ['The silkworms nearly grown, the wheat half yellow;','on the hills in front and the hills behind, the rain pours down.','蠶欲老 · 麥半黄','Late spring, when the silkworms are about to spin and the wheat is ripening, and the farmers need dry weather.',
-  S('right','field','day',[['hut',{x:.24,y:'g',s:.16}],['silkrack',{x:.4,y:.97,s:.18,z:'fg',leaves:1}],['millet',{x0:.5,x1:.86,y:.96,n:40,hh:.12,z:'fg'}]],{far:'layers',wx:'rain',wxt:['l2','end']})],
+  S('right','field','day',[['hut',{x:.22,y:'g',s:.2}],['silkrack',{x:.46,y:.97,s:.13,z:'fg',leaves:1}],['millet',{x0:.56,x1:.88,y:.96,n:40,hh:.12,z:'fg'}]],{far:'layers',wx:'rain',wxt:['l2','end']})],
  ['The farmer has put down his plough, the women have left their baskets;','the White-robed Immortal sits in her high hall.','白衣仙人','The White-robed Guanyin, the bodhisattva of mercy, whose image at Tianzhu was famed for answering prayers.',
-  S('left','valley','day',[['temple',{x:.66,y:'r',s:.16}],['ox',{x:.36,y:'g',h:.16,plough:1}],['fig',{k:'farmer',x:.24,y:'g',h:.26,dir:1}],['fig',{k:'farmwife',x:.5,y:'g',h:.25,dir:-1}],['fig',{k:'goddess',x:.64,y:.28,h:.2,ghost:1,halo:.18,noscale:1,z:'fg',at:2}]],{wx:'rain',fx:.66})]
+  S('left','valley','day',[['temple',{x:.66,y:'r',s:.16}],['ox',{x:.36,y:'g',h:.16,plough:1}],['fig',{k:'farmer',x:.24,y:'g',h:.26,dir:1}],['fig',{k:'farmwife',x:.5,y:'g',h:.25,dir:-1}],['cloudS',{x:.4,y:.3,ss:.2,at:2}],['fig',{k:'goddess',x:.4,y:.28,h:.2,dir:1,ghost:1,halo:.2,z:'sky',noscale:1,at:2}]],{wx:'rain',fx:.66})]
  ]},
 // Two poems matching Ziyou at Chenzhou
 {n:299, title:"和子由柳湖久涸忽有水開元寺山茶舊無花今歲盛開二首  其一",
@@ -131,9 +131,9 @@ DIRP.push(
  about:'Ziyou (Su Zhe) was an instructor in the prefectural school at Chenzhou, where Su Shi had stayed with him in 1071 on his way south. Ziyou wrote of the Willow Lake there, long dry and suddenly full of water again, and of the camellia at the Kaiyuan Temple, which had never flowered and this year bloomed in full; Su Shi matched both poems. This is the first.',
  c:[
  ['East of the shrine of Taihao, west of the Iron Tomb,','we once went together carrying a jar of wine.','太昊祠','The shrine of Taihao, or Fu Xi, the first of the legendary sovereigns, whose tomb is at Chenzhou.',
-  S('right','field','day',[['temple',{x:.2,y:.8,s:.14,noscale:1}],['tomb',{x:.74,y:.8,s:.16,noscale:1}],['fig',{k:'scholar',x:[-.05,.54],y:'g',h:.26,dir:1,walk:1,at:2,mv:2}],['fig',{k:'drinker',x:[-.15,.45],y:'g',h:.26,dir:1,walk:1,at:2,mv:2}]],{mem:1,flat:1})],
+  S('right','field','day',[['temple',{x:.2,y:.76,s:.15,noscale:1}],['tomb',{x:.7,y:.76,s:.17,noscale:1}],['fig',{k:'scholar',x:[-.05,.52],y:'g',h:.2,dir:1,walk:1,at:2,mv:2}],['fig',{k:'drinker',x:[-.15,.43],y:'g',h:.2,dir:1,walk:1,at:2,mv:2}]],{mem:1,flat:1})],
  ['Turning back, we saw the flying rails of the prefecture’s pavilions far off;','looking north, the masts half hidden behind the dyke.','',' ',
-  S('left','shore','day',[['tower',{x:.3,y:.5,s:.045,noscale:1}],['willow',{x:.86,y:'g',s:.3}],['fig',{k:'scholar',x:.46,y:'g',h:.26,dir:-1,at:1}],['fig',{k:'scholar',x:.46,y:'g',h:.26,dir:1,at:2}],['junk',{x:.68,y:.53,s:.1,sail:1,z:'sky',at:2}],['junk',{x:.6,y:.53,s:.08,sail:1,z:'sky',at:2}]],{far:'flat'})],
+  S('left','shore','day',[['tower',{x:.3,y:.5,s:.045,noscale:1}],['willow',{x:.86,y:'g',s:.3}],['fig',{k:'scholar',v:0,x:.46,y:'g',h:.26,dir:-1,at:1}],['fig',{k:'scholar',v:0,x:.46,y:'g',h:.26,dir:1,at:2}],['junk',{x:.68,y:.557,s:.1,sail:1,z:'sky',at:2}],['junk',{x:.6,y:.556,s:.08,sail:1,z:'sky',at:2}],['sandbar',{x:.645,y:.558,s:.24,bare:1}]],{far:'flat'})],
  ['Eating beans and goosefoot broth, they thought of the two swans;','drinking the river, spitting water — we owe it to the long rainbow.','兩鵠','When a Han minister drained the Hongxi reservoir, the people sang that they were left to eat beans and taro, and that two yellow swans said the reservoir would come back.',
   S('right','shore','day',[['stonegrid',{y:.56,y1:.86,rows:5,cols:8,at:1}],['fig',{k:'oldfarmer',x:.3,y:'g',h:.26,dir:1}],['bowl',{x:.36,y:.92,ss:.025,z:'fg'}],['clouds',{y:.24,n:3}],['geese',{x:[.4,.62],y:.26,n:2,ss:.16,ghost:1,noscale:1,mv:1}],['waves',{y:.6,rows:3,at:2}]],{wx:'rain',wxt:['l2','end']})],
  ['Now there is no one to share these fine things with;','under the flowers the gourd-bird calls on me to take up the wine.','壺盧鳥','A bird whose call sounds like tí húlu, “carry the gourd” of wine.',

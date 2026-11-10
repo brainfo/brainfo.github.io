@@ -49,6 +49,17 @@ function actorAt(L,j,t,W,H,Dur){ const [ty,o]=L.acts[j]||[], t0=o&&o.t?o.t[0]:-1
   const m=o.m||[Math.max(0,t0),Math.min(Dur,t1)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1))), V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v;
   const x=V(o.x??.5)*W, y=(o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):V(o.y??.8)*H)+H*(o.dy||0);
   return {x,y,h:V(o.h??o.ss??.12)*H,dir:o.dir||1,ty,o}; }
+// a town wall on a hill keeps its top level and is built down to the ground: where the slope falls away under its ends the
+// courses go on down to meet it, so the wall never hangs past the hill (s = the wall sprite's size in px; the face is 2.535 s long)
+function wallFoot(g,x,y,s,L,H){ const hw=s*1.2675, N=24, P=[], ch=s*.0546; let deep=0;
+  for(let k=0;k<=N;k++){ const xx=x-hw+2*hw*k/N, yy=Math.max(y,L.ridge(xx)+H*.004); P.push([xx,yy]); if(yy-y>deep) deep=yy-y; }
+  if(deep<H*.004) return;
+  const p=new Path2D(); p.moveTo(x-hw,y-1); p.lineTo(x+hw,y-1); for(let k=N;k>=0;k--) p.lineTo(P[k][0],P[k][1]); p.closePath();
+  g.fillStyle=rgba(P2,1); g.fill(p); g.fillStyle=rgba(COL.grey,.4); g.fill(p);
+  g.save(); g.clip(p); g.strokeStyle=rgba(K,.3); g.lineWidth=Math.max(.6,s*.0023); g.beginPath();
+  for(let yy=y+ch,row=0;yy<y+deep+ch;yy+=ch,row++){ g.moveTo(x-hw,yy); g.lineTo(x+hw,yy); for(let xx=x-hw+(row%2)*ch*1.25;xx<x+hw;xx+=ch*2.5){ g.moveTo(xx,yy-ch); g.lineTo(xx,yy); } }
+  g.stroke(); g.restore();
+  g.strokeStyle=rgba(K,.8); g.lineWidth=Math.max(1,s*.0058); g.lineCap='round'; g.beginPath(); g.moveTo(x-hw,y-1); g.lineTo(x-hw,P[0][1]); g.moveTo(x+hw,y-1); g.lineTo(x+hw,P[N][1]); g.stroke(); }
 function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
   const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, x=V(o.x??.5)*W, y=(o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):V(o.y??.8)*H)+H*(o.dy||0), dir=o.dir||1, sz=V(o.s??.2)*W, h=V(o.h??.12)*H;
   const c=L.spr[i]; if(c){ const z=V(o.zoom??1);
@@ -58,6 +69,7 @@ function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
       g.save(); g.lineCap='round'; for(let k=0;k<3;k++){ const yy=cut+k*H*.007, ph=t*1.3+k*1.7; g.strokeStyle=rgba(K,.42-k*.1); g.lineWidth=Math.max(1,H*.0022); g.beginPath();
         for(let q=0;q<=14;q++){ const xx=x0+w*(.08+.84*q/14), yv=yy+Math.sin(q*1.25+ph)*H*.0016; q?g.lineTo(xx,yv):g.moveTo(xx,yv); } g.stroke(); } g.restore(); return; }
     // trees lean with the air: a slow shear about the foot; willow strands and bamboo leaves hang loose and are drawn live
+    if(ty==='wall'&&o.y==='r'&&L.ridge&&!o.sink) wallFoot(g,x,y,sz*z,L,H);
     const sw=SWAY[ty]&&!o.still?Math.sin(t*.8+i*1.9+x*.013)*(.008+.006*(L.wind||0))*SWAY[ty]:0; if(sw||c.live){ g.save(); if(sw) g.transform(1,0,sw,1,-sw*y,0); }
     g.drawImage(c,x-c.ax*z,y-c.ay*z,c.cw*z,c.ch*z);
     if(c.live){ g.translate(x,y); g.scale(z,z); c.live(g,t+i*1.7,.25+(L.wind||0)*.5,L.winter); } if(sw||c.live) g.restore(); return; }
