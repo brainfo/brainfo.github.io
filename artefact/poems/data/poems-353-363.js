@@ -88,11 +88,11 @@ DIRP.push(
   S('left','valley','day',[['pine',{x:.3,y:'g',s:.32}],['hut',{x:.7,y:'r',dy:.03,s:.1}],['fig',{k:'elder',x:[.34,.48],y:'g',h:.22,dir:1,v:2,walk:1,mv:1,t:[-1,'l2+.4']}],['fig',{k:'elder',x:.48,y:'g',h:.22,dir:-1,v:2,t:['l2','end']}],
    ['fig',{k:'youngsch',x:[1.1,.66],y:'g',h:.22,dir:-1,walk:1,at:2,mv:2,act:['bow','l2e']}],['fig',{k:'schb',x:[1.24,.78],y:'g',h:.22,dir:-1,walk:1,at:2,mv:2}]],{fx:.7})],
  ['Pouring shallow cups of wine, a flush rises in your cheeks;','finely polishing the words of songs, you fit them snugly to the tune.','歌詞','Song words: lyrics written to existing tunes, the ci, of which Zhang Xian was a famous writer.',
-  S('right','shore','day',[['plum',{x:.14,y:.99,s:.3,buds:1,z:'fg'}],['winejar',{x:.3,y:.97,ss:.16,plain:1,z:'fg'}],['fig',{k:'elder',x:.4,y:'g',h:.22,dir:1,v:2}],['fig',{k:'maid',x:.54,y:'g',h:.22,dir:-1,act:['tray','l1+.5'],at:1}],
-   ['fig',{k:'pipa',x:.58,y:'g',h:.22,dir:-1,at:2}],['fig',{k:'woman',x:.7,y:'g',h:.22,dir:-1,at:2,act:['sing','l2+.6']}]],{})],
+  S('right','shore','day',[['plum',{x:.14,y:.99,s:.3,buds:1,z:'fg'}],['winejar',{x:.3,y:.97,ss:.2,plain:1,z:'fg'}],['fig',{k:'elder',x:.4,y:'g',h:.27,dir:1,v:2}],['fig',{k:'maid',x:.54,y:'g',h:.27,dir:-1,act:['tray','l1+.5'],at:1}],
+   ['fig',{k:'pipa',x:.58,y:'g',h:.27,dir:-1,at:2}],['fig',{k:'woman',x:.7,y:'g',h:.27,dir:-1,at:2,act:['sing','l2+.6']}]],{})],
  ['Choosing a house like a snail’s shell, your heart is free;','writing characters as small as flies’ heads, your eyes are still clear.','蝸殼 · 蠅頭','A snail’s shell: a tiny house. Fly’s-head characters: writing as small as the head of a fly.',
-  S('left','room','dusk',[['bookcase',{x:.8,y:.9,ss:.36}],['scrolls',{x:.66,y:.9,s:.1}],['desk',{x:.42,y:.88,s:.18,vase:false}],['fig',{k:'sitter',x:.28,y:.88,h:.34,dir:1,v:2,at:1}],['fig',{k:'sitter',x:.28,y:.88,h:.34,dir:1,v:2,read:1,at:2}],
-   ['lamp2',{x:.56,y:.9,ss:.26,at:2}]],{win:[.5,.14,.16,.24],bed:false,cam:[[1,.5,.5],[1.3,.38,.68]]})],
+  S('left','room','dusk',[['bookcase',{x:.72,y:.9,ss:.32}],['scrolls',{x:.6,y:.93,s:.09}],['desk',{x:.4,y:.88,s:.18,vase:false}],['fig',{k:'sitter',x:.26,y:.88,h:.34,dir:1,v:2,at:1}],['fig',{k:'sitter',x:.26,y:.88,h:.34,dir:1,v:2,read:1,at:2}],
+   ['lamp2',{x:.55,y:.9,ss:.26,at:2}]],{win:[.44,.22,.16,.22],bed:false,cam:[[1,.5,.5],[1.2,.42,.62]]})],
  ['Having watched rise and fall go by, you must be laughing;','favour and disgrace — these years I too take them evenly.','',' ',
   S('right','shore','dusk',[['willow',{x:.68,y:'g',s:.28}],['waves',{y:.56,rows:4,at:1}],['fig',{k:'elder',x:.42,y:'g',h:.22,dir:-1,v:2,say:['l1','l1e']}],['fig',{k:'scholar',x:[-.1,.28],y:'g',h:.22,dir:1,v:0,walk:1,at:2,mv:2}]],{})],
  ['Kneeling with the shoe, I have often followed the old man under the bridge;','about the lost books, at leisure I ask the scholar of Jinan.','圯下老 · 濟南生','On a bridge at Xiapi an old man dropped his shoe and told the young Zhang Liang to fetch it and put it on him; Zhang Liang knelt and did so, and was given a book of strategy. Master Fu of Jinan saved the Book of Documents from the Qin burning of the books and, past ninety, taught it to the envoy the Han court sent to him.',
@@ -118,8 +118,8 @@ DIRP.push(
  about:'Some ten days after the winter solstice Su Shi went back to the Jixiang Temple. The plum was in flower, but the peonies were still bare.',
  c:[
  ['The Lord of the East, little minded to it, has touched only the cold plum;','the thousand deep-red flowers he has had no time to cut out.','東君','The Lord of the East: the god of spring.',
-  S('right','valley','day',[['temple',{x:.5,y:'r',s:.14}],['plum',{x:.28,y:.99,s:.36,z:'fg'}],['tree',{x:.58,y:.99,s:.07,bare:1,seed:4,z:'fg'}],['tree',{x:.66,y:.99,s:.06,bare:1,seed:6,z:'fg'}],['tree',{x:.74,y:.99,s:.07,bare:1,seed:8,z:'fg'}],
-   ['fig',{k:'scholar',x:.46,y:'g',h:.22,dir:-1,v:0,at:1}],['fig',{k:'scholar',x:.46,y:'g',h:.22,dir:1,v:0,at:2}]],{fx:.5,cam:[[1.25,.34,.6],[1.25,.62,.62]]})],
+  S('right','valley','day',[['temple',{x:.64,y:'r',s:.14}],['plum',{x:.26,y:.99,s:.36,z:'fg'}],['tree',{x:.58,y:.99,s:.07,bare:1,seed:4,z:'fg'}],['tree',{x:.66,y:.99,s:.06,bare:1,seed:6,z:'fg'}],['tree',{x:.74,y:.99,s:.07,bare:1,seed:8,z:'fg'}],
+   ['fig',{k:'scholar',x:.4,y:'g',h:.22,dir:-1,v:0,at:1}],['fig',{k:'scholar',x:.4,y:'g',h:.22,dir:1,v:0,at:2}]],{fx:.64,cam:[[1.12,.44,.56],[1.12,.56,.56]]})],
  ['Where can I find the Daoist Yin Qiqi,','to make the flowers open, whatever the season?','殷七七','Yin Qiqi, a Tang Daoist said to have made the azaleas of the Helin Temple at Runzhou bloom out of season, in the ninth month.',
   S('left','valley','day',[['temple',{x:.74,y:'r',s:.14}],['tree',{x:.52,y:.99,s:.07,bare:1,seed:4,z:'fg',at:1}],['tree',{x:.62,y:.99,s:.06,bare:1,seed:6,z:'fg',at:1}],['tree',{x:.72,y:.99,s:.07,bare:1,seed:8,z:'fg',at:1}],
    ['fig',{k:'scholar',x:.3,y:'g',h:.22,dir:1,v:0,act:['point','l1+1']}],['cloudS',{x:.44,y:.3,ss:.26,t:['l1+.5','end']}],['fig',{k:'daoist',x:.44,y:.27,h:.16,dir:-1,ghost:1,halo:.2,noscale:1,z:'sky',t:['l1+.5','end']}],
@@ -130,8 +130,8 @@ DIRP.push(
  about:'A teasing poem, for someone unnamed, on the Sand River (Shahe), the lively quarter of Hangzhou (see No. 328): the spring goes on, but the girl of the little upstairs room is gone.',
  c:[
  ['Sad, the ten li of spring along the Sand River:','one round of flowers grows old, another round is new.','沙河','The Sand River (Shahe), a lively quarter of Hangzhou.',
-  S('right','shore','day',[['tree',{x:.2,y:'g',s:.26,blossom:1}],['willow',{x:.44,y:'g',s:.28}],['tree',{x:.66,y:'g',s:.22,blossom:1,seed:5}],['hut',{x:.3,y:.5,s:.04,z:'sky'}],['hut',{x:.56,y:.5,s:.04,seed:3,z:'sky'}],
-   ['boat',{x:.56,y:.64,s:.1,fig:'rower'}],['leaves',{kind:'petal',n:30,wind:1.5,at:2}],['flowers',{x:.56,y:.995,n:6,z:'fg',at:2}]],{})],
+  S('right','shore','day',[['tree',{x:.16,y:'g',s:.26,blossom:1}],['willow',{x:.38,y:'g',s:.28}],['tree',{x:.7,y:'g',s:.22,blossom:1,seed:5}],['hut',{x:.3,y:.5,s:.04,z:'sky'}],['hut',{x:.56,y:.5,s:.04,seed:3,z:'sky'}],['boat',{x:.54,y:.62,s:.1,fig:'rower'}],
+   ['leaves',{kind:'petal',n:30,wind:1.5,at:2}],['flowers',{x:.54,y:.995,n:6,z:'fg',at:2}]],{})],
  ['The little upstairs room stands in the slanting sun as before;','I do not see the one in it with the hanging hands.','垂手','Hanging Hands: the name of a dance (the Great and the Little Hanging Hands); the girl who danced it.',
   S('left','shore','dusk',[['sun',{x:.82,y:[.4,.46],r:.04,glint:1}],['tower',{x:.54,y:'g',s:.2}],['willow',{x:.8,y:'g',s:.28}],
    ['fig',{k:'dancer',x:.555,y:.7,h:.085,dir:-1,ghost:1,halo:.3,noscale:1,z:'fg',t:['l2','l2e+1.5']}]],{})]
@@ -143,7 +143,6 @@ DIRP.push(
  ['Wheat-glow paper spread on the desk, clean, without a flaw;','into the night the blue lamp shines, and my eyes blur.','麥光','Wheat-glow: the name of a fine, glossy paper.',
   S('right','room','dusk',[['desk',{x:.46,y:.88,s:.22,vase:false}],['fig',{k:'sitter',x:.28,y:.88,h:.34,dir:1,v:0,read:1}],['lamp2',{x:.66,y:.9,ss:.3,at:2}],['dark',{al:[0,.4],mv:2,z:'fg'}]],{win:[.16,.14,.2,.3],bed:false})],
  ['From now on the rattan paper of Shan is truly to be mourned:','half of it twisted with spring worms and knotted with autumn snakes.','剡藤 · 春蚓秋蛇','Paper made from the rattan of the Shan stream, in Zhejiang; Shu Yuanyu of the Tang wrote a lament for the old rattans cut down to make it. Tang Taizong said of a weak calligrapher that his lines wound like spring worms and his characters were knotted like autumn snakes.',
-  S('left','room','night',[['lamp2',{x:.84,y:.9,ss:.3}],['desk',{x:.46,y:.88,s:.22,vase:false}],['fig',{k:'sitter',x:.62,y:.88,h:.34,dir:-1,v:0,read:1}],['scrolls',{x:.28,y:.9,s:.1,t:['l1+1','end']}],
-   ['hscroll',{x:.3,y:.8,s:.22,pic:'char',at:2}]],{win:false,bed:false})]
+  S('left','room','night',[['lamp2',{x:.8,y:.9,ss:.3}],['desk',{x:.46,y:.88,s:.22,vase:false}],['fig',{k:'sitter',x:.62,y:.88,h:.34,dir:-1,v:0,read:1}],['scrolls',{x:.28,y:.9,s:.1,t:['l1+1','end']}],['hscroll',{x:.25,y:.68,s:.2,pic:'char',at:2}]],{win:[.58,.14,.2,.3],bed:false})]
  ]}
 );

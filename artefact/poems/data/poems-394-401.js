@@ -1,2 +1,50 @@
 'use strict';
-// Su Shi, Nos. 394–401: being written.
+// Su Shi, Nos. 394–401. Each poem: n, title, text, about, and c = one entry per couplet:
+// [English line 1, English line 2, key term, note on it, S(...) painting directions]  (see data/helpers.js for S)
+DIRP.push(
+// 1073, at Hangzhou: the poet-monk Qingshun’s new pavilion above the West Lake
+{n:394, title:"僧清順新作垂雲亭",
+ text:"江山雖有餘，亭榭苦難穩。登臨不得要，萬象各偃蹇。惜哉垂雲軒，此地得何晚。天功爭向背，詩眼巧增損。路窮朱欄出，山破石壁很。海門浸坤軸，湖尾抱雲巘。蔥蔥城郭麗，淡淡煙村遠。紛紛烏鵲去，一一漁樵返。雄觀快新獲，微景收昔遁。道人真古人，嘯詠慕嵇阮。空齋卧蒲褐，芒屨每自捆。天憐詩人窮，乞與供詩本。我詩久不作，荒澀旋鋤墾。從君覓佳句，咀嚼廢朝飯。",
+ about:'In 1073 the poet-monk Qingshun of the North Hills (see Nos. 348–349) built a new pavilion in the hills above the West Lake at Hangzhou and called it Hanging Cloud. Su Shi praises the eye that found the one right spot for it, tells over what can be seen from there, and ends by asking the monk for poems.',
+ c:[
+ ['Of rivers and hills there is more than enough,','yet it is bitterly hard to set a pavilion right.','亭榭','Pavilions and open halls, built for the view. 穩, steady, here means rightly placed, so that building and prospect suit each other.',
+  S('left','shore','day',[['willow',{x:.9,y:'g',s:.26}],['fig',{k:'monkstand',x:[.18,.4],y:'g',h:.24,dir:1,walk:1,mv:1}],['pav',{x:.6,y:.47,s:.05,ghost:1,halo:.15,z:'sky',t:['l2','l2+1.8']}],
+   ['pav',{x:.68,y:'g',s:.16,ghost:1,halo:.2,t:['l2+1.2','end']}]],{far:'layers'})],
+ ['Climb to a view and miss the vital spot,','and the ten thousand shapes each stand aloof.','偃蹇','Lofty and proud, holding back: seen from the wrong place, the sights will not come together for the viewer.',
+  S('right','valley','day',[['pine',{x:.1,y:'g',s:.26}],['fig',{k:'scholar',v:0,x:[.16,.44],y:'g',h:.24,dir:1,walk:1,mv:1}],['clouds',{y:.3,n:6,drift:2,at:2}],['clouds',{y:.4,n:5,drift:3,at:2}],['mist',{y:.42,mh:.22,al:[.1,.9],mv:2}]],{fx:.66,far:'range'})],
+ ['A pity, this Hanging-Cloud Pavilion:','how late the place has been found!','垂雲軒','The Hanging-Cloud Pavilion (垂雲亭) of the title; 軒 is an open building with a railing.',
+  S('left','valley','day',[['pavilion',{x:.6,y:'r',s:.12}],['mist',{y:.42,mh:.14,al:[.9,.2],mv:1}],['clouds',{y:.36,n:4}],['fig',{k:'monkstand',x:.5,y:'g',h:.24,dir:1}],['pine',{x:.9,y:'g',s:.28}],
+   ['fig',{k:'scholar',v:0,x:[.16,.36],y:'g',h:.24,dir:1,walk:1,at:2,m:['l2','l2e'],act:['point','l2e+.2']}]],{fx:.6,seed:14581})],
+ ['Heaven’s handiwork vies, some of it facing us, some turned away;','the poet’s eye deftly adds and takes off.','詩眼','The poet’s eye: Qingshun’s judgement in choosing the site, which takes in what suits the view and leaves out what does not.',
+  S('right','valley','day',[['pavilion',{x:.6,y:'r',s:.12}],['tree',{x:.26,y:'g',s:.3,bare:1,t:[-1,'l2+1']}],['pine',{x:.26,y:'g',s:.3,t:['l2+.6','end']}],['fig',{k:'monkstand',x:.42,y:'g',h:.24,dir:1}],
+   ['mist',{y:.4,mh:.12,al:[.85,0],mv:2}],['mist',{y:.6,mh:.1,al:[0,.7],mv:2}]],{fx:.6,seed:14581,far:'layers'})],
+ ['Where the path gives out, red railings appear;','where the hill breaks open, a rock wall stands defiant.','很','Stubborn, defiant (now written 狠): of the bare rock face.',
+  S('left','valley','day',[['bamboo',{x:.08,y:'g',s:.24}],['fig',{k:'scholar',v:0,x:[.16,.3],y:'g',h:.24,dir:1,walk:1,mv:1}],['pavilion',{x:.44,y:'g',s:.17}],['rail',{x:.6,y:.97,s:.14,n:3,wood:1,z:'fg'}],
+   ['site',{v:'sheer',x:.8,y:.7,ss:.36,at:2}],['mist',{y:.5,mh:.2,al:[.8,.1],mv:2}]],{fx:.3,seed:14581})],
+ ['The Sea Gate steeps the axis of the earth;','the tail of the lake clasps cloud-capped peaks.','海門 · 坤軸','The Sea Gate: the mouth of the Qiantang River below Hangzhou, where hills on either shore face each other like the posts of a gate. 坤軸, the axis of the earth, on which the ground was thought to rest.',
+  S('right','river','day',[['knoll',{x:.2,y:.52,s:.16,z:'sky'}],['knoll',{x:.44,y:.52,s:.14,z:'sky',seed:3}],['waves',{y:.56,rows:4}],['site',{v:'crag',x:.74,y:.58,ss:.3,at:2}],['site',{v:'crag',x:.6,y:.54,ss:.16,at:2}],['clouds',{y:.34,n:4,at:2}]],{far:'none'})],
+ ['Lush and green, the walled city in its splendour;','pale and faint, the misty villages far away.','城郭','The walled city of Hangzhou, lying between the lake and the river.',
+  S('left','town','day',[['wall',{x:.42,y:'r',s:.11}],['willow',{x:.26,y:'r',s:.09}],['tree',{x:.33,y:'r',s:.08}],['tree',{x:.53,y:'r',s:.08,seed:5}],['willow',{x:.6,y:'r',s:.09}],
+   ['site',{v:'village',x:.84,y:.62,ss:.1,z:'sky',at:2}],['smoke',{x:.84,y:.54,len:.1,at:2}],['mist',{y:.62,mh:.1,al:[0,.5],mv:2}]],{tx:.42})],
+ ['In flocks the crows and magpies fly off;','one by one the fishermen and woodcutters come home.','漁樵','Fishermen and woodcutters: the plain people of the lake and the hills, going home at dusk.',
+  S('right','shore','dusk',[['sun',{x:.56,y:[.4,.48],r:.04,glint:1,mv:12}],['birds',{x:[.3,.86],y:[.36,.16],n:9,fast:1,mv:1,t:[-1,'l2+.5']}],['hut',{x:.12,y:'g',s:.1}],['smoke',{x:.12,y:.78,len:.14}],
+   ['boat',{x:[.96,.62],y:.72,s:.18,fig:'fisher',dir:-1,at:2,mv:2}],['boat',{x:[1.1,.82],y:.64,s:.12,fig:'fisher',dir:-1,at:2,m:['l2+1','l2e+2']}],
+   ['fig',{k:'woodcutter',x:[.86,.36],y:'g',h:.22,dir:-1,walk:1,at:2,m:['l2','l2e+1.5']}],['fig',{k:'woodcutter',x:[1.05,.56],y:'g',h:.22,dir:-1,walk:1,at:2,m:['l2+.8','l2e+2']}]],{far:'hills'})],
+ ['A grand prospect, a joy newly won;','small sights that used to slip away are gathered in.','微景','The small sights: details nobody noticed until the pavilion gave a place to see them from.',
+  S('left','shore','day',[['pavilion',{x:.74,y:'g',s:.22}],['fig',{k:'scholar',v:0,x:.58,y:'g',h:.24,dir:-1,act:['point','l2']}],['fig',{k:'monkstand',x:.48,y:'g',h:.24,dir:-1}],['sandbar',{x:.36,y:.72,s:.2}],
+   ['egret',{x:.36,y:.7,ss:.08,noscale:1,at:2}],['boat',{x:[.14,.26],y:.62,s:.1,fig:'fisher',at:2,mv:2}]],{far:'layers',cam:[[1,.5,.5],[1.2,.46,.62]]})],
+ ['The man of the Way is truly a man of old:','whistling and chanting, he looks up to Ji and Ruan.','嵇阮','Ji Kang and Ruan Ji, of the Seven Sages of the Bamboo Grove in the third century: free spirits, poets and musicians. Ruan Ji was famous for his long whistling (嘯). A “man of the Way” (道人) could in Su Shi’s time be a Buddhist monk.',
+  S('right','valley','day',[['bamboo',{x:.1,y:'g',s:.26}],['bamboo',{x:.2,y:'g',s:.22}],['fig',{k:'monkstand',x:.36,y:'g',h:.24,dir:1,say:['l2','l2e+1']}],['cloudS',{x:.68,y:.3,ss:.3,at:2}],
+   ['fig',{k:'sage',x:.62,y:.27,h:.16,dir:1,ghost:1,halo:.2,z:'sky',noscale:1,at:2}],['fig',{k:'sitter',x:.74,y:.27,h:.13,dir:-1,qin:1,ghost:1,halo:.2,z:'sky',noscale:1,at:2}]],{fx:.6,seed:14581})],
+ ['In his bare cell he lies on rushes, in coarse cloth;','his straw sandals he always plaits himself.','蒲褐 · 捆','A rush mat and a coarse robe. Mencius says of the followers of Xu Xing that they all wore coarse cloth, and made sandals (捆屨) and wove mats for a living.',
+  S('left','room','day',[['fig',{k:'sitter',monk:1,x:.46,y:.88,h:.36,dir:1}]],{win:[.62,.14,.2,.28],bed:false,cam:[[1,.5,.5],[1.3,.48,.7]]})],
+ ['Heaven pities the poet in his poverty','and grants him this, to furnish matter for poems.','詩本','Stuff for poems: the view from the new pavilion.',
+  S('right','valley','day',[['pavilion',{x:.6,y:'r',s:.12,at:2}],['hut',{x:.16,y:'g',s:.1}],['fig',{k:'sitter',monk:1,x:.32,y:'g',h:.24,dir:1}],['mist',{y:.4,mh:.3,al:[.95,0],mv:2}],['rays',{x:.62,y:.02,al:[0,.3],mv:2}]],{fx:.6,seed:14581})],
+ ['It is long since I made any poems;','the plot is overgrown and rough, and now I hoe and break it.','鋤墾','To hoe and break ground: Su Shi speaks of his neglected verse as a field gone to weeds.',
+  S('left','field','day',[['grass',{x0:.1,x1:.5,y:.98,n:44,hh:.2,autumn:1,z:'fg'}],['grass',{x0:.5,x1:.92,y:.98,n:44,hh:.2,autumn:1,z:'fg',t:[-1,'l2e']}],['fig',{k:'scholar',v:0,x:.34,y:'g',h:.26,dir:1}],
+   ['fig',{k:'farmer',x:.64,y:'g',h:.24,dir:-1,ghost:1,halo:.2,at:2,act:['work','l2+.3']}]],{})],
+ ['From you I seek fine lines,','and chewing them over, I let my morning meal go.','咀嚼','To chew: to savour the monk’s lines, turning them over and over.',
+  S('right','valley','dawn',[['sun',{x:.72,y:[.42,.2],r:.04,mv:12}],['fig',{k:'monkstand',x:.56,y:'g',h:.24,dir:-1,at:1}],['fig',{k:'scholar',v:0,x:.42,y:'g',h:.26,dir:1,at:1}],['scrolls',{x:.5,y:.96,s:.1,z:'fg'}],
+   ['fig',{k:'sitter',v:0,x:.42,y:'g',h:.26,dir:1,read:1,at:2}],['meal',{x:.26,y:.94,s:.1,z:'fg',at:2}]],{fx:.6,seed:14581})]
+ ]}
+);

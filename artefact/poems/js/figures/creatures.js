@@ -891,3 +891,82 @@ XACT.canal=(g,c)=>{ const {o,t,W,H,i}=c, y0=c.V(o.y??.7)*H, w=H*(o.w||.1); g.fil
 // a wine jar sealed with a cloth, a spray of bamboo leaves tucked in
 XACT.winejar=(g,c)=>{ const {o,x,y,H}=c; figDraw(g,'site___jar',x,y,H*(o.ss||.1)*2.4,1,{paint:true}); };
 defFig('site___jar',{a:paintFig([...JAR.map(x=>x),['s',cr([[160*1.3+80,-130*1.3],[200*1.3+80,-260*1.3]])+' '+cr([[165*1.3+80,-130*1.3],[120*1.3+80,-250*1.3]]),3,.8,'n'],['f',cr([[200*1.3+80,-260*1.3],[260*1.3+80,-300*1.3],[230*1.3+80,-250*1.3]],true),.7,MALA,2],['f',cr([[120*1.3+80,-250*1.3],[60*1.3+80,-290*1.3],[100*1.3+80,-240*1.3]],true),.7,MALA,2]].map(x=>x[0]==='s'||x[0]==='f'||x[0]==='o'?x:x))});
+
+// ===== birds drawn with the brush, feather by feather (the wing() of the ink kit): hawk, crane, owl
+
+// the hawk: broad fingered wings held in a shallow V as it soars, a fanned barred tail, pale streaked breast, hooked beak.
+// flap:1 beats its wings; dive:1 tilts it nose-down while it moves and levels it out as it arrives. ss = its size (as before)
+function hawkBird(g,x,y,s,f,dir=1){ const col=[78,62,46], pale=[206,188,158]; g.save(); g.translate(x,y); g.scale(s*dir,s); g.lineCap='round';
+  wing(g,.0,-.04,.92,f*.85+.12,col,.78,7,.15,.7);
+  for(let k=0;k<5;k++){ const a=Math.PI+(k-2)*.15+.06, L=.4+.03*(2-Math.abs(k-2)), x0=-.24, y0=.0; stroke(g,[[x0,y0],[x0+Math.cos(a)*L*.5,y0+Math.sin(a)*L*.5],[x0+Math.cos(a)*L,y0+Math.sin(a)*L]],{w:.085,k:.82,col,h:.7,e:.55,tp:1,jit:.03,seed:k+2}); }
+  g.strokeStyle=rgba(K,.55); g.lineWidth=.022; g.beginPath(); for(const d of [.2,.28,.36]){ g.moveTo(-.24-d,-.3*d-.03); g.lineTo(-.24-d,.36*d+.03); } g.stroke();
+  g.fillStyle=rgba(P2,1); g.beginPath(); g.ellipse(0,0,.34,.125,-.05,0,6.283); g.fill(); g.fillStyle=rgba(col,.9); g.beginPath(); g.ellipse(0,0,.34,.125,-.05,0,6.283); g.fill();
+  g.fillStyle=rgba(pale,.85); g.beginPath(); g.ellipse(.06,.045,.24,.07,-.02,0,6.283); g.fill();
+  g.strokeStyle=rgba(col,.75); g.lineWidth=.016; g.beginPath(); for(let k=0;k<7;k++){ const xx=-.1+k*.05; g.moveTo(xx,.02+((k*7)%3)*.012); g.lineTo(xx-.02,.075+((k*5)%3)*.01); } g.stroke();
+  g.strokeStyle=rgba(K,.8); g.lineWidth=.022; g.beginPath(); g.moveTo(-.04,.1); g.lineTo(-.15,.15); g.moveTo(.02,.11); g.lineTo(-.09,.165); g.stroke();
+  g.fillStyle=rgba(P2,1); g.beginPath(); g.ellipse(.35,-.055,.105,.088,-.1,0,6.283); g.fill(); g.fillStyle=rgba(col,.95); g.beginPath(); g.ellipse(.35,-.055,.105,.088,-.1,0,6.283); g.fill();
+  g.fillStyle=rgba(pale,.8); g.beginPath(); g.ellipse(.37,-.015,.06,.035,-.1,0,6.283); g.fill();
+  g.fillStyle=rgba([214,172,70],.98); g.beginPath(); g.moveTo(.43,-.085); g.quadraticCurveTo(.545,-.085,.535,.0); g.lineTo(.5,-.028); g.quadraticCurveTo(.48,-.045,.43,-.04); g.closePath(); g.fill();
+  g.strokeStyle=rgba(K,.85); g.lineWidth=.014; g.beginPath(); g.moveTo(.43,-.085); g.quadraticCurveTo(.545,-.085,.535,.0); g.stroke();
+  g.fillStyle=rgba([238,198,84],1); g.beginPath(); g.arc(.395,-.072,.024,0,6.283); g.fill(); g.fillStyle=rgba(K,1); g.beginPath(); g.arc(.4,-.072,.012,0,6.283); g.fill();
+  g.strokeStyle=rgba(K,.85); g.lineWidth=.016; g.beginPath(); g.moveTo(.345,-.1); g.lineTo(.43,-.092); g.stroke();
+  wing(g,.05,-.05,1.08,f,col,.92,8,.16,.75); g.restore(); }
+XACT.hawk=(g,c)=>{ const {o,t,x,y,dir,i}=c, s=c.H*(o.ss||.08)*.82, f=o.flap?Math.sin(t*5+i)*.75:.4+.13*Math.sin(t*1.3+i), tilt=o.dive?.55*(1-sstep(.75,1,c.u)):Math.sin(t*.6+i)*.05;
+  g.save(); g.translate(x,y+(o.dive?0:Math.sin(t*.9+i)*s*.05)); g.rotate(dir*tilt); hawkBird(g,0,0,s,f,dir); g.restore(); };
+
+// the crane: standing tall on thin legs — white body, black bustle of tail plumes, black-fronted neck in an S, red crown —
+// its neck easing and its head turning; call:1 lifts the head and opens the beak; fly:1 is the crane on the wing, legs trailing
+function craneStand(g,x,y,s,t,dir,o){ g.save(); g.translate(x,y); g.scale(s*dir,s); g.lineCap='round'; g.lineJoin='round';
+  const bob=Math.sin(t*.7+(o.ph||0))*.012, up=o.call?.06:0, lift=o.oneleg?.16:0;
+  g.strokeStyle=rgba(K,.8); g.lineWidth=.013; g.beginPath(); g.moveTo(-.035,0); g.lineTo(-.03,-.24); g.lineTo(-.005,-.46);
+  g.moveTo(.07,-lift); g.lineTo(.09-lift*.5,-.23-lift*.4); g.lineTo(.05,-.46); g.moveTo(-.035,0); g.lineTo(.0,0); g.moveTo(.07,-lift); g.lineTo(.105,-lift+lift*.3); g.stroke();
+  for(let k=0;k<5;k++) stroke(g,[[-.1,-.6+k*.012],[-.22-k*.012,-.56+k*.03],[-.3+k*.02,-.4+k*.022]],{w:.05,k:.88,h:.5,e:.15,tp:1.2,seed:k+3});
+  g.fillStyle=rgba(P2,1); g.beginPath(); g.ellipse(0,-.53,.21,.115,-.28,0,6.283); g.fill(); g.strokeStyle=rgba(K,.7); g.lineWidth=.011; g.stroke();
+  g.strokeStyle=rgba(K,.3); g.lineWidth=.008; g.beginPath(); g.moveTo(-.12,-.52); g.quadraticCurveTo(-.02,-.47,.1,-.52); g.moveTo(-.1,-.56); g.quadraticCurveTo(0,-.52,.11,-.57); g.stroke();
+  const N=[[.15,-.6],[.215+bob,-.74-up*.3],[.13+bob*1.5,-.87-up*.7],[.185+bob*2,-.965-up]], P=bz(N[0][0],N[0][1],N[1][0],N[1][1],N[2][0],N[2][1],N[3][0],N[3][1],14);
+  stroke(g,P,{w:.062,k:1,col:P2,h:1,e:.6,tp:1,jit:0,seed:1}); stroke(g,P.slice(3),{w:.044,k:.9,h:.7,e:.75,tp:1,jit:0,seed:2}); stroke(g,P,{w:.012,k:.5,h:1,e:1,tp:1,jit:0,seed:3});
+  const hx=N[3][0]+.012, hy=N[3][1]-.006; g.fillStyle=rgba(P2,1); g.beginPath(); g.ellipse(hx,hy,.043,.032,0,0,6.283); g.fill(); g.strokeStyle=rgba(K,.75); g.lineWidth=.009; g.stroke();
+  g.fillStyle=rgba(ZHU,.95); g.beginPath(); g.ellipse(hx-.004,hy-.024,.027,.013,0,0,6.283); g.fill(); g.fillStyle=rgba(K,.95); g.beginPath(); g.arc(hx+.014,hy-.003,.006,0,6.283); g.fill();
+  g.strokeStyle=rgba(K,.85); g.lineWidth=.013; g.beginPath(); g.moveTo(hx+.038,hy); g.lineTo(hx+.165,hy+.02-up*.25); if(o.call){ g.moveTo(hx+.038,hy+.008); g.lineTo(hx+.15,hy+.05); } g.stroke(); g.restore(); }
+XACT.crane=(g,c)=>{ const {o,t,x,y,H,dir,i}=c, s=H*(o.ss||.14);
+  if(o.fly){ crane(g,x,y+Math.sin(t*1.1+i)*s*.03,s*.62,t*(o.fast?5:3.2)+i*1.7,dir); return; }
+  craneStand(g,x,y,s,t,dir,Object.assign({ph:i*1.9},o)); if(o.call&&o.say!==false&&Math.sin(t*2.2+i)>.2) sayMarks(g,x+dir*s*.36,y-s*1.02,s*.18,t); };
+
+// the owl: perched upright, a round head with ear tufts, pale discs round great yellow eyes that blink, a barred breast.
+// hoot:1 = it calls. y = where its feet grip (a branch, a roof ridge, a rock)
+XACT.owl=(g,c)=>{ const {o,t,x,y,H,dir,i}=c, s=H*(o.ss||.07), col=[116,96,72], dk=[62,50,40], lw=Math.max(.8,s*.03); g.save(); g.translate(x,y); g.scale(dir,1); g.lineCap='round';
+  const turn=Math.sin(t*.5+i)*s*.03, blink=((t*.9+i*.37)%4)<.16;
+  stroke(g,[[-s*.1,-s*.12],[-s*.2,s*.1],[-s*.16,s*.22]],{w:s*.16,k:.85,col:dk,h:.9,e:.4,tp:1,seed:2});
+  const body=new Path2D(cr(blob(0,-s*.42,s*.27,s*.42,i+3,.04,14),true)); g.fillStyle=rgba(P2,1); g.fill(body); g.fillStyle=rgba(col,.82); g.fill(body);
+  g.fillStyle=rgba([222,208,180],.85); g.beginPath(); g.ellipse(s*.05,-s*.36,s*.17,s*.3,0,0,6.283); g.fill();
+  g.strokeStyle=rgba(dk,.75); g.lineWidth=lw*.8; g.beginPath(); for(let r=0;r<5;r++) for(let k=0;k<3;k++){ const xx=s*(-.05+k*.08+(r%2)*.03), yy=-s*(.14+r*.1); g.moveTo(xx,yy); g.lineTo(xx+s*.035,yy+s*.03); } g.stroke();
+  stroke(g,[[-s*.2,-s*.7],[-s*.3,-s*.4],[-s*.2,-s*.1]],{w:s*.13,k:.8,col:dk,h:.6,e:.3,tp:1,seed:4}); g.strokeStyle=rgba(K,.75); g.lineWidth=lw; g.stroke(body);
+  g.strokeStyle=rgba(K,.85); g.lineWidth=lw*1.2; g.beginPath(); for(const fx of [-.06,.09]){ g.moveTo(s*fx,-s*.02); g.lineTo(s*(fx-.04),s*.03); g.moveTo(s*fx,-s*.02); g.lineTo(s*(fx+.01),s*.035); g.moveTo(s*fx,-s*.02); g.lineTo(s*(fx+.06),s*.03); } g.stroke();
+  const hx=s*.03+turn, hy=-s*.88, head=new Path2D(cr(blob(hx,hy,s*.3,s*.24,i+9,.03,14),true));
+  for(const sg of [-1,1]){ const e=[[hx+sg*s*.14,hy-s*.18],[hx+sg*s*.26,hy-s*.4],[hx+sg*s*.27,hy-s*.12]]; g.fillStyle=rgba(dk,.95); g.fill(new Path2D(cr(e,true))); }
+  g.fillStyle=rgba(P2,1); g.fill(head); g.fillStyle=rgba(col,.85); g.fill(head); g.strokeStyle=rgba(K,.75); g.lineWidth=lw; g.stroke(head);
+  for(const sg of [-1,1]){ const ex=hx+sg*s*.115+s*.02, ey=hy+s*.01; g.fillStyle=rgba([232,220,196],.95); g.beginPath(); g.arc(ex,ey,s*.115,0,6.283); g.fill(); g.strokeStyle=rgba(dk,.6); g.lineWidth=lw*.7; g.stroke();
+    if(blink){ g.strokeStyle=rgba(K,.9); g.lineWidth=lw; g.beginPath(); g.moveTo(ex-s*.06,ey); g.quadraticCurveTo(ex,ey+s*.03,ex+s*.06,ey); g.stroke(); }
+    else { g.fillStyle=rgba([238,196,70],1); g.beginPath(); g.arc(ex,ey,s*.062,0,6.283); g.fill(); g.fillStyle=rgba(K,1); g.beginPath(); g.arc(ex+turn*.3,ey,s*.034,0,6.283); g.fill(); g.fillStyle=rgba(P2,.9); g.beginPath(); g.arc(ex+turn*.3-s*.012,ey-s*.014,s*.009,0,6.283); g.fill(); } }
+  g.fillStyle=rgba([90,74,50],1); g.beginPath(); g.moveTo(hx+s*.0,hy+s*.04); g.lineTo(hx+s*.045,hy+s*.04); g.lineTo(hx+s*.022,hy+s*.12); g.closePath(); g.fill();
+  g.restore(); if(o.hoot&&Math.sin(t*1.6+i)>.3) sayMarks(g,x+dir*s*.35,y-s*.95,s*.3,t); };
+
+// frogs at the water's edge: a squat body, bulging eyes, hind legs folded; now and then one hops
+XACT.frogs=(g,c)=>{ const {o,t,x,y,W,H,i}=c, n=o.n||3, r=mulberry(160+i), s0=H*(o.ss||.022), col=[104,128,84]; g.lineCap='round';
+  for(let k=0;k<n;k++){ const fx=x+(k-(n-1)/2)*W*.08+(r()-.5)*W*.03, fy0=y+(r()-.5)*H*.02, s=s0*(.85+r()*.3), d=k%2?-1:1, hp=Math.max(0,Math.sin(t*1.5+k*2.3)-.9)*10, fy=fy0-hp*s*1.2;
+    g.save(); g.translate(fx,fy); g.scale(d,1); const lw=Math.max(.8,s*.09);
+    stroke(g,[[-s*.5,-s*.35],[-s*1.25,-s*.5+hp*s*.5],[-s*.75,0+hp*s*.9],[-s*1.45,s*.02+hp*s*1.2]],{w:s*.26,k:.85,col,h:.9,e:.5,tp:1,seed:k+1});
+    const b=new Path2D(); b.moveTo(-s*.95,0); b.quadraticCurveTo(-s*.9,-s*.75,-s*.1,-s*.95); b.quadraticCurveTo(s*.75,-s*1.05,s*1.15,-s*.55); b.quadraticCurveTo(s*1.2,-s*.2,s*.6,0); b.closePath();
+    g.fillStyle=rgba(P2,1); g.fill(b); g.fillStyle=rgba(col,.82); g.fill(b); g.fillStyle=rgba([226,222,196],.8); g.beginPath(); g.ellipse(s*.35,-s*.2,s*.6,s*.2,-.15,0,6.283); g.fill();
+    g.strokeStyle=rgba(K,.75); g.lineWidth=lw; g.stroke(b);
+    g.fillStyle=rgba(K,.5); for(let q=0;q<4;q++){ g.beginPath(); g.arc(-s*.55+q*s*.3,-s*(.62+((q*7)%3)*.06),s*.06,0,6.283); g.fill(); }
+    g.fillStyle=rgba(col,1); g.beginPath(); g.arc(s*.62,-s*.98,s*.2,0,6.283); g.fill(); g.strokeStyle=rgba(K,.8); g.stroke(); g.fillStyle=rgba(K,1); g.beginPath(); g.arc(s*.66,-s*.98,s*.09,0,6.283); g.fill();
+    g.strokeStyle=rgba(K,.7); g.lineWidth=lw*.8; g.beginPath(); g.moveTo(s*1.15,-s*.5); g.quadraticCurveTo(s*.8,-s*.42,s*.55,-s*.5); g.moveTo(s*.45,-s*.1); g.lineTo(s*.6,s*.02); g.lineTo(s*.85,s*.03); g.stroke(); g.restore(); } };
+
+// fireflies (or, with wisp:1, will-o'-the-wisps): points of light that wander and pulse. x,y = the middle of the swarm, w and hh its
+// spread (fractions of the width / height; arrays move, so the swarm can rise and gather), al = how bright (an array lets them go out)
+XACT.fireflies=(g,c)=>{ const {o,t,W,H,x,y,i}=c, n=o.n||12, r=mulberry(210+i), w=W*c.V(o.w??.3), hh=H*c.V(o.hh??.2), al=c.V(o.al??1), wisp=!!o.wisp, col=wisp?[176,216,226]:[226,238,150], core=wisp?[232,246,250]:[250,255,214], R=H*(o.ss||(wisp?.022:.011));
+  for(let k=0;k<n;k++){ const px=r(), py=r(), sp=.25+r()*.4, ph=r()*6.283, fx=x+(px-.5)*w+Math.sin(t*sp+ph)*W*.025+Math.sin(t*sp*2.3+ph*2)*W*.008, fy=y+(py-.5)*hh+Math.cos(t*sp*.8+ph*1.7)*H*.03-(wisp?((t*.012+px)%1)*H*.03:0);
+    const a=al*(wisp?.55+.35*Math.sin(t*2.6+ph):Math.pow(Math.max(0,Math.sin(t*(1.1+sp)+ph)),.6)); if(a<=.02) continue;
+    const gr=g.createRadialGradient(fx,fy,0,fx,fy,R*2.6); gr.addColorStop(0,rgba(col,.75*a)); gr.addColorStop(.35,rgba(col,.28*a)); gr.addColorStop(1,rgba(col,0)); g.fillStyle=gr; g.fillRect(fx-R*2.6,fy-R*2.6,R*5.2,R*5.2);
+    g.fillStyle=rgba(core,Math.min(1,a*1.1)); g.beginPath(); g.arc(fx,fy,R*.34,0,6.283); g.fill(); } };

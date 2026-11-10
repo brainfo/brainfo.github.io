@@ -76,8 +76,8 @@ DIRP.push(
  about:'From Tang Village Su Shi went on to Yanguan, a county of Hangzhou on the Qiantang estuary, to direct the labour gangs there. He wrote this in jest for the officials working with him, and sent it also to Chen Xiang (Shugu), the prefect of Hangzhou.',
  c:[
  ['The new moon shines on the water, and the water is about to freeze;','the night frost comes through the roof, and our clothes grow stiff ridges.','',' ',
-  S('left','shore','night',[['moon',{x:.72,y:.2,r:.035,k:.5,glint:1}],['mist',{y:.55,mh:.06,al:.5}],['hut',{x:.3,y:'g',s:.26}],
-   ['snowcover',{at:2}],['fig',{k:'tattered',x:.5,y:'g',h:.24,dir:-1,v:0,at:2}],['mist',{y:.86,mh:.06,al:[0,.6],mv:2}]],{})],
+  S('left','shore','night',[['moon',{x:.72,y:.2,r:.035,k:.5,glint:1}],['mist',{y:.55,mh:.06,al:.5}],['hut',{x:.36,y:'g',s:.26}],
+   ['snowcover',{at:2}],['fig',{k:'tattered',x:.56,y:'g',h:.24,dir:-1,v:0,at:2}],['mist',{y:.86,mh:.06,al:[0,.6],mv:2}]],{})],
  ['Our huts in the wilds we half share with oxen and sheep;','at the dawn drum we rise, along with the crows and magpies.','',' ',
   S('right','field','dawn',[['hut',{x:.26,y:.6,s:.09}],['ox',{x:.44,y:'g',h:.2,dir:-1}],['sheep',{x:.57,y:.96,ss:.34,dir:-1,z:'fg'}],['sheep',{x:.66,y:.97,ss:.32,dir:1,z:'fg'}],
    ['drum',{x:.76,y:'g',ss:.12,at:2}],['birds',{x:[.3,.66],y:[.6,.22],n:6,mv:2,at:2}],['fig',{k:'official',x:[.2,.3],y:'g',h:.24,dir:1,v:0,walk:1,at:2,mv:2}]],{flat:1})],
