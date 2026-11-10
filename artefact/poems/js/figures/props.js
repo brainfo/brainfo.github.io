@@ -355,16 +355,20 @@ SPRITES.knoll=[1.7,.55,(g,s,o)=>{ const sd=o.seed||31, r=mulberry(sd), lw=Math.m
 }];
 
 /* ---------- a sandbar curving like an earring, the green water going round it ---------- */
-SPRITES.sandbar=[2.2,.3,(g,s,o)=>{ const sd=o.seed||37, r=mulberry(sd), lw=Math.max(.8,s*.004);
-  // a long spit seen from above the bank: its spine bends like the hook of an earring, thick in the middle, thinning to each tip
-  const C=u=>[-s*.98+u*s*1.96,-s*.1-s*.12*Math.sin(Math.PI*u)+s*.05*Math.sin(Math.PI*u*2)], T=u=>s*.13*Math.pow(Math.sin(Math.PI*u),.8)*(1+.15*Math.sin(u*11+sd));
-  const up=[], dn=[]; for(let k=0;k<=36;k++){ const u=k/36, c=C(u), t=T(u); up.push([c[0],c[1]-t*.55]); dn.push([c[0],c[1]+t*.45]); }
-  g.fillStyle=rgba([226,214,186],.92); g.fill(new Path2D(crShape(up,dn))); g.fillStyle=rgba(COL.ochre,.12); g.fill(new Path2D(crShape(up.map((p,i)=>[p[0],(p[1]+dn[i][1])/2]),dn)));
-  stroke(g,dn,{w:lw*1.3,k:.6,h:.8,e:.4,tp:1,dry:.4,seed:sd,prof:'c'}); stroke(g,up,{w:lw,k:.45,h:.8,e:.4,tp:1,dry:.5,seed:sd+1,prof:'c'});
-  for(let k=0;k<40;k++){ const u=.05+r()*.9, c=C(u); g.fillStyle=rgba(K,.15+r()*.2); g.beginPath(); g.ellipse(c[0]+(r()-.5)*s*.02,c[1]+(r()-.5)*T(u)*.6,s*.002,s*.0015,0,0,6.283); g.fill(); }
-  for(let k=0;k<14;k++){ const u=.15+r()*.7, c=C(u), y=c[1]-T(u)*.4; for(let j=0;j<3;j++) stroke(g,[[c[0]+j*s*.006,y],[c[0]+j*s*.006+s*.008,y-s*(.025+r()*.025)]],{w:lw*.8,k:.6,col:[120,120,80],h:1,e:.1,tp:1.3,seed:sd+10+k*3+j}); }
-  // the water's lines wrapping round the bar
-  for(let k=0;k<6;k++){ const off=(k<3?-1:1)*(s*.03+(k%3)*s*.022), P=[]; for(let j=0;j<=20;j++){ const u=-.04+j/20*1.08, c=C(clamp(u)), t=T(clamp(u)); P.push([c[0]+(u<0?u*s*.6:u>1?(u-1)*s*.6:0),c[1]+(off<0?-t*.55:t*.45)+off]); } stroke(g,P,{w:lw*.7,k:.3,h:.6,e:.3,tp:1,dry:.5,seed:sd+40+k}); }
+SPRITES.sandbar=[2.2,.3,(g,s,o)=>{ const sd=o.seed||37, r=mulberry(sd), lw=Math.max(.8,s*.004), n1=noise1(sd);
+  // a low islet seen across the water, like everything else in the picture: a level waterline, a long back barely humped,
+  // pale sand shaded with a little ink, reeds along the top, the water's lines broken where they meet it
+  const top=[], N=40, hh=s*.085; for(let k=0;k<=N;k++){ const u=k/N, e=Math.pow(Math.sin(Math.PI*u),.55); top.push([-s*.98+u*s*1.96,-hh*e*(.55+.6*fbm(n1,u*3.2,3))]); }
+  const sh=new Path2D(); sh.moveTo(-s*.98,0); top.forEach(p=>sh.lineTo(p[0],p[1])); sh.lineTo(s*.98,0); sh.closePath(); sh.bb=[-s,-hh*1.3,s,0];
+  g.fillStyle=rgba(P2,.96); g.fill(sh); g.fillStyle=rgba([222,206,172],.55); g.fill(sh);
+  g.save(); g.clip(sh); const gr=g.createLinearGradient(0,-hh,0,0); gr.addColorStop(0,rgba(K,0)); gr.addColorStop(1,rgba(K,.16)); g.fillStyle=gr; g.fillRect(-s,-hh*1.4,s*2,hh*1.4);
+  for(let k=0;k<5;k++) wash(g,blobPath(-s*.8+r()*s*1.6,-hh*(.1+r()*.3),s*(.08+r()*.12),hh*.3,sd+k,.3),K,.06+r()*.06,s*.012,.1);
+  for(let k=0;k<26;k++){ const x=-s*.9+r()*s*1.8, y=-hh*r()*.5; stroke(g,[[x,y],[x+s*(.02+r()*.05),y+hh*.03]],{w:lw*.8,k:.12+r()*.2,h:.6,e:.2,tp:1,dry:.6,seed:sd+60+k}); } g.restore();
+  let i=0; while(i<N){ const m=3+Math.floor(r()*7), seg=top.slice(i,i+m+1); if(seg.length>1&&r()>.15) stroke(g,seg,{w:lw*(1+r()),k:.5+r()*.25,h:.7,e:.3,tp:1,dry:.45,seed:sd+i}); i+=m; }
+  stroke(g,[[-s*.99,0],[-s*.3,s*.004],[s*.4,0],[s*.99,s*.003]],{w:lw*1.5,k:.55,h:.6,e:.4,tp:1,dry:.5,seed:sd+3});
+  for(let k=0;k<9;k++){ const x=-s*.95+r()*s*1.7, y=s*(.012+r()*.035), L=s*(.06+r()*.14); stroke(g,[[x,y],[x+L*.5,y-s*.002],[x+L,y]],{w:lw*.8,k:.22+r()*.14,h:.5,e:.2,tp:1,dry:.5,seed:sd+80+k}); }
+  if(!o.bare) for(let k=0;k<12;k++){ const u=.1+r()*.8, p=top[Math.round(u*N)], nb=3+Math.floor(r()*3); for(let j=0;j<nb;j++){ const a=-1.57+(j-(nb-1)/2)*.32+(r()-.5)*.2, l=s*(.03+r()*.035);
+    stroke(g,[[p[0]+j*s*.004,p[1]+s*.004],[p[0]+j*s*.004+Math.cos(a)*l*.5,p[1]+Math.sin(a)*l*.55],[p[0]+j*s*.004+Math.cos(a)*l*1.15,p[1]+Math.sin(a)*l]],{w:lw*.9,k:.55,col:[92,104,74],h:.8,e:.1,tp:1.3,seed:sd+10+k*3+j}); } }
 }];
 
 /* ---------- a fowler's net: two leaning bamboo poles, the mesh sagging between, a bird caught in it ---------- */
