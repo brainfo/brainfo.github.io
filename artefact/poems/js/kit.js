@@ -2,30 +2,49 @@
 // Directed scenes: motif library, settings (buildSet), static props as sprites, live actors.
 
 /* ============ motif library for the automatic painter ============ */
-// a ridge of hills: dark along the crest, hemp-fibre texture strokes down the slopes, fading into mist
+// a ridge of hills, painted the way a landscape is built up in ink: a wet wash darkest under the crest and on the slopes
+// turned from the light, a breath of colour (ochre where the light falls, indigo in the shade and the distance), hemp-fibre
+// texture strokes down the slopes, a broken dry contour, moss dots, the foot fading into mist
+const fallStrip=(()=>{ const m=new Map(); return col=>{ const k=col.join(); let c=m.get(k); if(!c){ c=document.createElement('canvas'); c.width=1; c.height=64; const x=c.getContext('2d'), gr=x.createLinearGradient(0,0,0,64);
+  for(const [p,a] of [[0,1],[.05,.86],[.14,.56],[.32,.32],[.6,.14],[1,0]]) gr.addColorStop(p,rgba(col,a)); x.fillStyle=gr; x.fillRect(0,0,1,64); m.set(k,c); } return c; }; })();
+const QING=[58,84,104], OCHRE=[170,122,72];
+let RTINT=1;   // how much colour the hills of the scene being built take: none at night, little under snow
 function ridge(W,H,o){
   const w=Math.ceil(W*1.12), step=3, n=noise1(o.seed), n2=noise1(o.seed+5), vs=[], k6=H/600;
   for(let x=0;x<=w+step;x+=step){ const u=x/W*o.freq; let v=o.ridged?Math.pow(1-Math.abs(2*fbm(n,u,3)-1),1.7)*.8+fbm(n2,u*2.2,3)*.2:fbm(n,u,4); vs.push(v+(n2(u*9+3)-.5)*.04); }
   let mn=1e9,mx=-1e9; for(const v of vs){ if(v<mn) mn=v; if(v>mx) mx=v; }
   const ys=vs.map((v,i)=>{ const xf=i*step/W, pk=o.peakAt==null?1:.5+.5*Math.exp(-Math.pow(xf-o.peakAt,2)/.03); return H*(o.base-(v-mn)/((mx-mn)||1)*o.amp*pk); });
   const yAt=x=>{ const f=clamp(x/step,0,ys.length-1), i=Math.floor(f), j=Math.min(i+1,ys.length-1); return ys[i]+(ys[j]-ys[i])*(f-i); };
-  const [c,g]=mk(w,H), r=mulberry(o.seed+3), D=o.dark??1, fh=H*(o.fade??.25); let top=1e9; for(const y of ys) if(y<top) top=y;
+  const [c,g]=mk(w,H), r=mulberry(o.seed+3), D=o.dark??1, fh=H*(o.fade??.25), N=ys.length, foot=H*o.base+fh;
   const path=new Path2D(); path.moveTo(0,H); ys.forEach((y,i)=>path.lineTo(i*step,y)); path.lineTo(w,H); path.closePath();
   const line=ys.map((y,i)=>[i*step,y]);
-  g.save(); g.clip(path);
-  const gr=g.createLinearGradient(0,top,0,H*o.base+fh); gr.addColorStop(0,rgba(K,.2*D)); gr.addColorStop(1,rgba(K,.03*D)); g.fillStyle=gr; g.fillRect(0,0,w,H);
-  for(const [dy,lw,a] of [[3,6,.14],[8,12,.09],[16,20,.06],[28,30,.04]]){ g.strokeStyle=rgba(K,a*D); g.lineWidth=lw*k6; g.beginPath(); line.forEach((p,i)=>i?g.lineTo(p[0],p[1]+dy*k6):g.moveTo(p[0],p[1]+dy*k6)); g.stroke(); }
-  for(let k=0,cnt=Math.round(w*(o.tex??.25));k<cnt;k++){ const x=r()*w, y0=yAt(x)+Math.pow(r(),1.6)*fh*.8, d=yAt(x+6)>yAt(x-6)?1:-1, L=H*(.015+r()*.05);
-    stroke(g,bz(x,y0,x+d*L*.25,y0+L*.4,x+d*L*.5,y0+L*.75,x+d*L*.6,y0+L,7),{w:.8+r()*2*k6,k:D*(.08+r()*.3),h:.3,e:.05,dry:.6,seed:k+o.seed}); }
-  g.restore();
-  let i=0; while(i<line.length-1){ const m=4+Math.floor(r()*14), seg=line.slice(i,i+m+1); if(seg.length>1&&r()>.2) stroke(g,seg,{w:(1+r()*1.6)*k6,k:D*(.45+r()*.35),h:.6,e:.3,tp:1,dry:.4,seed:i+o.seed}); i+=m; }
-  for(let k=0;k<w*(o.moss??.03);k++){ const x=r()*w, y=yAt(x)+r()*3; g.beginPath(); g.ellipse(x,y,1+r()*1.8*k6,.8+r()*k6,r()*3,0,6.283); g.fillStyle=rgba(K,(.5+r()*.4)*D); g.fill(); }
-  g.globalCompositeOperation='destination-in'; const fd=g.createLinearGradient(0,H*o.base-H*.02,0,H*o.base+fh); fd.addColorStop(0,'#000'); fd.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=fd; g.fillRect(0,0,w,H); g.globalCompositeOperation='source-over';
+  // the light comes from the upper left: a slope falling away to the right is in shade
+  const sh=new Float32Array(N); for(let i=0;i<N;i++){ const a=ys[Math.max(0,i-3)], b=ys[Math.min(N-1,i+3)]; sh[i]=clamp(.42+(b-a)/(step*6)*.9+(n2(i*step/W*3.1+7)-.5)*.5); }
+  for(let p=0;p<2;p++){ let q=sh[0]; for(let i=0;i<N;i++){ q+=(sh[i]-q)*.35; sh[i]=q; } q=sh[N-1]; for(let i=N-1;i>=0;i--){ q+=(sh[i]-q)*.35; sh[i]=q; } }
+  const shAt=x=>sh[clamp(Math.round(x/step),0,N-1)];
+  // the wash, laid in small and drawn back soft, like ink spreading in wet paper
+  { const f=4, sc=document.createElement('canvas'); sc.width=Math.ceil(w/f)+2; sc.height=Math.ceil(H/f)+2; const x=sc.getContext('2d'), cw=step/f+.6, tint=(o.tint??1)*RTINT;
+    const inkS=fallStrip(K), qS=fallStrip(QING), oS=fallStrip(OCHRE), far=clamp((.5-D)/.35);
+    for(let i=0;i<N;i++){ const y=ys[i]/f, hh=Math.max(H*.05,foot-ys[i])/f*(.75+.5*sh[i]), X=i*step/f-.3;
+      x.globalAlpha=clamp((.2+.34*sh[i])*D); x.drawImage(inkS,X,y,cw,hh);
+      if(tint){ x.globalAlpha=clamp((.1+.2*sh[i])*(.35+.65*far)*tint*Math.min(1,D*2.2)); x.drawImage(qS,X,y,cw,hh*1.1);
+        x.globalAlpha=clamp(.2*(1-sh[i])*(1-far)*tint*Math.min(1,D*1.6)); x.drawImage(oS,X,y+hh*.04,cw,hh*.8); } }
+    sc.cw=sc.width*f; sc.ch=sc.height*f; g.save(); g.clip(path); softImg(g,2.2*k6,sc,0,0,1);
+    // pools of wetter ink in the hollows and on the shaded shoulders
+    for(let k=0,cnt=Math.round(w/W*(o.pools??7));k<cnt;k++){ const x0=r()*w, s=shAt(x0); if(r()>.3+s*.9) continue; const y0=yAt(x0)+H*(.012+r()*.05)*(o.amp>.1?1:.5), rx=W*(.025+r()*.05), ry=Math.min(H*(.012+r()*.03),fh*.5);
+      wash(g,blobPath(x0,y0,rx,ry,(r()*1e6)|0,.3),K,(.05+r()*.09)*D,W*.008,.15); }
+    for(let k=0,cnt=Math.round(w*(o.tex??.25));k<cnt;k++){ const x0=r()*w, y0=yAt(x0)+Math.pow(r(),1.6)*fh*.8, d=yAt(x0+6)>yAt(x0-6)?1:-1, L=H*(.015+r()*.055), s=shAt(x0);
+      stroke(g,bz(x0,y0,x0+d*L*.25,y0+L*.4,x0+d*L*.5,y0+L*.75,x0+d*L*.6,y0+L,7),{w:.8+r()*2.2*k6,k:D*(.06+r()*.26)*(.55+.9*s),h:.3,e:.05,dry:.6,seed:k+o.seed}); }
+    g.restore(); sc.width=sc.height=1; }
+  let i=0; while(i<line.length-1){ const m=4+Math.floor(r()*14), seg=line.slice(i,i+m+1), s=sh[Math.min(N-1,i+(m>>1))]; if(seg.length>1&&r()>.2) stroke(g,seg,{w:(1+r()*1.6)*k6*(.85+.7*s),k:D*(.45+r()*.35)*(.8+.4*s),h:.6,e:.3,tp:1,dry:.4,seed:i+o.seed}); i+=m; }
+  for(let k=0;k<w*(o.moss??.03);k++){ const x=r()*w, y=yAt(x)+r()*3, m=1+Math.floor(r()*3); for(let j=0;j<m;j++){ g.beginPath(); g.ellipse(x+j*(1.5+r()*2.5)*k6,y+(r()-.3)*2.5*k6,1+r()*1.8*k6,.8+r()*k6,r()*3,0,6.283); g.fillStyle=rgba(K,(.5+r()*.4)*D); g.fill(); } }
+  g.globalCompositeOperation='destination-in'; const fd=g.createLinearGradient(0,H*o.base-H*.02,0,foot); fd.addColorStop(0,'#000'); fd.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=fd; g.fillRect(0,0,w,H); g.globalCompositeOperation='source-over';
   return {c,yAt,w};
 }
-function waterLines(g,W,y0,y1,t,seed,a=.4,n=44){ const r=mulberry(seed); g.lineCap='round';
-  for(let k=0;k<n;k++){ const f=r(), y=y0+(y1-y0)*f*f, len=W*(.015+.12*f)*(.5+r()), sp=(3+r()*10)*(.3+f), x=((r()*W*1.2+t*sp)%(W*1.2+len))-len;
-    g.strokeStyle=rgba(K,a*(.35+r()*.65)*(.4+.6*f)); g.lineWidth=(.6+r()*.9)*(.6+f*.8); g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+len*.5,y-1.2*(.5+f),x+len,y); g.stroke(); } }
+function waterLines(g,W,y0,y1,t,seed,a=.4,n=44){ const r=mulberry(seed);
+  for(let k=0;k<n;k++){ const f=r(), y=y0+(y1-y0)*f*f+Math.sin(t*.9+k*2.4)*(.3+f), len=W*(.015+.12*f)*(.5+r())*(1+.12*Math.sin(t*.6+k*1.3)), sp=(3+r()*10)*(.3+f), x=((r()*W*1.2+t*sp)%(W*1.2+len))-len;
+    const th=(.6+r()*.9)*(.6+f*.8)*1.05, b=1.2*(.5+f); g.fillStyle=rgba(K,a*1.15*(.35+r()*.65)*(.4+.6*f)*(.8+.2*Math.sin(t*.7+k*2.1)));
+    g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+len*.42,y-b-th,x+len,y); g.quadraticCurveTo(x+len*.5,y-b+th,x,y); g.fill(); } }
 function moonDisc(g,x,y,r){ const gr=g.createRadialGradient(x,y,r*.9,x,y,r*3.2); gr.addColorStop(0,rgba(K,.15)); gr.addColorStop(1,rgba(K,0)); g.fillStyle=gr; g.fillRect(x-r*3.2,y-r*3.2,r*6.4,r*6.4);
   g.fillStyle=rgba(P2,.97); g.beginPath(); g.arc(x,y,r,0,6.283); g.fill(); g.strokeStyle=rgba(K,.16); g.lineWidth=1; g.stroke(); }
 function glints(g,x,y0,y1,w,t,col,a){ g.lineCap='round'; for(let k=0;k<10;k++){ const f=k/9, y=y0+(y1-y0)*f, ww=w*(1-f*.5)*(.5+.5*Math.abs(Math.sin(t*1.7+k*1.9))), xo=Math.sin(t*1.3+k)*w*.12;
@@ -74,10 +93,14 @@ function willowTrunk(g,x,y,h,seed){ const r=mulberry(seed), tx=x+h*.1, ty=y-h*.5
     stroke(g,bz(tx,ty,tx+Math.cos(a)*L*.4,ty+Math.sin(a)*L*.5-h*.05,ex-Math.cos(a)*L*.1,ey,ex,ey,8),{w:h*.018,k:.75,h:1,e:.3,tp:1,dry:.35,seed:seed+k});
     pts.push([ex,ey]); for(let j=0;j<3;j++) pts.push([lerp(tx,ex,.45+j*.18)+(r()-.5)*h*.05,lerp(ty,ey,.45+j*.18)]); }
   return pts; }
-function willowStrands(g,pts,h,t,wind){
-  for(let i=0;i<pts.length;i++){ const [x,y]=pts[i]; for(let j=0;j<2;j++){ const L=h*(.22+((i*7+j*3)%10)/28), ph=i*1.7+j*2.3, P=[];
-    for(let k=0;k<=10;k++){ const u=k/10; P.push([x+Math.sin(t*1.2+ph+u*2)*h*.04*u*u*(.5+wind)+u*h*.03*wind,y+u*L]); }
-    stroke(g,P,{w:Math.max(1,h*.007),k:.3+((i+j)%4)*.08,h:1,e:.3,tp:1,jit:0,seed:i}); } } }
+// the hanging strands: each a thread swinging from its twig with small leaves ticked along it, half in ink, half in green
+function willowStrands(g,pts,h,t,wind,winter){ g.lineCap='round';
+  for(let pass=0;pass<2;pass++){ g.beginPath();
+    for(let i=0;i<pts.length;i++){ const [x,y]=pts[i]; for(let j=0;j<3;j++){ if((i+j)%2!==pass) continue; const L=h*(.2+((i*7+j*3)%10)/26), ph=i*1.7+j*2.3, ox=(j-1)*h*.014, lean=Math.sin(ph)*h*.022;
+      g.moveTo(x+ox,y);
+      for(let k=1;k<=8;k++){ const u=k/8, sx=x+ox+Math.sin(t*1.1+ph+u*2.2)*h*.035*u*u*(.5+wind)+u*u*h*.05*wind+lean*u, sy=y+u*L; g.lineTo(sx,sy);
+        if(k>1&&!winter){ const d=(k+i+j)%2?1:-1, ll=h*.02; g.lineTo(sx+d*ll*.5,sy+ll); g.moveTo(sx,sy); } } } }
+    g.strokeStyle=pass&&!winter?rgba([72,100,76],.62):rgba(K,.4); g.lineWidth=Math.max(.7,h*.0065); g.stroke(); } }
 function lotus(g,x,y,s,seed,flower){ const r=mulberry(seed);
   for(let i=0;i<3;i++){ const lx=x+(r()-.5)*s*1.2, ly=y-s*(.2+r()*.5), lr=s*(.25+r()*.15);
     stroke(g,bz(x+(r()-.5)*s*.3,y+s*.1,lx,ly+s*.3,lx,ly+s*.15,lx,ly,8),{w:Math.max(1.2,s*.012),k:.6,h:1,e:.8,tp:1,dry:.3,seed:i});
@@ -120,10 +143,10 @@ function swayGrass(g,G,t,wind){ for(const s of G){ const P=flow(s.x,s.y,s.a,s.le
 /* ============ directed scenes: settings ============ */
 function skyTone(g,Wd,H,tm,wx,r){
   let gr;
-  if(tm==='night'){ gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,rgba(K,.38)); gr.addColorStop(.7,rgba(K,.14)); gr.addColorStop(1,rgba(K,.08)); }
+  if(tm==='night'){ const NI=[26,32,46]; gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,rgba(NI,.5)); gr.addColorStop(.45,rgba(NI,.3)); gr.addColorStop(.75,rgba(NI,.15)); gr.addColorStop(1,rgba(NI,.09)); }
   else if(tm==='dusk'){ gr=g.createLinearGradient(0,0,0,H*.75); gr.addColorStop(0,'rgba(120,100,80,.12)'); gr.addColorStop(.75,'rgba(190,120,70,.2)'); gr.addColorStop(1,'rgba(190,120,70,0)'); }
   else if(tm==='dawn'){ gr=g.createLinearGradient(0,0,0,H*.7); gr.addColorStop(0,rgba(K,.1)); gr.addColorStop(.8,'rgba(214,150,110,.16)'); gr.addColorStop(1,'rgba(214,150,110,0)'); }
-  else { gr=g.createLinearGradient(0,0,0,H*.7); gr.addColorStop(0,rgba(K,.06)); gr.addColorStop(1,rgba(K,0)); }
+  else { gr=g.createLinearGradient(0,0,0,H*.7); gr.addColorStop(0,rgba([58,70,84],.09)); gr.addColorStop(1,rgba([58,70,84],0)); }
   g.fillStyle=gr; g.fillRect(0,0,Wd,H);
   if(wx==='rain'||wx==='snow'){ g.fillStyle=rgba(K,.12); g.fillRect(0,0,Wd,H); }
   if(wx==='rain'||wx==='storm') for(let k=0;k<5;k++) wash(g,blobPath(Wd*(.1+k*.2+(r()-.5)*.1),H*(.08+r()*.16),Wd*(.14+r()*.08),H*(.05+r()*.04),k+11,.35),K,.16+r()*.12,Wd*.025,.2);
@@ -132,21 +155,36 @@ function buildSet(sp,W,H,seed){
   const L={M:W*.05}, M=L.M, r=mulberry(seed), k6=H/600, Wd=W+M*2, S=sp.s||'river', tm=sp.tm||'day';
   const lay=()=>{ const [c,g]=mk(Wd,H); g.translate(M,0); return [c,g]; };
   const wet=S==='river'||S==='shore'||S==='town'||S==='gorge', hz=sp.hz??(S==='shore'?.5:S==='town'?.62:S==='gorge'?.64:.52);
+  RTINT=tm==='night'?0:sp.wx==='snow'?.3:1; const mk_=tm==='night'?.4:1;
   let [c,g]=lay(); L.bg=c;
   g.save(); g.translate(-M,0); skyTone(g,Wd,H,tm,sp.wx,r); g.restore();
   if(S==='room'){
-    g.fillStyle=rgba(K,tm==='night'?.3:.22); g.fillRect(-M,0,Wd,H);
+    // the wall: plaster laid in as an uneven wash, warm by day and indigo at night, darker under the ceiling and in the corners
+    { const night=tm==='night', wc=night?[30,34,48]:tm==='dusk'?[112,88,66]:tm==='dawn'?[112,96,84]:[104,96,82]; g.fillStyle=rgba(wc,night?.4:.27); g.fillRect(-M,0,Wd,H);
+      for(let k=0;k<7;k++) wash(g,blobPath(W*(r()*1.1-.05),H*(.1+r()*.6),W*(.12+r()*.16),H*(.08+r()*.14),seed+60+k,.3),k%3?wc:P2,k%3?.05+r()*.05:.07,W*.03,0);
+      let gr=g.createLinearGradient(0,0,0,H*.5); gr.addColorStop(0,rgba(K,night?.2:.13)); gr.addColorStop(1,rgba(K,0)); g.fillStyle=gr; g.fillRect(-M,0,Wd,H*.5);
+      gr=g.createRadialGradient(W*.5,H*.5,W*.38,W*.5,H*.5,W*.75); gr.addColorStop(0,rgba(K,0)); gr.addColorStop(1,rgba(K,night?.2:.13)); g.fillStyle=gr; g.fillRect(-M,0,Wd,H); }
     const wn=sp.win===false?[-1,-1,.001,.001]:sp.win||[.56,.13,.3,.38]; L.win=[W*wn[0],H*wn[1],W*wn[2],H*wn[3]];
     g.save(); g.translate(-M,0); g.beginPath(); g.rect(L.win[0]+M,L.win[1],L.win[2],L.win[3]); g.clip(); g.fillStyle=rgba(P2,1); g.fillRect(0,0,Wd,H); skyTone(g,Wd,H,tm,sp.wx,r);
     if(sp.view!=='sky'){ const rg=ridge(W,H,{base:(L.win[1]+L.win[3]*.85)/H,amp:.1,freq:3,seed:seed+1,dark:.5,fade:.2,tex:.1}); put(g,rg.c,0,0); } g.restore();
+    if(sp.win!==false){ const [wx,wy,ww,wh]=L.win, cx=wx+ww/2, cy=wy+wh/2, rr=Math.max(ww,wh)*1.25, gl=g.createRadialGradient(cx,cy,Math.min(ww,wh)*.4,cx,cy,rr); gl.addColorStop(0,rgba(P2,tm==='night'?.1:.3)); gl.addColorStop(1,rgba(P2,0)); g.fillStyle=gl; g.fillRect(cx-rr,cy-rr,rr*2,rr*2); }
   } else {
     const far=sp.far||(S==='gorge'?'peaks':S==='mist'||S==='sky'?'none':'hills');
     if(far==='peaks'){ for(let k=0;k<6;k++){ const px=W*(.06+k*.18+(r()-.5)*.05), ty=H*(.18+r()*.2), pw=W*(.06+r()*.05); place(g,pillar({x:px,ty,by:H*(hz+.04),w:pw,seed:seed+k,dark:.36,tex:.15,top:.5,dome:.3,fade:.55})); (L.lands||(L.lands=[])).push({f:x=>Math.abs(x-px)<pw*.42?ty+H*.012:H*2,layer:'bg'}); } }
     else if(far!=='none') farLand(g,W,H,M,far,S,wet,hz,seed,r,sp,L);
-    if(!wet) mist2(g,W,H*.6,H*.08,.6,r()); if(S==='mist'){ mist2(g,W,H*.35,H*.12,.8,r()); mist2(g,W,H*.8,H*.12,.8,r()); }
+    // mist lies along the feet of the far hills and drifts: [y, height, strength, phase, speed], drawn every frame over the far layer
+    L.drift=[]; if(!wet) L.drift.push([H*.6,H*.08,.6*(tm==='night'?.7:1),r(),.004]); else if(S!=='gorge'&&far!=='none') L.drift.push([H*(hz-.014),H*.03,.42*mk_,r(),.003]);
+    if(S==='mist'){ L.drift.push([H*.35,H*.12,.8,r(),.005]); L.drift.push([H*.8,H*.12,.8,r(),-.004]); }
   }
   [c,g]=lay(); L.mid=c;
-  if(wet){ L.water=H*hz; if(tm==='night'){ const gr=g.createLinearGradient(0,H*hz,0,H); gr.addColorStop(0,rgba(K,.12)); gr.addColorStop(1,rgba(K,.05)); g.fillStyle=gr; g.fillRect(-M,H*hz,Wd,H); }
+  if(wet){ L.water=H*hz; { // the water: night darkens it, dusk and dawn lay the sky's colour on it, by day it deepens a little toward the viewer; a band of light under the far shore
+      const y0=H*hz, gr=g.createLinearGradient(0,y0,0,H), NI=[26,32,46];
+      if(tm==='night'){ gr.addColorStop(0,rgba(NI,.16)); gr.addColorStop(1,rgba(NI,.08)); }
+      else if(tm==='dusk'){ gr.addColorStop(0,'rgba(190,120,70,.13)'); gr.addColorStop(.35,'rgba(170,120,90,.05)'); gr.addColorStop(1,rgba(QING,.07)); }
+      else if(tm==='dawn'){ gr.addColorStop(0,'rgba(214,150,110,.11)'); gr.addColorStop(.35,'rgba(200,150,120,.04)'); gr.addColorStop(1,rgba(QING,.06)); }
+      else { gr.addColorStop(0,rgba(QING,0)); gr.addColorStop(.3,rgba(QING,.035)); gr.addColorStop(1,rgba(QING,.1)); }
+      g.fillStyle=gr; g.fillRect(-M,y0,Wd,H-y0);
+      if(S!=='gorge'){ const lg=g.createLinearGradient(0,y0,0,y0+H*.05); lg.addColorStop(0,rgba(P2,0)); lg.addColorStop(.35,rgba(P2,tm==='night'?.1:.5)); lg.addColorStop(1,rgba(P2,0)); g.fillStyle=lg; g.fillRect(-M,y0,Wd,H*.05); } }
     if(S!=='gorge') stroke(g,[[-M,H*hz],[W*.5,H*hz+1],[W+M,H*hz]],{w:1.2*k6,k:.45,h:.5,e:.5,tp:1,dry:.6,seed}); }
   if(S==='gorge'){ for(const [x,sd] of [[-.06,1],[.1,1],[.9,-1],[1.06,-1]]){ const ty=-H*.2+r()*H*.15, pw=W*(.2+r()*.06); place(g,pillar({x:W*x,ty,by:H*1.05,w:pw,seed:seed+20+(x*10|0),dark:.95,tex:.35,top:.75,dome:.15,fade:.25,side:sd})); (L.lands||(L.lands=[])).push({f:xx=>Math.abs(xx-W*x)<pw*.45?ty:H*2,layer:'mid'}); } }
   if(sp.flat){ const fy=H*(sp.hz??.56), gr=g.createLinearGradient(0,fy,0,H); gr.addColorStop(0,rgba(K,.03)); gr.addColorStop(1,rgba(K,.1)); g.fillStyle=gr; g.fillRect(-M,fy,Wd,H-fy); for(let k=0;k<12;k++){ const y0=fy+(H-fy)*Math.pow((k+.5)/12,1.6), x0=W*(r()*.7), x1=x0+W*(.2+r()*.4); stroke(g,[[x0,y0],[x1,y0+H*.002]],{w:1.1*k6,k:.25,h:.5,e:.5,tp:1,dry:.6,seed:k+90}); } L.ground=()=>H*.95; }
@@ -169,11 +207,12 @@ function buildSet(sp,W,H,seed){
     for(let k=1;k<4;k++) ink(wv([x,y+h*k/4],[x+w,y+h*k/4],k+40),Math.max(1,H*.004),.6,.15,k+40); }
     { const by=y+h*.02, bh=h*.07; g.fillStyle=rgba([178,150,96],.55); g.beginPath(); g.moveTo(x-w*.02,by); g.bezierCurveTo(x+w*.3,by-bh*.2,x+w*.7,by+bh*.15,x+w*1.02,by); g.lineTo(x+w*1.02,by+bh); g.bezierCurveTo(x+w*.7,by+bh*1.15,x+w*.3,by+bh*.85,x-w*.02,by+bh); g.closePath(); g.fill();
       for(let k=0;k<4;k++) ink(wv([x-w*.02,by+bh*(.2+k*.22)],[x+w*1.02,by+bh*(.2+k*.22)],k+60),Math.max(.8,H*.0022),.5,.1,k+60); ink(wv([x+w*.3,by+bh],[x+w*.3,by+bh*2.2],70),Math.max(.8,H*.002),.6,0,70); ink(wv([x+w*.7,by+bh],[x+w*.7,by+bh*2.4],71),Math.max(.8,H*.002),.6,0,71); } }
-    ink([[-M,H*.08],[W+M,H*.08]],H*.02,.6,.4,5); ink([[-M,H*.8],[W+M,H*.8]],H*.008,.7,.4,6); g.fillStyle=rgba(K,.1); g.fillRect(-M,H*.8,Wd,H*.2);
+    ink([[-M,H*.08],[W+M,H*.08]],H*.02,.6,.4,5); ink([[-M,H*.8],[W+M,H*.8]],H*.008,.7,.4,6); { const fl=g.createLinearGradient(0,H*.8,0,H); fl.addColorStop(0,rgba([52,44,36],.26)); fl.addColorStop(.25,rgba([52,44,36],.14)); fl.addColorStop(1,rgba([52,44,36],.1)); g.fillStyle=fl; g.fillRect(-M,H*.8,Wd,H*.2);
+      const sk=g.createLinearGradient(0,H*.765,0,H*.8); sk.addColorStop(0,rgba(K,0)); sk.addColorStop(1,rgba(K,.1)); g.fillStyle=sk; g.fillRect(-M,H*.765,Wd,H*.035); }
     if(sp.bed===true){ g.save(); g.translate(W*.26,H*.8); figDraw(g,'couch',0,0,W*.2,1,{paint:true}); g.restore(); } }
   if(typeof SETX!=='undefined') SETX.forEach(f=>f(g,W,H,sp,L,'mid'));
   [c,g]=lay(); L.fg=c;
-  if((S==='shore'||S==='valley'||S==='field'||sp.bank)&&!sp.flat){ const bank=ridge(W,H,{base:sp.bankY??.93,amp:.06,freq:1.3,seed:seed+7,dark:.5,fade:.07,tex:.2}); put(g,bank.c,-M,0); L.ground=x=>bank.yAt(x+M); L.hasBank=1; }
+  if((S==='shore'||S==='valley'||S==='field'||sp.bank)&&!sp.flat){ const bank=ridge(W,H,{base:sp.bankY??.93,amp:.06,freq:1.3,seed:seed+7,dark:.72,fade:.07,tex:.3,pools:12,moss:.045}); put(g,bank.c,-M,0); L.ground=x=>bank.yAt(x+M); L.hasBank=1; }
   if(S==='room') L.ground=()=>H*.8;
   if(typeof SETX!=='undefined') SETX.forEach(f=>f(g,W,H,sp,L,'fg'));
   if(S!=='room'&&typeof skyClips==='function') skyClips(L,W,H,sp);
@@ -196,7 +235,7 @@ const SPRITES={ // [width, height] in units of s, then a painter with the base c
   pagoda:[.8,1.2,(g,s)=>pagoda(g,0,0,s)], wall:[2.6,1,(g,s,o)=>wallTown(g,s,o.seed||4)], buddha:[1.4,1.25,(g,s)=>buddha(g,s)], books:[1.4,1.05,(g,s)=>books(g,s)], tents:[2,.6,(g,s)=>tents(g,s)], tracks:[2.4,.5,(g,s)=>tracks(g,s)],
   rock:[1.3,.75,(g,s,o)=>inkRock(g,0,0,s,s*(o.hr||.5),o.seed||5)], terrace:[1.6,.55,(g,s,o)=>{ inkRock(g,0,0,s*1.3,s*.3,o.seed||6); stroke(g,[[-s*.55,-s*.25],[s*.55,-s*.26]],{w:s*.02,k:.8,h:1,e:.8,tp:1,dry:.4,seed:6}); }],
   pine:[1.7,1.25,(g,s,o)=>inkPine(g,0,0,s,o.seed||7,o.lean||0)], tree:[1.5,1.25,(g,s,o)=>leafTree(g,0,0,s,o.seed||8,{lean:o.lean||0,autumn:o.autumn,bare:o.bare,blossom:o.blossom})],
-  willow:[1.5,1.25,(g,s,o)=>{ const P=willowTrunk(g,0,0,s,o.seed||9); willowStrands(g,P,s,0,0); }], bamboo:[1.2,1.35,(g,s,o)=>{ const T=bambooStalks(g,0,0,s,o.seed||10,3); bambooLeaves(g,T,s*.16,0,0); }],
+  willow:[1.5,1.25,(g,s,o)=>{ const P=willowTrunk(g,0,0,s,o.seed||9); if(o.sink) willowStrands(g,P,s,0,0); else return (g2,t,wind,winter)=>willowStrands(g2,P,s,t,wind,winter); }], bamboo:[1.2,1.35,(g,s,o)=>{ const T=bambooStalks(g,0,0,s,o.seed||10,3); if(o.sink) bambooLeaves(g,T,s*.16,0,0); else return (g2,t,wind)=>bambooLeaves(g2,T,s*.16,t,wind); }],
   plum:[1.6,1.4,(g,s,o)=>plum(g,0,0,-Math.PI/2+(o.lean||.3),s,o.seed||11,!!o.red)]
 };
 /* ============ directed scenes: live actors ============ */
@@ -221,4 +260,4 @@ function talisman(g,W,H,t,P,wind){ for(const [x,y,s,sp,ph] of P){ const yy=((y*H
   g.save(); g.translate(xx,yy); g.rotate(t*(.6+ph)+ph*6); g.fillStyle=s<.5?'rgba(170,120,60,.6)':rgba(K,.45); g.beginPath(); g.ellipse(0,0,sz*1.5,sz*.75,0,0,6.283); g.fill();
   g.strokeStyle=rgba(ZHU,.9); g.lineWidth=.8; g.beginPath(); g.moveTo(-sz,0); g.lineTo(-sz*.5,-sz*.3); g.lineTo(0,sz*.2); g.lineTo(sz*.5,-sz*.3); g.lineTo(sz,0); g.moveTo(-sz*.2,-sz*.4); g.lineTo(-sz*.2,sz*.4); g.stroke(); g.restore(); } }
 SPRITES.bells=[1.3,.95,(g,s)=>bellRack(g,s)]; SPRITES.scrolls=[1.2,.6,(g,s)=>scrolls(g,s)]; SPRITES.bridge=[1.25,.45,(g,s)=>archBridge(g,0,0,s)];
-function makeSprite(type,o,s){ const d=SPRITES[type], below=s*.26+6, w=s*d[0]*1.3+16, h=s*d[1]*1.35+below+8, [c,g]=mk(w,h); g.translate(w/2,h-below); d[2](g,s,o); c.ax=w/2; c.ay=h-below; return c; }
+function makeSprite(type,o,s){ const d=SPRITES[type], below=s*.26+6, w=s*d[0]*1.3+16, h=s*d[1]*1.35+below+8, [c,g]=mk(w,h); g.translate(w/2,h-below); const live=d[2](g,s,o); if(typeof live==='function') c.live=live; c.ax=w/2; c.ay=h-below; return c; }

@@ -8,10 +8,10 @@ DIRP.push(
  about:'On the twenty-seventh day of the sixth month of 1072, his first summer as vice-prefect of Hangzhou, Su Shi was out on the West Lake when a summer storm broke and blew over. Drunk, he wrote five quatrains at the Lake-View Tower on the shore; this first one is the storm.',
  c:[
  ['Black clouds, like spilt ink, have not yet hidden the hills;','white rain, like leaping pearls, bounces wildly into the boat.','',' ',
-  S('left','shore','day',[['clouds',{y:.16,n:6,dark:1,drift:4}],['rush',{y:.38,n:5,speed:.08,z:'sky'}],['willow',{x:.88,y:'g',s:.28}],['boat',{x:.54,y:.76,s:.3,fig:'scholar',canopy:1,dir:-1}],
-   ['hail',{n:110,ground:.84,wind:.3,at:2}],['eddy',{x:.4,y:.8,r:.03,n:3,at:2}],['eddy',{x:.7,y:.86,r:.035,n:3,at:2}],['eddy',{x:.32,y:.68,r:.025,n:3,at:2}]],{wx:'rain',wxt:['l2','end'],far:'hills',seed:11140})],
+  S('left','shore','day',[['clouds',{y:[-.06,.1],n:8,dark:1,drift:3,mv:1}],['clouds',{y:[-.02,.2],n:9,dark:1,drift:4,mv:1}],['clouds',{y:[.04,.27],n:7,dark:1,drift:2,mv:12}],['willow',{x:.88,y:'g',s:.28}],['boat',{x:.54,y:.76,s:.3,fig:'scholar',canopy:1,dir:-1}],
+   ['hail',{n:110,ground:.84,wind:.3,at:2}],['eddy',{x:.4,y:.8,r:.03,n:3,at:2}],['eddy',{x:.7,y:.86,r:.035,n:3,at:2}],['eddy',{x:.32,y:.68,r:.025,n:3,at:2}]],{wx:'rain',wxt:['l2','end'],far:'hills',seed:11140,wind:1.5})],
  ['A wind comes rolling over the ground and suddenly blows it all away;','below the Lake-View Tower the water is like the sky.','望湖樓','The Lake-View Tower, on the shore of the West Lake at Hangzhou.',
-  S('right','shore','day',[['clouds',{y:.16,n:6,dark:1,drift:6,at:1}],['rush',{y:.44,n:5,speed:.45,z:'sky',at:1}],['leaves',{kind:'leaf',n:30,wind:4,at:1}],['willow',{x:.06,y:'g',s:.26}],['tower',{x:.24,y:'g',s:.16}],
+  S('right','shore','day',[['clouds',{y:[.1,.02],n:8,dark:1,drift:14,spread:[0,1],mv:1,t:[-1,'l2+.6']}],['clouds',{y:[.22,.08],n:8,dark:1,drift:18,spread:[0,1],mv:1,t:[-1,'l2']}],['leaves',{kind:'leaf',n:30,wind:4,at:1}],['willow',{x:.06,y:'g',s:.26}],['tower',{x:.24,y:'g',s:.16}],
    ['sun',{x:.62,y:.28,r:.035,glint:1,at:2}],['boat',{x:[.92,.66],y:.64,s:.12,fig:'rower',dir:-1,at:2,mv:2}]],{far:'hills',seed:11140,wind:3})]
  ]},
 {n:302, title:"六月二十七日望湖樓醉書五絕  其二",

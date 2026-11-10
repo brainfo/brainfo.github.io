@@ -5,6 +5,7 @@
 // figure kinds that have a walk (or run) cycle of their own; the rest step with a bob when they walk
 const WALKS=Object.fromEntries('scholar villager child rider horse woman archer official elder zhaojun maid granny farmwife mother girl angler woodcutter farmer peddler servant youngsch daoist oldfarmer schb herdboy toddler mournerw schweep spademan'.split(' ').map(k=>[k,1]));
 const SKY_T={moon:1,sun:1,stars:1,clouds:1,rays:1,birds:1};
+const SWAY={tree:1,pine:.55,willow:1,bamboo:1.5,plum:.5};
 function stars(g,W,H,t,P,y1){ for(const [x,y,s,sp,ph] of P){ const a=.5+.5*Math.sin(t*(1+sp*2)+ph*6); g.fillStyle=rgba(P2,.5+.5*a); g.beginPath(); g.arc(x*W,y*H*y1,(.6+s*1.4)*H/600,0,6.283); g.fill(); } }
 // The near bank stands in front of the water and of everything out on it or beyond: below its crest those are hidden.
 // Fish, waves, weed and the like keep to the open water: below the water line and above the near bank. (Gorge cliffs fade
@@ -56,7 +57,10 @@ function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
       const sk=clamp(V(o.sink)), cut=y-(c.ay-c._top)*z*sk, x0=x-c.ax*z, w=c.cw*z; g.save(); g.beginPath(); g.rect(-W,-H,W*3,cut+H); g.clip(); g.drawImage(c,x0,y-c.ay*z,c.cw*z,c.ch*z); g.restore();
       g.save(); g.lineCap='round'; for(let k=0;k<3;k++){ const yy=cut+k*H*.007, ph=t*1.3+k*1.7; g.strokeStyle=rgba(K,.42-k*.1); g.lineWidth=Math.max(1,H*.0022); g.beginPath();
         for(let q=0;q<=14;q++){ const xx=x0+w*(.08+.84*q/14), yv=yy+Math.sin(q*1.25+ph)*H*.0016; q?g.lineTo(xx,yv):g.moveTo(xx,yv); } g.stroke(); } g.restore(); return; }
-    g.drawImage(c,x-c.ax*z,y-c.ay*z,c.cw*z,c.ch*z); return; }
+    // trees lean with the air: a slow shear about the foot; willow strands and bamboo leaves hang loose and are drawn live
+    const sw=SWAY[ty]&&!o.still?Math.sin(t*.8+i*1.9+x*.013)*(.008+.006*(L.wind||0))*SWAY[ty]:0; if(sw||c.live){ g.save(); if(sw) g.transform(1,0,sw,1,-sw*y,0); }
+    g.drawImage(c,x-c.ax*z,y-c.ay*z,c.cw*z,c.ch*z);
+    if(c.live){ g.translate(x,y); g.scale(z,z); c.live(g,t+i*1.7,.25+(L.wind||0)*.5,L.winter); } if(sw||c.live) g.restore(); return; }
   const walking=o.walk&&(!o.m||(t>o.m[0]&&t<o.m[1])), ph=walking?t*7:0;
   if(o.act&&!walking&&!o.__act){ // act: [pose, t0, t1] — the figure or animal takes that pose from t0 to t1 (a short cross-fade either side)
     const [pz,a0,a1]=o.act, w=sstep(a0,a0+.5,t)*(a1>=Dur?1:1-sstep(a1-.5,a1,t)), ga=g.globalAlpha, o1=Object.assign({},o,{__act:1}), o2=Object.assign({},o,{pose:pz,[pz]:1,__act:1}); // (some kinds take a pose by name, others a flag: howl, sing, wave, cup …)
@@ -65,6 +69,7 @@ function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
     return; }
   switch(ty){
     case 'fig': { const k=o.k||'scholar';
+      if(!o.ghost&&!o.__bob&&k!=='sleeper'&&(L.win?typeof o.y==='number'&&o.y>=.79&&!o.dy:o.y==='g'&&!o.dy&&L.hasBank)){ const rw=h*(k==='rider'||k==='horse'?.5:.26), gr=g.createRadialGradient(0,0,0,0,0,rw); gr.addColorStop(0,rgba(K,.2)); gr.addColorStop(1,rgba(K,0)); g.save(); g.translate(x,y+h*.012); g.scale(1,.16); g.fillStyle=gr; g.fillRect(-rw,-rw,rw*2,rw*2); g.restore(); }
       if(walking&&!WALKS[k]&&!o.__bob){ // a kind drawn with no walk cycle steps along with a small bob and rock, so it does not glide
         const b=Math.abs(Math.sin(ph*.5)), a=Math.sin(ph*.5)*.022*dir; g.save(); g.translate(x,y); g.rotate(a); g.translate(-x,-y-b*h*.022);
         drawActor(g,ty,Object.assign({},o,{__bob:1,walk:0}),t,L,W,H,Dur,i,u); g.restore(); break; }
@@ -128,7 +133,7 @@ function D(sp){
     if(typeof perchify==='function') perchify(sp,L,W,H);
     if(typeof varify==='function') varify(sp);
     if(typeof normScale==='function') normScale(sp,L,W,H);
-    L.acts=sp.a;
+    L.acts=sp.a; L.winter=sp.wx==='snow'; L.wind=sp.wind??(sp.wx==='storm'?2.5:0);
     L.spr=(sp.a||[]).map(([ty,o])=>SPRITES[ty]?makeSprite(ty,o,(Array.isArray(o.s)?o.s[0]:(o.s||.2))*W):null);
     L.cl=[cloudPuff(W*.22,seed+1),cloudPuff(W*.17,seed+2),cloudPuff(W*.26,seed+3)];
     L.P={rain:sp.wx==='rain'||sp.wx==='storm'?particles(sp.wx==='storm'?240:140,seed):null,snow:sp.wx==='snow'?particles(110,seed):null};
@@ -138,6 +143,7 @@ function D(sp){
     const pan=(t/Dur-.5)*W*.03*(sp.pan??1), off={sky:-pan*.3,mid:-pan*.6,fg:-pan}, M=L.M, acts=sp.a||[];
     const cam=camAt(sp,t); g.save(); if(cam){ g.translate(W/2,H/2); g.scale(cam.z,cam.z); g.translate(-cam.x*W,-cam.y*H); }
     put(g,L.paper); put(g,L.bg,off.sky-M,0);
+    if(L.drift) for(const [my,mh,ma,mp,ms] of L.drift){ g.save(); g.translate(off.sky,0); mist2(g,W,my,mh,ma,mp+t*ms); g.restore(); }
     // solid things (boats, people, animals, carts) are drawn far-to-near by where they stand, so a nearer one hides what is behind it
     const SOLID={boat:1,junk:1,raft:1,fig:1,dragonboat:1,whale:1,sedan:1,chariot:1,deer:1,whitedeer:1,hare:1,tiger:1,monkey:1};
     const uOf=o=>{ const m=o.m||[Math.max(0,o.t?o.t[0]:0),Math.min(Dur,o.t?o.t[1]:Dur)]; return ease(clamp((t-m[0])/((m[1]-m[0])||1))); };
