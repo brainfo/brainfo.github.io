@@ -143,7 +143,7 @@ DIRP.push(
  ['In the setting sun I push back my hemp kerchief;','the evening wind blows on my feather fan.','岸','To push the headcloth back off the forehead: a sign of ease, free of ceremony.',
   S('left','valley','dusk',[['sun',{x:.7,y:.46,r:.04}],['fig',{k:'scholar',v:0,x:.46,y:'g',h:.26,dir:1,fan:1}],['grass',{x0:.1,x1:.9,y:.98,n:40,hh:.1,z:'fg'}],['leaves',{kind:'leaf',n:32,wind:3,at:2}]],{fx:.62})],
  ['Among the pines my country walk is steady;','beyond the bamboo a flying bridge turns.','',' ',
-  S('right','valley','dusk',[['pine',{x:.14,y:'g',s:.3}],['pine',{x:.3,y:'g',s:.26}],['fig',{k:'scholar',v:0,x:[.18,.34],y:'g',h:.24,dir:1,walk:1,mv:1}],['bridge',{x:.74,y:.84,s:.42,noscale:1}],['bamboo',{x:.5,y:'g',s:.22}],['bamboo',{x:.58,y:'g',s:.2}]],{fx:.7,cam:[[1.25,.3,.6],[1.25,.66,.6]]})],
+  S('right','valley','dusk',[['pine',{x:.14,y:'g',s:.3}],['pine',{x:.3,y:'g',s:.26}],['fig',{k:'scholar',v:0,x:[.18,.34],y:'g',h:.24,dir:1,walk:1,mv:1}],['bridge',{x:.74,y:.915,s:.42,noscale:1}],['bamboo',{x:.5,y:'g',s:.22}],['bamboo',{x:.58,y:'g',s:.2}]],{fx:.7,cam:[[1.25,.3,.6],[1.25,.66,.6]]})],
  ['Some divine labour cut through the cross ridge,','and won from the cliff a giant slab of stone.','',' ',
   S('left','gorge','day',[['mist',{y:.6,mh:.16,al:.6}],['cloudS',{x:.56,y:.3,ss:.3,at:1}],['fig',{k:'spademan',x:.56,y:.28,h:.2,dir:-1,ghost:1,halo:.2,z:'sky',noscale:1,at:1}],['logbridge',{x:.12,x1:.88,y:.62,at:2}]],{hz:.9})],
  ['It spans straight across the Thousand-Man Gully;','below, a thin stream glistens.','',' ',

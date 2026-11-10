@@ -59,7 +59,7 @@ DIRP.push(
    ['fig',{k:'immortal',x:[.5,.42],y:'g',h:.28,dir:-1,t:[-1,'l2+1'],mv:2}],['fig',{k:'immortal',x:[.57,.45],y:'g',h:.28,dir:-1,t:[-1,'l2+1.6'],mv:2}],['fig',{k:'immortal',x:[.64,.48],y:'g',h:.28,dir:-1,t:[-1,'l2+2.2'],mv:2}],
    ['smoke',{x:.4,y:.74,len:.3,z:'fg',at:2}],['smoke',{x:.45,y:.76,len:.26,z:'fg',t:['l2+.8','end']}],['smoke',{x:.5,y:.78,len:.22,z:'fg',t:['l2+1.4','end']}],['dark',{al:.3,z:'fg'}]],{fx:.4})],
  ['At cockcrow, as the moon set, they came back riding the wind;','he went out to meet them, bowed, knocked his head on the ground, and begged to hold their whip.','執鞭','To hold the whip: to serve as a groom, the lowliest of servants.',
-  S('left','town','dawn',[['tower',{x:.36,y:'r',s:.14}],['moon',{x:.6,y:[.3,.5],r:.035,t:[-1,'l2'],m:['l1','l1e']}],['rooster',{x:.24,y:.97,ss:.09,crow:1,z:'fg'}],
+  S('left','town','dawn',[['tower',{x:.36,y:'r',s:.14}],['moon',{x:.6,y:[.3,.5],r:.035,t:[-1,'l2'],m:['l1','l1e']}],['rooster',{x:.24,y:.97,ss:.11,crow:1,z:'fg'}],
    ['cloudS',{x:[1.15,.7],y:.42,ss:.3,mv:1}],['fig',{k:'immortal',x:[1.09,.64],y:.4,h:.14,dir:-1,mv:1,noscale:1}],['fig',{k:'immortal',x:[1.15,.7],y:.4,h:.14,dir:-1,mv:1,noscale:1}],['fig',{k:'immortal',x:[1.21,.76],y:.4,h:.14,dir:-1,mv:1,noscale:1}],
    ['fig',{k:'tattered',x:.36,y:'g',h:.28,dir:1,v:1,at:1}],['fig',{k:'tattered',x:.6,y:'g',h:.28,dir:1,v:1,at:2,say:['l2+.6','l2e+1.5']}]],{tx:.36,bank:1})],
  ['“You are not the man: your bones reek of meat.”','He begged for gold and got it — too heavy to lift to his shoulder.','骨腥膻','Bones that reek of meat: the bones of a common man of the world, not of one who can become an immortal.',
