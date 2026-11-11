@@ -154,7 +154,7 @@ function skyTone(g,Wd,H,tm,wx,r){
 function buildSet(sp,W,H,seed){
   const L={M:W*.05}, M=L.M, r=mulberry(seed), k6=H/600, Wd=W+M*2, S=sp.s||'river', tm=sp.tm||'day';
   const lay=()=>{ const [c,g]=mk(Wd,H); g.translate(M,0); return [c,g]; };
-  const wet=S==='river'||S==='shore'||S==='town'||S==='gorge', hz=sp.hz??(S==='shore'?.5:S==='town'?.62:S==='gorge'?.64:.52);
+  const wet=S==='river'||S==='shore'||S==='town'||S==='gorge', hz=sp.hz??(S==='shore'?.5:S==='town'?.62:S==='gorge'?.64:.52); L.hz=hz;
   RTINT=tm==='night'?0:sp.wx==='snow'?.3:1; const mk_=tm==='night'?.4:1;
   let [c,g]=lay(); L.bg=c;
   g.save(); g.translate(-M,0); skyTone(g,Wd,H,tm,sp.wx,r); g.restore();
@@ -260,4 +260,5 @@ function talisman(g,W,H,t,P,wind){ for(const [x,y,s,sp,ph] of P){ const yy=((y*H
   g.save(); g.translate(xx,yy); g.rotate(t*(.6+ph)+ph*6); g.fillStyle=s<.5?'rgba(170,120,60,.6)':rgba(K,.45); g.beginPath(); g.ellipse(0,0,sz*1.5,sz*.75,0,0,6.283); g.fill();
   g.strokeStyle=rgba(ZHU,.9); g.lineWidth=.8; g.beginPath(); g.moveTo(-sz,0); g.lineTo(-sz*.5,-sz*.3); g.lineTo(0,sz*.2); g.lineTo(sz*.5,-sz*.3); g.lineTo(sz,0); g.moveTo(-sz*.2,-sz*.4); g.lineTo(-sz*.2,sz*.4); g.stroke(); g.restore(); } }
 SPRITES.bells=[1.3,.95,(g,s)=>bellRack(g,s)]; SPRITES.scrolls=[1.2,.6,(g,s)=>scrolls(g,s)]; SPRITES.bridge=[1.25,.45,(g,s)=>archBridge(g,0,0,s)];
-function makeSprite(type,o,s){ const d=SPRITES[type], below=s*.26+6, w=s*d[0]*1.3+16, h=s*d[1]*1.35+below+8, [c,g]=mk(w,h); g.translate(w/2,h-below); const live=d[2](g,s,o); if(typeof live==='function') c.live=live; c.ax=w/2; c.ay=h-below; return c; }
+// env = {W,H,L}: the scene the sprite stands in, for painters that draw in perspective (they find the horizon and their own place from it)
+function makeSprite(type,o,s,env){ const d=SPRITES[type], below=s*.26+6, w=s*d[0]*1.3+16, h=s*d[1]*1.35+below+8, [c,g]=mk(w,h); g.translate(w/2,h-below); const live=d[2](g,s,o,env); if(typeof live==='function') c.live=live; c.ax=w/2; c.ay=h-below; return c; }

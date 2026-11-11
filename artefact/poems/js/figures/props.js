@@ -664,36 +664,132 @@ SPRITES.plum=[1.6,1.3,(g,s,o)=>{ const sd=o.seed||67, r=mulberry(sd), lw=Math.ma
     g.fillStyle=rgba(o.pink?ZHU:[200,170,60],.85); g.fill(blobPath(c[0],c[1],R*.16,R*.16,sd+300+k,.2)); }
 }];
 
-/* ---------- a gatehouse with side walls: tiled roof (snow-laden if asked), two studded doors shut or ajar, a lantern ---------- */
-SPRITES.gatehouse=[2.4,1.0,(g,s,o)=>{ const sd=o.seed||71, r=mulberry(sd), lw=Math.max(1,s*.007), snow=!!o.snow, wallC=[214,206,190], red=[140,58,42];
-  // side walls with tile copings
-  for(const sg of [-1,1]){ const x0=sg*s*.36, x1=sg*s*1.18, wt=-s*.42; ix_fill(g,[[x0,0],[x1,0],[x1,wt],[x0,wt]],wallC,.9); ix_fill(g,[[x0,0],[x1,0],[x1,-s*.06],[x0,-s*.06]],[160,156,146],.8);
-    ix_ink(g,ix_hand([[x0,wt],[x1,wt]],s*.003,sd+sg),lw,.7,sd+sg); ix_ink(g,ix_hand([[x0,0],[x1,0]],s*.003,sd+2+sg),lw*1.2,.8,sd+2+sg);
-    const cp=[[x0,wt+s*.01],[x1+sg*s*.02,wt+s*.01],[x1+sg*s*.02,wt-s*.035],[x0,wt-s*.05]]; ix_fill(g,cp,ROOF,.85); ix_ink(g,[cp[3],cp[2]],lw*1.2,.85,sd+4+sg);
-    for(let k=0;k<14;k++){ const x=lerp(x0,x1,(k+.5)/14); ix_ink(g,[[x,wt-s*.045],[x,wt+s*.008]],lw*.6,.6,sd+6+k); }
-    if(snow){ const sn=[]; for(let k=0;k<=12;k++){ const x=lerp(x0,x1+sg*s*.02,k/12); sn.push([x,wt-s*.05-s*(.012+r()*.012)]); } ix_fill(g,[...sn,[x1+sg*s*.02,wt-s*.035],[x0,wt-s*.05]],P2,1,1); stroke(g,sn,{w:lw*.8,k:.35,h:.8,e:.5,tp:1,seed:sd+30+sg}); }
-    for(let k=0;k<6;k++){ const x=lerp(x0,x1,r()), y=wt+s*.05+r()*s*.25; stroke(g,[[x,y],[x+(r()-.5)*s*.02,y+s*.06]],{w:lw*.6,k:.25,h:.8,e:.3,tp:1,dry:.6,seed:sd+40+k}); } }
-  // the gate bay: posts, lintel, two doors with rows of studs and ring knockers
-  const gw=s*.32, gt=-s*.62; for(const sg of [-1,1]){ const x=sg*gw; ix_fill(g,[[x-s*.03,0],[x-s*.026,gt],[x+s*.026,gt],[x+s*.03,0]],red,.85); ix_ink(g,[[x-s*.03,0],[x-s*.026,gt]],lw*1.2,.85,sd+50+sg); ix_ink(g,[[x+s*.03,0],[x+s*.026,gt]],lw*1.2,.85,sd+52+sg);
-    ix_fill(g,blob(x,-s*.005,s*.05,s*.014,sd+54+sg,.08,9),[170,166,156],.95,1); }
-  const dt=-s*.5, ajar=o.open?s*.06:0; for(const sg of [-1,1]){ const dx0=sg*s*.004, dx1=sg*(gw-s*.03); const dr=[[dx0+sg*ajar,-s*.01],[dx1,-s*.01],[dx1,dt],[dx0+sg*ajar,dt]]; ix_fill(g,dr,red,.82); ix_fill(g,dr,K,.08); ix_ink(g,[...dr,dr[0]],lw*1.1,.85,sd+60+sg);
-    for(let rw=0;rw<5;rw++) for(let cl=0;cl<4;cl++){ const x=lerp(dx0+sg*ajar,dx1,(cl+.6)/4.6), y=lerp(-s*.06,dt+s*.05,rw/4); ix_fill(g,blob(x,y,s*.006,s*.006,sd+70+rw*4+cl,.15,7),[196,160,80],.95,1); }
-    const kn=[sg*s*.05+sg*ajar,-s*.26]; stroke(g,crPts(blob(kn[0],kn[1]+s*.02,s*.02,s*.022,sd+90+sg,.1,9),3).concat([crPts(blob(kn[0],kn[1]+s*.02,s*.02,s*.022,sd+90+sg,.1,9),3)[0]]),{w:lw*1.2,k:.85,col:[150,120,60],h:1,e:.8,tp:1,seed:sd+92}); }
-  if(o.open){ ix_fill(g,[[-s*.004-ajar,-s*.01],[s*.004+ajar,-s*.01],[s*.004+ajar,dt],[-s*.004-ajar,dt]],K,.8); }
-  ix_fill(g,[[-gw-s*.05,dt],[gw+s*.05,dt],[gw+s*.05,gt],[-gw-s*.05,gt]],red,.6); ix_ink(g,ix_hand([[-gw-s*.05,dt],[gw+s*.05,dt]],s*.002,sd+95),lw*1.2,.85,sd+95);
-  ix_fill(g,[[-s*.12,dt-s*.02],[s*.12,dt-s*.02],[s*.12,gt+s*.02],[-s*.12,gt+s*.02]],[60,70,80],.85); for(let k=0;k<2;k++) stroke(g,[[-s*.02+k*s*.04-s*.015,dt-s*.035],[-s*.02+k*s*.04+s*.012,gt+s*.04]],{w:lw*2,k:.9,col:[210,180,90],h:1,e:.4,tp:1,seed:sd+96+k,prof:'c'});
-  // roof over the gate, eaves lifting at the corners; brackets beneath
-  const ey=gt-s*.02, eL=-s*.6, eR=s*.6, ridgeY=gt-s*.28;
-  const eave=[[eL,ey-s*.08,1],[eL+s*.08,ey-s*.02],[0,ey+s*.01],[eR-s*.08,ey-s*.02],[eR,ey-s*.08,1]], top=[[eL,ey-s*.08,1],[-s*.32,ridgeY+s*.05],[-s*.36,ridgeY],[s*.36,ridgeY],[s*.32,ridgeY+s*.05],[eR,ey-s*.08,1]];
-  for(let k=0;k<7;k++){ const x=-gw+k*gw/3; ix_fill(g,[[x-s*.02,gt],[x+s*.02,gt],[x+s*.024,gt-s*.025],[x-s*.024,gt-s*.025]],[120,140,150],.85); }
-  ix_fill(g,[...crPts(eave,6),...crPts(top.slice().reverse(),6)],ROOF,.85);
-  for(let k=0;k<16;k++){ const u=(k+.5)/16, a=crPt(eave,u), b=[lerp(-s*.36,s*.36,u),ridgeY+s*.01]; stroke(g,[a,v_lerp(a,b,.85)],{w:lw*.7,k:.5,h:.9,e:.5,tp:1,seed:sd+100+k}); }
-  stroke(g,crPts(eave,6),{w:lw*2,k:.9,h:.9,e:.5,tp:1,seed:sd+120,prof:'c'}); stroke(g,crPts(top,6),{w:lw*1.4,k:.85,h:.9,e:.5,tp:1,seed:sd+121,prof:'c'});
-  ix_fill(g,[[-s*.38,ridgeY-s*.025],[s*.38,ridgeY-s*.025],[s*.38,ridgeY+s*.01],[-s*.38,ridgeY+s*.01]],ROOF,.95);
-  for(const sg of [-1,1]){ const cw=[[sg*s*.36,ridgeY+s*.01],[sg*s*.37,ridgeY-s*.06],[sg*s*.41,ridgeY-s*.08],[sg*s*.42,ridgeY-s*.05],[sg*s*.4,ridgeY-s*.03],[sg*s*.4,ridgeY+s*.01]]; ix_fill(g,cw,ROOF,.95,1); stroke(g,crPts(cw,4),{w:lw,k:.85,h:.9,e:.5,tp:1,seed:sd+122+sg,prof:'c'}); }
-  if(snow){ const sn=[]; for(let k=0;k<=14;k++){ const u=k/14, a=crPt(eave,u), b=[lerp(-s*.36,s*.36,u),ridgeY]; sn.push(v_lerp(a,b,.12)); } const sn2=[]; for(let k=0;k<=14;k++){ const u=k/14; sn2.push([lerp(-s*.37,s*.37,u),ridgeY-s*.03-s*.012*r()]); }
-    ix_fill(g,[...sn2,...sn.slice().reverse()],P2,.96,1); stroke(g,sn,{w:lw,k:.4,h:.8,e:.5,tp:1,seed:sd+130}); for(let k=0;k<9;k++){ const p=crPt(eave,(k+.5)/9); stroke(g,[[p[0],p[1]],[p[0],p[1]+s*(.015+r()*.02)]],{w:lw*1.4,k:.25,col:[200,210,220],h:1,e:.1,tp:1,seed:sd+140+k}); } }
-  if(o.lamp){ const lx=gw*.6, ly=gt+s*.08; stroke(g,[[lx,gt],[lx,ly-s*.04]],{w:lw*.6,k:.8,h:1,e:.9,tp:1,seed:sd+150}); const lp=blob(lx,ly,s*.03,s*.04,sd+151,.06,10); ix_fill(g,lp,ZHU,.85,1); stroke(g,crPts([...lp,lp[0]],3),{w:lw*.7,k:.8,h:.9,e:.5,tp:1,seed:sd+152}); }
+/* ---------- linear perspective for buildings ----------
+   One-point perspective: the front of the building is parallel to the picture, and every edge that runs into depth goes to
+   the vanishing point — the point on the scene's horizon (the eye level, L.hz) at the middle of the picture. So what stands
+   below the horizon shows the tops of its walls, what stands left of the middle shows its right side, and what is farther
+   back is drawn smaller and nearer the horizon.
+   Model space: X to the right, Y up, Z into the picture, in px at the scale of the front plane (Z=0; the ground there is the
+   sprite's foot). The lens: f = the picture's width (about 53 degrees across). */
+function perspCam(s,o,env){ let vx=0, eh=s*.86, f=s*4, far=0;
+  if(env&&env.W){ const {W,H,L}=env, x=(Array.isArray(o.x)?o.x[0]:(o.x??.5))*W, yv=Array.isArray(o.y)?o.y[0]:o.y, hz=(L&&L.hz!=null?L.hz:.52)*H,
+      y=(yv==='g'?(L&&L.ground?L.ground(x):H*.9):yv==='r'?(L&&L.ridge?L.ridge(x):H*.6):(yv??.8)*H)+H*(o.dy||0);
+    vx=W/2-x; eh=y-hz; f=W; far=1-clamp((y-hz)/(H-hz)); }
+  eh=Math.max(s*.3,Math.min(s*1.9,eh));
+  return {vx,eh,f,far,m:Z=>f/(f+Z), P:(X,Y,Z)=>{ const m=f/(f+Z); return [vx+(X-vx)*m,-eh+(eh-Y)*m]; },
+    sees:(p,n)=>(vx-p[0])*n[0]+(eh-p[1])*n[1]+(-f-p[2])*n[2]>0}; }
+// a tiled hip roof in perspective: the slopes sag (gentle at the eave, steep at the ridge) and the corners lift.
+// R (in units of s): x0,x1,z0,z1 = the eave rectangle; he, hr = eave and ridge heights; rin = how far the ridge ends stand in from the eave ends
+function hipRoof3(g,C,R,st){ const {x0,x1,z0,z1,he,hr,rin}=R, up=R.up??(hr-he)*.17, zm=(z0+z1)/2, xa=x0+rin, xb=x1-rin, s=st.s, lw=st.lw, sd=st.seed||1, col=st.col||ROOF, al=st.al??.88, ink=st.ink??1;
+  const F=P=>P.map(p=>C.P(p[0]*s,p[1]*s,p[2]*s)), sees=(p,n)=>C.sees([p[0]*s,p[1]*s,p[2]*s],n), prof=l=>l*(.7+.3*l), lift=l=>up*Math.pow(1-l,3);
+  const hip=(cx,cz,rx,l)=>[lerp(cx,rx,l),he+(hr-he)*prof(l)+lift(l),lerp(cz,zm,l)], N=7;
+  const hipL=(cx,cz,rx,l0=0)=>{ const a=[]; for(let k=0;k<=N;k++) a.push(hip(cx,cz,rx,l0+(1-l0)*k/N)); return a; };
+  const eave=(ax,az,bx,bz)=>{ const a=[]; for(let k=0;k<=12;k++){ const t=k/12, e=Math.abs(2*t-1); a.push([lerp(ax,bx,t),he+up*Math.pow(e,4),lerp(az,bz,t)]); } return a; };
+  const rise=hr-he, run=zm-z0;
+  // each slope: is it turned toward the eye, its outline from a height l0 up, its eave, its tile lines
+  const S={
+    back:{vis:sees([x0,he,z1],[0,run,rise]), out:l0=>[...(l0?[hip(x1,z1,xb,l0),hip(x0,z1,xa,l0)]:eave(x1,z1,x0,z1)),...hipL(x0,z1,xa,l0).slice(1),...hipL(x1,z1,xb,l0).reverse().slice(0,-1)], ev:eave(x1,z1,x0,z1), sh:.1,
+      tile:t=>{ const x=lerp(x1,x0,t), lm=x<xa?(x-x0)/rin:x>xb?(x1-x)/rin:1, e=Math.abs(2*t-1); return [0,.4,.75,1].map(u=>[x,he+rise*prof(u*lm)+up*Math.pow(e,4)*Math.pow(1-u*lm,3),lerp(z1,zm,u*lm)]); }, n:st.tiles||18},
+    left:{vis:sees([x0,he,z0],[-rise,rin,0]), out:l0=>[...(l0?[hip(x0,z1,xa,l0),hip(x0,z0,xa,l0)]:eave(x0,z1,x0,z0)),...hipL(x0,z0,xa,l0).slice(1),...hipL(x0,z1,xa,l0).reverse().slice(1,-1)], ev:eave(x0,z1,x0,z0), sh:-.06,
+      tile:t=>{ const z=lerp(z1,z0,t), lm=1-Math.abs(2*t-1), e=Math.abs(2*t-1); return [0,.4,.75,1].map(u=>[lerp(x0,xa,u*lm),he+rise*prof(u*lm)+up*Math.pow(e,4)*Math.pow(1-u*lm,3),z]); }, n:Math.max(5,Math.round((st.tiles||18)*(z1-z0)/(x1-x0)))},
+    right:{vis:sees([x1,he,z0],[rise,rin,0]), out:l0=>[...(l0?[hip(x1,z0,xb,l0),hip(x1,z1,xb,l0)]:eave(x1,z0,x1,z1)),...hipL(x1,z1,xb,l0).slice(1),...hipL(x1,z0,xb,l0).reverse().slice(1,-1)], ev:eave(x1,z0,x1,z1), sh:.16,
+      tile:t=>{ const z=lerp(z0,z1,t), lm=1-Math.abs(2*t-1), e=Math.abs(2*t-1); return [0,.4,.75,1].map(u=>[lerp(x1,xb,u*lm),he+rise*prof(u*lm)+up*Math.pow(e,4)*Math.pow(1-u*lm,3),z]); }, n:Math.max(5,Math.round((st.tiles||18)*(z1-z0)/(x1-x0)))},
+    front:{vis:sees([x0,he,z0],[0,run,-rise]), out:l0=>[...(l0?[hip(x0,z0,xa,l0),hip(x1,z0,xb,l0)]:eave(x0,z0,x1,z0)),...hipL(x1,z0,xb,l0).slice(1),...hipL(x0,z0,xa,l0).reverse().slice(0,-1)], ev:eave(x0,z0,x1,z0), sh:0,
+      tile:t=>{ const x=lerp(x0,x1,t), lm=x<xa?(x-x0)/rin:x>xb?(x1-x)/rin:1, e=Math.abs(2*t-1); return [0,.4,.75,1].map(u=>[x,he+rise*prof(u*lm)+up*Math.pow(e,4)*Math.pow(1-u*lm,3),lerp(z0,zm,u*lm)]); }, n:st.tiles||18}};
+  let q=0;
+  for(const k of ['back','left','right','front']){ const sl=S[k]; if(!sl.vis) continue; const O=F(sl.out(0)); let ar=0; for(let i=0;i<O.length;i++){ const a=O[i], b=O[(i+1)%O.length]; ar+=a[0]*b[1]-b[0]*a[1]; } if(Math.abs(ar)<s*s*.012){ sl.vis=false; continue; }
+    ix_fill(g,O,P2,1); ix_fill(g,O,col,al); if(sl.sh>0) ix_fill(g,O,K,sl.sh); else if(sl.sh<0) ix_fill(g,O,P2,-sl.sh);
+    for(let j=1;j<sl.n;j++){ const T=F(sl.tile(j/sl.n)); if(Math.hypot(T[3][0]-T[0][0],T[3][1]-T[0][1])<s*.012) continue; stroke(g,T,{w:lw*.7,k:.5*ink,h:.9,e:.5,tp:1,seed:sd+(q++)}); }
+    if(st.snow){ const W_=F(sl.out(.13)); ix_fill(g,W_,P2,.96); stroke(g,ix_hand([W_[0],W_[1]],s*.004,sd+90+q),{w:lw*.9,k:.32,h:.8,e:.5,tp:1,seed:sd+91+q});
+      for(let j=1;j<sl.n;j+=2){ const T=F(sl.tile(j/sl.n)); stroke(g,[v_lerp(T[1],T[2],.2),T[2]],{w:lw*.5,k:.13,h:.9,e:.5,tp:1,seed:sd+(q++)}); } } }
+  // the eaves (a heavy line, the drip tiles under it), the hips, the ridge with its two end ornaments
+  for(const k of ['back','left','right','front']){ const sl=S[k]; if(!sl.vis) continue; const E=F(sl.ev);
+    stroke(g,E,{w:lw*(k==='front'?2.2:1.7),k:.9*ink,h:.9,e:.5,tp:1,seed:sd+120+q,prof:'c'}); if(k!=='back') stroke(g,F(sl.ev.map(p=>[p[0],p[1]-.016,p[2]])),{w:lw,k:.6*ink,h:.9,e:.5,tp:1,seed:sd+121+(q++),prof:'c'});
+    if(st.snow&&k!=='back') for(let j=1;j<9;j++){ const p=E[Math.round(j/9*(E.length-1))], rr=mulberry(sd+j*7+q); stroke(g,[[p[0],p[1]+lw],[p[0],p[1]+lw+s*(.012+rr()*.02)]],{w:lw*1.3,k:.25,col:[200,210,220],h:1,e:.1,tp:1,seed:sd+140+j}); } }
+  const HP=[['left','front',x0,z0,xa],['front','right',x1,z0,xb],['right','back',x1,z1,xb],['back','left',x0,z1,xa]];
+  for(const [a,b,cx,cz,rx] of HP){ if(!S[a].vis&&!S[b].vis) continue; const dx=cx<(x0+x1)/2?-1:1, dz=cz<zm?-1:1, c0=hip(cx,cz,rx,0);
+    stroke(g,crPts(F([...hipL(cx,cz,rx).reverse(),[c0[0]+dx*.03,c0[1]+.04,c0[2]+dz*.016]]),4),{w:lw*1.5,k:.85*ink,h:.8,e:.25,tp:1.2,seed:sd+130+(q++)}); }
+  const r0=[xa,hr+.012,zm], r1=[xb,hr+.012,zm], RL=F([r0,r1]), rw=lw*2.6*C.m(zm*s);
+  ix_fill(g,F([[xa-.02,hr-.012,zm],[xb+.02,hr-.012,zm],[xb+.02,hr+.024,zm],[xa-.02,hr+.024,zm]]),col,.96); if(st.snow) ix_fill(g,F([[xa,hr+.008,zm],[xb,hr+.008,zm],[xb,hr+.034,zm],[xa,hr+.034,zm]]),P2,.96);
+  stroke(g,ix_hand(RL,s*.002,sd+150),{w:rw*.5,k:.9*ink,h:.9,e:.6,tp:1,seed:sd+150,prof:'i'});
+  for(const sg of [-1,1]){ const e=sg<0?xa:xb, cw=F([[e,hr-.01,zm],[e+sg*.01,hr+.048,zm],[e+sg*.04,hr+.066,zm],[e+sg*.05,hr+.04,zm],[e+sg*.032,hr+.026,zm],[e+sg*.034,hr-.01,zm]]);
+    ix_fill(g,cw,col,.96,1); stroke(g,crPts(cw,4),{w:lw,k:.85*ink,h:.9,e:.5,tp:1,seed:sd+152+sg,prof:'c'}); }
+}
+
+/* ---------- a walled house behind its gate (朱門): the gate bay with a tiled hip roof, studded doors shut or open, flank walls
+   with copings; the courtyard walls run back to the vanishing point and the roof of the hall stands over them. Options:
+   open, snow, lamp, hall:false (the gate and its walls alone) ---------- */
+SPRITES.gatehouse=[2.4,1.2,(g,s,o,env)=>{ const sd=o.seed||71, r=mulberry(sd), C=perspCam(s,o,env), lw=Math.max(1,s*.007), snow=!!o.snow, wallC=[214,206,190], red=[140,58,42], stone=[170,166,156], ex=C.vx/s;
+  const F=P=>P.map(p=>C.P(p[0]*s,p[1]*s,p[2]*s)), fill=(P,col,a,sm)=>ix_fill(g,F(P),col,a,sm), solid=(P,col,a)=>{ const A=F(P); ix_fill(g,A,P2,1); ix_fill(g,A,col,a); }, sees=(p,n)=>C.sees([p[0]*s,p[1]*s,p[2]*s],n);
+  let q=0; const ln=(P,w,k,oo)=>{ q++; ix_ink(g,ix_hand(F(P),s*.0022,sd+q),lw*w,k,sd+q,oo); };
+  const bw=.38, gw=.31, dg=.46, hd=.5, hb=.64, ht=.7, wz=.13, wh=.42, cp=.05, WX=1.18, D=2.25;
+  // a run of wall along X at depth z: plaster, a stone foot, weather stains, the coping's near slope and ridge
+  const wallX=(xa,xb,z,k=1)=>{ solid([[xa,0,z],[xb,0,z],[xb,wh,z],[xa,wh,z]],wallC,.8*k); fill([[xa,0,z],[xb,0,z],[xb,.06,z],[xa,.06,z]],stone,.6*k); fill([[xa,wh-.035,z],[xb,wh-.035,z],[xb,wh,z],[xa,wh,z]],K,.08*k);
+    for(let j=0;j<6;j++){ const x=lerp(xa,xb,r()), y=wh-.05-r()*.24, a=F([[x,y,z],[x+(r()-.5)*.02,y-.06,z]]); stroke(g,a,{w:lw*.6,k:.22*k,h:.8,e:.3,tp:1,dry:.6,seed:sd+40+j+q}); }
+    const c0=[[xa-.02,wh-.008,z-.024],[xb+.02,wh-.008,z-.024],[xb+.02,wh+cp,z+.03],[xa-.02,wh+cp,z+.03]]; solid(c0,ROOF,.86*k);
+    const n=Math.max(4,Math.round(Math.abs(xb-xa)/.058)); for(let j=0;j<n;j++){ const x=lerp(xa,xb,(j+.5)/n); ln([[x,wh-.008,z-.024],[x,wh+cp,z+.03]],.6,.55*k); }
+    if(snow){ fill([[xa-.02,wh+.012,z-.012],[xb+.02,wh+.012,z-.012],[xb+.02,wh+cp+.018,z+.03],[xa-.02,wh+cp+.018,z+.03]],P2,.97); }
+    ln([c0[3],c0[2]],1.3,.85*k); ln([c0[0],c0[1]],1,.75*k); ln([[xa,0,z],[xb,0,z]],1.2,.8*k); };
+  // a run of wall along Z at x: the face turned to the eye (lit if it looks left, shaded if it looks right), the coping, the far end
+  const wallZ=(x,za,zb,k=1)=>{ const rt=ex>x, sg=rt?1:-1; solid([[x,0,za],[x,0,zb],[x,wh,zb],[x,wh,za]],wallC,.8*k); fill([[x,0,za],[x,0,zb],[x,.06,zb],[x,.06,za]],stone,.6*k); if(rt) fill([[x,0,za],[x,0,zb],[x,wh,zb],[x,wh,za]],K,.13*k);
+    const c0=[[x+sg*.024,wh-.008,za],[x+sg*.024,wh-.008,zb],[x,wh+cp,zb],[x,wh+cp,za]]; solid(c0,ROOF,.84*k); if(snow) fill([[x+sg*.012,wh+.012,za],[x+sg*.012,wh+.012,zb],[x,wh+cp+.018,zb],[x,wh+cp+.018,za]],P2,.97);
+    const n=Math.max(4,Math.round((zb-za)/.09)); for(let j=0;j<n;j++){ const z=lerp(za,zb,(j+.5)/n); ln([[x+sg*.024,wh-.008,z],[x,wh+cp,z]],.5,.5*k); }
+    ln([c0[3],c0[2]],1.2,.8*k); ln([c0[0],c0[1]],.9,.7*k); ln([[x,0,za],[x,0,zb]],1,.7*k); ln([[x,0,zb],[x,wh,zb]],.8,.6*k); };
+  // --- the yard: the back wall, the earth of the court, the hall, the two side walls
+  wallX(-WX,WX,D,.8);
+  solid([[-WX,0,wz],[WX,0,wz],[WX,0,D],[-WX,0,D]],[214,204,184],.7);
+  const side=sg=>wallZ(sg*WX,wz,D,.9), outL=ex<-WX, outR=ex>WX;
+  if(!outL) side(-1); if(!outR) side(1);
+  if(o.hall!==false){ const x0=-.95, x1=.95, z0=1.45, z1=2.0, pt=.05, hw=.74, k=.82, hc=[206,196,176];
+    solid([[x0-.1,pt,z0-.14],[x1+.1,pt,z0-.14],[x1+.1,pt,z1+.04],[x0-.1,pt,z1+.04]],stone,.5); solid([[x0-.1,0,z0-.14],[x1+.1,0,z0-.14],[x1+.1,pt,z0-.14],[x0-.1,pt,z0-.14]],stone,.8); ln([[x0-.1,pt,z0-.14],[x1+.1,pt,z0-.14]],.8,.6);
+    for(const sg of [-1,1]){ const X=sg<0?x0:x1; if(!sees([X,0,z0],[sg,0,0])) continue; const sf=[[X,pt,z0],[X,pt,z1],[X,hw,z1],[X,hw,z0]]; solid(sf,hc,.8); if(sg>0) fill(sf,K,.14); ln([[X,pt,z1],[X,hw,z1]],.8,.6*k); ln([[X,pt,z0],[X,pt,z1]],.8,.6*k); }
+    const ff=[[x0,pt,z0],[x1,pt,z0],[x1,hw,z0],[x0,hw,z0]]; solid(ff,hc,.8); fill([[x0+.03,.2,z0],[x1-.03,.2,z0],[x1-.03,.62,z0],[x0+.03,.62,z0]],K,.16); fill([[-.12,pt,z0],[.12,pt,z0],[.12,.6,z0],[-.12,.6,z0]],K,.5); fill([[x0,.62,z0],[x1,.62,z0],[x1,hw,z0],[x0,hw,z0]],red,.55);
+    for(let j=0;j<=6;j++){ const x=lerp(x0,x1,j/6); fill([[x-.016,pt,z0],[x+.016,pt,z0],[x+.016,hw,z0],[x-.016,hw,z0]],red,.8); }
+    for(let j=0;j<6;j++){ if(j===2||j===3) continue; const a=lerp(x0,x1,j/6)+.04, b=lerp(x0,x1,(j+1)/6)-.04; for(let i=1;i<4;i++){ const x=lerp(a,b,i/4); ln([[x,.22,z0],[x,.6,z0]],.5,.4*k); } ln([[a,.41,z0],[b,.41,z0]],.5,.4*k); }
+    ln([[x0,pt,z0],[x1,pt,z0]],.9,.7*k); ln([[x0,pt,z0],[x0,hw,z0]],.9,.7*k); ln([[x1,pt,z0],[x1,hw,z0]],.9,.7*k);
+    fill([[x0-.2,.7,z0-.18],[x1+.2,.7,z0-.18],[x1,hw+.04,z0],[x0,hw+.04,z0]],K,.42);
+    hipRoof3(g,C,{x0:x0-.2,x1:x1+.2,z0:z0-.18,z1:z1+.18,he:.7,hr:1.16,rin:.4},{s,lw:lw*.8,seed:sd+400,al:.8,ink:.8,snow,tiles:26}); }
+  if(outL) side(-1); if(outR) side(1);
+  g.save(); g.globalCompositeOperation='source-atop'; g.fillStyle=rgba([228,228,224],.26); g.fillRect(-s*2,-s*2,s*4,s*3); g.restore(); // the yard lies farther back than the gate: a veil of air over it
+  // --- the gate bay's side turned to the eye (the flank wall then covers what lies behind it), the flank walls either side of the gate
+  const baySide=(za,zb)=>{ for(const sg of [-1,1]){ const X=sg*bw; if(!sees([X,0,0],[sg,0,0])) continue; const sf=[[X,0,za],[X,0,zb],[X,ht,zb],[X,ht,za]];
+    solid(sf,wallC,.82); if(sg>0) fill(sf,K,.15); fill([[X,0,za],[X,0,zb],[X,.06,zb],[X,.06,za]],stone,.6);
+    for(const [a,b] of [[0,.05],[dg-.05,dg]]) if(a<zb) fill([[X,0,a],[X,0,Math.min(b,zb)],[X,hb,Math.min(b,zb)],[X,hb,a]],red,.85); fill([[X,hb-.06,za],[X,hb-.06,zb],[X,ht,zb],[X,ht,za]],red,.7);
+    ln([[X,0,za],[X,0,zb]],1.1,.8); if(zb>=dg) ln([[X,0,dg],[X,ht,dg]],1,.75); ln([[X,hb-.06,za],[X,hb-.06,zb]],.8,.7); } };
+  baySide(0,dg);
+  wallX(-WX,-bw,wz); wallX(bw,WX,wz);
+  for(const sg of [-1,1]) ln([[sg*WX,0,wz],[sg*WX,wh+cp,wz+.03]],1,.75);
+  fill([[bw,0,wz],[bw+.07,0,wz],[bw+.17,wh,wz],[bw,wh,wz]],K,.09); // the gate's shadow on the wall: the light comes from the upper left
+  // --- the gate bay: the passage, the doors, posts and lintel, the roof
+  baySide(0,wz);
+  const lf=.012, hx=gw-.03, w=hx-.006, ang=o.open?1.02:0, ca=Math.cos(ang), sa=Math.sin(ang), dz=.03;
+  if(o.open){ // the passage seen through the open doors: floor, walls, ceiling, and the court beyond
+    solid([[-gw,0,0],[gw,0,0],[gw,0,dg],[-gw,0,dg]],stone,.7); solid([[-gw,hd,0],[gw,hd,0],[gw,hd,dg],[-gw,hd,dg]],K,.7);
+    for(const sg of [-1,1]){ const X=sg*gw, pw=[[X,0,0],[X,0,dg],[X,hd,dg],[X,hd,0]]; solid(pw,wallC,.85); fill(pw,K,sg*ex<sg*X?.34:.5); ln([[X,0,dg],[X,hd,dg]],.7,.6); ln([[X,0,0],[X,0,dg]],.7,.5); }
+    ln([[-gw,hd,dg],[gw,hd,dg]],.7,.6); ln([[-gw,0,dg],[gw,0,dg]],.7,.5); }
+  for(const sg of [-1,1]){ const H0=[sg*hx,dz], E=[sg*(hx-w*ca),dz+w*sa], at=(u,y)=>[lerp(H0[0],E[0],u),y,lerp(H0[1],E[1],u)], dr=[at(0,lf),at(1,lf),at(1,hd),at(0,hd)];
+    solid(dr,red,.9); fill(dr,K,o.open?(sg>0?.05:.22):.08); q++; ix_ink(g,[...F(dr),F(dr)[0]],lw*1.1,.85,sd+60+sg);
+    for(let rw=0;rw<5;rw++) for(let cl=0;cl<4;cl++){ const p3=at(1-(cl+.6)/4.6,lerp(.06,hd-.05,rw/4)), p=C.P(p3[0]*s,p3[1]*s,p3[2]*s), m=C.m(p3[2]*s); ix_fill(g,blob(p[0],p[1],s*.006*m*(o.open?Math.max(.45,ca):1),s*.006*m,sd+70+rw*4+cl,.15,7),[196,160,80],.95,1); }
+    const k3=at(.84,.26), kp=C.P(k3[0]*s,k3[1]*s,k3[2]*s), km=C.m(k3[2]*s), kb=blob(kp[0],kp[1]+s*.02*km,s*.02*km*(o.open?Math.max(.45,ca):1),s*.022*km,sd+90+sg,.1,9), kc=crPts(kb,3); stroke(g,kc.concat([kc[0]]),{w:lw*1.2,k:.85,col:[150,120,60],h:1,e:.8,tp:1,seed:sd+92}); }
+  if(!o.open) fill([[-hx,0,dz],[hx,0,dz],[hx,.024,dz],[-hx,.024,dz]],[104,44,34],.95); else ln([[-hx,0,dz],[hx,0,dz]],.8,.6);
+  for(const sg of [-1,1]){ const a=sg*(gw-.03), b=sg*(gw+.03), c=sg*bw; solid([[b,0,0],[c,0,0],[c,hb,0],[b,hb,0]],wallC,.82); fill([[b,0,0],[c,0,0],[c,.06,0],[b,.06,0]],stone,.6); solid([[a,0,0],[b,0,0],[b,hb,0],[a,hb,0]],red,.9); fill([[lerp(a,b,.55),0,0],[b,0,0],[b,hb,0],[lerp(a,b,.55),hb,0]],K,.16); ln([[a,0,0],[a,hd,0]],1.2,.85); ln([[b,0,0],[b,hd,0]],1,.8); ln([[c,0,0],[c,ht,0]],1.2,.85); }
+  solid([[-bw,hd,0],[bw,hd,0],[bw,hb,0],[-bw,hb,0]],red,.86); fill([[-bw,hd,0],[bw,hd,0],[bw,hd+.05,0],[-bw,hd+.05,0]],K,.16); ln([[-bw,hd,0],[bw,hd,0]],1.2,.85); ln([[-bw,hb,0],[bw,hb,0]],1,.8);
+  fill([[-.12,hd+.035,0],[.12,hd+.035,0],[.12,hb-.015,0],[-.12,hb-.015,0]],[60,70,80],.9); for(let k=0;k<2;k++){ const a=F([[-.02+k*.04-.015,hd+.05,0],[-.02+k*.04+.012,hb-.03,0]]); stroke(g,a,{w:lw*2,k:.9,col:[210,180,90],h:1,e:.4,tp:1,seed:sd+96+k,prof:'c'}); }
+  solid([[-bw,hb,0],[bw,hb,0],[bw,ht,0],[-bw,ht,0]],[196,186,166],.9); for(let k=0;k<7;k++){ const x=-gw+k*gw/3; fill([[x-.022,hb,0],[x+.022,hb,0],[x+.028,hb+.036,0],[x-.028,hb+.036,0]],[120,140,150],.9); ln([[x-.028,hb+.036,0],[x+.028,hb+.036,0]],.6,.6); }
+  const R={x0:-.6,x1:.6,z0:-.16,z1:dg+.16,he:.585,hr:.93,rin:.25};
+  fill([[R.x0,R.he,R.z0],[R.x1,R.he,R.z0],[bw,ht,0],[-bw,ht,0]],K,.5); // under the eave
+  if(C.eh<R.he*s) for(const sg of [-1,1]){ const X=sg<0?R.x0:R.x1; fill([[X,R.he,R.z0],[X,R.he,R.z1],[sg*bw,ht,dg],[sg*bw,ht,0]],K,.5); }
+  fill([[-bw,hd+.02,0],[bw,hd+.02,0],[bw,ht,0],[-bw,ht,0]],K,.1);
+  hipRoof3(g,C,R,{s,lw,seed:sd+100,snow});
+  // --- the stone step before the door, the two drum stones, the lanterns
+  solid([[-.46,.022,-.2],[.46,.022,-.2],[.46,.022,0],[-.46,.022,0]],[196,192,182],.7); solid([[-.46,0,-.2],[.46,0,-.2],[.46,.022,-.2],[-.46,.022,-.2]],stone,.9); if(snow) fill([[-.46,.03,-.2],[.46,.03,-.2],[.46,.03,-.05],[-.46,.03,-.05]],P2,.9);
+  ln([[-.46,.022,-.2],[.46,.022,-.2]],1,.75); ln([[-.46,0,-.2],[.46,0,-.2]],1.2,.8); ln([[.46,.022,-.2],[.46,.022,0]],.8,.6); ln([[-.46,.022,-.2],[-.46,.022,0]],.8,.6);
+  for(const sg of [-1,1]){ const X=sg*gw, bx=[[X-.05,.022,-.05],[X+.05,.022,-.05],[X+.05,.07,-.05],[X-.05,.07,-.05]]; solid(bx,[186,182,172],.9); fill([[X-.05,.07,-.05],[X+.05,.07,-.05],[X+.05,.07,0],[X-.05,.07,0]],[206,202,192],1); q++; ix_ink(g,[...F(bx),F(bx)[0]],lw*.9,.75,sd+54+sg);
+    const p=C.P(X*s,.104*s,-.05*s), db=blob(p[0],p[1],s*.03,s*.034,sd+56+sg,.06,12), bb=crPts(db,3); ix_fill(g,db,P2,1,1); ix_fill(g,db,[178,174,164],.9,1); stroke(g,bb.concat([bb[0]]),{w:lw*.9,k:.75,h:.9,e:.6,tp:1,seed:sd+58+sg}); ix_fill(g,blob(p[0],p[1],s*.012,s*.014,sd+59+sg,.06,8),K,.22,1); }
+  if(o.lamp) for(const sg of [-1,1]){ const top=C.P(sg*.2*s,R.he*s,-.1*s), c=C.P(sg*.2*s,.47*s,-.1*s), gl=g.createRadialGradient(c[0],c[1],0,c[0],c[1],s*.2); gl.addColorStop(0,'rgba(255,196,120,.34)'); gl.addColorStop(1,'rgba(255,196,120,0)'); g.fillStyle=gl; g.fillRect(c[0]-s*.2,c[1]-s*.2,s*.4,s*.4);
+    stroke(g,[top,[c[0],c[1]-s*.04]],{w:lw*.6,k:.8,h:1,e:.9,tp:1,seed:sd+150}); const lp=blob(c[0],c[1],s*.03,s*.04,sd+151+sg,.06,10), lc=crPts(lp,3); ix_fill(g,lp,ZHU,.9,1); stroke(g,lc.concat([lc[0]]),{w:lw*.7,k:.8,h:.9,e:.5,tp:1,seed:sd+152}); stroke(g,[[c[0],c[1]+s*.04],[c[0],c[1]+s*.075]],{w:lw*.7,k:.7,col:ZHU,h:1,e:.3,tp:1,seed:sd+153}); }
+  // what stands far off is paler and cooler
+  if(C.far>.25){ g.save(); g.globalCompositeOperation='source-atop'; g.fillStyle=rgba([222,226,228],Math.min(.5,(C.far-.25)*.7)); g.fillRect(-s*2,-s*2,s*4,s*3); g.restore(); }
 }];
 defFig('site___jar0',{a:paintFig(JAR.map(x=>x))});
 XACT.winejar=(g,c)=>{ const {o,x,y,H}=c; figDraw(g,o.plain?'site___jar0':'site___jar',x,y,H*(o.ss||.1)*2.4,1,{paint:true}); };

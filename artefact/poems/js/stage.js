@@ -148,7 +148,7 @@ function D(sp){
     if(typeof varify==='function') varify(sp);
     if(typeof normScale==='function') normScale(sp,L,W,H);
     L.acts=sp.a; L.winter=sp.wx==='snow'; L.wind=sp.wind??(sp.wx==='storm'?2.5:0);
-    L.spr=(sp.a||[]).map(([ty,o])=>SPRITES[ty]?makeSprite(ty,o,(Array.isArray(o.s)?o.s[0]:(o.s||.2))*W):null);
+    L.spr=(sp.a||[]).map(([ty,o])=>SPRITES[ty]?makeSprite(ty,o,(Array.isArray(o.s)?o.s[0]:(o.s||.2))*W,{W,H,L}):null);
     L.cl=[cloudPuff(W*.22,seed+1),cloudPuff(W*.17,seed+2),cloudPuff(W*.26,seed+3)];
     L.P={rain:sp.wx==='rain'||sp.wx==='storm'?particles(sp.wx==='storm'?240:140,seed):null,snow:sp.wx==='snow'?particles(110,seed):null};
     (sp.a||[]).forEach(([ty,o],i)=>{ if(ty==='stars'||ty==='leaves'||ty==='dew'||ty==='dust') L.P[i]=particles(o.n||(ty==='stars'?40:18),seed+i); });

@@ -42,7 +42,7 @@ DIRP.push(
  about:QX('the north pavilion.'),
  c:[
  ['Who built the low wall','that runs across and hugs my hall?','',' ',
-  S('right','field','day',[['tree',{x:.1,y:.86,s:.24,seed:1011}],['temple',{x:.36,y:.84,s:.26}],['gatehouse',{x:.62,y:.95,s:.3,z:'fg'}]],{bank:1,flat:1,cam:[[1.3,.6,.72],[1,.5,.5]],cm:['l2','l2e+2']})],
+  S('right','field','day',[['tree',{x:.1,y:.86,s:.24,seed:1011}],['gatehouse',{x:.56,y:.95,s:.3,z:'fg'}]],{bank:1,flat:1,cam:[[1.3,.6,.72],[1,.5,.5]],cm:['l2','l2e+2']})],
  ['If I do not put up a new railing,','for whom will the hidden flowers be fragrant?','',' ',
   S('left','field','day',[['pavilion',{x:.58,y:.88,s:.22}],['rail',{x:.58,y:.9,s:.1,n:3,wood:1,t:['l1+.8','end+2']}],['plant',{k:'daylily',x:.3,y:.97,s:.2,z:'fg',at:2}],['flowers',{x:.84,y:.95,n:6,red:true,z:'fg',at:2}],['butterflies',{x:.34,y:.8,n:2,ss:.025,at:2}],['fig',{k:'scholar',x:.42,y:'g',h:.14,dir:-1}]],{bank:1,flat:1})]
  ]},
