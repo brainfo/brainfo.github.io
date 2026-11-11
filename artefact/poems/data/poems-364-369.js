@@ -67,11 +67,11 @@ DIRP.push(
   S('right','field','day',[['wall',{x:.3,y:.62,s:.12,z:'sky'}],['stall',{x:.22,y:.96,ss:.26,noscale:1,z:'fg'}],['fig',{k:'elder',x:[.16,.34],y:.96,h:.25,dir:1,walk:1,z:'fg',at:2,mv:2,say:['l2e-1','l2e+1.5']}],['fig',{k:'villager',x:[1.1,.56],y:.96,h:.24,dir:-1,walk:1,load:'basket',v:1,z:'fg',mv:1}],
    ['fig',{k:'farmwife',x:[1.24,.7],y:.97,h:.24,dir:-1,v:1,walk:1,z:'fg',mv:1,act:['pick','l2+.4']}],['dust',{x:.46,y:.88,w:.16,hh:.12,n:36,at:2}]],{flat:1,far:'mtn'})],
  ['We sold the ox to pay the tax, pulled down the house to cook;','our thoughts are too shallow to reach next year’s hunger.','',' ',
-  S('left','field','dusk',[['site',{v:'village',x:.64,y:.6,ss:.16,z:'sky'}],['hut',{x:.26,y:.8,s:.1,noscale:1,t:[-1,'l1e']}],['brushheap',{x:.26,y:.8,s:.12,noscale:1,t:['l1e-.6','end']}],
+  S('left','field','dusk',[['site',{v:'village',x:.64,y:.6,ss:.16,z:'sky'}],['hut',{x:.26,y:.8,s:.1,noscale:1,t:[-1,'l1e']}],
    ['ox',{x:[.5,1.15],y:.95,h:.2,dir:1,z:'fg',m:['l1','l1e+.6']}],['fig',{k:'peddler',x:[.62,1.27],y:.96,h:.24,dir:1,walk:1,z:'fg',m:['l1','l1e+.6']}],
    ['fig',{k:'farmwife',x:.44,y:.97,h:.24,dir:-1,v:1,z:'fg'}],['stove',{x:.36,y:.97,ss:.12,fire:1,z:'fg',at:2}],['smoke',{x:.36,y:.84,len:.16,at:2}],['crows',{x:.7,y:.36,n:5,at:2}],['dark',{al:[0,.35],mv:2,z:'fg'}]],{flat:1,far:'mtn'})],
  ['The officials now want money, not rice;','ten thousand li to the northwest, they are winning over the Qiang.','要錢 · 羌兒','Under the New Policies more and more of what farmers owed the state had to be paid in coin, so grain was sold at any price. In 1072 the court was pushing its frontier forward in the far northwest, winning over the Qiang and Tibetan tribes there.',
-  S('right','field','day',[['site',{v:'village',x:.64,y:.6,ss:.16,z:'sky'}],['brushheap',{x:.22,y:.96,s:.2}],['fig',{k:'farmwife',x:.36,y:.97,h:.24,dir:1,v:1,z:'fg'}],['fig',{k:'official',x:.58,y:.96,h:.26,dir:-1,z:'fg',say:['l1','l1e+.5']}],
+  S('right','field','day',[['site',{v:'village',x:.64,y:.6,ss:.16,z:'sky'}],['fig',{k:'farmwife',x:.36,y:.97,h:.24,dir:1,v:1,z:'fg'}],['fig',{k:'official',x:.58,y:.96,h:.26,dir:-1,z:'fg',say:['l1','l1e+.5']}],
    ['cloudS',{x:[.3,.6],y:.3,ss:.36,at:2,mv:2}],['cavalry',{x:[.3,.6],y:.27,h:.09,n:7,dir:1,ghost:1,halo:.25,noscale:1,z:'sky',at:2,mv:2}]],{flat:1,far:'mtn'})],
  ['Gong and Huang fill the court, and the people suffer all the more;','better to go and be the River God’s bride.','龔黄 · 河伯婦','Gong Sui and Huang Ba, the model governors of the Han, named here in bitter irony. In the Warring States, at Ye, a girl was thrown into the river every year as a bride for the River God, until Ximen Bao put an end to it.',
   S('left','shore','dusk',[['willow',{x:.86,y:'g',s:.28}],['cloudS',{x:.56,y:.3,ss:.3,at:1}],['site',{v:'palace',x:.56,y:.3,ss:.2,ghost:1,halo:.25,z:'sky',at:1}],
@@ -119,9 +119,9 @@ DIRP.push(
   S('right','shore','day',[['willow',{x:.14,y:'g',s:.28}],['boat',{x:[.28,.48],y:.8,s:.3,fig:'rower',dir:1,mv:1}],['leaves',{kind:'leaf',n:14,wind:1.5,at:1}],
    ['fig',{k:'villager',x:[1.1,.7],y:'g',h:.26,dir:-1,walk:1,load:'basket',at:2,mv:2}],['winejar',{x:.56,y:.97,ss:.18,plain:1,z:'fg',t:['l2e','end']}]],{})],
  ['The monkey keeper, cheating the sick man, comes to share out chestnuts;','the river lord, knowing his greed, brings out perch for him.','狙公','Zhuangzi’s monkey keeper, who offered his monkeys three chestnuts in the morning and four at night, and when they raged, four in the morning and three at night.',
-  S('left','shore','day',[['pine',{x:.88,y:'g',s:.28}],['fig',{k:'oldfarmer',x:.34,y:'g',h:.26,dir:1,say:['l1','l1e']}],['oranges',{x:.46,y:.86,ss:.05,z:'fg'}],['monkey',{x:.56,y:'g',dy:.04,h:.13,dir:-1,branch:false,z:'fg'}],['monkey',{x:.66,y:'g',dy:.03,h:.12,dir:-1,branch:false,z:'fg',t:['l1+.8','end']}],
-   ['carp',{x:.56,y:.66,ss:.08,dir:-1,noscale:1,at:2}],['fishstring',{x:.78,y:.92,ss:.18,z:'fg',t:['l2+1.5','end']}]],{bankY:.8})],
+  S('left','shore','day',[['pine',{x:.72,y:'g',s:.44}],['fig',{k:'oldfarmer',x:.34,y:'g',h:.26,dir:1,say:['l1','l1e']}],['bowl',{x:.42,y:.83,ss:.045,z:'fg'}],['monkey',{x:.55,y:.452,h:.12,dir:-1,branch:false,noscale:1,z:'fg'}],['monkey',{x:.625,y:.47,h:.11,dir:-1,branch:false,noscale:1,z:'fg',t:['l1+.8','end']}],
+   ['carp',{x:.88,y:.72,ss:.07,dir:-1,jump:.1,noscale:1,at:2}],['fishstring',{x:.82,y:.92,ss:.18,z:'fg',t:['l2+1.5','end']}]],{bankY:.8,far:'mtn'})],
  ['Do not sing the songs of Chu toward Dongting:','the misty waves stretch far and wide, and they make me sad.','洞庭 · 愁予','The Lady of the Xiang, in the Chuci: “The god’s daughter comes down on the north isle; my eyes strain into the distance, and it makes me sad. Gently the autumn wind; waves on Dongting, and the leaves come down.”',
-  S('right','river','dusk',[['junk',{x:.42,y:.78,s:.28,qin:1}],['waves',{y:.62,rows:4,at:2}],['mist',{y:.6,mh:.16,al:[0,.8],mv:2}],['leaves',{kind:'leaf',n:16,wind:1.5,at:2}]],{far:'flat',cam:[[1.3,.42,.7],[1,.5,.5]],cm:['l2','end-2']})]
+  S('right','river','dusk',[['waves',{y:.62,rows:4,at:2}],['junk',{x:.42,y:.78,s:.28,qin:1}],['mist',{y:.6,mh:.16,al:[0,.8],mv:2}],['leaves',{kind:'leaf',n:16,wind:1.5,at:2}]],{far:'flat',cam:[[1.3,.42,.7],[1,.5,.5]],cm:['l2','end-2']})]
  ]}
 );

@@ -64,7 +64,7 @@ DIRP.push(
   S('left','valley','day',[['bamboo',{x:.26,y:'g',s:.22}],['bamboo',{x:.84,y:'g',s:.24}],['bamboo',{x:.94,y:'g',s:.2}],['fig',{k:'sitter',x:.42,y:'g',h:.24,dir:1,qin:1}],
    ['fig',{k:'official',x:.66,y:'g',h:.3,dir:-1,at:2,say:['l2e','l2e+2.5']}]],{fx:.55})],
  ['To break off with you I would never dare;','for now I am off again, running southeast.','',' ',
-  S('right','shore','dusk',[['fig',{k:'scholar',x:.36,y:'g',h:.28,dir:1,at:1}],['fig',{k:'youngsch',x:.5,y:'g',h:.28,dir:-1,act:['bow','l1']}],['fig',{k:'schb',x:.6,y:'g',h:.28,dir:-1,act:['wave','l2+.5']}],['boat',{x:[.36,.15],y:.8,s:.22,fig:'scholar',canopy:1,dir:-1,at:2,mv:2}]],{})]
+  S('right','shore','dusk',[['fig',{k:'scholar',x:.36,y:'g',h:.28,dir:1,at:1}],['fig',{k:'youngsch',x:.5,y:'g',h:.28,dir:-1,act:['bow','l1']}],['fig',{k:'schb',x:.6,y:'g',h:.28,dir:-1,act:['wave','l2+.5']}],['boat',{x:[.36,.17],y:.8,s:.3,fig:'scholar',canopy:1,dir:-1,at:2,mv:2}]],{})]
  ]},
 {n:276, title:"廣陵會三同舍各以其字爲韵仍邀同賦 劉莘老",
  text:"江陵昔相遇，幕府稱上賓。再見明光宮，峨冠挹搢紳。如今三見子，坎坷爲逐臣。朝遊雲霄間，欲分丞相茵。暮落江湖上，遂與屈子鄰。了不見喜慍，子豈真可人。邂逅成一歡，醉語出天真。士方在田裏，自比渭與莘。出試乃大謬，芻狗難重陳。歲晚多霜露，歸耕當及辰。",

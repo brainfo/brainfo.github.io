@@ -110,7 +110,7 @@ DIRP.push(
   S('right','room','day',[['screen',{x:.16,y:.86,s:.18}],['fig',{k:'granny',x:.3,y:.88,h:.36,dir:1}],['fig',{k:'schdance',x:.52,y:.88,h:.38,dir:-1,at:1}],['fig',{k:'schweep',x:.52,y:.88,h:.38,dir:-1,at:2}],['fig',{k:'toddler',x:.7,y:.88,h:.2,dir:-1,ghost:1,halo:.25,at:2}]],{win:[.42,.14,.22,.3],bed:false})],
  ['Cook a dragon for the roast and make the wine of jade;','her crane-white hair grows anew: long life by the thousand, ten thousand years!','鶴髮','Crane hair: the white hair of age.',
   S('left','field','day',[['pine',{x:.91,y:'g',s:.3}],['fig',{k:'granny',x:.36,y:'g',h:.22,dir:1}],['meal',{x:.5,y:.96,s:.2,food:'fowl',z:'fg'}],['fig',{k:'maid',x:[1.1,.69],y:'g',h:.23,dir:-1,walk:1,mv:1,act:['tray','l1e']}],['fig',{k:'sitter',x:.6,y:'g',h:.2,dir:-1,v:1,act:['cup','l2+.4']}],
-   ['egret',{x:.22,y:.95,ss:.2,dir:1,at:2}]],{flat:1})],
+   ['crane',{x:.23,y:.96,ss:.2,dir:1,call:1,z:'fg',at:2}]],{flat:1})],
  ['The gold-flowered edict comes in a brocade bag;','a white rattan carrying chair, its curtains of gathered embroidery.','金花詔書','An imperial edict written on paper flecked with gold flowers, a mark of honour.',
   S('right','field','day',[['gatehouse',{x:.2,y:.6,s:.08}],['fig',{k:'official',x:.38,y:'g',h:.24,dir:1,v:1}],['fig',{k:'official',x:[1.1,.56],y:'g',h:.24,dir:-1,walk:1,mv:1,say:['l1e-.6','l2+.4']}],
    ['chest',{x:.5,y:.96,s:.08,z:'fg',t:['l1e-.4','end']}],['sedan',{x:[1.3,.74],y:'g',h:.22,dir:-1,at:2,mv:2}]],{flat:1})],
