@@ -176,7 +176,7 @@ DIRP.push(
  ['With whom can I walk arm in arm, discussing past and present?','Only with an idle heart, facing this gentleman bamboo.','此君','Bamboo, “this gentleman”, as Wang Huizhi called it.',
   S('right','room','night',[['fig',{k:'sitter',x:.6,y:.88,h:.42,dir:1,v:0,at:1}],['fig',{k:'sitter',x:.6,y:.88,h:.42,dir:-1,v:0,at:2}],['bamboo',{x:.22,y:.5,s:.24,z:'sky'}],['beam',{x:.3,x1:.52,al:[0,.22],mv:2,at:2}]],{win:[.1,.12,.24,.34],view:'sky',cols:[.97],floor:1,wall:1})],
  ['The great recluse has no boundaries in the first place;','the gibbons and cranes of North Mountain need not write their rebuke.','北山移文','Kong Zhigui’s mock proclamation from North Mountain against a hermit who took office.',
-  S('left','valley','night',[['moon',{x:.56,y:.22,r:.04}],['pine',{x:.95,y:'g',s:.34,lean:-.2,seed:2171}],['monkey',{x:.76,y:.6,h:.13,dir:-1,z:'fg',act:['howl','l2']}],['geese',{x:[.3,.6],y:[.46,.32],n:2,ss:.1,mv:2,at:2}]],{fx:.5,bank:1,cam:[[1,.5,.5],[1.28,.66,.5]]})]
+  S('left','valley','night',[['moon',{x:.56,y:.22,r:.04}],['pine',{x:.95,y:'g',s:.34,lean:-.2,seed:2171}],['monkey',{x:.76,y:.6,h:.13,dir:-1,z:'fg',act:['howl','l2']}],['crane',{x:[.3,.6],y:[.46,.32],ss:.09,dir:1,fly:1,mv:2,at:2}],['crane',{x:[.24,.52],y:[.5,.37],ss:.08,dir:1,fly:1,mv:2,at:2}]],{fx:.5,bank:1,cam:[[1,.5,.5],[1.28,.66,.5]]})]
  ]},
 {n:218, title:"謝蘇自之惠酒",
  text:"高士例須憐麴糵，此語常聞退之說。我今有說殆不然，麴糵未必高士憐。醉者墜車莊生言，全酒未若全於天。達人本是不虧缺，何暇更求全處全。景山沉迷阮籍傲，畢卓盜竊劉伶顛。貪狂嗜怪無足取，世俗喜異矜其賢。杜陵詩客尤可笑，羅列八子參羣仙。流涎露頂置不說，爲問底處能逃禪。我今不飲非不飲，心月皎皎常孤圓。有時客至亦爲酌，琴雖未去聊忘絃。吾宗先生有深意，百里雙罌遠將寄。且言不飲固亦高，舉世皆同吾獨異。不如同異兩俱冥，得鹿亡羊等嬉戲。决須飲此勿復辭，何用區區較醒醉。",

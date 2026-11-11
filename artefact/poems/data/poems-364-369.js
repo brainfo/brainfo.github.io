@@ -16,7 +16,7 @@ DIRP.push(
   S('left','valley','day',[['willow',{x:.2,y:'g',s:.3}],['fig',{k:'official',x:.34,y:'g',h:.3,dir:1,say:['l1','l1e']}],['fig',{k:'schb',x:.48,y:'g',h:.3,dir:-1,at:1}],['fig',{k:'schb',x:[.48,.6],y:'g',h:.3,dir:1,walk:1,at:2,m:['l2','l2+2']}],
    ['mist',{y:.5,mh:.12,al:[.8,0],mv:2}]],{fx:.78,cam:[[1,.5,.5],[1.15,.6,.5]]})],
  ['The wild duck’s wings are heavy; of course it does not fly —','but the yellow crane, why do both its wings hang down?','野鳧 · 黄鶴','The humble wild duck seems to be Su Shi himself; the noble yellow crane, Sun Jue, sent out from the court to govern a prefecture.',
-  S('right','shore','dusk',[['plant',{k:'reed',x:.12,y:.99,s:.18,dry:1,z:'fg'}],['goosestand',{x:.32,y:.95,ss:.22,dir:1,noscale:1,z:'fg'}],['egret',{x:.6,y:.84,ss:.3,dir:-1,noscale:1,at:2}]],{})],
+  S('right','shore','dusk',[['plant',{k:'reed',x:.12,y:.99,s:.18,dry:1,z:'fg'}],['goosestand',{x:.32,y:.95,ss:.22,dir:1,noscale:1,z:'fg'}],['crane',{x:.6,y:'g',ss:.24,dir:-1,noscale:1,at:2}]],{})],
  ['Keeping each other company in the mud — how could it last?','If I do not go now, I fear I will be too late.','泥中','The Book of Songs, “Shi wei”: “If not for you, my lord, why would we be here in the mud?” — the complaint of men kept toiling in service.',
   S('left','shore','day',[['willow',{x:.1,y:'g',s:.28}],['tracks',{x:.4,y:.95,s:.2,z:'fg'}],['fig',{k:'official',x:[.22,.38],y:'g',h:.26,dir:1,walk:1,mv:1}],['fig',{k:'scholar',x:[.34,.52],y:'g',h:.26,dir:1,v:0,walk:1,at:1,mv:1}],
    ['boat',{x:[.54,.8],y:.76,s:.22,fig:'scholar',canopy:1,dir:1,at:2,mv:2}]],{wx:'rain',wxt:['l1','l2']})],
@@ -104,7 +104,7 @@ DIRP.push(
   S('right','field','day',[['hut',{x:.2,y:.8,s:.1,noscale:1,at:1}],['fig',{k:'sitter',x:.34,y:'g',h:.24,dir:1,at:1}],['fig',{k:'maid',x:.46,y:'g',h:.3,dir:-1,at:1,act:['tray','l1+.6']}],
    ['site',{v:'palace',x:.6,y:.62,ss:.26,z:'sky',at:2}],['fig',{k:'youngsch',x:.36,y:'g',h:.3,dir:1,at:2,act:['point','l2+.6'],say:['l2+.6','l2e+1']}]],{mem:1,flat:1})],
  ['Outside the bed-curtain a crane cries; the dressing case holds a mirror;','the money in the tube is spent, there is no fish on the table.','',' ',
-  S('left','shore','day',[['bamboo',{x:.84,y:'g',s:.22}],['bamboo',{x:.92,y:'g',s:.18}],['egret',{x:.36,y:.84,ss:.24,dir:1,noscale:1}],['desk',{x:.56,y:.95,s:.16,vase:false,z:'fg',at:2}],['bowl',{x:.56,y:.86,ss:.05,z:'fg',at:2}],['fig',{k:'sitter',x:.64,y:'g',h:.24,dir:-1,v:2,at:2}]],{})],
+  S('left','shore','day',[['bamboo',{x:.84,y:'g',s:.22}],['bamboo',{x:.92,y:'g',s:.18}],['crane',{x:.36,y:'g',ss:.21,dir:1,call:1}],['desk',{x:.56,y:.95,s:.16,vase:false,z:'fg',at:2}],['bowl',{x:.56,y:.86,ss:.05,z:'fg',at:2}],['fig',{k:'sitter',x:.64,y:'g',h:.24,dir:-1,v:2,at:2}]],{})],
  ['When will Yuchuan go to court at the golden gate?','In broad daylight he shuts his door and keeps watch over a yaksha.','玉川 · 夜叉','Lu Tong, Master of Jade River, the poor Tang poet of Luoyang; Han Yu wrote that his whole household was a long-bearded manservant and a barefoot, toothless old maid. A yaksha is a demon: a joke about the woman of the house.',
   S('right','field','day',[['clouds',{y:.3,n:4,at:1}],['site',{v:'palace',x:.62,y:.36,ss:.22,ghost:1,halo:.25,z:'sky',at:1}],['gatehouse',{x:.3,y:.86,s:.2,open:1,noscale:1,at:1}],['gatehouse',{x:.3,y:.86,s:.2,noscale:1,at:2}],
    ['fig',{k:'schb',x:.54,y:.96,h:.26,dir:1,v:2,z:'fg',at:1}],['fig',{k:'granny',x:.47,y:.96,h:.23,dir:1,z:'fg',at:2}]],{flat:1,cam:[[1,.5,.5],[1.2,.42,.6]]})]

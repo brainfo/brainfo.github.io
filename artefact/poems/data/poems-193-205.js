@@ -239,7 +239,7 @@ DIRP.push(
    ['bamboorat',{x:[.34,.72],y:.96,ss:.14,z:'fg',mv:2}]],{fx:.5,bank:1})],
  ['In the South Mountains there is a lone bear','that picks its beasts and licks its paws.','',' ',
   S('left','valley','dusk',[['pine',{x:.4,y:'r',dy:.02,s:.08}],['pine',{x:.78,y:'r',dy:.02,s:.07}],['rock',{x:.58,y:'g',s:.2}],
-   ['tiger',{x:.58,y:'g',dy:-.06,h:.22,dir:-1,at:2}]],{fx:.5,bank:1})]
+   ['tiger',{x:.59,y:'g',dy:-.165,h:.17,dir:-1,at:2}]],{fx:.5,bank:1})]
  ]},
 {n:203, title:"渼陂魚",
  text:"霜筠細破爲雙掩，中有長魚如卧劍。紫荇穿腮氣慘悽，紅鱗照座光磨閃。携來雖遠鬣尚動，烹不待熟指先染。坐客相看爲解顔，香粳飽送如填塹。早歲嘗爲荆渚客，黄魚屢食沙頭店。濱江易採不復珍，盈尺輒棄無乃僭。自從西征復何有，欲致南烹嗟久欠。游鯈瑣細空自腥，亂骨縱橫動遭砭。故人遠饋何以報，客俎久空驚忽贍。東道無辭信使頻，西鄰幸有庖虀釅。",

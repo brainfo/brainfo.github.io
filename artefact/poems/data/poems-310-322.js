@@ -45,7 +45,7 @@ DIRP.push(
  ['I only regret I have no friend with me,','so no one scolds the faults in my poems.','友生','A friend: the Book of Songs says that even with brothers, one is not as well off as with a friend.',
   S('left','room','night',[['lamp2',{x:.3,y:.9,ss:.26}],['desk',{x:.5,y:.88,s:.2,vase:false}],['fig',{k:'sitter',x:.62,y:.88,h:.36,dir:-1,read:1,v:0}],['moon',{x:.8,y:.2,r:.025,k:.6}],['geese',{x:[.88,.6],y:.24,n:1,ss:.09,dir:-1,noscale:1,at:2,mv:2}]],{win:[.56,.1,.32,.3],view:'sky',bed:false})],
  ['Come and try chanting them:','you will surely cock your head like a crane.','',' ',
-  S('right','shore','night',[['moon',{x:.24,y:.2,r:.03,k:.6}],['willow',{x:.2,y:'g',s:.3}],['fig',{k:'youngsch',x:.42,y:'g',h:.28,dir:1,say:['l1','l1e+.5'],ghost:1,halo:.12}],['egret',{x:.62,y:.94,ss:.3,dir:-1,at:2}]],{})],
+  S('right','shore','night',[['moon',{x:.24,y:.2,r:.03,k:.6}],['willow',{x:.2,y:'g',s:.3}],['fig',{k:'youngsch',x:.42,y:'g',h:.28,dir:1,say:['l1','l1e+.5'],ghost:1,halo:.12}],['crane',{x:.62,y:'g',ss:.2,dir:-1,at:2}]],{})],
  ['When I finish revising, my doubts are only worse:','the whole sheet is black with dragons and snakes.','改罷','Du Fu: “When I have finished revising a new poem, I chant it long to myself.”',
   S('left','room','night',[['lamp2',{x:.86,y:.9,ss:.26}],['desk',{x:.6,y:.88,s:.22,vase:false}],['fig',{k:'sitter',x:.72,y:.88,h:.36,dir:-1,read:1,v:0}],['dragon',{x:[.3,.44],y:[.46,.4],ss:.18,dir:1,ghost:1,z:'fg',at:2,mv:2}]],{win:false,bed:false})]
  ]},
@@ -90,9 +90,9 @@ DIRP.push(
  about:'The last of five quatrains from a night out on the West Lake in the summer of 1072: the strange lights on the lake, which Su Shi watched drift into a temple and vanish.',
  c:[
  ['The lights on the lake are not ghosts, nor are they immortals;','the wind is calm, the waves are still, and light fills the water.','',' ',
-  S('right','river','night',[['lamps',{x:.28,x1:.5,y:.66,n:3,ghost:1,halo:.012,at:1}],['lamps',{x:.08,x1:.82,y:.64,n:14,ghost:1,halo:.012,at:2}],['redmist',{y:.66,al:[0,.3],col:'y',mv:2}],['boat',{x:.5,y:.84,s:.2,fig:'scholar',canopy:1,dir:-1}]],{far:'hills'})],
+  S('right','river','night',[['fireflies',{x:.42,y:.66,n:18,w:[.2,.8],hh:[.03,.06],wisp:1,mv:2}],['boat',{x:.5,y:.84,s:.2,fig:'scholar',canopy:1,dir:-1}]],{far:'hills'})],
  ['In a moment, two by two, they go into the temple;','I go close to look and see nothing: only a blank emptiness.','',' ',
-  S('left','river','night',[['temple',{x:.74,y:.53,s:.07,z:'sky'}],['lamps',{x:[.3,.66],x1:[.36,.72],y:.62,n:2,ghost:1,halo:.012,t:[-1,'l1e+.4'],mv:1}],['lamps',{x:[.2,.62],x1:[.26,.68],y:.68,n:2,ghost:1,halo:.012,t:[-1,'l1e+.6'],m:['l1+.5','l1e']}],['boat',{x:[.3,.56],y:.8,s:.2,fig:'scholar',canopy:1,dir:1,mv:2}],['mist',{y:.6,mh:.14,al:[0,.7],mv:2}]],{far:'hills'})]
+  S('left','river','night',[['temple',{x:.74,y:.53,s:.07,z:'sky'}],['fireflies',{x:[.32,.7],y:[.63,.555],n:2,w:.05,hh:.012,ss:.018,wisp:1,t:[-1,'l1e+.4'],mv:1}],['fireflies',{x:[.22,.66],y:[.69,.56],n:2,w:.05,hh:.012,ss:.018,wisp:1,t:[-1,'l1e+.6'],m:['l1+.5','l1e']}],['boat',{x:[.3,.56],y:.8,s:.2,fig:'scholar',canopy:1,dir:1,mv:2}],['mist',{y:.6,mh:.14,al:[0,.7],mv:2}]],{far:'hills'})]
  ]},
 {n:317, title:"焦千之求惠山泉詩",
  text:"茲山定空中，乳水滿其腹。遇隙則發見，臭味實一族。淺深各有值，方圓隨所蓄。或爲雲洶湧，或作線斷續。或鳴空洞中，雜佩間琴築。或流蒼石縫，宛轉龍鸞蹙。瓶罌走四海，真偽半相瀆。貴人高宴罷，醉眼亂紅綠。赤泥開方印，紫餅截圓玉。傾甌共嘆賞，竊語笑僮僕。豈如泉上僧，盥灑自挹掬。故人憐我病，蒻籠寄新馥。欠伸北窗下，晝睡美方熟。精品厭凡泉，願子致一斛。",
@@ -186,7 +186,7 @@ DIRP.push(
  ['You two lords, stern and upright, are in harmony, not alike;','your hearts were close long ago — no mere outward compliance.','和非同','The Analects: “The gentleman is in harmony with others but does not merely agree.”',
   S('left','valley','day',[['pine',{x:.24,y:'g',s:.34}],['pine',{x:.9,y:'g',s:.3}],['fig',{k:'elder',x:.38,y:'g',h:.28,dir:1,at:1}],['fig',{k:'official',x:.68,y:'g',h:.28,dir:-1,at:1}],['fig',{k:'elder',x:[.38,.48],y:'g',h:.28,dir:1,walk:1,at:2,mv:2}],['fig',{k:'official',x:[.68,.58],y:'g',h:.28,dir:-1,walk:1,at:2,mv:2}]],{fx:.55})],
  ['Your white heads shine on each other, cranes among the pines;','your clear lines answer each other, geese in the snow.','',' ',
-  S('right','shore','day',[['pine',{x:.24,y:'g',s:.36}],['pine',{x:.62,y:'g',s:.3}],['egret',{x:.4,y:.94,ss:.3,dir:1}],['egret',{x:.5,y:.95,ss:.3,dir:-1}],['geese',{x:[.1,.6],y:[.3,.2],n:2,ss:.06,at:2,mv:2}]],{wx:'snow',wxt:['l2','end']})],
+  S('right','shore','day',[['pine',{x:.24,y:'g',s:.36}],['pine',{x:.62,y:'g',s:.3}],['crane',{x:.4,y:'g',ss:.22,dir:1}],['crane',{x:.5,y:'g',ss:.21,dir:-1}],['geese',{x:[.1,.6],y:[.3,.2],n:2,ss:.06,at:2,mv:2}]],{wx:'snow',wxt:['l2','end']})],
  ['When will I, like Yang Xiong, have enough with one plot of land,','and go off after Fan Li among the Five Lakes?','揚雄 · 范蠡','Yang Xiong of Han wrote that his family had “one plot of land and one house”, and farmed them for generations. Fan Li, after helping Yue destroy Wu, sailed away in a small boat on the Five Lakes.',
   S('left','shore','day',[['hut',{x:.8,y:.5,s:.06,z:'sky'}],['willow',{x:.86,y:'g',s:.28}],['ox',{x:[.46,.64],y:'g',h:.2,plough:1,mv:1}],['boat',{x:[.56,.3],y:.74,s:.18,fig:'scholar',dir:-1,at:2,mv:2}]],{far:'flat'})]
  ]}

@@ -65,7 +65,7 @@ DIRP.push(
  ['Who says this home by river and lake','is a lair for tigers and leopards?','',' ',
   S('right','shore','dusk',[['bamboo',{x:.14,y:'g',s:.3}],['hut',{x:.36,y:'g',s:.24,seed:4}],['bamboo',{x:.54,y:'g',s:.26}],['tiger',{x:[1.08,.68],y:'g',h:.13,dir:-1,mv:2}]],{far:'mtn'})],
  ['Burn the hill? I could, of course;','but I love these thousand green stems.','',' ',
-  S('left','valley','day',[['wildfire',{y:.66,x0:.46,x1:.98,hh:.06,n:12,smoke:3,at:1}],['bamboo',{x:.28,y:.99,s:.42,z:'fg'}],['bamboo',{x:.42,y:.97,s:.3}],['bamboo',{x:.74,y:.99,s:.4,z:'fg'}],['bamboo',{x:.88,y:.97,s:.32}],['fig',{k:'scholar',x:.58,y:'g',h:.28,dir:-1,act:['point','l2+.3']}]],{fx:.5,bank:1,wind:1})]
+  S('left','valley','day',[['wildfire',{y:.79,x0:.48,x1:.98,hh:.06,n:12,smoke:3,at:1}],['bamboo',{x:.28,y:.99,s:.42,z:'fg'}],['bamboo',{x:.42,y:.97,s:.3}],['bamboo',{x:.74,y:.99,s:.4,z:'fg'}],['bamboo',{x:.88,y:.97,s:.32}],['fig',{k:'scholar',x:.58,y:'g',h:.28,dir:-1,act:['point','l2+.3']}]],{fx:.5,bank:1,wind:1})]
  ]},
 {n:171, title:"南溪之南竹林中新構一茅堂予以其所處最爲深邃故名之曰避世堂",
  text:"猶恨溪堂淺，更穿修竹林。高人不畏虎，避世已無心。隠几頹如病，忘言兀似瘖。茅茨追上古，冠蓋謝當今。曉夢猿呼覺，秋懷鳥伴吟。暫來聊解带，屢去欲携衾。湖上行人絕，階前暮靄深。應逢綠毛叟，扣戶夜抽簪。",
@@ -99,7 +99,7 @@ DIRP.push(
  ['The last snow shines on the hills, gleaming;','thin ice covers the water, dark and still.','',' ',
   S('right','town','day',[['snowcover',{}],['tree',{x:.72,y:'r',s:.05,bare:1,seed:11}],['tree',{x:.78,y:'r',s:.04,bare:1,seed:12}],['sun',{x:.3,y:.3,r:.035,glint:1,at:1}],['sun',{x:.3,y:.3,r:.035,at:2}],['clouds',{y:.3,n:3,drift:1.5,at:2}],['mist',{y:.66,mh:.07,al:.6}],['mist',{y:.8,mh:.14,al:[0,.8],mv:2}],['dark',{al:[0,.3],mv:2,z:'fg'}]],{far:'mtn',tx:.7,seed:202})],
  ['By the stream a wild crane rises at my approach,','flying into the South Mountains — how many ranges deep?','',' ',
-  S('left','shore','day',[['egret',{x:.46,y:.93,ss:.3,dir:-1,t:[-1,'l1+2.4']}],['geese',{x:[.46,.53],y:[.84,.6],n:1,ss:.3,t:['l1+1.6','l2+.6'],m:['l1+1.8','l1e']}],['geese',{x:[.53,.68],y:[.6,.46],n:1,ss:.16,t:['l2-.3','l2+3'],m:['l2','l2+2.4']}],['geese',{x:[.68,.84],y:[.46,.37],n:1,ss:.07,t:['l2+2.2','end+2'],m:['l2+2.4','l2e+1.6']}],['fig',{k:'scholar',x:[.16,.32],y:'g',h:.24,walk:1,dir:1,m:['l1','l1+2']}]],{far:'layers'})]
+  S('left','shore','day',[['crane',{x:.46,y:'g',ss:.22,dir:-1,call:1,t:[-1,'l1+2.4']}],['crane',{x:[.47,.53],y:[.82,.6],ss:.22,dir:1,fly:1,fast:1,t:['l1+1.6','l2+.6'],m:['l1+1.8','l1e']}],['crane',{x:[.53,.68],y:[.6,.46],ss:.12,dir:1,fly:1,t:['l2-.3','l2+3'],m:['l2','l2+2.4']}],['crane',{x:[.68,.84],y:[.46,.37],ss:.05,dir:1,fly:1,t:['l2+2.2','end+2'],m:['l2+2.4','l2e+1.6']}],['fig',{k:'scholar',x:[.16,.32],y:'g',h:.24,walk:1,dir:1,m:['l1','l1+2']}]],{far:'layers'})]
  ]},
 {n:173, title:"次韵子由種菜久旱不生",
  text:"新春階下筍芽生，厨裏霜虀倒舊罌。時繞麥田求野薺，强爲僧舍煮山羹。園無雨潤何須歎，身與時違合退耕。欲看年華自有處，鬢間秋色兩三莖。",
@@ -121,7 +121,7 @@ DIRP.push(
  ['Birds clamour, gibbons call, the gate shut by day;','in the stillness, who knows the honour of the ancient sovereign?','',' ',
   S('right','valley','day',[['pine',{x:.03,y:'g',s:.34,lean:.2}],['monkey',{x:.19,y:.44,h:.09,dir:1,z:'fg',act:['howl','l1','l2+.4']}],['gatehouse',{x:.56,y:.9,s:.22}],['birds',{x:[.36,.74],y:[.3,.2],n:6,mv:1,at:1}],['cloudS',{x:.56,y:.42,ss:.2,z:'sky',at:2}],['fig',{k:'sage',x:.56,y:.4,h:.16,dir:-1,ghost:1,halo:.2,z:'sky',noscale:1,at:2}]],{fx:.5,bank:1})],
  ['The black ox long ago left the shafts;','white cranes come now and then to visit his descendants.','青牛','Laozi rode west through the pass on a black ox.',
-  S('left','field','day',[['temple',{x:.68,y:.8,s:.22,noscale:1}],['clouds',{y:.46,n:3}],['ox',{x:[.46,.2],y:.46,h:.14,dir:-1,ghost:1,halo:.15,z:'sky',noscale:1,mv:1,at:1}],['fig',{k:'daoist',x:.5,y:'g',h:.22,dir:-1}],['geese',{x:[-.05,.32],y:[.3,.8],n:2,ss:.13,t:['l2-.3','l2e+.5'],m:['l2','l2e']}],['egret',{x:.34,y:.95,ss:.28,dir:1,t:['l2e-.4','end+2']}],['egret',{x:.24,y:.96,ss:.26,dir:1,t:['l2e','end+2']}]],{bank:1})],
+  S('left','field','day',[['temple',{x:.68,y:.8,s:.22,noscale:1}],['clouds',{y:.46,n:3}],['ox',{x:[.46,.2],y:.46,h:.14,dir:-1,ghost:1,halo:.15,z:'sky',noscale:1,mv:1,at:1}],['fig',{k:'daoist',x:.5,y:'g',h:.22,dir:-1}],['crane',{x:[-.05,.34],y:[.3,.84],ss:.13,dir:1,fly:1,t:['l2-.3','l2e+.5'],m:['l2','l2e']}],['crane',{x:[-.12,.24],y:[.36,.85],ss:.12,dir:1,fly:1,t:['l2-.1','l2e+.9'],m:['l2+.3','l2e+.4']}],['crane',{x:.34,y:.95,ss:.2,dir:1,t:['l2e-.4','end+2']}],['crane',{x:.24,y:.96,ss:.19,dir:1,t:['l2e','end+2']}]],{bank:1})],
  ['The hills are near, the north wind blows the drifts;','the sky is cold, the setting sun pale on a lonely village.','',' ',
   S('right','field','dusk',[['snowcover',{}],['sun',{x:.44,y:[.27,.36],r:.04,at:2,mv:2}],['site',{v:'village',x:.6,y:.86,ss:.3}],['dark',{al:[0,.22],mv:2,z:'fg'}]],{bank:1,wx:'snow',wind:2,wxt:[0,'l2+.6']})],
  ['The Daoists must wonder at so many visitors:','they have drawn the well before the steps till it’s muddy.','',' ',

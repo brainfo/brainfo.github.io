@@ -14,7 +14,7 @@ DIRP.push(
  ['Poor and ill, he knew only the joy of doing good;','free and easy, he regretted only that he gave up office so late.','爲善樂','Asked what was the greatest joy at home, Liu Cang, Prince of Dongping, answered, “Doing good.”',
   S('right','shore','day',[['willow',{x:.2,y:'g',s:.32}],['fig',{k:'elder',x:.36,y:'g',h:.26,dir:1,say:['l1+.5','l1e'],at:1}],['fig',{k:'tattered',x:.48,y:'g',h:.25,dir:-1,at:1}],['fig',{k:'elder',x:[.36,.52],y:'g',h:.26,dir:1,walk:1,at:2,mv:2}],['boat',{x:[.86,.74],y:.66,s:.12,fig:'fisher',dir:-1,at:2,mv:2}]],{})],
  ['Seven years since we parted — truly like a dream;','I still remember his bearing, spare as a lean crane.','',' ',
-  S('left','shore','dusk',[['mist',{y:.56,mh:.16,al:.7}],['fig',{k:'scholar',x:.36,y:'g',h:.28,dir:1}],['cloudS',{x:.66,y:.44,ss:.18,at:2}],['fig',{k:'elder',x:.66,y:.42,h:.16,dir:-1,ghost:1,halo:.2,z:'sky',noscale:1,at:2}],['geese',{x:[.96,.78],y:[.2,.26],n:1,ss:.1,dir:-1,at:2,mv:2}]],{})]
+  S('left','shore','dusk',[['mist',{y:.56,mh:.16,al:.7}],['fig',{k:'scholar',x:.36,y:'g',h:.28,dir:1}],['cloudS',{x:.68,y:.44,ss:.2,at:2}],['fig',{k:'elder',x:.64,y:.42,h:.16,dir:-1,ghost:1,halo:.2,z:'sky',noscale:1,at:2}],['crane',{x:.735,y:.42,ss:.1,dir:-1,oneleg:1,ghost:1,halo:.12,z:'sky',noscale:1,at:2}]],{})]
  ]},
 {n:291, title:"送岑著作",
  text:"懶者常似靜，靜豈懶者徒。拙則近於直，而直豈拙歟。夫子靜且直，雍容時卷舒。嗟我復何爲，相得歡有餘。我本不違世，而世與我殊。拙於林間鳩，懶於冰底魚。人皆笑其狂，子獨憐其愚。直者有時信，靜者不終居。而我懶拙病，不受砭藥除。臨行怪酒薄，已與別淚俱。後會豈無時，遂恐出處疏。惟應故山夢，隨子到吾廬。",
@@ -73,7 +73,7 @@ DIRP.push(
  ['Your talk, sitting there, was enough to make Huainan afraid;','only when you went home did we know the north of Ji was empty.','淮南 · 冀北','The Prince of Huainan, plotting rebellion, feared only the upright Ji An. When Bole, the judge of horses, passed through the north of Ji, said Han Yu, its herds were left empty of good horses.',
   S('right','field','day',[['willow',{x:.18,y:'g',s:.3}],['fig',{k:'sitter',x:.36,y:'g',h:.24,dir:1,say:['l1','l1e'],at:1}],['fig',{k:'official',x:.5,y:'g',h:.26,dir:-1}],['fig',{k:'rider',x:[.38,1.2],y:'g',dy:.03,h:.26,dir:1,walk:1,at:2,mv:2}]],{flat:1,cam:[[1.2,.42,.6],[1,.5,.5]],cm:['l2','end-2']})],
  ['The lone crane need not be startled by night or dawn;','in the flock of crows, who can yet tell the male from the female?','烏之雌雄','From the Book of Songs: “All say, ‘We are wise’ — but who can tell the male crow from the female?”',
-  S('left','shore','dawn',[['moon',{x:.6,y:.2,r:.03,k:.6}],['egret',{x:.4,y:.93,ss:.34,dir:1}],['tree',{x:.72,y:'g',s:.4,bare:1,seed:2943}],['crows',{x:.7,y:.4,n:10,at:2}]],{})],
+  S('left','shore','dawn',[['moon',{x:.6,y:.2,r:.03,k:.6}],['crane',{x:.4,y:'g',ss:.24,dir:1,oneleg:1}],['tree',{x:.72,y:'g',s:.4,bare:1,seed:2943}],['crows',{x:.7,y:.4,n:10,at:2}]],{})],
  ['On Lushan, the places no one has reached since ancient times','may be searched out in detail with the hermit.','幽人','The hermit: Liu Shu himself, now living near Lushan, or his father Liu Huan, who had long lived in retirement there.',
   S('right','valley','day',[['falls',{x:.5,y:.4,y1:.8,w:.016}],['mist',{y:.5,mh:.16,al:[.9,.4],mv:1}],['pine',{x:.2,y:'g',s:.3}],['fig',{k:'scholar',x:[-.1,.38],y:'g',h:.24,dir:1,walk:1,at:2,mv:2}],['fig',{k:'elder',x:[-.2,.28],y:'g',h:.24,dir:1,walk:1,at:2,mv:2}]],{fx:.5,far:'peaks'})]
  ]},
@@ -99,7 +99,7 @@ DIRP.push(
  ['They boast to each other of their trailing seal-ribbons,','and still chant “Green, green the wheat.”','麥青青','In Zhuangzi two Confucians rob a grave by the Songs and Rites, chanting “Green, green the wheat on the slopes of the mound …” as they pry the pearl from the dead man’s mouth.',
   S('right','field','day',[['mounds',{x:.64,y:.92,s:.3}],['fig',{k:'official',x:.26,y:'g',h:.26,dir:1,say:['l1','l2e']}],['fig',{k:'official',x:.4,y:'g',h:.26,dir:-1,say:['l1+1','l1e+.5'],at:1}],['fig',{k:'spademan',x:.52,y:'g',h:.26,dir:1,at:2}],['grass',{x0:.56,x1:.8,y:.9,n:30,hh:.08,at:2}]],{})],
  ['Why trouble to screech over a rotten rat?','The high goose is by nature lost in the far sky.','腐鼠','In Zhuangzi an owl with a rotten rat screeches at a passing phoenix, afraid it wants the rat: so Huizi feared Zhuangzi wanted his post as minister.',
-  S('left','valley','dusk',[['tree',{x:.42,y:'g',s:.46,bare:1,seed:2963}],['mouse',{x:.5,y:.925,ss:.07,still:1,z:'fg'}],['hawk',{x:[.7,.53],y:[.3,.86],ss:.2,dir:-1,mv:1}],['geese',{x:[.6,.86],y:[.36,.14],n:1,ss:.14,at:2,mv:2}]],{})],
+  S('left','valley','dusk',[['tree',{x:.42,y:'g',s:.46,bare:1,seed:2963}],['mouse',{x:.52,y:.925,ss:.07,still:1,z:'fg'}],['owl',{x:.475,y:'g',ss:.09,dir:1,hoot:1,z:'fg'}],['geese',{x:[.6,.86],y:[.36,.14],n:1,ss:.14,at:2,mv:2}]],{})],
  ['No need to shout at the wild and mad;','when the wine runs out, they will slowly sober up.','',' ',
   S('right','shore','dawn',[['fig',{k:'schdance',x:.42,y:'g',h:.26,dir:1,at:1}],['fig',{k:'sitter',x:.42,y:'g',h:.22,dir:1,at:2}],['winejar',{x:.54,y:.98,ss:.22,z:'fg'}],['moon',{x:.7,y:[.2,.4],r:.035,mv:2}],['dark',{al:[.45,0],mv:2,z:'fg'}]],{})]
  ]},

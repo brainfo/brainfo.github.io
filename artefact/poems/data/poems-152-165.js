@@ -46,7 +46,7 @@ DIRP.push(
  about:'Recording Wu Daozi’s painting of the Buddha’s Nirvana at the Kaiyuan temple, in answer to Ziyou’s poem on a painting of Manjusri and Samantabhadra.',
  c:[
  ['The true man of the west — who has seen him?','robed in seven jewels, riding twin lions.','狻','The lion (suanni), mount of Manjusri.',
-  S('right','sky','day',[['clouds',{y:.72,n:5}],['cloudS',{x:.5,y:.74,ss:.3,v:'c'}],['fig',{k:'immortal',x:.5,y:.7,h:.4,halo:.3}],['mist',{y:.5,mh:.3,al:[.9,0],mv:1,z:'fg'}],['tiger',{x:.3,y:.8,h:.22,dir:1,ghost:1,halo:.12,noscale:1,at:2}],['tiger',{x:.7,y:.8,h:.22,dir:-1,ghost:1,halo:.12,noscale:1,t:['l2+.4','end+2']}]])],
+  S('right','sky','day',[['clouds',{y:.72,n:5}],['cloudS',{x:.5,y:.74,ss:.3,v:'c'}],['fig',{k:'immortal',x:.5,y:.7,h:.4,halo:.3}],['mist',{y:.5,mh:.3,al:[.9,0],mv:1,z:'fg'}],['cloudS',{x:.3,y:.82,ss:.2,at:2}],['tiger',{x:.3,y:.8,h:.22,dir:1,ghost:1,halo:.12,noscale:1,at:2}],['cloudS',{x:.7,y:.82,ss:.2,t:['l2+.4','end+2']}],['tiger',{x:.7,y:.8,h:.22,dir:-1,ghost:1,halo:.12,noscale:1,t:['l2+.4','end+2']}]])],
  ['When he cultivated the Way it was hard indeed:','willows grew from his elbows, crows nested on his shoulders.','',' ',
   S('left','valley','day',[['willow',{x:.48,y:'g',s:.36,at:2}],['fig',{k:'sitter',x:.56,y:'g',h:.32,monk:1,dir:-1}],['nest',{x:.6,y:.7,ss:.05,at:2}],['crows',{x:.6,y:.5,n:3,t:['l2+.4','end+2']}]],{fx:.5,bank:1})],
  ['At first like jade hidden, misty, in the mountain;','slowly like a fresh lotus rising from the water.','',' ',
@@ -102,7 +102,7 @@ DIRP.push(
  ['Working hard to remember, I often lose the old;','letting my fingers go home, they leave their own traces.','',' ',
   S('left','room','night',[['fig',{k:'sitter',x:.58,y:.88,h:.42,dir:-1,read:1,act:['qin','l2']}],['lamp2',{x:.24,y:.9,ss:.36}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
  ['There must be immortals leaning on the trees to listen,','and lean cranes dancing in the wind for nothing.','',' ',
-  S('right','valley','day',[['pine',{x:.22,y:'g',s:.36,seed:1571}],['fig',{k:'immortal',x:.28,y:'g',h:.36,dir:1,ghost:1,halo:.15,t:['l1+.4','end+2']}],['egret',{x:.4,y:'g',ss:.28,dir:1,at:2}],['egret',{x:.48,y:'g',ss:.28,dir:-1,at:2}],['leaves',{kind:'leaf',n:10,wind:2.5,at:2}],['fig',{k:'sitter',x:.7,y:'g',h:.32,dir:-1,qin:1}]],{fx:.4,bank:1,wind:2})],
+  S('right','valley','day',[['pine',{x:.22,y:'g',s:.36,seed:1571}],['fig',{k:'immortal',x:.28,y:'g',h:.36,dir:1,ghost:1,halo:.15,t:['l1+.4','end+2']}],['crane',{x:.43,y:[.84,.77],ss:.2,dir:1,fly:1,at:2,mv:2}],['crane',{x:.5,y:'g',ss:.22,dir:-1,call:1,at:2}],['leaves',{kind:'leaf',n:10,wind:2.5,at:2}],['fig',{k:'sitter',x:.7,y:'g',h:.32,dir:-1,qin:1}]],{fx:.4,bank:1,wind:2})],
  ['Who knows that a thousand li away, by night in the stream hall,','now and then it draws startled gibbons to shake the bamboo porch?','',' ',
   S('left','valley','night',[['moon',{x:.7,y:.22,r:.04}],['bamboo',{x:.4,y:.99,s:.36,z:'fg'}],['monkey',{x:.5,y:.6,h:.15,howl:1,at:2}],['leaves',{kind:'leaf',n:9,wind:1.5,at:2}],['pavilion',{x:.7,y:.88,s:.16}],['lamps',{x:.7,x1:.72,y:.8,n:1}]],{fx:.6,bank:1,wind:2})]
  ]},

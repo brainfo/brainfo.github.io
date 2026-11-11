@@ -164,7 +164,7 @@ DIRP.push(
  ['Lately I heard that Master Xue','retired early, startling the common run.','',' ',
   S('right','field','day',[['pavilion',{x:.62,y:'r',s:.12}],['fig',{k:'official',x:.3,y:'g',h:.32,dir:1,v:1,at:1}],['fig',{k:'elder',x:[.3,.44],y:'g',h:.32,dir:1,walk:1,v:1,at:2,mv:2}]],{bank:1})],
  ['He bought a garden to call in the wild cranes,','dug a well and stirred the hidden dragon.','',' ',
-  S('left','field','day',[['egret',{x:.64,y:.95,ss:.36,dir:-1}],['egret',{x:.78,y:.94,ss:.32,t:['l1+.8','end+2']}],['well',{x:.36,y:.98,s:.18,windlass:1,z:'fg'}],['dragon',{x:[.36,.48],y:[.84,.46],ss:.2,ghost:1,mv:2,at:2}]],{bank:1})],
+  S('left','field','day',[['crane',{x:.64,y:.95,ss:.22,dir:-1}],['crane',{x:[1.08,.78],y:[.52,.83],ss:.14,dir:-1,fly:1,t:['l1','l1e+.2'],m:['l1','l1e']}],['crane',{x:.78,y:.94,ss:.2,dir:-1,t:['l1e-.3','end+2']}],['well',{x:.36,y:.98,s:.18,windlass:1,z:'fg'}],['dragon',{x:[.36,.48],y:[.84,.46],ss:.2,ghost:1,mv:2,at:2}]],{bank:1})],
  ['He says that the delight in wine —','one peck is worth Liangzhou.','涼州','A rich man once bribed his way to the governorship of Liangzhou with a peck of grape wine.',
   S('right','room','day',[['winejar',{x:.42,y:.9,ss:.48,plain:1}],['fig',{k:'sitter',x:.7,y:.88,h:.42,dir:-1,say:['l1','l1e'],act:['cup','l2']}],['wall',{x:.27,y:.4,s:.1,z:'sky',ghost:1,halo:.15,at:2}]],{win:[.12,.1,.3,.34],view:'sky',cols:[.03,.97],floor:1,wall:1})],
  ['Lightly he shook out his robe and left;','friends and family pulled at him, but he would not stay.','',' ',
@@ -195,7 +195,7 @@ DIRP.push(
  ['The garden is wild, its tall trees old;','the hall is here, but not the man of old.','',' ',
   S('left','field','dusk',[['pine',{x:.32,y:'g',s:.38,seed:1471}],['pine',{x:.86,y:'g',s:.3,seed:1474}],['pav',{x:.62,y:'g',s:.2}],['mist',{y:.8,mh:.2,al:[1,0],mv:2,z:'fg'}],['grass',{x0:0,x1:1,y:.99,n:60,hh:.14,autumn:1,z:'fg'}]],{bank:1})],
  ['Cut into the rock, a clear spring gushes;','open the gate, and wild cranes fly.','',' ',
-  S('right','valley','day',[['falls',{x:.32,y:.6,y1:.9,w:.015}],['gatehouse',{x:.62,y:.88,s:.16,at:1}],['gatehouse',{x:.62,y:.88,s:.16,open:1,at:2}],['geese',{x:[.6,.74],y:[.8,.3],n:2,ss:.1,mv:2,at:2}]],{fx:.4,bank:1})],
+  S('right','valley','day',[['falls',{x:.32,y:.6,y1:.9,w:.015}],['gatehouse',{x:.62,y:.88,s:.16,at:1}],['gatehouse',{x:.62,y:.88,s:.16,open:1,at:2}],['crane',{x:[.6,.74],y:[.8,.3],ss:.12,dir:1,fly:1,mv:2,at:2}],['crane',{x:[.64,.84],y:[.82,.38],ss:.1,dir:1,fly:1,m:['l2+.6','l2e+1'],at:2}]],{fx:.4,bank:1})],
  ['To retire is what I have long thought of;','I always fear this heart will go astray.','',' ',
   S('left','field','day',[['pine',{x:.78,y:'g',s:.32,seed:1475}],['hut',{x:.32,y:'r',s:.1}],['fig',{k:'scholar',x:.58,y:'g',h:.3,dir:-1}],['mist',{y:.64,mh:.12,al:[0,.9],mv:2}]],{bank:1})]
  ]},

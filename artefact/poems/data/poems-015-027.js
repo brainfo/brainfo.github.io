@@ -386,7 +386,7 @@ DIRP.push(
  ['Flying across, it must be content;','soaring far, it seems to want nothing.','',' ',
   S('left','sky','day',[['hawk',{x:[-.1,.5],y:.42,ss:.22,mv:1}],['clouds',{y:.6,n:5}]],{cam:[[1.3,.5,.44],[1,.5,.5]],cm:['l2','end-2']})],
  ['Beating its wings it roams the heavens,','with no mind for sparrows and quail.','雀鵪','Sparrows and quail: small birds, petty men.',
-  S('right','valley','day',[['hawk',{x:[.5,.6],y:[.3,.14],ss:.22,mv:1,z:'sky'}],['birds',{x:[.02,.4],y:.84,n:8,bs:.02,fast:1,mv:2,at:2}],['grass',{x0:.1,x1:.6,y:.97,n:40,hh:.08,z:'fg'}]],{fx:.6})],
+  S('right','valley','day',[['hawk',{x:[.5,.6],y:[.36,.25],ss:.22,mv:1,z:'sky'}],['birds',{x:[.02,.4],y:.84,n:8,bs:.02,fast:1,mv:2,at:2}],['grass',{x0:.1,x1:.6,y:.97,n:40,hh:.08,z:'fg'}]],{fx:.6})],
  ['The world is sick with dusty toil;','cramped, how can I bear it?','塵勞','The toil of the dusty world.',
   S('left','town','day',[['wall',{x:.56,y:'r',dy:.02,s:.13}],['fig',{k:'villager',x:[.16,.36],y:'g',h:.15,walk:1,load:'wood',mv:1}],['fig',{k:'official',x:[.68,.52],y:'g',h:.15,walk:1,dir:-1,mv:1}],
    ['dust',{x:.5,y:.9,w:.8,hh:.1,n:30}],['fig',{k:'scholar',x:.8,y:'g',h:.16,dir:-1,at:1}],['fig',{k:'scholar',x:[.8,.9],y:'g',h:.16,dir:1,walk:1,mv:2,at:2}]],{tx:.56,bank:1})],

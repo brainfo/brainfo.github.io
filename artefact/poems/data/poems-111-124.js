@@ -72,7 +72,7 @@ DIRP.push(
  ['I have not finished picking its leaves,','and suddenly it has grown into shade.','',' ',
   S('right','field','day',[['tree',{x:.52,y:.99,s:.48,seed:1181,z:'fg',zoom:[.54,1],mv:2}],['fig',{k:'child',x:.4,y:'g',h:.24,dir:1}],['fig',{k:'sitter',x:.64,y:'g',h:.26,dir:-1,t:['l2+.8',16]}]],{bank:1})],
  ['Cicadas sing, but can’t be seen;','the crane that stands there goes deeper in.','',' ',
-  S('left','field','day',[['egret',{x:[.8,.56],y:[.97,.93],ss:.3,dir:-1,t:['l2-.3',16],m:['l2+.6','l2e+1.5'],z:'fg'}],['tree',{x:.5,y:.99,s:.5,seed:1182,z:'fg'}],['say',{x:.42,y:.48,z:'fg'}],['say',{x:.6,y:.44,z:'fg',t:['l1+.6',16]}]],{bank:1})]
+  S('left','field','day',[['crane',{x:.66,y:'g',ss:.2,dir:-1,t:['l2-.3','l2+2.8']}],['crane',{x:.555,y:.93,ss:.17,dir:-1,z:'fg',t:['l2+2.4',16]}],['tree',{x:.5,y:.99,s:.5,seed:1182,z:'fg'}],['say',{x:.42,y:.48,z:'fg'}],['say',{x:.6,y:.44,z:'fg',t:['l1+.6',16]}]],{bank:1})]
  ]},
 {n:119, title:"次韵子由岐下詩 檜",
  text:"强致南山樹，來經渭水灘。生成未有意，鴉鵲莫相干。",

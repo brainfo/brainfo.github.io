@@ -70,7 +70,7 @@ DIRP.push(
  about:'“The Wild Hawk Comes”, first of three old ballads written at Xiangyang. A lord’s hawk, kept and fed, is no longer fierce enough to take the old white hare.',
  c:[
  ['The wild hawk comes','down from the Ten Thousand Hills.','萬山','Wanshan, the hills west of Xiangyang.',
-  S('right','peaks','day',[['clouds',{y:.34,n:3}],['hawk',{x:[1.08,.74],y:[.06,.12],ss:.26,dir:-1,mv:1,at:1}],['hawk',{x:[.74,.4],y:[.12,.5],ss:.26,dir:-1,dive:1,at:2,mv:2}],['pine',{x:.1,y:.99,s:.3,seed:581,z:'fg'}]],{fx:.64})],
+  S('right','peaks','day',[['clouds',{y:.34,n:3}],['hawk',{x:[1.08,.74],y:[.27,.3],ss:.26,dir:-1,mv:1,at:1}],['hawk',{x:[.74,.4],y:[.3,.52],ss:.26,dir:-1,dive:1,at:2,mv:2}],['pine',{x:.1,y:.99,s:.3,seed:581,z:'fg'}]],{fx:.64})],
  ['In the barren hills there is no food, the hawk is starving;','it flies to you, and you tie it with a coloured cord.','綵絲','Coloured silk jesses.',
   S('left','room','day',[['screen',{x:.4,y:.8,s:.2}],['hawk',{x:[.62,.76],y:[.22,.28],ss:.08,dir:1,z:'sky',mv:1,t:[-1,'l2+.4']}],['perch',{x:.3,y:.86,s:.17,empty:1,t:[-1,'l2e+.4']}],['perch',{x:.3,y:.86,s:.17,t:['l2e-.3','end+2']}],['hawk',{x:[.72,.3],y:[.28,.48],ss:.22,dir:-1,t:['l2','l2e+.5'],m:['l2+.2','l2e']}],['fig',{k:'falconer',x:.68,y:.86,h:.5,dir:-1}]],{win:[.6,.12,.2,.26],cols:[.03,.97],floor:1,wall:1})],
  ['On the northern plain is a hare, old and white;','year after year she rears her young and eats beans in autumn.','菽','Beans and pulses.',

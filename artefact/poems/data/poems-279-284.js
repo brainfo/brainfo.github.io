@@ -70,7 +70,7 @@ DIRP.push(
  ['Was the burial not secure?','Coming to light, lying hidden — the way of it makes one sigh.','',' ',
   S('right','valley','day',[['coffin',{x:.48,y:.97,s:.3,z:'fg'}],['jade',{x:.48,y:.8,ss:.08,ghost:1,halo:.4,at:1,z:'fg'}],['mist',{y:.86,mh:.2,al:[0,1],mv:2,z:'fg'}],['fig',{k:'scholar',x:.2,y:'g',h:.2,dir:1}]],{fx:.6})],
  ['The four heroes were all dragons and tigers;','their traces still stand, solemn, not yet worn away.','四雄','The great men whose traces the temple keeps: the men of the Ram Stone, Emperor Wu of Liang, Li Deyu.',
-  S('left','field','day',[['clouds',{y:.26,n:4}],['dragon',{x:[.3,.5],y:.18,ss:.2,ghost:1,dir:1,z:'sky',mv:1}],['tiger',{x:.7,y:.3,h:.14,dir:-1,ghost:1,halo:.2,noscale:1,z:'sky'}],
+  S('left','field','day',[['clouds',{y:.26,n:4}],['dragon',{x:[.3,.5],y:.18,ss:.2,ghost:1,dir:1,z:'sky',mv:1}],['cloudS',{x:.7,y:.315,ss:.17,z:'sky'}],['tiger',{x:.7,y:.3,h:.14,dir:-1,ghost:1,halo:.2,noscale:1,z:'sky'}],
    ['rock',{x:.36,y:'g',s:.2,hr:.45,seed:2791}],['ding2',{x:.56,y:.96,ss:.14,sink:0,z:'fg'}],['ding2',{x:.66,y:.96,ss:.14,sink:0,z:'fg'}],['plant',{k:'cypress',x:.8,y:'g',s:.44}]],{flat:1,far:'hills',seed:2799,cam:[[1.3,.55,.3],[1,.5,.5]],cm:['l2','l2e+2']})],
  ['When they were in their strength and prime,','would they rest even a little from contending?','',' ',
   S('right','field','day',[['army',{x:[-.1,.34],y:'g',h:.1,n:12,dir:1,mv:1}],['cavalry',{x:[1.1,.62],y:'g',h:.12,n:7,dir:-1,at:2,mv:2}],['arrows',{from:0,to:1,n:8,rate:.8,at:2,z:'fg'}],['banner',{x:.3,y:.6,fs:.07,pole:.3,wind:2}]],{mem:1,bank:1})],

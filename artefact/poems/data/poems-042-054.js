@@ -200,7 +200,7 @@ DIRP.push(
   ],{bank:1})],
  ['I too know how to read the lie of the land,','but in times of peace I dare not speak of it.','形勝','The strategic advantages of terrain.',
   S('left','valley','day',[
-   ['wall',{x:.68,y:'r',dy:.02,s:.1,z:'sky'}],
+   ['wall',{x:.7,y:'r',dy:.02,s:.1,noscale:1}],
    ['fig',{k:'scholar',x:.42,y:'g',h:.18,dir:1,act:['point','l1+.4','l2']}],
    ['pine',{x:.26,y:'g',s:.2,seed:44}]
   ],{fx:.62,far:'mtn',bank:1,cam:[[1.2,.6,.5],[1,.5,.5]]})]
@@ -262,7 +262,7 @@ DIRP.push(
  about:'Jingzhou, seventh of ten: the turn of the year, far from home.',
  c:[
  ['The last month of the year brings much wind and snow;','the people of Jing make much of the season.','殘臘','The end of the twelfth month.',
-  S('right','field','day',[['wall',{x:.56,y:'r',dy:.02,s:.12,z:'sky'}],['snowcover',{}],['fig',{k:'farmwife',x:[.74,.58],y:'g',dy:.01,h:.15,walk:1,dir:-1,mv:1}],['fig',{k:'villager',x:[-.08,.36],y:'g',h:.16,walk:1,load:'basket',at:2,mv:2}],['fig',{k:'villager',x:[-.14,.22],y:'g',dy:.02,h:.16,walk:1,load:'wood',at:2,m:['l2+.5','l2e+1.5']}]],{wx:'snow',wind:2,bank:1,fx:.56})],
+  S('right','field','day',[['snowcover',{}],['wall',{x:.56,y:'r',dy:.02,s:.12,noscale:1}],['fig',{k:'farmwife',x:[.74,.58],y:'g',dy:.01,h:.15,walk:1,dir:-1,mv:1}],['fig',{k:'villager',x:[-.08,.36],y:'g',h:.16,walk:1,load:'basket',at:2,mv:2}],['fig',{k:'villager',x:[-.14,.22],y:'g',dy:.02,h:.16,walk:1,load:'wood',at:2,m:['l2+.5','l2e+1.5']}]],{wx:'snow',wind:2,bank:1,fx:.56})],
  ['How unsettled the traveller’s heart!','The lanes are full of merrymaking.','嬉嬉','Merry, playful.',
   S('left','shore','night',[['hut',{x:.54,y:.5,s:.05}],['hut',{x:.62,y:.5,s:.045,seed:6}],['hut',{x:.72,y:.5,s:.05,seed:3}],['hut',{x:.8,y:.5,s:.04,seed:8}],['lamps',{x:.5,x1:.84,y:.46,n:8,at:2}],['fig',{k:'scholar',x:.28,y:'g',h:.19,dir:1}],['fig',{k:'child',x:[.86,.66],y:'g',dy:.02,h:.1,run:1,walk:1,dir:-1,at:2,mv:2}],['fig',{k:'child',x:[1.04,.78],y:'g',dy:.03,h:.1,run:1,walk:1,dir:-1,at:2,m:['l2+.4','l2e+1.4']}]],{wx:'snow'})],
  ['Firecrackers startle the neighbourhood ghosts;','the exorcism dance gathers the children.','驅儺','The Nuo exorcism, danced in masks at the New Year.',
