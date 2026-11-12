@@ -274,8 +274,10 @@ function drawItems(g,items,x,y,h){ FIG.__items={a:figCompile(items)}; figDraw(g,
 // a building sprite: its figure items made for this placement through the scene's camera; far off, paler
 function bldSprite(g,s,o,env,make,ox,h){ const C=perspCam(s,o,env); drawItems(g,make(figCam(C,ox,h)),ox,0,h);
   farVeil(g,C,-s*3,-s*3,s*6,s*4); }
-// a pagoda of seven storeys, each smaller, upturned eaves, finial
-function pagodaItems(){ const ink=.88, it=[]; let y=0, w=170;
+// a point of a figure's model in perspective: x right, y down (figure units), z into the picture; cam as for pB
+function pz(cam,x,y,z){ const m=cam.f/(cam.f+cam.z0+z); return [cam.vx+(x-cam.vx)*m,cam.vy+(y-cam.vy)*m]; }
+// a pagoda of seven storeys, each smaller, upturned eaves, finial (o.cam: in perspective)
+function pagodaItems(o={}){ if(o.cam) return pagodaItemsP(o); const ink=.88, it=[]; let y=0, w=170;
   it.push(['o',cr([[-220,0],[220,0],[220,-50],[-220,-50]].map(p=>[...p,1]),true),1],['f',cr([[-220,0],[220,0],[220,-50],[-220,-50]].map(p=>[...p,1]),true),.3,COL.grey,3],['s',cr([[-220,0],[220,0],[220,-50],[-220,-50],[-220,0]].map(p=>[...p,1])),2.6,ink*.8,'i']); y=-50;
   for(let k=0;k<7;k++){ const h=k===0?170:110-k*6, body=[[-w,y],[w,y],[w*.97,y-h],[-w*.97,y-h]];
     it.push(['o',cr(body.map(p=>[...p,1]),true),1],['f',cr(body.map(p=>[...p,1]),true),.22,COL.ochre,3],['s',cr([[-w,y],[-w*.97,y-h]])+' '+cr([[w,y],[w*.97,y-h]]),2.6,ink,'i'],
@@ -286,6 +288,50 @@ function pagodaItems(){ const ink=.88, it=[]; let y=0, w=170;
   it.push(['s',cr([[0,y],[0,y-160]]),5,ink,'n']); for(let k=0;k<5;k++){ const yy=y-30-k*22, rw=26-k*3; it.push(['s',cr([[-rw,yy],[rw,yy]]),3,ink*.8,'i']); }
   return it; }
 defFig('pagoda2',{a:pagodaItems()});
+// the pagoda in perspective. Square in plan, every storey centred on one upright axis: the base is 440 deep, so the axis stands 220 behind
+// its front, and each storey's front stands back from the base's front by the difference of their half-widths (the walls also lean in a
+// little). The front elevation is the old one, each storey drawn at its own small depth. Round the foot of each storey above, a skirt roof:
+// its eave square overhangs the wall by 60 all round, corners lifted, its slopes rising 40 to a square just inside the next storey; the top
+// storey has a low pyramid cap under the finial. Drawn from the bottom up: the base (the end turned to the eye, its top when the eye is
+// above it, the front); for each storey the eave's underside when the eye is below it, the walls (the side turned to the eye, then the
+// front, each with its door), then the roof slopes turned to the eye (back, sides, front). When the eye is so far below a roof that its
+// front slope is turned away, the roof hides the foot of the storey above: that storey is drawn first and the roof after it.
+function pagodaItemsP(o){ const ink=.88, cam=o.cam, it=[], zc=220, ez=-cam.f-cam.z0;
+  const S=a=>a.map(p=>[...pz(cam,p[0],p[1],p[2]),1]), Sm=a=>a.map(p=>pz(cam,p[0],p[1],p[2])), sees=(p,n)=>(cam.vx-p[0])*n[0]+(cam.vy-p[1])*n[1]+(ez-p[2])*n[2]>0;
+  const Se=E=>E.map((p,i)=>i===0||i===E.length-1?[...pz(cam,p[0],p[1],p[2]),1]:pz(cam,p[0],p[1],p[2])); // an eave: its corners sharp, its sag smooth
+  for(const X of [-220,220]) if(X<0?cam.vx<X:cam.vx>X){ const Q=[[X,0,0],[X,0,440],[X,-50,440],[X,-50,0]]; it.push(['o',cr(S(Q),true),1],['f',cr(S(Q),true),X>0?.42:.26,COL.grey,3],['s',cr(S(Q.slice(0,3))),2.4,ink*.7,'i']); }
+  if(cam.vy<-50){ const T=[[-220,-50,0],[220,-50,0],[220,-50,440],[-220,-50,440]]; it.push(['o',cr(S(T),true),1],['f',cr(S(T),true),.16,COL.grey,3],['s',cr(S([T[3],T[2]])),1.8,ink*.55,'i']); }
+  const B0=[[-220,0,0],[220,0,0],[220,-50,0],[-220,-50,0]]; it.push(['o',cr(S(B0),true),1],['f',cr(S(B0),true),.3,COL.grey,3],['s',cr(S([...B0,B0[0]])),2.6,ink*.8,'i']);
+  let y=-50, w=170, pend=null;
+  for(let k=0;k<7;k++){ const h=k===0?170:110-k*6, wt=w*.97, ey=y-h, up=34, A=w+60, T=w*.82, yt=ey-40, top=k===6;
+    const hw=yy=>lerp(w,wt,(y-yy)/h); // the wall's half-width (and half-depth) at height yy
+    // the eave's underside, seen from below: the whole eave square (the walls are drawn over its middle)
+    const eF=[[-A,ey-up,zc-A],[-w*.5,ey+2,zc-A],[0,ey+6,zc-A],[w*.5,ey+2,zc-A],[A,ey-up,zc-A]], eR=[[A,ey-up,zc-A],[A,ey+2,zc-w*.5],[A,ey+6,zc],[A,ey+2,zc+w*.5],[A,ey-up,zc+A]];
+    const eB=eF.map(p=>[-p[0],p[1],2*zc-p[2]]), eL=eR.map(p=>[-p[0],p[1],2*zc-p[2]]);
+    if(cam.vy>ey){ const U=[...Se(eF),...Se(eR).slice(1),...Se(eB).slice(1),...Se(eL).slice(1,-1)]; it.push(['o',cr(U,true),1],['f',cr(U,true),.5,[60,46,40],2]); }
+    // the walls: the side turned to the eye with its door, then the front with its door
+    const door=sg=>sg?[[24,y],[-24,y],[-24,y-h*.6],[0,y-h*.72],[24,y-h*.6]].map(([d,yy])=>[sg*hw(yy),yy,zc+sg*d]):[[-24,y],[24,y],[24,y-h*.6],[0,y-h*.72],[-24,y-h*.6]].map(([x,yy])=>[x,yy,zc-hw(yy)]);
+    for(const sg of [-1,1]) if(sees([sg*w,y,zc],[sg*h,-(w-wt),0])){ const Q=[[sg*w,y,zc-w],[sg*w,y,zc+w],[sg*wt,ey,zc+wt],[sg*wt,ey,zc-wt]];
+      it.push(['o',cr(S(Q),true),1],['f',cr(S(Q),true),.22,COL.ochre,3],['f',cr(S(Q),true),sg>0?.12:.05,K,3],['s',cr(S([Q[1],Q[2]])),2.2,ink*.8,'i'],['f',cr(Sm(door(sg)),true),.6,K,2]); }
+    const body=[[-w,y,zc-w],[w,y,zc-w],[wt,ey,zc-wt],[-wt,ey,zc-wt]];
+    it.push(['o',cr(S(body),true),1],['f',cr(S(body),true),.22,COL.ochre,3],['s',cr(S([body[0],body[3]]))+' '+cr(S([body[1],body[2]])),2.6,ink,'i'],['f',cr(Sm(door(0)),true),.6,K,2]);
+    if(pend){ it.push(...pend); pend=null; }
+    // the roof: each slope from its eave up to the square at yt, drawn when turned to the eye (the cap: on up to its apex)
+    const R=[], rs=40, run=A-T, sq=[[-T,yt,zc-T],[T,yt,zc-T],[T,yt,zc+T],[-T,yt,zc+T]], ap=[0,yt-24,zc];
+    // (each slope cut sharp at its corners, so the slopes meet along their hips)
+    const slope=(E,a,b,n,p,al,dk)=>{ if(!sees(p,n)) return; const Q=cr([...Se(E),...S([a,b])],true); R.push(['o',Q,1],['f',Q,al,ROOF,3]); if(dk) R.push(['f',Q,dk,K,3]); R.push(['s',cr(Se(E)),4,ink,'n']); };
+    slope(eB,sq[3],sq[2],[0,-run,rs],[0,ey,zc+A],.41,.06); slope(eL,sq[0],sq[3],[-rs,-run,0],[-A,ey,zc],.41,0); slope(eR,sq[2],sq[1],[rs,-run,0],[A,ey,zc],.55,.1);
+    const frontSeen=sees([0,ey,zc-A],[0,-run,-rs]); slope(eF,sq[1],sq[0],[0,-run,-rs],[0,ey,zc-A],.55,0);
+    if(frontSeen) R.push(['s',cr(S([sq[0],sq[1]])),2.4,ink*.7,'i']);
+    for(const c of [[-A,ey-up,zc-A],[A,ey-up,zc-A],[A,ey-up,zc+A],[-A,ey-up,zc+A]]){ const sx=Math.sign(c[0]), sz=Math.sign(c[2]-zc), q=[sx*T,yt,zc+sz*T];
+      if(sees([c[0],ey,zc],[sx*rs,-run,0])||sees([0,ey,c[2]],[0,-run,sz*rs])) R.push(['s',cr(Sm([c,q])),2.4,ink*.8,'l']); }
+    if(top) for(const [i,j,n] of [[3,2,[0,-T,24]],[0,3,[-24,-T,0]],[2,1,[24,-T,0]],[1,0,[0,-T,-24]]]) if(sees([0,yt,zc],n)){ const Q=[sq[i],sq[j],ap]; R.push(['o',cr(S(Q),true),1],['f',cr(S(Q),true),n[0]>0?.65:.55,ROOF,3],['s',cr(S([sq[i],ap,sq[j]])),2,ink*.8,'l']); }
+    if(frontSeen) it.push(...R); else pend=R;
+    y=yt; w*=.86; }
+  // the finial: a pole on the axis, rings round it
+  it.push(['s',cr(Sm([[0,y-24,zc],[0,y-160,zc]])),5,ink,'n']); for(let k=0;k<5;k++){ const yy=y-30-k*22, rw=26-k*3; it.push(['s',cr(Sm([[-rw,yy,zc],[rw,yy,zc]])),3,ink*.8,'i']); }
+  if(pend) it.push(...pend);
+  return it; }
 // wire into the scenes: the old hall and hut painters and the building sprites now draw these
 function inkHall(g,x,y,s){ figDraw(g,'hall2',x-s*.08,y,s*1.25,1,{paint:true}); }
 function inkHut(g,x,y,s,seed=3){ figDraw(g,'hut2',x-s*.06,y,s*1.3,1,{a:['a','b','c'][seed%3],paint:true}); }
@@ -297,7 +343,7 @@ SPRITES.tower=[1.8,1.6,(g,s,o,env)=>bldSprite(g,s,o,env,cam=>[...hallItems({w:38
 SPRITES.temple=[2.1,1.3,(g,s,o,env)=>bldSprite(g,s,o,env,cam=>hallItems({w:480,bays:5,colH:300,plat:110,roofH:220,ov:140,up:90,cam}),-s*.08,s*1.25)];
 SPRITES.hut=[1.5,.9,(g,s,o,env)=>bldSprite(g,s,o,env,cam=>hutItems(Object.assign([{},{w:280,seed:7,fence:1},{w:300,wh:180,rh:150,seed:11}][(o.seed||3)%3],{cam})),-s*.06,s*1.3)];
 SPRITES.wall=[2.9,1.25,(g,s,o,env)=>bldSprite(g,s,o,env,cam=>wallItems(Object.assign([{},{gx:-260},{tower:false}][(o.seed||4)%3],{cam})),0,s*1.95)];
-SPRITES.pagoda=[.9,1.3,(g,s)=>figDraw(g,'pagoda2',0,0,s*.95,1,{paint:true})];
+SPRITES.pagoda=[1.4,1.3,(g,s,o,env)=>bldSprite(g,s,o,env,cam=>pagodaItems({cam}),0,s*.95)];
 
 // ===== sites: each mountain temple composed for its poem, set into its own rock, with stairs, terraces and walls
 // coordinates: 1000 units = sprite height; x from -1250 to 1250; ground (foot of the rock) at y=0
@@ -308,8 +354,9 @@ const UNIT={
   gate:o=>hallItems(Object.assign({w:260,bays:3,colH:230,plat:40,roofH:150,door:1,plain:1,ov:90,up:60},o)),
   pav:o=>hallItems(Object.assign({w:200,bays:1,colH:230,plat:40,roofH:230,roof:'pyr',rail:1,steps:false,ov:110,up:90,colC:COL.sienna},o)),
   stilt:o=>hallItems(Object.assign({w:340,bays:3,colH:230,plat:20,roofH:180,rail:1,steps:false,stilt:300,ov:140,up:120},o)),
-  tower:o=>[...hallItems(Object.assign({w:300,bays:3,colH:230,plat:50,roofH:120,ov:90,up:40,chiwen:false},o)),...xf(hallItems({w:300,bays:3,colH:200,plat:30,roofH:200,ov:110,up:90,rail:1,steps:false,roof:o.roof2}),.84,30,-430)],
-  pagoda:o=>pagodaItems(),
+  // (with a camera the upper hall is centred in the lower one's depth: (1-.84)/2 of 300*1.82/2 back)
+  tower:o=>[...hallItems(Object.assign({w:300,bays:3,colH:230,plat:50,roofH:120,ov:90,up:40,chiwen:false},o)),...xf(hallItems({w:300,bays:3,colH:200,plat:30,roofH:200,ov:110,up:90,rail:1,steps:false,roof:o.roof2,cam:o.cam?camSub(o.cam,.84,30,-430,.08*300*1.82*.5):undefined}),.84,30,-430)],
+  pagoda:o=>pagodaItems(o),
   shrine:o=>hallItems(Object.assign({w:180,bays:1,colH:170,plat:40,roofH:130,roof:'gable',plain:1,steps:false,ov:70,up:30},o)),
 };
 // the rock mass under the buildings: top outline given left to right; sides and foot ragged; axe-cut texture, moss dots
@@ -354,7 +401,7 @@ function stairItems(a,b,w){ const ink=.85, n=Math.max(4,Math.round(Math.hypot(b[
   it.push(['s',cr(L)+' '+cr(Rr),3,ink,'i'],['s',cr(L.map(p=>[p[0]-6,p[1]-24]))+' '+cr(Rr.map(p=>[p[0]+6,p[1]-24])),2,ink*.7,'i']);
   return it; }
 // a retaining wall of squared stone under a terrace
-function terraceItems(x0,x1,y,h,DV=[60,-24]){ const ink=.85, f=[[x0,y+h],[x1,y+h],[x1,y],[x0,y]], t=[[x0,y],[x1,y],[x1+DV[0],y+DV[1]],[x0+DV[0],y+DV[1]]], it=[];
+function terraceItems(x0,x1,y,h,DV){ if(!DV&&TCAM) return terraceItemsP(x0,x1,y,h,Object.assign({D:Math.max(80,(x1-x0)*.3)},TCAM)); DV=DV||[60,-24]; const ink=.85, f=[[x0,y+h],[x1,y+h],[x1,y],[x0,y]], t=[[x0,y],[x1,y],[x1+DV[0],y+DV[1]],[x0+DV[0],y+DV[1]]], it=[];
   it.push(['o',poly([...f.slice(0,3),t[2],t[3],f[3]]),1],['f',poly(f),.4,COL.grey,3],['f',poly(t),.2,COL.grey,3]);
   let c=''; for(let yy=y+24;yy<y+h;yy+=24){ c+=cr([[x0,yy],[x1,yy]])+' '; const off=Math.round((yy-y)/24)%2*30; for(let x=x0+off;x<x1;x+=60) c+=cr([[x,yy-24],[x,yy]])+' '; }
   it.push(['k',poly(f)],['s',c,1.1,ink*.35,'i',1],['K'],['s',cr([...f,f[0]].map(p=>[...p,1]))+' '+cr([t[3],t[2],[x1,y]].map(p=>[...p,1])),2.6,ink,'i']);
@@ -366,17 +413,60 @@ function cwallItems(P,h=90){ const ink=.85, top=P.map(p=>[p[0],p[1]-h]), it=[];
   let tk=''; for(let k=0;k<top.length-1;k++){ const a=top[k], b=top[k+1], n=Math.max(1,Math.round(Math.abs(b[0]-a[0])/20)); for(let j=0;j<n;j++){ const p=v_lerp(a,b,j/n); tk+=cr([[p[0],p[1]+8],[p[0]+4,p[1]-20]])+' '; } }
   it.push(['s',tk,1.2,ink*.5,'i',1],['s',cr(top.map(p=>[p[0],p[1]+10]))+' '+cr(top.map(p=>[p[0],p[1]-22])),2.6,ink,'i'],['s',cr(P),2.2,ink*.7,'i']);
   return it; }
-// assemble: rock, then everything from the back (higher on the slope) to the front
-function siteItems(sp){ const it=[]; if(sp.rock) it.push(...siteRock(sp.rock,sp.rockO||{}));
-  const parts=[]; for(const lg of sp.ledges||[]) parts.push([lg.k,siteRock(lg.top,Object.assign({foot:lg.foot,n:30,moss:10,shrubs:2},lg.o||{}))]); for(const tr of sp.trees||[]) parts.push([tr[1]+(tr[5]||0),pineItems(...tr)]); for(const t of sp.terr||[]) parts.push([t[2]-1,terraceItems(...t)]); for(const s of sp.stairs||[]) parts.push([Math.min(s[0][1],s[1][1])+(s[3]??0),stairItems(s[0],s[1],s[2])]); for(const w of sp.walls||[]) parts.push([Math.max(...w.map(p=>p[1]))-1,cwallItems(w,sp.wallH||55)]);
-  for(const u of sp.units||[]){ const items=UNIT[u.t](u.o||{}); parts.push([u.y+(u.z||0),u.flip?xf2(items,-u.s,u.s,u.x,u.y):xf(items,u.s,u.x,u.y)]); }
+// ===== the sites in perspective (siteItems with a camera P, made by siteSprite for one placement in a scene). A site is a composition on
+// one rock; every part keeps its place on the picture, and its own front is its front plane: a unit's foot, a terrace's face, a wall's
+// line, a step's edge. A part higher on the rock is farther: it is drawn earlier (the parts are sorted by height, as before). Through the
+// site's camera (the scene's: the eye at the horizon over the middle of the picture, the lens the picture's width; here in site units,
+// 1000 = the site's height) each part's depth runs back toward the one vanishing point: each unit is built in perspective in its own frame
+// (camSub), a terrace shows its top when the eye is above it and its end when the eye is beyond it, a compound wall the top of its coping
+// and its end, the steps of a stair their treads when the eye is above them. The rock, the ledges and the trees are drawn as before.
+let TCAM=null; // the camera of the unit being built: a terrace inside a unit (UNIT.ruin) is drawn through it
+const UDEPTH={hall:420*.91,main:460*.91,side:340*.91,gate:260*.91,pav:200*.91,stilt:340*.91,tower:300*.91,shrine:180*.91,hut:300*1.2,pagoda:440,ruin:300};
+// the units standing on a terrace (their foot within 40 of its top, inside its ends); its depth: three tenths of its width, and enough for the
+// deepest of them
+const onTerr=(sp,t)=>(sp.units||[]).filter(u=>Math.abs(u.y-t[2])<40&&u.x>=t[0]&&u.x<=t[1]);
+function terrDepth(sp,t){ let D=Math.max(80,(t[1]-t[0])*.3); for(const u of onTerr(sp,t)) D=Math.max(D,(UDEPTH[u.t]||300)*u.s+30); return D; }
+// a retaining wall of squared stone under a terrace, in perspective: the end turned to the eye, the top when the eye is above it, the face
+function terraceItemsP(x0,x1,y,h,cam){ const ink=.85, B=(p,d)=>pB(cam,p,d), f=[[x0,y+h],[x1,y+h],[x1,y],[x0,y]], it=[];
+  for(const X of [x0,x1]) if(X===x0?cam.vx<x0:cam.vx>x1){ const Q=[[X,y+h],B([X,y+h],1),B([X,y],1),[X,y]]; it.push(['o',poly(Q),1],['f',poly(Q),X===x1?.5:.3,COL.grey,3],['s',cr(sharpPts(Q.slice(1))),2,ink*.8,'i']); }
+  if(cam.vy<y){ const t=[[x0,y],[x1,y],B([x1,y],1),B([x0,y],1)]; it.push(['o',poly(t),1],['f',poly(t),.2,COL.grey,3],['s',cr(sharpPts([t[3],t[2]])),2,ink*.6,'i']); }
+  it.push(['o',poly(f),1],['f',poly(f),.4,COL.grey,3]);
+  let c=''; for(let yy=y+24;yy<y+h;yy+=24){ c+=cr([[x0,yy],[x1,yy]])+' '; const off=Math.round((yy-y)/24)%2*30; for(let x=x0+off;x<x1;x+=60) c+=cr([[x,yy-24],[x,yy]])+' '; }
+  it.push(['k',poly(f)],['s',c,1.1,ink*.35,'i',1],['K'],['s',cr(sharpPts([...f,f[0]])),2.6,ink,'i']);
+  return it; }
+// a stair in perspective: as before, and each tread, seen from above, runs back from its edge toward the vanishing point (in the light)
+function stairItemsP(a,b,w,cam){ const ink=.85, n=Math.max(4,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/26)), w2=w*.8, it=[], C=Object.assign({},cam,{D:Math.min(18,Math.abs(a[1]-b[1])/n*.8)});
+  const L=[a,b], Rr=[[a[0]+w,a[1]],[b[0]+w2,b[1]]], sh=[a,[a[0]+w,a[1]],[b[0]+w2,b[1]],b];
+  it.push(['o',poly(sh),1],['f',poly(sh),.35,COL.grey,3]);
+  let st=''; for(let k=1;k<n;k++){ const u=k/n, p=v_lerp(a,b,u), q=[p[0]+w+(w2-w)*u,p[1]]; st+=cr([p,q])+' '; if(C.vy<p[1]) it.push(['f',poly([p,q,pB(C,q,1),pB(C,p,1)]),.5,PAPERW,1]); }
+  it.push(['s',st,1.6,ink*.65,'i'],['s',cr(L)+' '+cr(Rr),3,ink,'i'],['s',cr(L.map(p=>[p[0]-6,p[1]-24]))+' '+cr(Rr.map(p=>[p[0]+6,p[1]-24])),2,ink*.7,'i']);
+  return it; }
+// a compound wall in perspective: the end turned to the eye (a section of the wall, 26 thick), the wall as before, the coping's top seen from above
+function cwallItemsP(P,h,cam){ const ink=.85, C=Object.assign({},cam,{D:26}), it=[], e0=P[0], e1=P[P.length-1];
+  for(const [e,sg] of [[e0,-1],[e1,1]]) if(sg<0?C.vx<e[0]:C.vx>e[0]){ const Q=[e,pB(C,e,1),pB(C,[e[0],e[1]-h],1),[e[0],e[1]-h]]; it.push(['o',poly(Q),1],['f',poly(Q),.55,PAPERW,2],['f',poly(Q),.32,COL.verm,3],['s',cr(sharpPts(Q.slice(1))),1.6,ink*.7,'i']); }
+  it.push(...cwallItems(P,h));
+  const tp=P.map(p=>[p[0],p[1]-h-22]); if(C.vy<Math.max(...tp.map(p=>p[1]))){ const T=[...tp,...tp.map(p=>pB(C,p,1)).reverse()]; it.push(['o',poly(T),1],['f',poly(T),.5,ROOF,2],['s',cr(tp.map(p=>pB(C,p,1))),1.6,ink*.7,'i']); }
+  return it; }
+// assemble: rock, then everything from the back (higher on the slope) to the front (P: the site's camera, for the sites in perspective)
+function siteItems(sp,P){ const it=[]; if(sp.rock) it.push(...siteRock(sp.rock,sp.rockO||{}));
+  const parts=[]; for(const lg of sp.ledges||[]) parts.push([lg.k,siteRock(lg.top,Object.assign({foot:lg.foot,n:30,moss:10,shrubs:2},lg.o||{}))]); for(const tr of sp.trees||[]) parts.push([tr[1]+(tr[5]||0),pineItems(...tr)]);
+  // (in perspective a terrace's top runs back behind the units on its front edge: it is drawn before every unit that stands on it)
+  for(const t of sp.terr||[]) parts.push(P?[Math.min(t[2]-1,...onTerr(sp,t).map(u=>u.y+(u.z||0)-1)),terraceItemsP(t[0],t[1],t[2],t[3],Object.assign({D:terrDepth(sp,t)},P))]:[t[2]-1,terraceItems(...t)]);
+  for(const s of sp.stairs||[]) parts.push([Math.min(s[0][1],s[1][1])+(s[3]??0),P?stairItemsP(s[0],s[1],s[2],P):stairItems(s[0],s[1],s[2])]);
+  for(const w of sp.walls||[]) parts.push([Math.max(...w.map(p=>p[1]))-1,P?cwallItemsP(w,sp.wallH||55,P):cwallItems(w,sp.wallH||55)]);
+  for(const u of sp.units||[]){ let items; if(P){ const cam={vx:(P.vx-u.x)/u.s*(u.flip?-1:1),vy:(P.vy-u.y)/u.s,f:P.f/u.s,z0:0}; TCAM=cam; try{ items=UNIT[u.t](Object.assign({},u.o||{},{cam})); } finally{ TCAM=null; } } else items=UNIT[u.t](u.o||{});
+    parts.push([u.y+(u.z||0),u.flip?xf2(items,-u.s,u.s,u.x,u.y):xf(items,u.s,u.x,u.y)]); }
   parts.sort((a,b)=>a[0]-b[0]); for(const [,p] of parts) it.push(...p);
   return paintFig(it); }
 const SITES={};
 function defSite(name,sp){ SITES[name]=sp; defFig('site_'+name,{a:siteItems(sp)}); }
 const SITEC=new Map();
-function siteSprite(g,name,x,y,h,dir){ const id=name+'|'+Math.round(h)+'|'+dir; let c=SITEC.get(id);
-  if(!c){ const F=FIG['site_'+name], b=figBounds('site_'+name,F?Object.keys(F)[0]:'a'), sc=h/1000, w=(b[1]-b[0])*sc, hh=(b[3]-b[2])*sc, ax=(dir<0?b[1]:-b[0])*sc, ay=-b[2]*sc; [c]=mk(Math.max(1,w),Math.max(1,hh)); const cg=c.getContext('2d'); figDraw(cg,'site_'+name,ax,ay,h,dir,{paint:true}); c.ax=ax; c.ay=ay; if(SITEC.size>30) SITEC.delete(SITEC.keys().next().value); SITEC.set(id,c); }
+// env = {W,H,hz} of the scene: a composed site (defSite) is then built for this placement, in perspective; without it, the old figure
+function siteSprite(g,name,x,y,h,dir,env){ const sp=env&&SITES[name], sc=h/1000, P=sp?{vx:(env.W/2-x)/sc*(dir<0?-1:1),vy:(env.hz*env.H-y)/sc,f:env.W/sc,z0:0}:null;
+  const id=name+'|'+Math.round(h)+'|'+dir+(P?'|'+[x,y,env.W,env.H,env.hz].map(v=>Math.round(v*100)/100).join(','):''); let c=SITEC.get(id);
+  if(!c){ const fn=P?'site_'+name+'_'+id:'site_'+name; if(P) defFig(fn,{a:siteItems(sp,P)});
+    const F=FIG[fn], b=figBounds(fn,F?Object.keys(F)[0]:'a'), w=(b[1]-b[0])*sc, hh=(b[3]-b[2])*sc, ax=(dir<0?b[1]:-b[0])*sc, ay=-b[2]*sc; [c]=mk(Math.max(1,w),Math.max(1,hh)); const cg=c.getContext('2d'); figDraw(cg,fn,ax,ay,h,dir,{paint:true}); c.ax=ax; c.ay=ay;
+    if(P){ delete FIG[fn]; FIGB.delete(fn+'|a'); } if(SITEC.size>30) SITEC.delete(SITEC.keys().next().value); SITEC.set(id,c); }
   g.drawImage(c,x-c.ax,y-c.ay,c.cw,c.ch); }
 XACT.site=(g,c)=>{ const {o,x,y,H,dir}=c; siteSprite(g,o.v,x,y,H*c.V(o.ss??.5),dir); };
 // --- the layouts

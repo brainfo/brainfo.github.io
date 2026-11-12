@@ -44,6 +44,18 @@ function resolveBeats(sp){ const B=sp.__B=beatTimes(sp), T=v=>beatTime(B,v);
 // the camera at time t: zoom z about the point (x,y) of the painting, moving from cam[0] to cam[1] over cm (default: while line 2 is written)
 function camAt(sp,t){ if(!sp.cam) return null; const [a,b]=sp.cam, B=sp.__B||beatTimes(sp), cm=sp.cm||[B.l2,B.l2e+1.5], u=ease(clamp((t-cm[0])/((cm[1]-cm[0])||1)));
   const z=Math.max(1,lerp(a[0],b[0],u)), hw=.5/z; return {z,x:clamp(lerp(a[1],b[1],u),hw,1-hw),y:clamp(lerp(a[2],b[2],u),hw,1-hw)}; }
+// how far the weather has come in at time t (0..1). wxt:[t0,t1]: nothing before t0, in over 2 s (already in when t0 <= 0), and when it
+// stops before the end it clears from t1-1.5 to t1+1; without wxt the weather is there all through the scene
+function wxAt(sp,t,Dur){ const w=sp.wxt; if(!w) return 1; const a=w[0]<=0?1:sstep(w[0],w[0]+2,t); return w[1]>=Dur?a:a*(1-sstep(w[1]-1.5,w[1]+1,t)); }
+// weather that comes during the scene (L.late, made by buildSet): two opaque layers made once the paper is known, A = the paper and the
+// clear sky, B = the same under the weather's grey and clouds (a room: its wall and window over both, the window's weather on B); the
+// frame lays B over A by the weather's strength, so the weather costs no more per frame than the paper did
+function bakeLate(L,H){ const Q=L.late, P=L.paper, M=L.M, one=wx=>{ const [c,x]=mk(Q.Wd,H); for(const dx of [M-P.cw,M,M+P.cw]) x.drawImage(P,dx,0,P.cw,P.ch); skyGrad(x,Q.Wd,H,Q.tm);
+    if(wx){ if(Q.tone){ x.fillStyle=rgba(K,Q.tone); x.fillRect(0,0,Q.Wd,H); } if(Q.cl) x.drawImage(Q.cl,0,0,Q.cl.cw,Q.cl.ch); }
+    if(Q.room){ x.drawImage(Q.bg0,0,0,Q.bg0.cw,Q.bg0.ch); if(wx) x.drawImage(Q.ov,Q.ox,Q.oy,Q.ov.cw,Q.ov.ch); } return c; };
+  Q.A=one(0); Q.B=one(1); Q.paper=P; }
+// the sun and the moon dim behind the rain
+const WXDIM={sun:1,moon:1};
 // where actor j of a scene stands at time t: its foot, its height in px and which way it faces
 function actorAt(L,j,t,W,H,Dur){ const [ty,o]=L.acts[j]||[], t0=o&&o.t?o.t[0]:-1, t1=o&&o.t?o.t[1]:Dur+5; if(!o) return null;
   const m=o.m||[Math.max(0,t0),Math.min(Dur,t1)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1))), V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v;
@@ -156,7 +168,11 @@ function D(sp){
   draw(g,W,H,t,L,Dur){
     const pan=(t/Dur-.5)*W*.03*(sp.pan??1), off={sky:-pan*.3,mid:-pan*.6,fg:-pan}, M=L.M, acts=sp.a||[];
     const cam=camAt(sp,t); g.save(); if(cam){ g.translate(W/2,H/2); g.scale(cam.z,cam.z); g.translate(-cam.x*W,-cam.y*H); }
-    put(g,L.paper); put(g,L.bg,off.sky-M,0);
+    const wxa=wxAt(sp,t,Dur), dim=sp.wx==='rain'||sp.wx==='storm'?1-.65*wxa:1;
+    if(L.late){ const Q=L.late; if(Q.paper!==L.paper) bakeLate(L,H); // the paper and the clear sky, the same with the weather laid over it as far as it has come; then the land
+      g.save(); g.translate(off.sky-M,0); if(wxa<.996) put(g,Q.A); if(wxa>.004){ g.globalAlpha=wxa; put(g,Q.B); } g.restore(); }
+    else put(g,L.paper);
+    put(g,L.bg,off.sky-M,0);
     if(L.drift) for(const [my,mh,ma,mp,ms] of L.drift){ g.save(); g.translate(off.sky,0); mist2(g,W,my,mh,ma,mp+t*ms); g.restore(); }
     // solid things (boats, people, animals, carts) are drawn far-to-near by where they stand, so a nearer one hides what is behind it
     const SOLID={boat:1,junk:1,raft:1,fig:1,dragonboat:1,whale:1,sedan:1,chariot:1,deer:1,whitedeer:1,hare:1,tiger:1,monkey:1};
@@ -175,8 +191,8 @@ function D(sp){
       if(z==='sky'&&typeof CELEST!=='undefined'&&CELEST[ty]&&!o.front){ if(L.clipBg) g.clip(L.clipBg); if(L.clipMid){ g.translate(off.mid-off[z],0); g.clip(L.clipMid); g.translate(off[z]-off.mid,0); } }
       if(o.ghost){ const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, gx=V(o.x??.5)*W, gy=(o.y==='g'?H*.9:o.y==='r'?H*.6:V(o.y??.8)*H)-H*.12, rr=H*(o.halo||.22);
         const hg=g.createRadialGradient(gx,gy,0,gx,gy,rr); hg.addColorStop(0,rgba(P2,.75*al)); hg.addColorStop(1,rgba(P2,0)); g.fillStyle=hg; g.fillRect(gx-rr,gy-rr,rr*2,rr*2); }
-      g.globalAlpha=al*(o.ghost?.55:1); const cl=z==='sky'&&typeof CELEST!=='undefined'&&CELEST[ty]&&o.glint&&L.water; drawActor(g,ty,cl?Object.assign({},o,{glint:0}):o,t,L,W,H,Dur,i,u); g.restore();
-      if(cl){ g.save(); g.clip(C.w||(C.w=waterPath(sp,L,W,H,off.fg))); g.translate(off[z],0); g.globalAlpha=al; const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, gx=V(o.x??.5)*W; if(ty==='moon') glints(g,gx,L.water+H*.03,H*.92,W*.07,t,P2,.85); else if(ty==='sun') glints(g,gx,L.water+H*.03,H*.8,W*.05,t,ZHU,.35); g.restore(); } });
+      const dm=WXDIM[ty]?dim:1; g.globalAlpha=al*dm*(o.ghost?.55:1); const cl=z==='sky'&&typeof CELEST!=='undefined'&&CELEST[ty]&&o.glint&&L.water; drawActor(g,ty,cl?Object.assign({},o,{glint:0}):o,t,L,W,H,Dur,i,u); g.restore();
+      if(cl){ g.save(); g.clip(C.w||(C.w=waterPath(sp,L,W,H,off.fg))); g.translate(off[z],0); g.globalAlpha=al*dm; const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, gx=V(o.x??.5)*W; if(ty==='moon') glints(g,gx,L.water+H*.03,H*.92,W*.07,t,P2,.85); else if(ty==='sun') glints(g,gx,L.water+H*.03,H*.8,W*.05,t,ZHU,.35); g.restore(); } });
     run('sky');
     if(L.hasBank){ g.save(); g.clip(C.c||(C.c=crestPath(L,W,H,off.fg))); put(g,L.mid,off.mid-M,0); g.restore(); } else put(g,L.mid,off.mid-M,0);
     if(L.water){ g.save(); g.clip(C.w||(C.w=waterPath(sp,L,W,H,off.fg))); waterLines(g,W,L.water+3,H,t,sp.seed||7,.36); g.restore(); }

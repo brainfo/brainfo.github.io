@@ -141,23 +141,35 @@ function reeds(n,x0,x1,y,h,seed){ const r=mulberry(seed), a=[]; for(let k=0;k<n;
 function swayGrass(g,G,t,wind){ for(const s of G){ const P=flow(s.x,s.y,s.a,s.len,s.b+Math.sin(t*1.3+s.ph+s.x*.01)*(.15+.15*wind),.1,.6,1.2,t,s.ph,12); stroke(g,P,{w:s.w,k:s.k,h:.9,e:.05,tp:1.3,jit:.05,seed:3}); } }
 
 /* ============ directed scenes: settings ============ */
-function skyTone(g,Wd,H,tm,wx,r){
+// the sky: its tone by the time of day, then the weather's part (grey for rain and snow, five banks of cloud for rain and storm).
+// When the weather comes during the scene (wxt), the weather's part is painted into its own layers instead (q: q.g gets the grey,
+// q.c the clouds; the random draws are the same either way, so the land painted after it does not change) and laid over the clear
+// sky while the scene plays, by the weather's strength (wxAt in stage.js)
+function skyGrad(g,Wd,H,tm){
   let gr;
   if(tm==='night'){ const NI=[26,32,46]; gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,rgba(NI,.5)); gr.addColorStop(.45,rgba(NI,.3)); gr.addColorStop(.75,rgba(NI,.15)); gr.addColorStop(1,rgba(NI,.09)); }
   else if(tm==='dusk'){ gr=g.createLinearGradient(0,0,0,H*.75); gr.addColorStop(0,'rgba(120,100,80,.12)'); gr.addColorStop(.75,'rgba(190,120,70,.2)'); gr.addColorStop(1,'rgba(190,120,70,0)'); }
   else if(tm==='dawn'){ gr=g.createLinearGradient(0,0,0,H*.7); gr.addColorStop(0,rgba(K,.1)); gr.addColorStop(.8,'rgba(214,150,110,.16)'); gr.addColorStop(1,'rgba(214,150,110,0)'); }
   else { gr=g.createLinearGradient(0,0,0,H*.7); gr.addColorStop(0,rgba([58,70,84],.09)); gr.addColorStop(1,rgba([58,70,84],0)); }
-  g.fillStyle=gr; g.fillRect(0,0,Wd,H);
-  if(wx==='rain'||wx==='snow'){ g.fillStyle=rgba(K,.12); g.fillRect(0,0,Wd,H); }
-  if(wx==='rain'||wx==='storm') for(let k=0;k<5;k++) wash(g,blobPath(Wd*(.1+k*.2+(r()-.5)*.1),H*(.08+r()*.16),Wd*(.14+r()*.08),H*(.05+r()*.04),k+11,.35),K,.16+r()*.12,Wd*.025,.2);
+  g.fillStyle=gr; g.fillRect(0,0,Wd,H); }
+function skyTone(g,Wd,H,tm,wx,r,q){
+  if(g) skyGrad(g,Wd,H,tm);
+  if(wx==='rain'||wx==='snow'){ const t=q?q.g:g; if(t){ t.fillStyle=rgba(K,.12); t.fillRect(0,0,Wd,H); } }
+  if(wx==='rain'||wx==='storm') for(let k=0;k<5;k++){ const p=blobPath(Wd*(.1+k*.2+(r()-.5)*.1),H*(.08+r()*.16),Wd*(.14+r()*.08),H*(.05+r()*.04),k+11,.35), a=.16+r()*.12, t=q?q.c:g;
+    if(t){ wash(t,p,K,a,Wd*.025,.2); if(q) q.bot=Math.max(q.bot||0,p.bb[3]+Wd*.025*2.6+2); } }
 }
 function buildSet(sp,W,H,seed){
   const L={M:W*.05}, M=L.M, r=mulberry(seed), k6=H/600, Wd=W+M*2, S=sp.s||'river', tm=sp.tm||'day';
   const lay=()=>{ const [c,g]=mk(Wd,H); g.translate(M,0); return [c,g]; };
   const wet=S==='river'||S==='shore'||S==='town'||S==='gorge', hz=sp.hz??(S==='shore'?.5:S==='town'?.62:S==='gorge'?.64:.52); L.hz=hz;
   RTINT=tm==='night'?0:sp.wx==='snow'?.3:1; const mk_=tm==='night'?.4:1;
+  // weather that comes (or goes) during the scene: L.late holds the clear sky and the weather's layers, drawn by stage.js under the land
+  const late=!!(sp.wxt&&(sp.wx==='rain'||sp.wx==='storm'||sp.wx==='snow'));
   let [c,g]=lay(); L.bg=c;
-  g.save(); g.translate(-M,0); skyTone(g,Wd,H,tm,sp.wx,r); g.restore();
+  if(late){ const [cc,cg]=sp.wx==='snow'?[null,null]:mk(Wd,H), q={g:null,c:cg}; skyTone(null,Wd,H,tm,sp.wx,r,q); // (snow has no clouds)
+    let cl=null; if(q.bot){ const ch=Math.min(H,Math.ceil(q.bot)); [cl]=mk(Wd,ch); cl.getContext('2d').drawImage(cc,0,0,cc.cw,cc.ch); } if(cc) cc.width=cc.height=1;
+    L.late={Wd,tm,tone:sp.wx==='storm'?0:.12,cl}; }
+  else { g.save(); g.translate(-M,0); skyTone(g,Wd,H,tm,sp.wx,r); g.restore(); }
   if(S==='room'){
     // the wall: plaster laid in as an uneven wash, warm by day and indigo at night, darker under the ceiling and in the corners
     { const night=tm==='night', wc=night?[30,34,48]:tm==='dusk'?[112,88,66]:tm==='dawn'?[112,96,84]:[104,96,82]; g.fillStyle=rgba(wc,night?.4:.27); g.fillRect(-M,0,Wd,H);
@@ -165,7 +177,12 @@ function buildSet(sp,W,H,seed){
       let gr=g.createLinearGradient(0,0,0,H*.5); gr.addColorStop(0,rgba(K,night?.2:.13)); gr.addColorStop(1,rgba(K,0)); g.fillStyle=gr; g.fillRect(-M,0,Wd,H*.5);
       gr=g.createRadialGradient(W*.5,H*.5,W*.38,W*.5,H*.5,W*.75); gr.addColorStop(0,rgba(K,0)); gr.addColorStop(1,rgba(K,night?.2:.13)); g.fillStyle=gr; g.fillRect(-M,0,Wd,H); }
     const wn=sp.win===false?[-1,-1,.001,.001]:sp.win||[.56,.13,.3,.38]; L.win=[W*wn[0],H*wn[1],W*wn[2],H*wn[3]];
-    g.save(); g.translate(-M,0); g.beginPath(); g.rect(L.win[0]+M,L.win[1],L.win[2],L.win[3]); g.clip(); g.fillStyle=rgba(P2,1); g.fillRect(0,0,Wd,H); skyTone(g,Wd,H,tm,sp.wx,r);
+    const wclip=x=>{ x.beginPath(); x.rect(L.win[0]+M,L.win[1],L.win[2],L.win[3]); x.clip(); };
+    g.save(); g.translate(-M,0); wclip(g); g.fillStyle=rgba(P2,1); g.fillRect(0,0,Wd,H);
+    if(late){ const [oc,og]=mk(Wd,H); og.save(); wclip(og); skyTone(g,Wd,H,tm,sp.wx,r,{g:og,c:og}); og.restore(); g.restore(); // the window's sky clear, its grey and clouds in their own layer (cut to the window), the view on a new one
+      const [ov]=mk(L.win[2],L.win[3]); ov.getContext('2d').drawImage(oc,-(L.win[0]+M),-L.win[1],oc.cw,oc.ch); oc.width=oc.height=1;
+      Object.assign(L.late,{room:1,bg0:c,ov,ox:L.win[0]+M,oy:L.win[1]}); [c,g]=lay(); L.bg=c; g.save(); g.translate(-M,0); wclip(g); }
+    else skyTone(g,Wd,H,tm,sp.wx,r);
     if(sp.view!=='sky'){ const rg=ridge(W,H,{base:(L.win[1]+L.win[3]*.85)/H,amp:.1,freq:3,seed:seed+1,dark:.5,fade:.2,tex:.1}); put(g,rg.c,0,0); } g.restore();
     if(sp.win!==false){ const [wx,wy,ww,wh]=L.win, cx=wx+ww/2, cy=wy+wh/2, rr=Math.max(ww,wh)*1.25, gl=g.createRadialGradient(cx,cy,Math.min(ww,wh)*.4,cx,cy,rr); gl.addColorStop(0,rgba(P2,tm==='night'?.1:.3)); gl.addColorStop(1,rgba(P2,0)); g.fillStyle=gl; g.fillRect(cx-rr,cy-rr,rr*2,rr*2); }
   } else {

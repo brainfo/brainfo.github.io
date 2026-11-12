@@ -396,8 +396,11 @@ function mistItems(x0,x1,y,h,seed,k=.85){ const r=mulberry(seed), it=[]; const n
 function railItems(x0,x1,y,h=46){ const ink=.8; let p=''; for(let x=x0;x<=x1+1;x+=(x1-x0)/Math.max(2,Math.round((x1-x0)/34))) p+=cr([[x,y],[x,y-h]])+' ';
   return [['s',p,2,ink*.75,'i'],['s',cr([[x0-4,y-h],[x1+4,y-h]])+' '+cr([[x0,y-h*.5],[x1,y-h*.5]]),2.2,ink*.8,'i']]; }
 // the seat: a retaining wall of squared stone in front of the level terrace; from below only its face and the struts beneath show
-function seatItems(x0,x1,y,h,view,seed){ const ink=.85, r=mulberry(seed), it=[], f=[[x0,y],[x1,y],[x1+6,y+h],[x0-6,y+h]];
-  if(view==='above'){ const t=[[x0,y],[x1,y],[x1+40,y-36],[x0+30,y-36]]; it.push(['o',poly(t),1],['f',poly(t),.18,COL.grey,3],['s',cr(t.slice(1).map(p=>[...p,1])),2,ink*.7,'i']); }
+// cam (the perch's camera, in its own units): the terrace's top runs back toward the vanishing point, as deep as six tenths of its width,
+// and shows only when the eye is above it
+function seatItems(x0,x1,y,h,view,seed,cam){ const ink=.85, r=mulberry(seed), it=[], f=[[x0,y],[x1,y],[x1+6,y+h],[x0-6,y+h]];
+  if(cam){ if(cam.vy<y){ const C=Object.assign({D:(x1-x0)*.6},cam), t=[[x0,y],[x1,y],pB(C,[x1,y],1),pB(C,[x0,y],1)]; it.push(['o',poly(t),1],['f',poly(t),.18,COL.grey,3],['s',cr([t[3],t[2]].map(p=>[...p,1])),2,ink*.6,'i']); } }
+  else if(view==='above'){ const t=[[x0,y],[x1,y],[x1+40,y-36],[x0+30,y-36]]; it.push(['o',poly(t),1],['f',poly(t),.18,COL.grey,3],['s',cr(t.slice(1).map(p=>[...p,1])),2,ink*.7,'i']); }
   it.push(['o',poly(f),1],['f',poly(f),.5,COL.grey,3],['f',poly([[x0,y+h*.6],[x1,y+h*.6],[x1+6,y+h],[x0-6,y+h]]),.2,K,4]);
   let c=''; const rows=Math.max(2,Math.round(h/22)); for(let k=1;k<rows;k++){ const yy=y+h*k/rows; c+=cr([[x0-2,yy],[x1+2,yy]])+' '; } for(let k=0;k<rows;k++){ const off=k%2?20:0; for(let x=x0+off;x<x1;x+=44) c+=cr([[x,y+h*k/rows],[x,y+h*(k+1)/rows]])+' '; }
   it.push(['k',poly(f)],['s',c,1,ink*.35,'i',1],['K'],['s',cr([...f,f[0]].map(p=>[...p,1])),2.4,ink,'i']);
@@ -417,25 +420,28 @@ function fruitTreeItems(x,y,h,seed){ const ink=.85, r=mulberry(seed), it=[], T=[
   for(const [k,t] of tips.entries()){ it.push(['f',cr(blob(t[0],t[1],h*.1,h*.06,seed+k,.3,9),true),.4,[86,110,80],5]); for(let j=0;j<3;j++){ const fx=t[0]+(r()-.5)*h*.16, fy=t[1]+(r()-.2)*h*.08; it.push(['f',cr(blob(fx,fy,h*.022,h*.02,seed*7+k*3+j,.15,8),true),.8,COL.verm,1]); } }
   return it; }
 // the building itself, in the unit frame of the site halls, its depth set by the view
-function perchUnit(b,view,o){ const dv=PDV[view]||PDV.level;
+// (cam: the building in perspective through that camera, in the unit's own frame; without it the old oblique view by PDV)
+function perchUnit(b,view,o,cam){ const dv=PDV[view]||PDV.level, q=cam?{cam}:{dv};
   switch(b){
-    case 'pav': case 'pavilion': return UNIT.pav({dv});
-    case 'temple': return UNIT.main({dv});
-    case 'hall': return UNIT.hall({dv});
-    case 'gate': case 'gatehouse': return UNIT.gate({dv});
-    case 'shrine': return UNIT.shrine({dv});
-    case 'tower': case 'ge': return UNIT.tower({dv});
-    case 'pagoda': case 'stupa': return UNIT.pagoda({});
-    case 'stilt': return UNIT.stilt({dv});
-    case 'village': default: return UNIT.hut({seed:o.seed||7,fence:0});
+    case 'pav': case 'pavilion': return UNIT.pav(q);
+    case 'temple': return UNIT.main(q);
+    case 'hall': return UNIT.hall(q);
+    case 'gate': case 'gatehouse': return UNIT.gate(q);
+    case 'shrine': return UNIT.shrine(q);
+    case 'tower': case 'ge': return UNIT.tower(q);
+    case 'pagoda': case 'stupa': return UNIT.pagoda(cam?{cam}:{});
+    case 'stilt': return UNIT.stilt(q);
+    case 'village': default: return UNIT.hut(Object.assign({seed:o.seed||7,fence:0},cam?{cam}:{}));
   } }
-// compose a perch; returns items
-function perchItems(o){ const kind=o.kind||'summit', view=o.view||'level', sd=o.seed||11, r=mulberry(sd);
-  const bu=perchUnit(o.b,view,o), bb=itemBounds(bu), bh=Math.max(1,-bb[2]), bw=Math.max(1,bb[1]-bb[0]);
+// compose a perch; returns items. P (optional): the perch's camera in its own units (perchCam) — the building, the terrace top and the
+// village huts are then drawn in perspective, each seen from where it stands; their size and place come from the old drawing, so the
+// fronts stand where they stood
+function perchItems(o,P){ const kind=o.kind||'summit', view=o.view||'level', sd=o.seed||11, r=mulberry(sd);
+  const bu0=perchUnit(o.b,view,o), bb=itemBounds(bu0), bh=Math.max(1,-bb[2]), bw=Math.max(1,bb[1]-bb[0]);
   const tall=o.b==='pagoda'||o.b==='stupa'||o.b==='ge'||o.b==='tower', BH=({summit:270,ledge:250,cliff:250,hill:200}[kind]||260)*(tall?1.45:1), maxW={summit:560,ledge:560,cliff:440,hill:420}[kind]||560, pk=tall?.7:1;
   const s=Math.min(BH/bh,maxW/bw), hw=bw*s/2, sw=hw+34;
-  const seatY={summit:-620,ledge:-560,cliff:-600,hill:-300}[kind]||-600;
-  const B=xf(bu,s,-(bb[0]+bb[1])/2*s,seatY);
+  const seatY={summit:-620,ledge:-560,cliff:-600,hill:-300}[kind]||-600, bx=-(bb[0]+bb[1])/2*s;
+  const bu=P?perchUnit(o.b,view,o,camSub(P,s,bx,seatY,0)):bu0, B=xf(bu,s,bx,seatY);
   const layers=[]; const L=(z,items)=>layers.push([z,items]);
   if(kind==='summit'||kind==='ledge'){
     const y=seatY;
@@ -449,7 +455,7 @@ function perchItems(o){ const kind=o.kind||'summit', view=o.view||'level', sd=o.
     for(let i=1;i<top.length;i++) if(top[i][0]<=top[i-1][0]) top[i][0]=top[i-1][0]+20;
     L(3,cragItems(top,{seed:sd,n:80,moss:30,shrubs:6}));
     L(4,pathItems([[-sw+40,y+50],[-sw-40,y+130],[-sw+10,y+215],[-sw-110,y+300],[-sw-40,y+400],[-sw-170,y+500]],20,sd)); L(4,[...shrubItems(-sw-30,y+260,70,sd+33),...shrubItems(-sw-120,y+430,90,sd+34)]);
-    L(5,seatItems(-sw+16,sw-16,y,38,view,sd)); L(5,[...shrubItems(-sw+30,y+44,90,sd+30),...shrubItems(sw-20,y+40,70,sd+31),...shrubItems(-sw+80,y+190,80,sd+32)]);
+    L(5,seatItems(-sw+16,sw-16,y,38,view,sd,P)); L(5,[...shrubItems(-sw+30,y+44,90,sd+30),...shrubItems(sw-20,y+40,70,sd+31),...shrubItems(-sw+80,y+190,80,sd+32)]);
     L(6,B);
     L(7,railItems(-sw+20,sw-20,y+2,40));
     L(8,pineItems(sw+30,y+30,300*pk,sd+5,.45+r()*.25));
@@ -486,8 +492,9 @@ function perchItems(o){ const kind=o.kind||'summit', view=o.view||'level', sd=o.
     let tr=''; for(let k=1;k<5;k++){ const dy=k*56; tr+=cr(top.filter((p,i)=>i%2===0||p[2]).map(p=>[p[0]+(r()-.5)*30,Math.min(-12,p[1]+dy+(r()-.5)*10)]))+' '; } L(2,[['s',tr,1.6,.45,'l',1]]);
     L(3,pathItems([[-40,y+8],[-160,y+70],[-90,y+140],[-320,y+210],[-460,y+280]],18,sd));
     L(4,B);
-    if(o.b==='village') for(const [dx,dy,k,sd2] of [[-sw-280,70,.78,3],[sw+360,110,.7,11]]){ const hu=UNIT.hut({seed:sd2,fence:0}), hb=itemBounds(hu), hx=dx, hy=topAt(top,hx)+dy, hs=s*k;
-      L(dy>90?5:3,[...seatItems(hx-(hb[1]-hb[0])*hs*.5-10,hx+(hb[1]-hb[0])*hs*.5+10,hy,16,'above',sd+dx),...xf(hu,hs,hx-(hb[0]+hb[1])/2*hs,hy)]); }
+    if(o.b==='village') for(const [dx,dy,k,sd2] of [[-sw-280,70,.78,3],[sw+360,110,.7,11]]){ const hu0=UNIT.hut({seed:sd2,fence:0}), hb=itemBounds(hu0), hx=dx, hy=topAt(top,hx)+dy, hs=s*k, ox=hx-(hb[0]+hb[1])/2*hs;
+      const hu=P?UNIT.hut({seed:sd2,fence:0,cam:camSub(P,hs,ox,hy,0)}):hu0;
+      L(dy>90?5:3,[...seatItems(hx-(hb[1]-hb[0])*hs*.5-10,hx+(hb[1]-hb[0])*hs*.5+10,hy,16,'above',sd+dx,P),...xf(hu,hs,ox,hy)]); }
     // a low fence of posts and rails beside the cottage
     let fp=''; for(let x=sw+10;x<sw+200;x+=26) fp+=cr([[x,y+8+(x-sw)*.12],[x,y-34+(x-sw)*.12]])+' '; L(5,[['s',fp,2.6,.8,'i'],['s',cr([[sw+10,y-24],[sw+200,y-2]])+' '+cr([[sw+10,y-6],[sw+200,y+14]]),2,.75,'i']]);
     L(6,fruitTreeItems(sw+280,y+50,260,sd+3));
@@ -496,16 +503,20 @@ function perchItems(o){ const kind=o.kind||'summit', view=o.view||'level', sd=o.
   }
   layers.sort((a,b)=>a[0]-b[0]); const it=[]; for(const [,p] of layers) it.push(...p);
   return paintFig(o.side<0?xf2(it,-1,1,0,0):it); }
-// cached sprites, one per composition
+// the perch's camera in its own units (1000 = h; mirrored with the composition when it is turned, side < 0): the eye at the scene's
+// horizon over the middle of the picture, the lens the picture's width, as for every building (perspCam)
+function perchCam(o,x,y,h,W,H,hz){ const sc=h/1000, sd=o.side<0?-1:1; return {vx:(W/2-x)/sc*sd,vy:(hz*H-y)/sc,f:W/sc,z0:0}; }
+// cached sprites, one per composition and placement (the building is seen from where it stands)
 const PERCHC=new Map();
-function perchSprite(g,o,x,y,h){ const key=[o.b,o.kind,o.view,o.seed,o.side].join('_'), name='perch_'+key;
-  if(!FIG[name]) defFig(name,{a:perchItems(o)});
-  const id=key+'|'+Math.round(h); let c=PERCHC.get(id);
-  if(!c){ const b=figBounds(name,'a'), sc=h/1000, w=(b[1]-b[0])*sc, hh=(b[3]-b[2])*sc, ax=-b[0]*sc, ay=-b[2]*sc; [c]=mk(Math.max(1,w),Math.max(1,hh)); figDraw(c.getContext('2d'),name,ax,ay,h,1,{a:'a',paint:true}); c.ax=ax; c.ay=ay; if(PERCHC.size>40) PERCHC.delete(PERCHC.keys().next().value); PERCHC.set(id,c); }
+function perchSprite(g,o,x,y,h,env){ const key=[o.b,o.kind,o.view,o.seed,o.side].join('_'), P=env?perchCam(o,x,y,h,env.W,env.H,env.hz):null;
+  const id=key+'|'+Math.round(h)+(P?'|'+[x,y,env.W,env.H,env.hz].map(v=>Math.round(v*100)/100).join(','):''); let c=PERCHC.get(id);
+  if(!c){ const name='perch_'+key+(P?'_'+id:''); if(!FIG[name]) defFig(name,{a:perchItems(o,P)});
+    const b=figBounds(name,'a'), sc=h/1000, w=(b[1]-b[0])*sc, hh=(b[3]-b[2])*sc, ax=-b[0]*sc, ay=-b[2]*sc; [c]=mk(Math.max(1,w),Math.max(1,hh)); figDraw(c.getContext('2d'),name,ax,ay,h,1,{a:'a',paint:true}); c.ax=ax; c.ay=ay;
+    if(P){ delete FIG[name]; FIGB.delete(name+'|a'); } if(PERCHC.size>40) PERCHC.delete(PERCHC.keys().next().value); PERCHC.set(id,c); }
   g.drawImage(c,x-c.ax,y-c.ay,c.cw,c.ch); }
-XACT.seat=(g,c)=>{ const {o,x,y,H}=c; perchSprite(g,o,x,y,H*c.V(o.ss??.5)); };
+XACT.seat=(g,c)=>{ const {o,x,y,H,W,L}=c; perchSprite(g,o,x,y,H*c.V(o.ss??.5),{W,H,hz:L&&L.hz!=null?L.hz:.52}); };
 // a composed site on a ridge: mist gathers where it meets the hill
-XACT.site=(g,c)=>{ const {o,x,y,H,W,dir}=c, h=H*c.V(o.ss??.5); siteSprite(g,o.v,x,y,h,dir); if(!o.foot) return;
+XACT.site=(g,c)=>{ const {o,x,y,H,W,dir,L}=c, h=H*c.V(o.ss??.5); siteSprite(g,o.v,x,y,h,dir,{W,H,hz:L&&L.hz!=null?L.hz:.52}); if(!o.foot) return;
   g.save(); g.translate(x,y-h*.04); g.scale(1,.18); const rr=h*1.6, gr=g.createRadialGradient(0,0,0,0,0,rr); gr.addColorStop(0,rgba(P2,.95)); gr.addColorStop(.55,rgba(P2,.75)); gr.addColorStop(1,rgba(P2,0)); g.fillStyle=gr; g.fillRect(-rr,-rr,rr*2,rr*2); g.restore(); };
 // ---- every building set on a mountain in a scene is given its perch when the scene is built
 const MTN_SET={valley:1,peaks:1,gorge:1,mist:1}, PERCH_B={pav:1,pavilion:1,temple:1,pagoda:1,stupa:1,hut:1,tower:1,ge:1,gatehouse:1}, PERCH_SITE={hermit:['hall','ledge'],cloister:['temple','ledge'],qupagoda:['pagoda','summit'],village:['village','hill'],palace:['temple','ledge']};
