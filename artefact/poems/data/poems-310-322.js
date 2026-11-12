@@ -95,7 +95,7 @@ DIRP.push(
   S('left','river','night',[['temple',{x:.74,y:.53,s:.07,z:'sky'}],['fireflies',{x:[.32,.7],y:[.63,.555],n:2,w:.05,hh:.012,ss:.018,wisp:1,t:[-1,'l1e+.4'],mv:1}],['fireflies',{x:[.22,.66],y:[.69,.56],n:2,w:.05,hh:.012,ss:.018,wisp:1,t:[-1,'l1e+.6'],m:['l1+.5','l1e']}],['boat',{x:[.3,.56],y:.8,s:.2,fig:'scholar',canopy:1,dir:1,mv:2}],['mist',{y:.6,mh:.14,al:[0,.7],mv:2}]],{far:'hills'})]
  ]},
 {n:317, title:"焦千之求惠山泉詩",
- text:"茲山定空中，乳水滿其腹。遇隙則發見，臭味實一族。淺深各有值，方圓隨所蓄。或爲雲洶湧，或作線斷續。或鳴空洞中，雜佩間琴築。或流蒼石縫，宛轉龍鸞蹙。瓶罌走四海，真偽半相瀆。貴人高宴罷，醉眼亂紅綠。赤泥開方印，紫餅截圓玉。傾甌共嘆賞，竊語笑僮僕。豈如泉上僧，盥灑自挹掬。故人憐我病，蒻籠寄新馥。欠伸北窗下，晝睡美方熟。精品厭凡泉，願子致一斛。",
+ text:"茲山定空中，乳水滿其腹。遇隙則發見，臭味實一族。淺深各有值，方圓隨所蓄。或爲雲洶湧，或作線斷續。或鳴空洞中，雜佩間琴筑。或流蒼石縫，宛轉龍鸞蹙。瓶罌走四海，真偽半相瀆。貴人高宴罷，醉眼亂紅綠。赤泥開方印，紫餅截圓玉。傾甌共嘆賞，竊語笑僮僕。豈如泉上僧，盥灑自挹掬。故人憐我病，蒻籠寄新馥。欠伸北窗下，晝睡美方熟。精品厭凡泉，願子致一斛。",
  about:'Jiao Qianzhi, a former student of Ouyang Xiu, asked Su Shi for a poem on the spring of Mount Hui at Wuxi, whose water the Tang tea masters ranked second in the empire. Su Shi wrote of the spring, of the fakes sold in its name, and of the new tea he had been sent, and asked Jiao to send him some of the water.',
  c:[
  ['This mountain must be hollow inside,','its belly full of milky water.','乳水','Milky water. Lu Yu’s Classic of Tea: of mountain waters, the best come from “milk springs” and stone pools where the water runs slowly.',
@@ -106,7 +106,7 @@ DIRP.push(
   S('left','field','day',[['paddies',{y:.6,rows:4}],['well',{x:.56,y:.99,s:.18,z:'fg',at:2}],['bowl',{x:.68,y:.96,ss:.05,z:'fg',at:2}]],{})],
  ['Some of it surges up like clouds,','some runs like a thread, breaking off and starting again.','',' ',
   S('right','valley','day',[['falls',{x:.3,y:.44,y1:.84,w:.03}],['mist',{y:.8,mh:.14,al:[.9,.3],mv:2}],['falls',{x:.62,y:.4,y1:.82,w:.005,at:2}]],{fx:.45,far:'peaks'})],
- ['Some of it sounds in hollow caves,','like girdle jades chiming among zither and zhu.','雜佩 · 琴築','Jade pendants hung from the girdle, which chime as one walks; the qin, a plucked zither, and the zhu, a zither struck with a bamboo rod.',
+ ['Some of it sounds in hollow caves,','like girdle jades chiming among zither and zhu.','雜佩 · 琴筑','Jade pendants hung from the girdle, which chime as one walks; the qin, a plucked zither, and the zhu, a zither struck with a bamboo rod.',
   S('left','valley','day',[['cave',{x:.52,y:'r',dy:.05,ss:.28}],['spout',{x:.52,y:.62,len:.08,w:.008}],['jade',{x:.28,y:.3,ss:.16,ghost:1,halo:.2,at:2}],['cloudS',{x:.78,y:.4,ss:.2,t:['l2+.6','end']}],['fig',{k:'sitter',qin:1,x:.78,y:.38,h:.16,dir:-1,ghost:1,halo:.2,z:'sky',noscale:1,t:['l2+.6','end']}]],{fx:.52})],
  ['Some flows in the cracks of grey rock,','winding, puckered like coiling dragons and luan birds.','',' ',
   S('right','valley','day',[['falls',{x:.46,y:.5,y1:.9,w:.012}],['boulder',{x:.32,y:.98,s:.13,z:'fg'}],['boulder',{x:.62,y:.99,s:.14,z:'fg'}],['dragon',{x:[.3,.58],y:[.5,.62],ss:.18,ghost:1,dir:1,at:2,mv:2}]],{fx:.46})],
