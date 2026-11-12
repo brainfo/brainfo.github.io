@@ -52,7 +52,8 @@ DIRP.push(
  ['An old man with a flower in his hair feels no shame;','it is the flower that should be ashamed to sit on an old man’s head.','簪花','Wearing flowers in the hair or cap, a custom at Song feasts, for men as well as women.',
   S('right','valley','day',[['temple',{x:.66,y:'r',s:.18}],['peony',{x:.22,y:.99,s:.3,n:5,z:'fg'}],['peony',{x:.64,y:.99,s:.28,n:4,seed:2921,z:'fg'}],['fig',{k:'scholar',x:.44,y:'g',h:.3,dir:1}],['peony',{x:.448,y:'g',dy:-.268,s:.025,n:1,z:'fg',noscale:1}]],{cam:[[1,.5,.5],[1.3,.44,.62]]})],
  ['Going home drunk, helped along the road — people must be laughing;','for ten li the pearl blinds are half rolled up on their hooks.','十里珠簾','An echo of Du Mu on Yangzhou: “Ten li of spring breeze on the Yangzhou road; roll up every pearl blind, and none can match her.”',
-  S('left','field','dusk',[['willow',{x:.88,y:'g',s:.3}],['fig',{k:'drinker',x:[.1,.34],y:'g',h:.26,dir:1,walk:1,mv:1}],['fig',{k:'servant',x:[.17,.41],y:'g',h:.26,dir:1,walk:1,mv:1}],['fig',{k:'villager',x:.52,y:'g',h:.26,dir:-1,say:['l1+1','l1e+1']}],['fig',{k:'lady',x:.7,y:'g',dy:-.05,h:.24,dir:-1,fan:1,at:2}],['fig',{k:'lady',x:.79,y:'g',dy:-.05,h:.24,dir:-1,at:2}],['rail',{x:.76,y:'g',dy:-.03,s:.16}]],{flat:1})]
+  S('left','field','dusk',[['willow',{x:.88,y:'g',s:.3}],['fig',{k:'drinker',x:[.1,.34],y:'g',h:.26,dir:1,walk:1,mv:1}],['fig',{k:'servant',x:[.17,.41],y:'g',h:.26,dir:1,walk:1,mv:1}],['fig',{k:'villager',x:.52,y:'g',h:.26,dir:-1,say:['l1+1','l1e+1']}],['blinds',{x:.73,y:'g',s:.24,roll:.5,at:2}],
+ ['fig',{k:'lady',x:.6,y:'g',h:.24,dir:-1,fan:1,at:2}],],{flat:1})]
  ]},
 {n:293, title:"吉祥寺僧求閣名",
  text:"過眼榮枯電與風，久長那得似花紅。上人宴坐觀空閣，觀色觀空色即空。",
@@ -112,7 +113,7 @@ DIRP.push(
  ['Leaving the men of Wu to complain in vain that you would not stay;','the green hills stretch on and on along the road to the Seven Min.','七閩','Fujian, anciently the land of the seven Min peoples.',
   S('left','shore','day',[['fig',{k:'oldfarmer',x:.22,y:'g',h:.24,dir:1}],['fig',{k:'villager',x:.3,y:'g',h:.24,dir:1,say:['l1','l1e+.5']}],['fig',{k:'farmwife',x:.4,y:'g',h:.24,dir:1,say:['l1+1','l1e+1']}],['junk',{x:[.6,.8],y:.62,s:.14,sail:1,mv:12}]],{far:'range',cam:[[1.25,.5,.64],[1,.5,.5]],cm:['l2','end-2']})],
  ['Before the gate the river rolls away, heaving up the sky;','behind the temple a clear pool, a ring of green jade.','江水','The Qiantang River below the Liuhe Temple, where the tidal bore runs in from the sea.',
-  S('right','shore','day',[['gatehouse',{x:.3,y:'g',s:.14,open:1}],['pagoda',{x:.62,y:.5,s:.06}],['waves',{y:.56,rows:5,at:1}],['sun',{x:.46,y:.26,r:.035,glint:1}],['eddy',{x:.62,y:.76,r:.08,n:4,at:2}]],{wind:2})],
+  S('right','shore','day',[['gatehouse',{x:.3,y:'g',s:.14,open:1}],['pagoda',{x:.62,y:.5,s:.06}],['waves',{y:.56,rows:5,at:1}],['sun',{x:.46,y:.26,r:.035,glint:1}],['pond',{x:.64,y:.985,s:.24,z:'fg',at:2}]],{wind:2})],
  ['You are like the great river, a thousand li a day;','I am like this water at the bottom of a thousand hills.','',' ',
   S('left','river','day',[['junk',{x:[.3,1.2],y:.76,s:.24,sail:1,wind:2,mv:1}],['fig',{k:'sitter',x:.6,y:'g',h:.22,dir:-1,at:2}],['mist',{y:.56,mh:.14,al:[0,.7],mv:2}]],{far:'layers',bank:1})]
  ]},

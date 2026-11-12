@@ -142,7 +142,7 @@ DIRP.push(
   S('right','field','day',[['fig',{k:'rider',x:.5,y:'g',h:.28,dir:-1}],['fig',{k:'youngsch',x:.2,y:'g',h:.24,dir:1,act:['point','l1+.4']}],['fig',{k:'villager',x:.3,y:'g',h:.24,dir:1}],['fig',{k:'child',x:.37,y:'g',h:.14,dir:1}],
    ['fig',{k:'scholar',x:.7,y:'g',h:.24,dir:-1,v:0,at:1}],['fig',{k:'scholar',x:[.7,.78],y:'g',h:.24,dir:1,v:0,walk:1,at:2,mv:2}]],{})],
  ['All alike are worked by others:','why look down on the salt cart?','鹽輜','A salt cart. In the Zhanguo ce a thoroughbred grown old is set to haul a salt cart up the Taihang hills, until Bo Le, the great judge of horses, meets it and weeps.',
-  S('left','valley','day',[['fig',{k:'rider',x:[-.15,.7],y:'g',h:.26,dir:1,walk:1,mv:1}],['fig',{k:'horse',x:[-.2,.42],y:'g',h:.22,dir:1,droop:1,walk:1,at:2,mv:2}],['fig',{k:'villager',x:[-.32,.28],y:'g',h:.22,dir:1,walk:1,load:'wood',at:2,mv:2}]],{fx:.7})],
+  S('left','valley','day',[['fig',{k:'rider',x:[-.15,.7],y:'g',h:.26,dir:1,walk:1,mv:1}],['saltcart',{x:[-.05,.48],y:'g',h:.2,dir:1,at:2,mv:2}],],{fx:.7})],
  ['Look at the horses that stand in the palace ranks:','they dare not neigh, nor even glance about.','立仗馬','Horses drawn up in the palace guard. The Tang minister Li Linfu warned the remonstrators: they stand silent all day and are fed the best fodder; let one neigh once, and it is sent away.',
   S('right','field','day',[['site',{v:'palace',x:.46,y:.64,ss:.34}],['fig',{k:'horse',x:.24,y:'g',h:.2,dir:1}],['fig',{k:'horse',x:.38,y:'g',h:.2,dir:1}],['fig',{k:'horse',x:.52,y:'g',h:.2,dir:1}],
    ['fig',{k:'warrior',x:[.92,.7],y:'g',h:.22,dir:-1,walk:1,at:2,mv:2}]],{flat:1})],

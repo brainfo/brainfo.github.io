@@ -148,7 +148,7 @@ DIRP.push(
  ['The people of the world are big and handsome, are they not?','but though their bodies are not sick, their hearts are weary.','',' ',
   S('right','town','day',[['sun',{x:.56,y:[.3,.5],r:.04,mv:2}],['fig',{k:'official',x:[.2,.3],y:.98,h:.44,dir:1,walk:1,mv:1,z:'fg'}],['fig',{k:'official',x:[.36,.46],y:.98,h:.44,dir:1,walk:1,mv:1,z:'fg'}],['fig',{k:'official',x:[.76,.66],y:.98,h:.42,dir:-1,walk:1,mv:1,z:'fg',say:['l2+.4','l2e+.4']}],['dark',{al:[0,.4],mv:2,z:'fg'}]],{bank:1})],
  ['This old man is whole in spirit, with something to rely on;','talking and laughing, he could drive back a thousand bears.','',' ',
-  S('left','room','day',[['fig',{k:'elder',x:.4,y:.88,h:.46,dir:1,say:['l2','l2e+1']}],['tiger',{x:.72,y:.92,h:.34,dir:-1,ghost:1,at:1}],['tiger',{x:[.72,.94],y:.92,h:.34,dir:1,ghost:1,at:2,mv:2,t:['l2-.3','l2e+1.6']}]],{win:[.14,.12,.12,.18],cols:[.03,.97],floor:1,wall:1})],
+  S('left','room','day',[['fig',{k:'elder',x:.4,y:.88,h:.46,dir:1,say:['l2','l2e+1']}],['bear',{x:.72,y:.92,h:.3,dir:-1,ghost:1,at:1}],['bear',{x:[.72,.94],y:.92,h:.3,dir:1,ghost:1,at:2,mv:2,t:['l2-.3','l2e+1.6']}]],{win:[.14,.12,.12,.18],cols:[.03,.97],floor:1,wall:1})],
  ['When he was alive and they asked him the Law,','he bowed his head, said nothing, and knew in his heart.','',' ',
   S('right','room','day',[['fig',{k:'monk',x:.26,y:.88,h:.4,dir:1,say:['l1','l1e']}],['fig',{k:'monk',x:.42,y:.88,h:.4,dir:1}],['fig',{k:'elder',x:.72,y:.88,h:.46,dir:-1,at:1}],['fig',{k:'sagesit',x:.7,y:.88,h:.34,dir:-1,at:2}]],{win:[.5,.12,.12,.18],cols:[.03,.97],floor:1,wall:1})],
  ['Today the image sits stiff and speechless,','neither more nor less than before he died.','',' ',

@@ -65,7 +65,7 @@ DIRP.push(
    ['fig',{k:'youngsch',x:.42,y:.9,h:.34,dir:1,at:2,act:['bow','l2+.5']}],['fig',{k:'schb',x:.28,y:.9,h:.34,dir:1,at:2,act:['bow','l2+.8']}]],{win:false,bed:false,cols:[.03,.97]})],
  ['I look back at this old, dull body of mine:','a stubborn uncarved block, I decline the chisel.','',' ',
   S('right','shore','day',[['boulder',{x:.28,y:.98,s:.22,z:'fg'}],['fig',{k:'scholar',x:.46,y:'g',h:.24,dir:-1,v:0,act:['wave','l2e-.6']}],
-   ['fig',{k:'spademan',x:[1.1,.66],y:'g',h:.24,dir:-1,walk:1,at:2,mv:2}]],{})],
+   ['fig',{k:'mason',x:[1.1,.66],y:'g',h:.24,dir:-1,walk:1,at:2,mv:2}]],{})],
  ['You gentlemen, moreover, are men of talent;','allow me to be lazy and keep my mouth shut.','',' ',
   S('left','room','day',[['desk',{x:.5,y:.88,s:.2,vase:false}],['fig',{k:'official',x:.34,y:.88,h:.38,dir:1,say:['l1','l1e']}],['fig',{k:'sitter',x:.64,y:.88,h:.33,dir:-1,read:1,say:['l1+1','l2']}],
    ['fig',{k:'sitter',x:.84,y:.88,h:.33,dir:-1,v:0,at:1}],['fig',{k:'sitter',x:.84,y:.88,h:.33,dir:1,v:0,cup:1,at:2}]],{win:false,bed:false,cols:[.03,.97]})],
@@ -110,7 +110,7 @@ DIRP.push(
  about:'The fourth of the five quatrains on evening views from the Wanghai Tower at Hangzhou, eighth month of 1072: night below the tower in the first cool of autumn.',
  c:[
  ['Below the tower, whose household is burning incense in the night?','A jade sheng, plaintive, plays in the first cool.','笙','The sheng, a mouth organ of bamboo pipes set in a gourd.',
-  S('right','field','night',[['tower',{x:.74,y:.78,s:.18}],['altar',{x:.34,y:.96,ss:.2,z:'fg'}],['fig',{k:'woman',x:.2,y:'g',h:.24,dir:1}],['fig',{k:'fluter',x:.54,y:'g',h:.24,dir:-1,at:2}]],{flat:1})],
+  S('right','field','night',[['tower',{x:.74,y:.78,s:.18}],['altar',{x:.34,y:.96,ss:.2,z:'fg'}],['fig',{k:'woman',x:.2,y:'g',h:.24,dir:1}],['fig',{k:'sheng',x:.54,y:'g',h:.24,dir:-1,at:2}]],{flat:1})],
  ['Facing the wind, a guest chants of the autumn fan;','she bows to the moon, and no one sees her evening make-up.','秋扇','A song attributed to Lady Ban, a neglected favourite of a Han emperor, likens her to a round silk fan laid away when the autumn cool comes.',
   S('left','field','night',[['fig',{k:'scholar',x:.4,y:'g',h:.24,dir:-1,v:0,fan:1,say:['l1','l1e']}],['leaves',{kind:'leaf',n:14,wind:2}],
    ['moon',{x:.84,y:[.42,.2],r:.04,at:2,mv:2}],['fig',{k:'bower',x:.68,y:'g',h:.22,dir:1,at:2}]],{flat:1})]
@@ -134,7 +134,7 @@ DIRP.push(
   S('right','field','day',[['pine',{x:.76,y:'g',s:.34}],['pine',{x:.9,y:'g',s:.26}],['stove',{x:.36,y:.95,ss:.2,fire:1,z:'fg'}],['smoke',{x:.33,y:.78,len:.12}],['fig',{k:'sitter',x:.54,y:'g',h:.2,dir:-1,v:0}],
    ['smoke',{x:.38,y:.78,len:.22,at:2}],['leaves',{kind:'leaf',n:40,wind:3.5,at:2}],['mist',{y:.5,mh:.1,al:[0,.5],mv:2}]],{flat:1})],
  ['Downy, the tea comes from the mill and falls in fine pearls;','whirled dizzily round the bowl, it flies like light snow.','磨','The tea, pressed into cakes, was ground to a fine powder in a small stone mill, then whisked with the hot water into a white froth.',
-  S('left','room','day',[['desk',{x:.62,y:.88,s:.16,vase:false}],['stonedrum',{x:.6,y:.79,s:.035,worn:1,noscale:1}],['fig',{k:'page',x:.76,y:.88,h:.36,dir:-1}],['dust',{x:.6,y:.8,w:.06,hh:.06,n:30,at:1}],['fig',{k:'sitter',x:.36,y:.88,h:.34,dir:1,v:0,act:['cup','l2']}],['smoke',{x:.42,y:.7,len:.1,at:2}],['dust',{x:.42,y:.76,w:.07,hh:.07,n:26,at:2}]],{win:[.14,.14,.22,.3],bed:false,cam:[[1,.5,.5],[1.25,.46,.66]]})],
+  S('left','room','day',[['desk',{x:.62,y:.88,s:.16,vase:false}],['teamill',{x:.6,y:.795,ss:.075,turn:1}],['fig',{k:'page',x:.76,y:.88,h:.36,dir:-1}],['fig',{k:'sitter',x:.36,y:.88,h:.34,dir:1,v:0,act:['cup','l2']}],['smoke',{x:.42,y:.7,len:.1,at:2}],['bowl',{x:.665,y:.795,ss:.035,fill:'tea',whisk:1,at:2}]],{win:[.14,.14,.22,.3],bed:false,cam:[[1,.5,.5],[1.25,.46,.66]]})],
  ['Pouring the hot water from a silver ewer, they boast of “the second”,','not knowing what the ancients meant by boiling the water.','煎水','Su Shi’s note: “An old saying goes: boil the water, not the tea.” “The second” is probably the second stage of the boil, at which Lu Yu’s Classic of Tea says to put in the tea.',
   S('right','field','day',[['pine',{x:.14,y:'g',s:.3}],['fig',{k:'maid',x:.32,y:'g',h:.24,dir:1,act:['tray','l1']}],['fig',{k:'official',x:.46,y:'g',h:.24,dir:-1,say:['l1+1.5','l1e+.5']}],
    ['cloudS',{x:.68,y:.42,ss:.26,at:2}],['fig',{k:'sage',x:.68,y:.39,h:.14,dir:-1,ghost:1,halo:.2,noscale:1,z:'sky',at:2}]],{flat:1})],

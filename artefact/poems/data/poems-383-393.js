@@ -52,7 +52,10 @@ DIRP.push(
   S('right','valley','day',[['tree',{x:.28,y:'g',s:.38,seed:5}],['fig',{k:'woodcutter',x:[-.1,.12],y:'g',h:.26,dir:1,walk:1,mv:1,at:1}],['fig',{k:'horse',x:.52,y:'g',h:.22,dir:1,at:2}],['cloudS',{x:.68,y:.34,ss:.34,at:2}],
    ['tents',{x:.66,y:.32,s:.1,ghost:1,halo:.2,z:'sky',noscale:1,at:2}],['banner',{x:.76,y:.18,fs:.05,pole:.14,ghost:1,z:'sky',at:2}]],{fx:.7})],
  ['When the fine rain has been enough, the tea growers are glad;','deep among the tangled hills, the magistrate is clean.','茶戶 · 長官','Tea households: families who lived by growing tea in the hills. The magistrate of Xincheng at this time was Chao Duanyou, whose son Chao Buzhi became one of Su Shi’s followers.',
-  S('left','valley','day',[['tree',{x:.5,y:'g',s:.07,seed:2}],['tree',{x:.58,y:'g',s:.06,seed:3}],['tree',{x:.3,y:'g',s:.07,seed:4}],['fig',{k:'farmwife',x:.4,y:'g',h:.24,dir:1,act:['pick','l1+.5']}],['fig',{k:'farmwife',x:.22,y:'g',h:.24,dir:1,v:2}],
+  S('left','valley','day',[['plant',{k:'tea',x:.5,y:'g',s:.08,seed:2}],
+ ['plant',{k:'tea',x:.59,y:'g',s:.075,seed:3}],
+ ['plant',{k:'tea',x:.31,y:'g',s:.08,seed:4}],
+ ['plant',{k:'tea',x:.12,y:'g',s:.08,seed:6}],['fig',{k:'farmwife',x:.4,y:'g',h:.24,dir:1,act:['pick','l1+.5']}],['fig',{k:'farmwife',x:.22,y:'g',h:.24,dir:1,v:2}],
    ['mist',{y:.56,mh:.14,al:[.9,.1],mv:2}],['site',{v:'yamen',x:.76,y:.66,ss:.22,z:'sky',at:2}]],{fx:.76,far:'layers',wx:'rain',wxt:['l1','l2+1']})],
  ['In the world of men, who knows how many forking roads there are?','Let me go to the mulberry fields and ask the pair at the plough.','耦耕','Analects 18: Changju and Jieni were ploughing side by side when Confucius passed and sent Zilu to ask them where the ford was. They were recluses, and answered that the whole world was in flood and no one could change it; better to follow those who had left the world altogether.',
   S('right','field','day',[['fruit',{x:.5,y:'g',s:.24,col:[90,40,70],n:40}],['fruit',{x:.8,y:'g',s:.2,col:[90,40,70],n:30,seed:4}],['fig',{k:'rider',v:0,x:[.06,.3],y:'g',h:.26,dir:1,walk:1,mv:1,say:['l2','l2e']}],
@@ -77,14 +80,14 @@ DIRP.push(
   S('left','valley','day',[['hut',{x:.64,y:'g',s:.24,seed:7,noscale:1}],['bamboo',{x:.86,y:'g',s:.22}],['mist',{y:.6,mh:.2,al:.6}],['rooster',{x:.36,y:.96,ss:.14,dir:1,crow:1,z:'fg'}],['hound',{x:.48,y:.96,ss:.14,dir:-1,z:'fg'}],
    ['hen',{x:.26,y:.97,ss:.16,z:'fg',at:2}],['ox',{x:.8,y:.96,h:.15,dir:-1,z:'fg',at:2}]],{fx:.5,wx:'rain'})],
  ['If only no one wore a yellow calf at his belt,','the cuckoo would not need to trouble to urge the ploughing.','黄犢 · 布穀','Gong Sui, governor of Bohai under the Han, had the people who went armed sell their swords to buy oxen and their knives to buy calves: “Why wear an ox and carry a calf at your belt?” (Han shu). The cuckoo, buguniao, is called the bird that urges the ploughing.',
-  S('right','field','day',[['tree',{x:.14,y:'g',s:.28}],['fig',{k:'warrior',x:[.3,.5],y:'g',h:.24,dir:1,walk:1,at:1,mv:1}],['ox',{x:[.42,.58],y:'g',h:.2,dir:1,plough:1,at:2,mv:2}],['songbird',{x:.18,y:.57,ss:.07,sing:1,dir:1,at:2}]],{far:'hills'})]
+  S('right','field','day',[['tree',{x:.14,y:'g',s:.28}],['fig',{k:'warrior',x:[.3,.5],y:'g',h:.24,dir:1,walk:1,at:1,mv:1}],['ox',{x:[.42,.58],y:'g',h:.2,dir:1,plough:1,at:2,mv:2}],['cuckoo',{x:.175,y:.532,ss:.075,call:1,dir:1,at:2}]],{far:'hills'})]
  ]},
 {n:389, title:"山村五絕  其三",
  text:"老翁七十自腰鐮，慚愧春山筍蕨甜。豈是聞韶解忘味，邇來三月食無鹽。",
  about:'The third quatrain on the hill villages. At the trial Su Shi said it meant that under the harsh salt laws the poor of the remote hills went for months without salt, and could hardly be expected to take pleasure in tasteless food as a sage forgets the taste of meat.',
  c:[
  ['An old man of seventy, a sickle at his own waist,','is thankful that the shoots and bracken of the spring hills are sweet.','腰鐮 · 筍蕨','With a sickle at his waist: the Tang poet Yuan Jie wrote of “an old man of seventy, a sickle at his own waist”. Bamboo shoots and bracken: wild food gathered in the hills in spring.',
-  S('left','valley','day',[['bamboo',{x:.62,y:'g',s:.24}],['bamboo',{x:.74,y:'g',s:.2,seed:3}],['fig',{k:'oldfarmer',x:[.16,.46],y:'g',h:.22,dir:1,walk:1,mv:1}],['herbs',{x:.56,y:.96,n:7,ss:.07,z:'fg',at:2}],['herbs',{x:.34,y:.97,n:5,ss:.06,z:'fg',t:['l2+.6','end']}]],{fx:.7})],
+  S('left','valley','day',[['bamboo',{x:.62,y:'g',s:.24}],['bamboo',{x:.74,y:'g',s:.2,seed:3}],['fig',{k:'oldfarmer',x:[.16,.46],y:'g',h:.22,dir:1,walk:1,mv:1,sickle:1}],['herbs',{x:.56,y:.96,n:7,ss:.07,z:'fg',at:2}],['herbs',{x:.34,y:.97,n:5,ss:.06,z:'fg',t:['l2+.6','end']}]],{fx:.7})],
  ['It is not that, like one who heard the Shao, he has forgotten the taste of food:','these three months he has eaten without salt.','聞韶','When Confucius heard the Shao music in Qi, for three months he did not know the taste of meat (Analects 7.14).',
   S('right','room','day',[['cloudS',{x:.62,y:.52,ss:.36,at:1}],['fig',{k:'sage',x:.58,y:.5,h:.2,dir:1,ghost:1,halo:.2,noscale:1,at:1}],['bells',{x:.68,y:.5,s:.08,ghost:1,noscale:1,at:1}],
    ['pot',{x:.56,y:.9,ss:.1,at:2}],['smoke',{x:.56,y:.82,len:.12,at:2}],['bowl',{x:.48,y:.9,ss:.06,at:2,fill:'rice'}],['fig',{k:'oldfarmer',x:.38,y:.9,h:.38,dir:1,at:2}]],{win:[.18,.14,.18,.26],bed:false})]
@@ -125,7 +128,7 @@ DIRP.push(
    ['fig',{k:'angler',x:[.96,.62],y:.695,h:.12,dir:-1,walk:1,noscale:1,at:2,mv:2}],['fig',{k:'angler',x:[1.06,.72],y:.695,h:.12,dir:-1,walk:1,noscale:1,at:2,m:['l2+.4','l2e+.6']}],['rapids',{y:.93,n:4}]],{hz:.9})],
  ['It is just like the road below Mount Liquan:','mulberry twigs poke at the eyes, the wheat stands waist-high.','醴泉山','Probably the hill of that name by Meizhou in Sichuan, Su Shi’s home (an older commentary takes it for Liquan county near Chang’an).',
   S('right','field','day',[['fig',{k:'scholar',v:0,x:[.1,.4],y:'g',h:.22,dir:1,walk:1,mv:1}],['fruit',{x:.56,y:'g',s:.22,col:[90,40,70],n:40,at:2}],['fruit',{x:.76,y:'g',s:.2,col:[90,40,70],n:30,seed:4,t:['l2+.5','end']}],
-   ['millet',{x0:.1,x1:.9,y:.985,n:80,hh:.15,z:'fg',at:2}]],{flat:1,far:'mtn'})]
+   ['wheat',{x0:.04,x1:.96,y:.985,n:200,hh:.11,z:'fg',at:2}]],{flat:1,far:'mtn'})]
  ]},
 {n:393, title:"自昌化雙溪館下步尋溪源至治平寺二首  其二",
  text:"每見田園輒自招，倦飛不擬控扶摇。共疑楊惲非鋤豆，誰信劉章解立苗。老去尚餐彭澤米，夢歸時到錦江橋。宦遊莫作無家客，舉族長懸似細腰。",

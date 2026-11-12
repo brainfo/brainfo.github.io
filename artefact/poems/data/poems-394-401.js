@@ -37,7 +37,7 @@ DIRP.push(
   S('right','valley','day',[['bamboo',{x:.1,y:'g',s:.26}],['bamboo',{x:.2,y:'g',s:.22}],['fig',{k:'monkstand',x:.36,y:'g',h:.24,dir:1,say:['l2','l2e+1']}],['cloudS',{x:.68,y:.3,ss:.3,at:2}],
    ['fig',{k:'sage',x:.62,y:.27,h:.16,dir:1,ghost:1,halo:.2,z:'sky',noscale:1,at:2}],['fig',{k:'sitter',x:.74,y:.27,h:.13,dir:-1,qin:1,ghost:1,halo:.2,z:'sky',noscale:1,at:2}]],{fx:.6,seed:14581})],
  ['In his bare cell he lies on rushes, in coarse cloth;','his straw sandals he always plaits himself.','蒲褐 · 捆','A rush mat and a coarse robe. Mencius says of the followers of Xu Xing that they all wore coarse cloth, and made sandals (捆屨) and wove mats for a living.',
-  S('left','room','day',[['fig',{k:'sitter',monk:1,x:.46,y:.88,h:.36,dir:1}]],{win:[.62,.14,.2,.28],bed:false,cam:[[1,.5,.5],[1.3,.48,.7]]})],
+  S('left','room','day',[['fig',{k:'monksandal',x:.46,y:.88,h:.36,dir:1}]],{win:[.62,.14,.2,.28],bed:false,cam:[[1,.5,.5],[1.3,.48,.7]]})],
  ['Heaven pities the poet in his poverty','and grants him this, to furnish matter for poems.','詩本','Stuff for poems: the view from the new pavilion.',
   S('right','valley','day',[['pavilion',{x:.6,y:'r',s:.12,at:2}],['pine',{x:.14,y:'g',s:.28}],['fig',{k:'sitter',monk:1,x:.32,y:'g',h:.24,dir:1}],['mist',{y:.4,mh:.3,al:[.95,0],mv:2}],['rays',{x:.62,y:.02,al:[0,.3],mv:2}]],{fx:.6,seed:14581})],
  ['It is long since I made any poems;','the plot is overgrown and rough, and now I hoe and break it.','鋤墾','To hoe and break ground: Su Shi speaks of his neglected verse as a field gone to weeds.',
@@ -81,7 +81,8 @@ DIRP.push(
  ['I did not see your country clogs go through the green of the hills;','I saw only your light oars breaking the ripples.','野屐','Wooden clogs for walking in the hills.',
   S('right','town','day',[['pine',{x:.62,y:'r',s:.08}],['fig',{k:'scholar',x:[.34,.5],y:'r',h:.1,noscale:1,dir:1,walk:1,ghost:1,halo:.15,at:1,mv:1}],['boat',{x:[.1,.5],y:.84,s:.2,fig:'rower',dir:1,at:2,mv:2}],['eddy',{x:.28,y:.86,r:.04,n:3,t:['l2+1','end']}]],{tx:.5,far:'hills'})],
  ['I keep thinking of Yuan Yandao, shouting for the winning throw,','but General Guan, who cursed the company, is hard to invite.','袁彥道 · 灌將軍','Su Shi’s note: “Both are chosen because he was in mourning.” Yuan Dan (Yandao), in mourning, put on a cloth cap and gambled for Huan Wen, winning him a fortune and crying, “Now do you know Yuan Yandao?” Guan Fu, in mourning, went with Dou Ying to the chancellor Tian Fen’s wedding feast and, drunk, cursed the guests.',
-  S('left','room','night',[['meal',{x:.5,y:.88,s:.2}],['lamp2',{x:.84,y:.9,ss:.26}],['fig',{k:'sitter',x:.36,y:.88,h:.3,dir:1,say:['l1','l1e'],at:1}],['fig',{k:'sitter',x:.64,y:.88,h:.3,dir:-1,v:2,say:['l1+.6','l1e+.4']}],
+  S('left','room','night',[['meal',{x:.5,y:.88,s:.2}],
+ ['dice',{x:.5,y:.87,ss:.08,roll:[.6,3.4]}],['lamp2',{x:.84,y:.9,ss:.26}],['fig',{k:'sitter',x:.36,y:.88,h:.3,dir:1,say:['l1','l1e'],at:1}],['fig',{k:'sitter',x:.64,y:.88,h:.3,dir:-1,v:2,say:['l1+.6','l1e+.4']}],
    ['fig',{k:'warrior',x:.34,y:.9,h:.38,dir:1,at:2,act:['big','l2+.3'],say:['l2+.4','l2e+1']}]],{mem:1,win:false,bed:false})],
  ['The evening wind and the setting sun have no owner;','I do not grudge sharing their coolness with you.','元無主','Have no owner: they belong to whoever is there to enjoy them.',
   S('right','shore','dusk',[['sun',{x:.66,y:[.3,.38],r:.04,glint:1,mv:1}],['willow',{x:.12,y:'g',s:.28}],['fig',{k:'scholar',v:0,x:.28,y:'g',h:.22,dir:1,act:['wave','l2+1']}],['boat',{x:[.7,.56],y:.78,s:.2,fig:'scholar',canopy:1,dir:-1,at:2,mv:2}]],{far:'hills',wind:2})]
@@ -114,7 +115,9 @@ DIRP.push(
  about:'The second of the three parting quatrains written at a feast on someone else’s behalf.',
  c:[
  ['A qilin from heaven — how could he mix with the dust?','A kingfisher in a cage cannot go where she will.','麒麟 · 翡翠','The monk Baozhi stroked the head of the boy Xu Ling and called him “a stone qilin from heaven” (Nan shi). The caged kingfisher seems to be the girl, who is not free to follow.',
-  S('left','shore','day',[['willow',{x:.86,y:'g',s:.28}],['fig',{k:'rider',x:[.36,.7],y:'g',h:.24,dir:1,walk:1,mv:1,t:[-1,'l2+1']}],['fig',{k:'lady',x:.4,y:'g',h:.22,dir:1,at:2}],['cage',{x:.52,y:.97,ss:.16,sing:1,noscale:1,z:'fg',at:2}]],{far:'hills'})],
+  S('left','shore','day',[['willow',{x:.86,y:'g',s:.28}],
+ ['cloudS',{x:[.24,.46],y:.33,ss:.24,z:'sky',t:[-1,'l2+.6'],m:['l1','l1e']}],
+ ['qilin',{x:[.24,.46],y:.31,h:.18,dir:1,ghost:1,halo:.18,z:'sky',noscale:1,t:[-1,'l2+.6'],m:['l1','l1e']}],['fig',{k:'rider',x:[.36,.7],y:'g',h:.24,dir:1,walk:1,mv:1,t:[-1,'l2+1']}],['fig',{k:'lady',x:.4,y:'g',h:.22,dir:1,at:2}],['cage',{x:.52,y:.97,ss:.16,bird:'kingfisher',noscale:1,z:'fg',at:2}]],{far:'hills'})],
  ['Who knew that last night, in a scented chamber,','someone else was weeping in secret over a parting?','香閨','A scented chamber: a woman’s room.',
   S('right','room','night',[['lamp2',{x:.2,y:.9,ss:.26}],['bed',{x:.62,y:.88,s:.32,sleep:false}],['fig',{k:'ladyweep',x:.38,y:.88,h:.36,dir:1,at:2}]],{win:[.12,.14,.16,.26],bed:false})]
  ]},
@@ -123,9 +126,10 @@ DIRP.push(
  about:'The last of the three parting quatrains, written in the punning manner of the old songs of Wu, where each line hides a second word inside a common one.',
  c:[
  ['Break open a lotus seed and you must find its heart;','play the catalpa board to the end, and there is no more game.','臆 · 期','臆 (heart, feeling) sounds like 薏, the bitter green heart of the lotus seed; 期 (a time to meet) like 棋, the game of go, played on a board of catalpa wood: the feelings are bared, and there is no time set to meet again.',
-  S('left','shore','dusk',[['lotus',{x0:.3,x1:.8,y:.72,n:10}],['fig',{k:'lady',x:.26,y:'g',h:.22,dir:1}],['leaves',{kind:'leaf',n:12,wind:1.5,at:2}],['dark',{al:[0,.3],mv:2,z:'fg'}]],{far:'hills'})],
+  S('left','shore','dusk',[['lotus',{x0:.3,x1:.8,y:.72,n:10}],['fig',{k:'lady',x:.26,y:'g',h:.22,dir:1}],['goboard',{x:.86,y:'g',s:.12,at:2}],
+ ['leaves',{kind:'leaf',n:12,wind:1.5,at:2}],['dark',{al:[0,.3],mv:2,z:'fg'}]],{far:'hills'})],
  ['A torn shirt still has the place where it meets again;','over a single meal, when did I ever forget the time?','逢 · 時','逢 (to meet) sounds like 縫, a seam, and 時 (time) like 匙, a spoon: the torn shirt will be sewn together, and no meal is eaten without a spoon.',
-  S('right','room','night',[['lamp2',{x:.16,y:.9,ss:.26}],['fig',{k:'weaver',x:.4,y:.88,h:.36,dir:1,at:1}],['meal',{x:.54,y:.9,s:.16,at:2}],['fig',{k:'lady',x:.36,y:.88,h:.36,dir:1,at:2}]],{win:[.66,.14,.16,.26],bed:false})]
+  S('right','room','night',[['lamp2',{x:.16,y:.9,ss:.26}],['fig',{k:'sewer',x:.4,y:.88,h:.36,dir:1,at:1}],['meal',{x:.54,y:.9,s:.16,at:2}],['fig',{k:'lady',x:.36,y:.88,h:.36,dir:1,at:2}]],{win:[.66,.14,.16,.26],bed:false})]
  ]},
 {n:401, title:"唐道人言天目山上俯視雷雨每大雷電但聞雲中如嬰兒聲殊不聞雷震也",
  text:"已外浮名更外身，區區雷電若爲神。山頭只作嬰兒看，無限人間失箸人。",

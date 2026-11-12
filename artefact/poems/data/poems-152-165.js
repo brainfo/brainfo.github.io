@@ -46,7 +46,7 @@ DIRP.push(
  about:'Recording Wu Daozi’s painting of the Buddha’s Nirvana at the Kaiyuan temple, in answer to Ziyou’s poem on a painting of Manjusri and Samantabhadra.',
  c:[
  ['The true man of the west — who has seen him?','robed in seven jewels, riding twin lions.','狻','The lion (suanni), mount of Manjusri.',
-  S('right','sky','day',[['clouds',{y:.72,n:5}],['cloudS',{x:.5,y:.74,ss:.3,v:'c'}],['fig',{k:'immortal',x:.5,y:.7,h:.4,halo:.3}],['mist',{y:.5,mh:.3,al:[.9,0],mv:1,z:'fg'}],['cloudS',{x:.3,y:.82,ss:.2,at:2}],['tiger',{x:.3,y:.8,h:.22,dir:1,ghost:1,halo:.12,noscale:1,at:2}],['cloudS',{x:.7,y:.82,ss:.2,t:['l2+.4','end+2']}],['tiger',{x:.7,y:.8,h:.22,dir:-1,ghost:1,halo:.12,noscale:1,t:['l2+.4','end+2']}]])],
+  S('right','sky','day',[['clouds',{y:.72,n:5}],['cloudS',{x:.5,y:.74,ss:.3,v:'c'}],['fig',{k:'immortal',x:.5,y:.7,h:.4,halo:.3}],['mist',{y:.5,mh:.3,al:[.9,0],mv:1,z:'fg'}],['cloudS',{x:.3,y:.82,ss:.2,at:2}],['lion',{x:.3,y:.8,h:.2,dir:1,saddle:1,ghost:1,halo:.12,noscale:1,at:2}],['cloudS',{x:.7,y:.82,ss:.2,t:['l2+.4','end+2']}],['lion',{x:.7,y:.8,h:.2,dir:-1,saddle:1,ghost:1,halo:.12,noscale:1,t:['l2+.4','end+2']}]])],
  ['When he cultivated the Way it was hard indeed:','willows grew from his elbows, crows nested on his shoulders.','',' ',
   S('left','valley','day',[['willow',{x:.48,y:'g',s:.36,at:2}],['fig',{k:'sitter',x:.56,y:'g',h:.32,monk:1,dir:-1}],['nest',{x:.6,y:.7,ss:.05,at:2}],['crows',{x:.6,y:.5,n:3,t:['l2+.4','end+2']}]],{fx:.5,bank:1})],
  ['At first like jade hidden, misty, in the mountain;','slowly like a fresh lotus rising from the water.','',' ',

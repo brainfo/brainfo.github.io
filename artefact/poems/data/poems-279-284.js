@@ -116,7 +116,8 @@ DIRP.push(
  ['I call it a fire for an elixir stove, measured to the grain;','weary, I listen to the mountain town’s long and short watches.','丹竈','The alchemist’s furnace, whose fire had to be kept low and exact; 錙 and 銖 are tiny weights.',
   S('left','room','night',[['ding',{x:.46,y:.9,ss:.2}],['fig',{k:'sitter',x:.62,y:.88,h:.38,dir:-1,act:['lap','l2+.4']}],['say',{x:.76,y:.3,t:['l2','l2e']}],['say',{x:.82,y:.26,t:['l2e-.6','l2e+1.6']}]],{win:[.7,.14,.18,.26],cols:[.03,.97],floor:1,wall:1,cam:[[1,.5,.5],[1.22,.68,.5]]})],
  ['I hear that by your bed there is only a bamboo armrest:','that lady will hardly know how to call you “dear”.','竹夫人 · 卿卿','Su Shi’s note: “I mean the bamboo armrest, as ‘Lady Bamboo’.” 卿卿, “dear, dear”: when Wang Rong objected to his wife calling him so, she said, “If I don’t call you dear, who will?”',
-  S('right','room','night',[['bed',{x:.48,y:.9,s:.36}],['say',{x:.48,y:.6,t:['l2','l2e+1']}],['fig',{k:'lady',x:.76,y:.88,h:.38,dir:-1,ghost:1,halo:.2,at:2}]],{win:false,cols:[.03,.97],floor:1,wall:1})]
+  S('right','room','night',[['bed',{x:.48,y:.9,s:.36}],
+ ['bolster',{x:.5,y:.785,s:.14}],['say',{x:.48,y:.6,t:['l2','l2e+1']}],['fig',{k:'lady',x:.76,y:.88,h:.38,dir:-1,ghost:1,halo:.2,at:2}]],{win:false,cols:[.03,.97],floor:1,wall:1})]
  ]},
 {n:283, title:"次韵柳子玉二首 紙帳",
  text:"亂文龜殼細相連，慣卧青綾恐未便。潔似僧巾白氎布，暖於蠻帳紫茸氈。錦衾速卷持還客，破屋那愁仰見天。但恐嬌兒還惡睡，夜深踏裂不成眠。",

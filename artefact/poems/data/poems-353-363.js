@@ -41,11 +41,11 @@ DIRP.push(
  about:'The last Yanguan quatrain: the white cock kept by the monk Shuang, a bird with a broken tail that, the poem says, had once feared the cooking pot and now lived in the temple.',
  c:[
  ['The cock with the broken tail once feared the cooking pot;','these years it listens to the Dharma and keeps the monk company in his practice.','斷尾','Zuo zhuan: a cock was seen pecking off its own tail; a servant explained that it was afraid of being chosen for a sacrifice.',
-  S('right','valley','day',[['temple',{x:.66,y:'r',s:.14}],['ding',{x:.24,y:.97,ss:.16,z:'fg',at:1}],['rooster',{x:.44,y:.97,ss:.18,dir:1,z:'fg',white:1}],
+  S('right','valley','day',[['temple',{x:.66,y:'r',s:.14}],['ding',{x:.24,y:.97,ss:.16,z:'fg',at:1}],['rooster',{x:.44,y:.97,ss:.18,dir:1,z:'fg',white:1,broken:1}],
    ['fig',{k:'sitter',x:.6,y:'g',h:.26,monk:1,read:1,dir:-1,at:2}]],{fx:.66})],
  ['Still, you will have to set up a lotus clock after all:','old, and afraid of wind and frost, it may not crow.','蓮花漏','The lotus clock: a water clock with a float shaped like a lotus, for keeping the hours — here the hours of the monks’ worship before dawn.',
-  S('left','valley','dawn',[['temple',{x:.72,y:'r',s:.14}],['desk',{x:.44,y:.97,s:.12,vase:false,z:'fg'}],['winejar',{x:.47,y:.875,ss:.2,plain:1,z:'fg'}],['spout',{x:.555,y:.86,len:.1,w:.005,z:'fg'}],['bowl',{x:.585,y:.985,ss:.05,z:'fg'}],
-   ['fig',{k:'monkstand',x:[-.05,.28],y:'g',h:.26,dir:1,walk:1,mv:1}],['rooster',{x:.7,y:.97,ss:.18,dir:-1,z:'fg',white:1}],['leaves',{kind:'leaf',n:20,wind:3,at:2}],['snowcover',{at:2}]],{fx:.72})]
+  S('left','valley','dawn',[['temple',{x:.72,y:'r',s:.14}],['waterclock',{x:.47,y:.985,s:.13,z:'fg'}],
+   ['fig',{k:'monkstand',x:[-.05,.28],y:'g',h:.26,dir:1,walk:1,mv:1}],['rooster',{x:.7,y:.97,ss:.18,dir:-1,z:'fg',white:1,broken:1}],['leaves',{kind:'leaf',n:20,wind:3,at:2}],['snowcover',{at:2}]],{fx:.72})]
  ]},
 // Winter of 1072, at Hangzhou
 {n:357, title:"送張軒民寺丞赴省試",

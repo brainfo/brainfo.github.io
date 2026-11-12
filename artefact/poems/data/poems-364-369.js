@@ -42,7 +42,7 @@ DIRP.push(
    ['shrimp',{y:.74,y1:.9,n:16,at:2}],['eddy',{x:.56,y:.82,r:.04,n:4,at:2}]],{})],
  ['Fishermen rear their fish as one rears chicks,','and plant poles topped with rain hats to scare off the pelicans.','鵜鶘','Pelicans, which raid the fish ponds; the poles with hats on them are scarecrows.',
   S('left','shore','day',[['willow',{x:.86,y:'g',s:.26}],['fig',{k:'villager',x:.34,y:'g',h:.24,dir:1}],['rice',{x:.4,y:.8,wy:.82,n:5}],['fish',{y:.8,y1:.88,n:7}],
-   ['rod',{x:.58,y:.86,x1:.58,y1:.6,wy:.86,at:2}],['rod',{x:.66,y:.82,x1:.66,y1:.58,wy:.82,at:2}],['rod',{x:.74,y:.85,x1:.74,y1:.6,wy:.85,at:2}],['cormorant',{x:[.62,1.1],y:[.52,.16],ss:.12,dir:1,at:2,mv:2}]],{})],
+   ['scarecrow',{x:.58,y:.86,y1:.63,wy:.86,at:2}],['scarecrow',{x:.66,y:.82,y1:.6,wy:.82,at:2}],['scarecrow',{x:.74,y:.85,y1:.62,wy:.85,at:2}],['pelican',{x:[.62,1.1],y:[.52,.16],ss:.13,dir:1,fly:1,at:2,mv:2}]],{})],
  ['Who would have thought the bare staves would come down thick as rain,','stirring the water in search of fish? Alas, the fish are few already.','白挺','Bare staves, plain clubs: here the poles of the hooks.',
   S('right','shore','dusk',[['fig',{k:'farmer',x:.16,y:'g',h:.22,dir:1,work:1}],['fig',{k:'farmer',x:.32,y:'g',h:.22,dir:1,work:1,ph:1}],['fig',{k:'farmer',x:.48,y:'g',h:.22,dir:-1,work:1,ph:2,at:1}],['fig',{k:'farmer',x:.48,y:'g',h:.22,dir:-1,at:2}],['fig',{k:'farmer',x:.64,y:'g',h:.22,dir:1,work:1,ph:.5}],
    ['eddy',{x:.3,y:.82,r:.04,n:4}],['eddy',{x:.56,y:.8,r:.04,n:4}],['fish',{y:.8,y1:.86,n:2,at:2}]],{cam:[[1,.5,.5],[1.3,.46,.7]]})]

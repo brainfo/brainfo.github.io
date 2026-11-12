@@ -42,7 +42,7 @@ DIRP.push(
   S('left','river','night',[['lamps',{x:.24,x1:.44,y:.5,n:4,z:'sky'}],['bridge',{x:.55,y:.66,s:1.1,noscale:1}],['lamps',{x:.3,x1:.31,y:.69,n:1}],['lamps',{x:.43,x1:.44,y:.63,n:1}],['lamps',{x:.55,x1:.56,y:.605,n:1}],['lamps',{x:.67,x1:.68,y:.63,n:1}],['lamps',{x:.8,x1:.81,y:.69,n:1}],
    ['redmist',{y:.82,al:.3,col:'y'}],['boat',{x:[.66,.4],y:.95,s:.24,fig:'scholar',canopy:1,dir:-1,at:2,mv:2}]],{far:'hills'})],
  ['Lend me for a while one of the prefecture’s girls, and have her play the flute;','tomorrow night the young moon will stay till the third watch.','官奴 · 三更','The singing girls registered with a prefecture, who entertained at its feasts: Su Shi asks the prefect to lend him one. The third watch is the middle of the night; the waxing moon of the first days of a month sets a little later each night.',
-  S('right','shore','night',[['boat',{x:.5,y:.82,s:.36,fig:'scholar',canopy:1,dir:-1}],['fig',{k:'fluter',x:.41,y:.8,h:.17,dir:1,noscale:1}],['moon',{x:.3,y:[.5,.28],r:.035,k:.6,glint:1,at:2,mv:2}]],{far:'hills'})]
+  S('right','shore','night',[['boat',{x:.5,y:.82,s:.36,fig:'scholar',canopy:1,dir:-1}],['fig',{k:'flutegirlsit',x:.38,y:.786,h:.16,dir:-1,noscale:1}],['moon',{x:.3,y:[.5,.28],r:.035,k:.6,glint:1,at:2,mv:2}]],{far:'hills'})]
  ]},
 {n:374, title:"贈莘老七絕  其五",
  text:"三年京國厭藜蒿，長羨淮魚壓楚糟。今日駱駝橋下泊，恣看修網出銀刀。",
@@ -86,7 +86,7 @@ DIRP.push(
   S('left','shore','day',[['pav',{x:.62,y:.68,s:.18,sink:.25}],['pav',{x:.32,y:.6,s:.1,sink:.2,seed:4}],['willow',{x:.86,y:'g',s:.28}],['tower',{x:.47,y:.5,s:.05,z:'sky'}],['mist',{y:.52,mh:.06,al:.5}],
    ['peony',{x:.36,y:.98,s:.12,z:'fg',at:2}],['peony',{x:.52,y:.985,s:.1,seed:5,col:[236,206,214],z:'fg',t:['l2+.5','end']}],['peony',{x:.22,y:.985,s:.09,seed:7,col:[244,236,230],z:'fg',t:['l2+1','end']}]],{mem:1,far:'hills'})],
  ['Once the green canopy went away, no trace of it could be found;','only the two junipers remain, waiting for the age of peace.','青蓋','The green canopy of a ruler’s carriage. In the Jin history, under Sun Hao, the last ruler of Wu, the lake at Qiantang opened up and it was said that the empire would be at peace and “the green canopy will enter Luoyang”; Chen Xun privately read it as the Wu ruler going there to surrender, and soon after Wu fell. The last king of Wuyue gave his kingdom to the Song in 978 and went to their capital.',
-  S('right','field','day',[['site',{v:'palace',x:.42,y:.42,ss:.26,ghost:1,halo:.2,z:'sky',t:[-1,'l2+.6']}],['cloudS',{x:[.3,.9],y:.3,ss:.34,z:'sky',t:[-1,'l2+.6'],m:['l1','l1e+.6']}],['chariot',{x:[.3,.9],y:.28,h:.17,king:1,rider:'scholar',dir:1,ghost:1,halo:.2,z:'sky',noscale:1,t:[-1,'l2+.6'],m:['l1','l1e+.6']}],
+  S('right','field','day',[['site',{v:'palace',x:.42,y:.42,ss:.26,ghost:1,halo:.2,z:'sky',t:[-1,'l2+.6']}],['cloudS',{x:[.3,.9],y:.3,ss:.34,z:'sky',t:[-1,'l2+.6'],m:['l1','l1e+.6']}],['chariot',{x:[.3,.9],y:.28,h:.17,king:1,canopy:'green',rider:'scholar',dir:1,ghost:1,halo:.2,z:'sky',noscale:1,t:[-1,'l2+.6'],m:['l1','l1e+.6']}],
    ['plant',{k:'cypress',x:.34,y:'g',s:.42,at:2}],['plant',{k:'cypress',x:.6,y:'g',s:.44,seed:9,at:2}],['hut',{x:.47,y:'g',s:.14,at:2}]],{far:'hills'})]
  ]},
 {n:378, title:"王復秀才所居雙檜二首  其二",
