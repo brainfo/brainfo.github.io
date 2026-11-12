@@ -277,7 +277,7 @@ DIRP.push(
  ['The river runs deep and forms caverns;','fish lurk there big as rhinoceroses.','',' ',
   S('right','river','day',[['eddy',{x:.5,y:.76,r:.1,n:5}],['fish',{y:.66,y1:.95,n:3}],['carp',{x:.5,y:.78,ss:.44,per:3,jump:.05,noscale:1,at:2}]],{far:'mtn'})],
  ['Red scales like amber;','old head-bones finer than glass.','',' ',
-  S('left','room','day',[['meal',{x:.5,y:.92,s:.6}]],{win:[.66,.14,.2,.26],cam:[[1,.5,.5],[1.3,.44,.52]]})],
+  S('left','room','day',[['meal',{x:.5,y:1.03,s:.46}]],{win:[.66,.14,.2,.26],cam:[[1,.5,.5],[1.3,.5,.7]]})],
  ['The guest of honour raises the carved platter;','the beauty shakes her kingfisher comb.','翠篦','A comb set with kingfisher feathers.',
   S('right','room','dusk',[['meal',{x:.5,y:.9,s:.3}],['fig',{k:'official',x:.3,y:.86,h:.32,dir:1}],['fig',{k:'lady',x:.7,y:.86,h:.31,dir:-1,at:2,act:['fan','l2+1.2']}],['lamp2',{x:.12,y:.9,ss:.3}]],{win:[.4,.12,.2,.2]})],
  ['Served in the kitchen and made into utensils —','how could it escape the knife?','屠刲','Butchering, cutting up.',
