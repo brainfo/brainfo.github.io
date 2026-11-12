@@ -316,9 +316,9 @@ DIRP.push(
  ['clouds',{y:.4,n:6}],
  ['sun',{x:.3,y:.3,r:.05,at:1}],
  ['rays',{x:.3,y:.3,al:.14,at:1}],
- ['moon',{x:.66,y:.3,r:.04,k:.6,at:2}],
- ['clouds',{y:.22,n:4,dark:1,drift:8,at:2}]
- ],{wx:'rain',wxt:['l2','end']})],
+ ['moon',{x:.66,y:.3,r:.04,k:.6,t:['l2+1.5','end+2']}],
+ ['clouds',{y:.22,n:4,dark:1,drift:8,t:['l1+1.5','l2+2.5']}]
+ ],{wx:'rain',wxt:['l1+1.5','l2+1.5']})],
  ['Now my life and the world both drift on;','going, I chase nothing; coming, I long for nothing.','',' ',
   S('left','river','dusk',[
  ['boat',{x:[.3,.52],y:.84,s:.24,fig:'scholar',canopy:1,mv:12}],
