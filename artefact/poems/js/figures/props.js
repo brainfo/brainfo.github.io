@@ -1389,3 +1389,353 @@ function pipaDraw(g,x,y,L,ang,sd){ // (x,y) = bottom of the body; L = total leng
 XFIG.pipa=(g,c)=>{ const {x,y,h,t,dir,o}=c; figSprite(g,'woman','stand',x,y,h,dir); const pa=dir*(-.38+Math.sin(t*1.3)*.02), bx=x+dir*h*.07, by=y-h*.34, L=h*.42; pipaDraw(g,bx,by,L,pa,7);
   const hand=(u,v)=>{ const c_=Math.cos(pa), s_=Math.sin(pa); return [bx+(u*L)*c_-(v*L)*s_, by+(u*L)*s_+(v*L)*c_]; }; for(const [u,v] of [[.06,-.2],[-.01,-.7]]){ const p=hand(u,v); g.fillStyle=rgba(FLESH,.98); g.fill(blobPath(p[0],p[1],h*.018,h*.014,3,.2)); g.strokeStyle=rgba(K,.6); g.lineWidth=Math.max(.5,h*.003); g.stroke(blobPath(p[0],p[1],h*.018,h*.014,3,.2)); }
   if(o.play!==false){ const ph=(t*2)%1; stroke(g,[[x+dir*h*.12,y-h*.5],[x+dir*h*(.16+ph*.06),y-h*(.56+ph*.04)]],{w:Math.max(.6,h*.006),k:.35*(1-ph),h:1,e:.3,tp:1,seed:3}); } };
+
+
+
+// ===== drawings added 2026-11-12 (P6): a pond on land, a stone slab bridge, the lotus water clock, a bamboo bolster, a go board, tea
+// bushes, wheat, tiled town houses, a house front with rolled blinds, sheets of paper blowing down, a tea mill, a salt cart, scarecrow
+// poles, dice in a bowl, a wasps' nest. Things lying on the ground are drawn through the picture's camera (perspCam), as the buildings are.
+// a ring on the ground (centre Z=R in front of the foot, radius R), through the camera: the outline points
+function groundRing(C,R,k=1,n=36,wb=0,sd=1){ const r=mulberry(sd), out=[]; for(let j=0;j<n;j++){ const a=j/n*6.283, m=1+wb*(Math.sin(a*3+sd)*.5+Math.sin(a*5+sd*2)*.3+(r()-.5)*.3); out.push(C.P(Math.cos(a)*R*k*m,0,R+Math.sin(a)*R*m)); } return out; }
+// ---- a pond (池): still water of jade green inside a rim of earth and stones, reeds at one end; ripples spread now and then.
+// ['pond',{x,y,s}]: (x,y) = the middle of its near rim; s = its width (fraction of W). Lies on the ground (y:'g' or a number).
+SPRITES.pond=[1.35,.75,(g,s,o,env)=>{ const C=perspCam(s,o,env), R=s/2, sd=o.seed||5, r=mulberry(sd), lw=Math.max(.8,s*.006), JADE=[96,146,128];
+  const bank=groundRing(C,R*1.14,1,40,.06,sd), water=groundRing(C,R,1,40,.05,sd), bp=new Path2D(cr(bank,true)), wp=new Path2D(cr(water,true));
+  const bb=a=>{ const b=[1e9,1e9,-1e9,-1e9]; for(const p of a){ b[0]=Math.min(b[0],p[0]); b[1]=Math.min(b[1],p[1]); b[2]=Math.max(b[2],p[0]); b[3]=Math.max(b[3],p[1]); } return b; }; bp.bb=bb(bank); wp.bb=bb(water);
+  g.fillStyle=rgba(P2,1); g.fill(bp); wash(g,bp,[150,138,104],.4,s*.02,.4); g.fillStyle=rgba(P2,1); g.fill(wp); wash(g,wp,JADE,.55,s*.012,.6);
+  const top=wp.bb[1], bot=wp.bb[3], gr=g.createLinearGradient(0,top,0,bot); gr.addColorStop(0,rgba([226,234,228],.75)); gr.addColorStop(.35,rgba([226,234,228],.1)); gr.addColorStop(1,rgba([40,70,60],.25)); g.fillStyle=gr; g.fill(wp);
+  g.save(); g.clip(wp); g.strokeStyle=rgba(P2,.6); g.lineWidth=lw; for(let k=0;k<5;k++){ const z=R*(.4+k*.3), a=C.P(-R*.7,0,z), b=C.P(R*.6,0,z); g.beginPath(); g.moveTo(a[0]+r()*s*.05,a[1]); g.lineTo(b[0]-r()*s*.08,b[1]); g.stroke(); } g.restore();
+  stroke(g,crPts([...water.slice(20),...water.slice(0,21)],2),{w:lw*1.6,k:.75,h:.9,e:.4,tp:1,dry:.3,seed:sd+3,prof:'c'}); stroke(g,crPts(water.slice(0,21),2),{w:lw*1.1,k:.5,h:.9,e:.4,tp:1,dry:.4,seed:sd+4,prof:'c'});
+  // stones along the near rim, a clump of reeds at one end
+  for(let k=0;k<9;k++){ const a=3.3+k*.33+(r()-.5)*.1, p=C.P(Math.cos(a)*R*1.06,0,R+Math.sin(a)*R*1.06), m=C.m(R+Math.sin(a)*R), rx=s*(.025+r()*.025)*m, ry=rx*(.5+r()*.25), pa=blobPath(p[0],p[1]-ry*.6,rx,ry,sd+k*7,.3);
+    g.fillStyle=rgba(P2,1); g.fill(pa); g.fillStyle=rgba([150,150,140],.55); g.fill(pa); g.strokeStyle=rgba(K,.7); g.lineWidth=lw; g.stroke(pa); g.fillStyle=rgba(K,.5); g.beginPath(); g.arc(p[0]-rx*.2,p[1]-ry*.9,lw*.9,0,6.283); g.fill(); }
+  const rp=C.P(R*.9*(o.reeds??1),0,R*.6); for(let k=0;k<12;k++){ const h=s*(.08+r()*.07), a=-1.57+(r()-.5)*.6, x0=rp[0]+(r()-.5)*s*.06; stroke(g,[[x0,rp[1]],[x0+Math.cos(a)*h*.5,rp[1]+Math.sin(a)*h*.5],[x0+Math.cos(a+.15)*h,rp[1]+Math.sin(a+.15)*h]],{w:lw*1.2,k:.75,col:[70,96,64],h:1,e:.3,tp:1,seed:sd+40+k}); }
+  // ripples spreading from where a fish rose
+  return (gl,t)=>{ gl.save(); gl.clip(wp); for(let k=0;k<2;k++){ const ph=((t*.22+k*.5)%1), c=[R*(-.2+k*.4),R*(.9+k*.2)], rr=R*(.05+ph*.3); gl.strokeStyle=rgba(P2,.7*(1-ph)); gl.lineWidth=lw; gl.beginPath();
+    for(let j=0;j<=20;j++){ const a=j/20*6.283, p=C.P(c[0]+Math.cos(a)*rr,0,c[1]+Math.sin(a)*rr); j?gl.lineTo(p[0],p[1]):gl.moveTo(p[0],p[1]); } gl.stroke(); } gl.restore(); }; }];
+// ---- a stone slab bridge (石梁): one great slab laid across a gully, its ends resting on the rock either side
+// ['slabbridge',{x,x1,y,th}]: from x to x1 (fractions of W), y = its top at the ends, th = its thickness (fraction of H, default .035)
+const SLABC=new WeakMap();
+XACT.slabbridge=(g,c)=>{ const {o,W,H,i,L}=c, x0=c.V(o.x)*W, x1=c.V(o.x1)*W, y=c.V(o.y)*H, th=H*(o.th||.05); let M=SLABC.get(L||c); if(!M) SLABC.set(L||c,M=new Map()); const key=[i,Math.round(x0),Math.round(x1),Math.round(y),Math.round(W)].join('|');
+  let S=M.get(key); if(!S){ const pad=th*3, w=x1-x0+pad*2, h=th*4.4, [cv,x]=mk(w,h), ox=pad, oy=th*1.4, r=mulberry(30+i), lw=Math.max(.8,H*.0016), Lx=x1-x0, tp=th*.32, sag=th*.12;
+      const top=[[ox-th*.2,oy],[ox+Lx*.3,oy+sag],[ox+Lx*.7,oy+sag],[ox+Lx+th*.2,oy]], frontT=[[ox,oy+tp],[ox+Lx*.3,oy+tp+sag],[ox+Lx*.7,oy+tp+sag],[ox+Lx,oy+tp]];
+      const under=[]; for(let k=0;k<=14;k++){ const u=1-k/14; under.push([ox+Lx*u+(r()-.5)*th*.3,oy+tp+th*(.82+r()*.32)+sag*Math.sin(u*3.14)]); }
+      const fr=wob([...frontT,[ox+Lx+th*.2,oy+tp+th*.4],...under,[ox-th*.18,oy+tp+th*.5]],th*.08,31+i);
+      const tq=[...top,...frontT.slice().reverse()], fp=new Path2D(cr(fr.map(p=>[...p,1]),true)), tpth=new Path2D(cr(tq.map(p=>[...p,1]),true)); fp.bb=[ox-th,oy,ox+Lx+th,oy+tp+th*1.2]; tpth.bb=[ox-th,oy-2,ox+Lx+th,oy+tp+sag+2];
+      x.fillStyle=rgba(P2,1); x.fill(fp); x.fill(tpth); wash(x,fp,[136,136,130],.62,th*.15,.4); wash(x,tpth,[176,174,164],.4,th*.08,.3);
+      const sh=x.createLinearGradient(0,oy+tp,0,oy+tp+th); sh.addColorStop(0,rgba(K,0)); sh.addColorStop(1,rgba(K,.28)); x.fillStyle=sh; x.fill(fp);
+      for(let k=0;k<Math.round(Lx/(th*.9));k++){ const xx=ox+r()*Lx, yy=oy+tp+th*(.2+r()*.6); stroke(x,[[xx,yy],[xx+th*(.4+r()*.8),yy+(r()-.5)*th*.12]],{w:lw*(1+r()),k:.45,h:.7,e:.4,tp:1,dry:.5,seed:k+3}); }
+      for(let k=0;k<3;k++){ const xx=ox+Lx*(.2+r()*.6); stroke(x,[[xx,oy+tp+th*.05],[xx+th*.1,oy+tp+th*.5],[xx-th*.05,oy+tp+th*.95]],{w:lw,k:.6,h:.8,e:.3,tp:1,seed:k+20}); }
+      stroke(x,crPts(top,4),{w:lw*1.4,k:.7,h:.9,e:.4,tp:1,dry:.3,seed:41,prof:'c'}); stroke(x,crPts(frontT,4),{w:lw*1.8,k:.85,h:.9,e:.4,tp:1,seed:42,prof:'c'}); stroke(x,crPts(fr.slice(4),3),{w:lw*2.4,k:.9,h:.9,e:.4,tp:1,dry:.2,seed:43,prof:'c'});
+      for(let k=0;k<16;k++){ const xx=ox+r()*Lx; x.fillStyle=rgba(k%3?[70,96,64]:K,.55); x.beginPath(); x.ellipse(xx,oy+(r()-.3)*tp,lw*(1+r()),lw*.7,0,0,6.283); x.fill(); }
+      for(let k=0;k<8;k++){ const xx=ox+r()*Lx, w_=th*(1+r()*2), pa=blobPath(xx,oy+tp+th*(.3+r()*.4),w_,th*.25,k+70,.4); x.fillStyle=rgba(K,.1); x.fill(pa); }
+      for(const ex of [ox,ox+Lx]){ for(let k=0;k<3;k++){ const rx=th*(.6+r()*.5), pa=blobPath(ex+(k-1)*th*.7,oy+tp+th*1.15+k%2*th*.2,rx,rx*.55,k+90+(ex|0),.3); x.fillStyle=rgba(P2,1); x.fill(pa); x.fillStyle=rgba([120,118,110],.6); x.fill(pa); x.strokeStyle=rgba(K,.75); x.lineWidth=lw; x.stroke(pa); } }
+      S={cv,ox,oy}; M.set(key,S); }
+  g.drawImage(S.cv,x0-S.ox,y-S.oy,S.cv.cw,S.cv.ch); };
+// ---- the lotus clock (蓮花漏): water drips from vessel to vessel down a stepped stand into the last, where a float carries up a
+// graduated arrow through a lid shaped like a lotus leaf. ['waterclock',{x,y,s}]: y = its foot; s = its width (fraction of W)
+SPRITES.waterclock=[1,1.25,(g,s,o)=>{ const u=s, lw=Math.max(.8,s*.008), BZ=[70,84,74], BZl=[176,150,96], WD=[96,64,42];
+  const box=(x0,y0,x1,y1,col,a)=>{ const p=new Path2D(); p.rect(x0,y0,x1-x0,y1-y0); g.fillStyle=rgba(P2,1); g.fill(p); g.fillStyle=rgba(col,a); g.fill(p); g.strokeStyle=rgba(K,.8); g.lineWidth=lw; g.stroke(p); };
+  // the stand: three steps of dark wood
+  box(-.48*u,-.86*u,-.12*u,-.8*u,WD,.7); box(-.44*u,-.8*u,-.4*u,0,WD,.6); box(-.2*u,-.8*u,-.16*u,0,WD,.6); box(-.22*u,-.56*u,.1*u,-.5*u,WD,.7); box(.06*u,-.5*u,.1*u,0,WD,.6); box(-.5*u,-.04*u,.5*u,0,WD,.75);
+  const pot=(cx,by,w,h)=>{ const P_=[[cx-w*.42,by],[cx-w*.5,by-h*.55],[cx-w*.44,by-h*.9],[cx-w*.5,by-h],[cx+w*.5,by-h],[cx+w*.44,by-h*.9],[cx+w*.5,by-h*.55],[cx+w*.42,by]], p=new Path2D(cr(P_,true));
+    g.fillStyle=rgba(P2,1); g.fill(p); g.fillStyle=rgba(BZ,.8); g.fill(p); g.fillStyle=rgba([96,140,120],.25); for(let k=0;k<6;k++) g.fill(blobPath(cx+(k%3-1)*w*.25,by-h*(.3+(k>>1)*.2),w*.08,h*.05,k+cx,.4)); g.fillStyle=rgba(BZl,.35); g.fill(new Path2D(cr([[cx-w*.4,by-h*.1],[cx-w*.46,by-h*.55],[cx-w*.36,by-h*.85],[cx-w*.28,by-h*.5]],true)));
+    stroke(g,crPts([...P_,P_[0]],3),{w:lw*1.4,k:.85,h:.9,e:.4,tp:1,seed:cx|0,prof:'c'}); g.strokeStyle=rgba(K,.5); g.lineWidth=lw*.8; g.beginPath(); g.moveTo(cx-w*.46,by-h*.7); g.lineTo(cx+w*.46,by-h*.7); g.stroke();
+    // spout low on the right
+    g.strokeStyle=rgba(K,.85); g.lineWidth=lw*2.2; g.beginPath(); g.moveTo(cx+w*.44,by-h*.2); g.lineTo(cx+w*.62,by-h*.28); g.stroke(); return [cx+w*.62,by-h*.28]; };
+  const s1=pot(-.3*u,-.86*u,.22*u,.24*u), s2=pot(-.05*u,-.56*u,.22*u,.22*u);
+  // the receiving vessel: a tall jar, its lid a lotus leaf, the arrow standing up through it
+  const jx=.28*u, jw=.3*u, jh=.52*u, jar=[[jx-jw*.4,0],[jx-jw*.5,-jh*.3],[jx-jw*.48,-jh*.92],[jx+jw*.48,-jh*.92],[jx+jw*.5,-jh*.3],[jx+jw*.4,0]], jp=new Path2D(cr(jar,true));
+  g.fillStyle=rgba(P2,1); g.fill(jp); g.fillStyle=rgba(BZ,.82); g.fill(jp); g.fillStyle=rgba([96,140,120],.22); for(let k=0;k<8;k++) g.fill(blobPath(jx+(k%3-1)*jw*.28,-jh*(.15+(k>>1)*.2),jw*.07,jh*.04,k+40,.4)); g.fillStyle=rgba(BZl,.3); g.fill(new Path2D(cr([[jx-jw*.36,-jh*.1],[jx-jw*.44,-jh*.6],[jx-jw*.3,-jh*.8],[jx-jw*.24,-jh*.4]],true))); stroke(g,crPts([...jar,jar[0]],3),{w:lw*1.5,k:.85,h:.9,e:.4,tp:1,seed:9,prof:'c'});
+  let bands=''; g.strokeStyle=rgba(K,.5); g.lineWidth=lw*.8; for(const f of [.25,.55]){ g.beginPath(); g.moveTo(jx-jw*.49,-jh*f); g.lineTo(jx+jw*.49,-jh*f); g.stroke(); }
+  const leaf=[]; for(let k=0;k<=16;k++){ const a=Math.PI+k/16*Math.PI, rr=jw*.62*(1+.06*Math.sin(k*2.7)); leaf.push([jx+Math.cos(a)*rr,-jh*.92+Math.sin(a)*rr*.28]); } leaf.push([jx+jw*.6,-jh*.9],[jx,-jh*.86],[jx-jw*.6,-jh*.9]);
+  const lp=new Path2D(cr(leaf,true)); g.fillStyle=rgba(P2,1); g.fill(lp); g.fillStyle=rgba([96,130,96],.75); g.fill(lp); stroke(g,crPts(leaf.slice(0,17),2),{w:lw*1.3,k:.85,h:.9,e:.4,tp:1,seed:13,prof:'c'});
+  g.strokeStyle=rgba(K,.4); g.lineWidth=lw*.7; for(let k=0;k<7;k++){ const a=Math.PI+(k+.5)/7*Math.PI; g.beginPath(); g.moveTo(jx,-jh*.9); g.lineTo(jx+Math.cos(a)*jw*.55,-jh*.92+Math.sin(a)*jw*.15); g.stroke(); }
+  // the dripping water and the rising arrow are drawn live
+  return (gl,t)=>{ const rise=Math.min(1,t/14)*u*.06, ay=-jh*.88-u*.34-rise, ax=jx;
+    gl.fillStyle=rgba(P2,1); gl.fillRect(ax-lw*1.6,ay,lw*3.2,u*.34); gl.fillStyle=rgba(WD,.75); gl.fillRect(ax-lw*1.6,ay,lw*3.2,u*.34); gl.strokeStyle=rgba(K,.85); gl.lineWidth=lw*.8; gl.strokeRect(ax-lw*1.6,ay,lw*3.2,u*.34);
+    gl.beginPath(); for(let k=0;k<10;k++){ const yy=ay+u*.03+k*u*.03; gl.moveTo(ax-lw*1.6,yy); gl.lineTo(ax+(k%2?lw*.4:lw*1.6),yy); } gl.stroke();
+    const bud=blobPath(ax,ay-u*.02,u*.02,u*.03,5,.1); gl.fillStyle=rgba([214,150,150],.9); gl.fill(bud); gl.strokeStyle=rgba(K,.8); gl.stroke(bud);
+    gl.strokeStyle=rgba([170,200,210],.85); gl.lineWidth=Math.max(.6,lw*.7); for(const [a,b] of [[s1,[-.05*u-.08*u,-.56*u-.22*u]],[s2,[jx-.06*u,-jh*.9]]]){ gl.beginPath(); gl.moveTo(a[0],a[1]); gl.quadraticCurveTo(a[0]+u*.02,a[1]+u*.02,a[0]+u*.025,b[1]); gl.stroke();
+      for(let k=0;k<3;k++){ const ph=((t*1.3+k/3)%1), yy=lerp(a[1],b[1],ph); gl.fillStyle=rgba([150,186,200],.9); gl.beginPath(); gl.ellipse(a[0]+u*.025,yy,lw*.9,lw*1.4,0,0,6.283); gl.fill(); } } }; }];
+// ---- a bamboo bolster, "Lady Bamboo" (竹夫人): an openwork cylinder of split bamboo to hug through a hot night
+// ['bolster',{x,y,s}]: y = where it lies; s = its length (fraction of W)
+SPRITES.bolster=[1.15,.35,(g,s,o)=>{ const d=s*.22, hl=s/2, lw=Math.max(.7,s*.006), BM=[196,172,112], body=new Path2D(); body.moveTo(-hl,-d); body.lineTo(hl,-d); body.ellipse(hl,-d/2,d*.2,d/2,0,-1.57,1.57); body.lineTo(-hl,0); body.ellipse(-hl,-d/2,d*.2,d/2,0,1.57,4.71); body.closePath();
+  g.fillStyle=rgba(P2,1); g.fill(body); g.fillStyle=rgba([60,48,30],.42); g.fill(body);
+  g.save(); g.clip(body); g.lineCap='round'; const st=d*.36;
+  for(const sl of [1,-1]){ g.strokeStyle=rgba(BM,1); g.lineWidth=d*.11; g.beginPath(); for(let x=-hl-d*2;x<hl+d*2;x+=st){ g.moveTo(x,0); g.lineTo(x+sl*d*.9,-d); } g.stroke(); g.strokeStyle=rgba(K,.45); g.lineWidth=lw*.6; g.stroke(); }
+  g.strokeStyle=rgba(BM,1); g.lineWidth=d*.1; g.beginPath(); for(const f of [.25,.5,.75]){ g.moveTo(-hl-d,-d*f); g.lineTo(hl+d,-d*f); } g.stroke();
+  const sh=g.createLinearGradient(0,-d,0,0); sh.addColorStop(0,rgba(P2,.25)); sh.addColorStop(.45,rgba(P2,0)); sh.addColorStop(1,rgba(K,.3)); g.fillStyle=sh; g.fillRect(-hl-d,-d,s+d*2,d); g.restore();
+  g.strokeStyle=rgba(K,.85); g.lineWidth=lw*1.4; g.stroke(body); const cap=new Path2D(); cap.ellipse(hl,-d/2,d*.2,d/2,0,0,6.283); g.fillStyle=rgba(BM,.8); g.fill(cap); g.stroke(cap); g.strokeStyle=rgba(K,.5); g.lineWidth=lw*.7; g.beginPath(); g.ellipse(hl,-d/2,d*.12,d*.32,0,0,6.283); g.stroke(); }];
+// ---- a go board (楸枰) on its own short legs, the game laid out on it, the two lidded pots of stones beside it
+// ['goboard',{x,y,s,n}]: y = its foot; s = its width (fraction of W); n = how many stones are on the board (default 70; 0 = an empty board)
+SPRITES.goboard=[1.5,1,(g,s,o,env)=>{ const C=perspCam(s,o,env), a=s*.42, hb=s*.15, hl=s*.07, T=hl+hb, D=a*2, lw=Math.max(.7,s*.005), WD=[186,140,80], WDd=[130,90,50], r=mulberry(o.seed||17);
+  const poly=(pts,col,al,k=.85)=>{ const p=new Path2D(); pts.forEach((q,j)=>j?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1])); p.closePath(); g.fillStyle=rgba(P2,1); g.fill(p); g.fillStyle=rgba(col,al); g.fill(p); g.strokeStyle=rgba(K,k); g.lineWidth=lw; g.stroke(p); return p; };
+  for(const [X,Z] of [[-a*.82,D*.9],[a*.82,D*.9],[-a*.82,D*.1],[a*.82,D*.1]]) poly([C.P(X-a*.08,0,Z),C.P(X+a*.08,0,Z),C.P(X+a*.08,hl,Z),C.P(X-a*.08,hl,Z)],WDd,.75);
+  const sideX=C.vx<-a?-a:C.vx>a?a:null; if(sideX!=null) poly([C.P(sideX,hl,0),C.P(sideX,hl,D),C.P(sideX,T,D),C.P(sideX,T,0)],WDd,.6);
+  poly([C.P(-a,hl,0),C.P(a,hl,0),C.P(a,T,0),C.P(-a,T,0)],WD,.62); const tp=poly([C.P(-a,T,0),C.P(a,T,0),C.P(a,T,D),C.P(-a,T,D)],[214,176,110],.55,.8);
+  // the nineteen lines each way, and the star points
+  g.strokeStyle=rgba(K,.55); g.lineWidth=Math.max(.4,lw*.5); g.beginPath(); const m0=a*.08, cell=(2*a-2*m0)/18, G=(i_,j_)=>C.P(-a+m0+i_*cell,T,m0+j_*cell*(D-2*m0)/(2*a-2*m0));
+  for(let k=0;k<19;k++){ let p=G(k,0), q=G(k,18); g.moveTo(p[0],p[1]); g.lineTo(q[0],q[1]); p=G(0,k); q=G(18,k); g.moveTo(p[0],p[1]); g.lineTo(q[0],q[1]); } g.stroke();
+  g.fillStyle=rgba(K,.7); for(const i_ of [3,9,15]) for(const j_ of [3,9,15]){ const p=G(i_,j_); g.beginPath(); g.arc(p[0],p[1],lw*.9,0,6.283); g.fill(); }
+  // the stones: a game in its middle — groups of each colour, some on their own; drawn far to near
+  const n=o.n??70, taken=new Set(), list=[]; let seedPt=[[4,4],[14,4],[4,14],[14,14],[9,9]];
+  for(let k=0;k<n;k++){ const base=seedPt[k%5], i_=clamp(Math.round(base[0]+(r()-.5)*9),0,18), j_=clamp(Math.round(base[1]+(r()-.5)*9),0,18), id=i_*19+j_; if(taken.has(id)) continue; taken.add(id); list.push([i_,j_,(k+(i_>9?1:0))%2]); }
+  list.sort((p,q)=>q[1]-p[1]); for(const [i_,j_,w] of list){ const p=G(i_,j_), q=G(i_+1,j_), rx=Math.abs(q[0]-p[0])*.46, ry=rx*Math.max(.3,Math.abs(G(i_,j_+1)[1]-p[1])/Math.abs(q[0]-p[0]));
+    g.fillStyle=rgba(w?[238,234,222]:[30,30,32],1); g.beginPath(); g.ellipse(p[0],p[1]-ry*.3,rx,ry,0,0,6.283); g.fill(); g.strokeStyle=rgba(K,w?.6:.9); g.lineWidth=Math.max(.3,lw*.5); g.stroke();
+    if(!w){ g.fillStyle=rgba(P2,.35); g.beginPath(); g.ellipse(p[0]-rx*.3,p[1]-ry*.6,rx*.3,ry*.25,0,0,6.283); g.fill(); } }
+  stroke(g,[C.P(-a,T,0),C.P(a,T,0)],{w:lw*1.8,k:.85,h:.9,e:.4,tp:1,seed:3,prof:'c'});
+  // the two lidded pots
+  for(const [X,col] of [[a*1.24,[30,30,32]],[-a*1.24,[238,234,222]]]){ if(o.pots===false) break; const c0=C.P(X,0,D*.3), m=C.m(D*.3), R=s*.07*m, hh=s*.08*m, p=new Path2D(); p.moveTo(c0[0]-R,c0[1]-hh*.7); p.quadraticCurveTo(c0[0]-R*1.05,c0[1],c0[0],c0[1]); p.quadraticCurveTo(c0[0]+R*1.05,c0[1],c0[0]+R,c0[1]-hh*.7); p.closePath();
+    g.fillStyle=rgba(P2,1); g.fill(p); g.fillStyle=rgba(WD,.6); g.fill(p); g.strokeStyle=rgba(K,.85); g.lineWidth=lw; g.stroke(p); const lid=new Path2D(); lid.ellipse(c0[0],c0[1]-hh*.72,R*1.02,R*.3,0,0,6.283); g.fillStyle=rgba(P2,1); g.fill(lid); g.fillStyle=rgba(WDd,.55); g.fill(lid); g.stroke(lid);
+    g.fillStyle=rgba(col,1); g.beginPath(); g.ellipse(c0[0]+R*.2,c0[1]-hh*.82,R*.16,R*.07,0,0,6.283); g.fill(); g.strokeStyle=rgba(K,.6); g.stroke(); } }];
+// ---- tea bushes (茶): plant k:'tea' — a low clipped bush, its glossy leaves laid on in dots of ink-green, fresh shoots paler on top.
+// (y = its foot; s = its width; seed varies it.) Plant them in rows on a slope.
+{ const base=SPRITES.plant[2]; SPRITES.plant=[SPRITES.plant[0],SPRITES.plant[1],(g,s,o,env)=>{ if(o.k!=='tea') return base(g,s,o,env); const sd=o.seed||211, r=mulberry(sd), lw=Math.max(.7,s*.006), hh=s*.5;
+  for(let k=0;k<5;k++){ const x0=(r()-.5)*s*.3; stroke(g,[[x0,0],[x0+(r()-.5)*s*.1,-hh*.3],[x0+(r()-.5)*s*.3,-hh*.6]],{w:lw*2,k:.8,col:[90,70,50],h:1,e:.3,tp:1,seed:sd+k}); }
+  const dome=blobPath(0,-hh*.62,s*.5,hh*.42,sd,.12); g.fillStyle=rgba(P2,1); g.fill(dome); wash(g,dome,[60,96,70],.55,s*.03,.45);
+  for(let k=0;k<70;k++){ const a=r()*6.283, rr=Math.sqrt(r()), x=Math.cos(a)*rr*s*.48, y=-hh*.62+Math.sin(a)*rr*hh*.4-(r()<.3?hh*.05:0), up=y<-hh*.75, L=s*(.025+r()*.015), an=(r()-.5)*1.4+(x<0?-.3:.3);
+    g.fillStyle=rgba(up?[140,172,100]:k%3?[40,76,56]:[70,110,80],up?.85:.75); g.beginPath(); g.ellipse(x,y,L,L*.42,an,0,6.283); g.fill(); }
+  g.strokeStyle=rgba(K,.55); g.lineWidth=lw; g.save(); g.clip(dome); g.beginPath(); for(let k=0;k<26;k++){ const x=(r()-.5)*s*.9, y=-hh*.62+(r()-.5)*hh*.7; g.moveTo(x,y); g.lineTo(x+s*.02,y-s*.008); } g.stroke(); g.restore();
+  stroke(g,crPts([[-s*.48,-hh*.55],[-s*.3,-hh*.95],[0,-hh*1.03],[s*.3,-hh*.95],[s*.48,-hh*.55]],3),{w:lw*1.1,k:.45,h:.8,e:.4,tp:1,dry:.5,seed:sd+60,prof:'c'});
+  g.fillStyle=rgba([150,180,100],.9); for(let k=0;k<9;k++){ const x=(r()-.5)*s*.7, y=-hh*(.98+r()*.06)+Math.abs(x)/s*hh*.6; g.beginPath(); g.ellipse(x,y,s*.012,s*.02,-.3,0,6.283); g.fill(); } }]; }
+// ---- wheat (麥): a field of standing wheat, bearded ears ripening, the stalks bending with the air
+// ['wheat',{x0,x1,y,n,hh,ripe}]: the field from x0 to x1 (fractions of W) along y; hh = the height of the stalks (fraction of H); ripe 0 (green) – 1 (gold)
+XACT.wheat=(g,c)=>{ const {o,t,W,H,i,L}=c, n=o.n||180, r=mulberry(400+i), y0=c.V(o.y??.95)*H, rp=o.ripe??.7, wind=.4+(L&&L.wind||0)*.4, x0=W*c.V(o.x0??0), x1=W*c.V(o.x1??1), hh=H*(o.hh||.1);
+  const st=[lerp(96,150,rp),lerp(124,124,rp),lerp(70,62,rp)], ea=[lerp(140,198,rp),lerp(156,156,rp),lerp(84,70,rp)], lw=Math.max(.5,H*.0014), stalks=new Path2D(), awns=new Path2D(), leaves=new Path2D(), ears=[];
+  // the body of the field: a mass of blades low down, a soft wash behind it
+  const band=new Path2D(); band.moveTo(x0,y0+H*.03); for(let k=0;k<=24;k++){ const x=lerp(x0,x1,k/24); band.lineTo(x,y0-hh*(.45+.12*Math.sin(k*1.7+i))); } band.lineTo(x1,y0+H*.03); band.closePath(); g.fillStyle=rgba(ea,.22); g.fill(band);
+  for(let k=0;k<n;k++){ const x=lerp(x0,x1,r()), y=y0+r()*H*.03, Lh=hh*(.85+r()*.3), wave=Math.sin(t*1.3-x/W*9+r()*.6)*.5+.5, sw=wave*H*.014*wind, lean=(r()-.45)*H*.012;
+    const tip=[x+sw+lean,y-Lh]; stalks.moveTo(x,y); stalks.quadraticCurveTo(x+lean*.4+sw*.25,y-Lh*.55,tip[0],tip[1]);
+    const d=v_nrm([sw*.8+lean*.6+H*.002,-Lh]), e1=v_add(tip,v_mul(d,Lh*.13)); ears.push([tip,e1,d,r()]);
+    for(let j=0;j<3;j++){ const p=v_lerp(tip,e1,.4+j*.3); awns.moveTo(p[0],p[1]); awns.lineTo(p[0]+d[0]*H*.022-H*.003,p[1]+d[1]*H*.022); }
+    if(k%2===0){ const p=[x+lean*.2,y-Lh*(.2+r()*.3)], sd=r()<.5?-1:1; leaves.moveTo(p[0],p[1]); leaves.quadraticCurveTo(p[0]+sd*H*.01,p[1]-H*.012,p[0]+sd*H*.024+sw*.3,p[1]+H*.004); } }
+  g.save(); g.lineCap='round'; g.strokeStyle=rgba([96,116,70],.55); g.lineWidth=lw*1.2; g.stroke(leaves); g.strokeStyle=rgba(st,.8); g.lineWidth=lw; g.stroke(stalks); g.strokeStyle=rgba(ea,.75); g.lineWidth=Math.max(.35,lw*.45); g.stroke(awns);
+  for(const [a,b,d,q] of ears){ const m=v_lerp(a,b,.5), ang=Math.atan2(d[1],d[0])+1.5708, len=v_len(v_sub(b,a))*.55; g.fillStyle=rgba(ea,.95); g.beginPath(); g.ellipse(m[0],m[1],H*.0024,len,ang,0,6.283); g.fill();
+    if(q<.45){ g.strokeStyle=rgba(K,.55); g.lineWidth=Math.max(.35,lw*.5); g.beginPath(); for(let j=0;j<4;j++){ const p=v_lerp(a,b,.15+j*.22); g.moveTo(p[0]-H*.0024,p[1]); g.lineTo(p[0]+H*.0024,p[1]-H*.002); } g.stroke(); } }
+  g.restore(); };
+// ---- tiled town houses (瓦屋): a small house of plastered walls with a door and lattice windows under a tiled roof, in one-point
+// perspective like the other buildings. ['house',{x,y,s,seed}] (seed varies the house: gable or hipped roof, two or three bays)
+SPRITES.house=[1.5,1.05,(g,s,o,env)=>bldSprite(g,s,o,env,cam=>hallItems(Object.assign({w:300,bays:3,colH:200,plat:24,brk:18,roofH:150,ov:70,up:34,plain:1,steps:false,colC:WOOD,roof:'gable'},[{},{w:240,bays:2,colH:180},{w:320,roof:undefined,roofH:170}][(o.seed||3)%3],{cam})),-s*.06,s*1.25)];
+// ---- a house front with blinds of strung beads (珠簾) half rolled up on their hooks over a balcony rail; the lower storey a shop
+// front. Seen square on. ['blinds',{x,y,s,n,roll}]: y = its foot; s = its width; n = bays (3); roll 0 (down) – 1 (rolled right up), default .5
+SPRITES.blinds=[1.15,1.25,(g,s,o)=>{ const n=o.n||3, w=s, x0=-w/2, bw=w/n, H1=s*.42, H2=s*.48, lw=Math.max(.7,s*.005), WD=[120,76,48], rl=clamp(o.roll??.5), r=mulberry(o.seed||7);
+  const fillP=(pts,col,al)=>{ const p=new Path2D(); pts.forEach((q,j)=>j?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1])); p.closePath(); g.fillStyle=rgba(P2,1); g.fill(p); g.fillStyle=rgba(col,al); g.fill(p); return p; };
+  // lower storey: plaster, a shop door in the middle bay, boards
+  fillP([[x0,0],[x0+w,0],[x0+w,-H1],[x0,-H1]],[226,214,190],.6); for(let b=0;b<n;b++){ const a=x0+b*bw; if(b===Math.floor(n/2)){ fillP([[a+bw*.18,0],[a+bw*.82,0],[a+bw*.82,-H1*.8],[a+bw*.18,-H1*.8]],K,.62); } else { fillP([[a+bw*.15,-H1*.25],[a+bw*.85,-H1*.25],[a+bw*.85,-H1*.75],[a+bw*.15,-H1*.75]],WD,.35); g.strokeStyle=rgba(K,.55); g.lineWidth=lw*.7; g.beginPath(); for(let j=1;j<6;j++){ const x=a+bw*.15+bw*.7*j/6; g.moveTo(x,-H1*.25); g.lineTo(x,-H1*.75); } g.stroke(); } }
+  // the balcony floor, posts, rail; the upper room dark behind the blinds
+  const fy=-H1, ty=-H1-H2; fillP([[x0,fy-H2],[x0+w,fy-H2],[x0+w,fy],[x0,fy]],[60,52,44],.55);
+  // blinds: strings of beads from the lintel to where they are rolled, the roll and its hooks
+  for(let b=0;b<n;b++){ const a=x0+b*bw+bw*.06, e=a+bw*.88, rb=ty+s*.03+(H2*.86)*(1-rl), str=new Path2D(); for(let x=a;x<=e;x+=s*.008){ str.moveTo(x,ty+s*.03); str.lineTo(x,rb); } g.strokeStyle=rgba([226,222,206],.85); g.lineWidth=Math.max(.5,lw*.6); g.stroke(str);
+    g.fillStyle=rgba([236,232,220],.95); for(let x=a;x<=e;x+=s*.008) for(let y=ty+s*.04;y<rb;y+=s*.014){ g.beginPath(); g.arc(x,y,Math.max(.4,lw*.45),0,6.283); g.fill(); }
+    const ro=new Path2D(); ro.rect(a-s*.004,rb-s*.012,e-a+s*.008,s*.024); g.fillStyle=rgba(P2,1); g.fill(ro); g.fillStyle=rgba([200,176,120],.8); g.fill(ro); g.strokeStyle=rgba(K,.8); g.lineWidth=lw; g.stroke(ro);
+    g.beginPath(); for(const f of [.2,.8]){ const hx=lerp(a,e,f); g.moveTo(hx,ty+s*.02); g.quadraticCurveTo(hx+s*.012,lerp(ty,rb,.5),hx,rb); } g.strokeStyle=rgba(K,.7); g.lineWidth=lw*.7; g.stroke();
+    g.strokeStyle=rgba(COL.verm,.85); g.lineWidth=lw; g.beginPath(); g.moveTo((a+e)/2,rb+s*.012); g.lineTo((a+e)/2,rb+s*.05); g.stroke(); }
+  // rail with balusters, posts, the lintel and a skirt of eaves above
+  const rh=s*.1; fillP([[x0,fy],[x0+w,fy],[x0+w,fy-s*.018],[x0,fy-s*.018]],WD,.8); g.strokeStyle=rgba(K,.85); g.lineWidth=lw*1.2; g.beginPath(); g.moveTo(x0,fy-rh); g.lineTo(x0+w,fy-rh); g.moveTo(x0,fy-rh*.55); g.lineTo(x0+w,fy-rh*.55); for(let x=x0;x<=x0+w+1;x+=s*.03){ g.moveTo(x,fy-s*.018); g.lineTo(x,fy-rh); } g.stroke();
+  for(let b=0;b<=n;b++){ const x=x0+b*bw; fillP([[x-s*.01,0],[x+s*.01,0],[x+s*.01,ty],[x-s*.01,ty]],WD,.85); stroke(g,[[x,0],[x,ty]],{w:lw*1.2,k:.85,h:.9,e:.3,tp:1,seed:b+3}); }
+  fillP([[x0-s*.02,ty+s*.03],[x0+w+s*.02,ty+s*.03],[x0+w+s*.02,ty],[x0-s*.02,ty]],WD,.8);
+  const ev=[[x0-s*.1,ty+s*.01],[x0+w+s*.1,ty+s*.01],[x0+w+s*.06,ty-s*.08],[x0-s*.06,ty-s*.08]], ep=fillP(ev,[96,100,104],.7); g.save(); g.clip(ep); g.strokeStyle=rgba(K,.5); g.lineWidth=lw*.7; g.beginPath(); for(let x=x0-s*.1;x<x0+w+s*.1;x+=s*.022){ g.moveTo(x,ty+s*.01); g.lineTo(x+s*.012,ty-s*.08); } g.stroke(); g.restore();
+  stroke(g,[ev[0],ev[1]],{w:lw*2.2,k:.9,h:.9,e:.4,tp:1,seed:21,prof:'c'}); stroke(g,[[x0-s*.02,0],[x0+w+s*.02,0]],{w:lw*1.6,k:.8,h:.9,e:.4,tp:1,seed:22}); }];
+// ---- sheets of paper (飛紙) blowing down and settling in a heap. ['papers',{x,y,w,n,rate,wind}]: (x,y) = the middle of the heap,
+// w = how wide they scatter (fraction of W); n sheets in all (default 26), rate = sheets a second (default 3), from the time it appears
+XACT.papers=(g,c)=>{ const {o,t,W,H,x,y,i}=c, n=o.n||26, rate=o.rate||3, t0=o.t?o.t[0]:0, w=W*(o.w||.12), wind=o.wind??.6, r=mulberry(420+i), s=H*(o.ss||.022), lw=Math.max(.5,H*.0012), fall=3.2;
+  const sheet=(px,py,rot,fl,lie)=>{ g.save(); g.translate(px,py); g.rotate(rot); g.scale(fl,lie?.45:1); g.fillStyle=rgba(P2,1); g.fillRect(-s*.5,-s*.65,s,s*1.3); g.fillStyle=rgba([232,226,210],.7); g.fillRect(-s*.5,-s*.65,s,s*1.3);
+    g.strokeStyle=rgba(K,.55); g.lineWidth=lw; g.strokeRect(-s*.5,-s*.65,s,s*1.3); g.strokeStyle=rgba(K,.35); g.beginPath(); for(let k=0;k<3;k++){ const xx=s*(.28-k*.24); g.moveTo(xx,-s*.5); g.lineTo(xx,s*.45); } g.stroke(); g.restore(); };
+  for(let k=0;k<n;k++){ const ts=t0+.3+k/rate+r()*.3, hx=x+(r()-.5)*w*.8, hy=y-r()*H*.012*Math.min(1,k/8)-H*.004*Math.floor(k/6), rot0=(r()-.5)*1.4, sx=x+(r()-.5)*w*2-wind*W*.12, sy=-H*.05-r()*H*.1, ph=r()*6;
+    if(t<ts) continue; const u=(t-ts)/fall;
+    if(u>=1){ sheet(hx,hy,rot0*.4,1,1); continue; }
+    const e=u*u*(3-2*u), px=lerp(sx,hx,e)+Math.sin(u*9+ph)*W*.02*(1-u), py=lerp(sy,hy,u), rot=rot0+Math.sin(u*7+ph)*1.2*(1-u), fl=Math.cos(u*11+ph); sheet(px,py,rot,Math.abs(fl)<.15?.15*Math.sign(fl||1):fl,0); } };
+// ---- a tea mill (茶磨): two round stones, the upper turned by its wooden peg, the green powder falling into the trough
+// ['teamill',{x,y,ss,turn}]: y = its foot; ss = its width (fraction of H); turn:1 = the stone turns and the powder falls
+const MILLC=new Map();
+XACT.teamill=(g,c)=>{ const {o,t,x,y,H,i}=c, s=H*(o.ss||.08), lw=Math.max(.6,s*.02), key=Math.round(s*4); let S=MILLC.get(key);
+  const R=s*.5, r2=s*.36, tr=R*.32, ST=[150,150,142], TEA=[150,176,96];
+  if(!S){ const [cv,x_]=mk(s*1.3,s*1.1), ox=s*.65, oy=s*1.05, cyl=(cx,cy,rx,ry,h,col)=>{ const p=new Path2D(); p.moveTo(cx-rx,cy-h); p.lineTo(cx-rx,cy); p.ellipse(cx,cy,rx,ry,0,Math.PI,0,true); p.lineTo(cx+rx,cy-h); p.ellipse(cx,cy-h,rx,ry,0,0,Math.PI,false); p.closePath();
+      x_.fillStyle=rgba(P2,1); x_.fill(p); x_.fillStyle=rgba(col,.6); x_.fill(p); const sh=x_.createLinearGradient(cx-rx,0,cx+rx,0); sh.addColorStop(0,rgba(P2,.25)); sh.addColorStop(.5,rgba(P2,0)); sh.addColorStop(1,rgba(K,.25)); x_.fillStyle=sh; x_.fill(p); x_.strokeStyle=rgba(K,.85); x_.lineWidth=lw; x_.stroke(p);
+      const tp=new Path2D(); tp.ellipse(cx,cy-h,rx,ry,0,0,6.283); x_.fillStyle=rgba(P2,1); x_.fill(tp); x_.fillStyle=rgba(col,.4); x_.fill(tp); x_.stroke(tp); return tp; };
+    cyl(ox,oy-s*.04,R,R*.3,s*.18,ST); const tro=new Path2D(); tro.ellipse(ox,oy-s*.22,R*.84,R*.24,0,0,6.283); x_.fillStyle=rgba(TEA,.5); x_.fill(tro); x_.strokeStyle=rgba(K,.5); x_.stroke(tro);
+    x_.strokeStyle=rgba(K,.85); x_.lineWidth=lw*1.3; x_.beginPath(); x_.moveTo(ox+R*.9,oy-s*.18); x_.lineTo(ox+R*1.15,oy-s*.12); x_.stroke();
+    S={cv,ox,oy}; const [cu,xu]=mk(s*1.3,s*1.1); S.cu=cu; { const x_2=xu, cx=ox, cy=oy-s*.26; const p=new Path2D(); p.moveTo(cx-r2,cy-s*.2); p.lineTo(cx-r2,cy); p.ellipse(cx,cy,r2,r2*.3,0,Math.PI,0,true); p.lineTo(cx+r2,cy-s*.2); p.ellipse(cx,cy-s*.2,r2,r2*.3,0,0,Math.PI,false); p.closePath();
+      x_2.fillStyle=rgba(P2,1); x_2.fill(p); x_2.fillStyle=rgba(ST,.68); x_2.fill(p); const sh=x_2.createLinearGradient(cx-r2,0,cx+r2,0); sh.addColorStop(0,rgba(P2,.25)); sh.addColorStop(1,rgba(K,.3)); x_2.fillStyle=sh; x_2.fill(p); x_2.strokeStyle=rgba(K,.85); x_2.lineWidth=lw; x_2.stroke(p);
+      const tp=new Path2D(); tp.ellipse(cx,cy-s*.2,r2,r2*.3,0,0,6.283); x_2.fillStyle=rgba(P2,1); x_2.fill(tp); x_2.fillStyle=rgba(ST,.45); x_2.fill(tp); x_2.stroke(tp); x_2.fillStyle=rgba(K,.8); x_2.beginPath(); x_2.ellipse(cx,cy-s*.2,r2*.16,r2*.06,0,0,6.283); x_2.fill(); }
+    MILLC.set(key,S); }
+  const a=o.turn?t*1.6+i:0.7, hx=x+Math.cos(a)*r2*.8, hy=y-s*.05-s*.26-s*.2+Math.sin(a)*r2*.24, behind=Math.sin(a)<0, peg=()=>{ stroke(g,[[hx,hy],[hx+s*.01,hy-s*.22]],{w:Math.max(1,s*.06),k:.9,col:[120,82,52],h:1,e:.3,tp:1,seed:3}); stroke(g,[[hx,hy],[hx+s*.01,hy-s*.22]],{w:lw,k:.6,h:1,e:.6,tp:1,seed:4}); };
+  g.drawImage(S.cv,x-S.ox,y-S.oy,S.cv.cw,S.cv.ch); if(behind) peg(); g.drawImage(S.cu,x-S.ox,y-S.oy-s*.05,S.cu.cw,S.cu.ch); if(!behind) peg();
+  if(o.turn){ g.fillStyle=rgba(TEA,.9); for(let k=0;k<10;k++){ const ph=((t*.8+k/10)%1), aa=k*.63+t*.3, px=x+Math.cos(aa)*r2*1.02, py=y-s*.31+ph*s*.07+Math.sin(aa)*r2*.3; g.globalAlpha*=1; g.beginPath(); g.arc(px,py,Math.max(.6,s*.012),0,6.283); g.fill(); } } };
+// the tea whisked to a froth in the bowl: bowl fill:'tea' (white froth with a green tinge), whisk:1 adds the bamboo whisk, circling
+{ const base=XACT.bowl; XACT.bowl=(g,c)=>{ const {o}=c; if(o.fill!=='tea') return base(g,c); base(g,Object.assign({},c,{o:Object.assign({},o,{fill:'none'})})); const {t,x,y,H,i}=c, s=H*(o.ss||.08);
+  const fr=new Path2D(); fr.ellipse(x,y-s*.64,s*.8,s*.13,0,Math.PI,0); fr.ellipse(x,y-s*.64,s*.8,s*.05,0,0,Math.PI); g.fillStyle=rgba([236,238,222],.95); g.fill(fr); g.fillStyle=rgba([170,196,140],.35); g.fill(fr);
+  g.fillStyle=rgba(P2,.9); for(let k=0;k<8;k++){ const a=k*.8+t*.6, rr=s*.55; g.beginPath(); g.ellipse(x+Math.cos(a)*rr,y-s*.66+Math.sin(a)*s*.07,s*.05,s*.016,0,0,6.283); g.fill(); }
+  if(o.whisk){ const a=t*5+i, wx=x+Math.cos(a)*s*.25, wy=y-s*.68+Math.sin(a)*s*.04; stroke(g,[[wx,wy],[wx+s*.12,wy-s*.55]],{w:Math.max(1,s*.06),k:.85,col:[176,150,96],h:1,e:.3,tp:1,seed:5});
+    g.strokeStyle=rgba([150,124,80],.85); g.lineWidth=Math.max(.5,s*.012); g.beginPath(); for(let k=-4;k<=4;k++){ g.moveTo(wx+s*.02,wy-s*.2); g.quadraticCurveTo(wx+k*s*.035,wy-s*.08,wx+k*s*.03,wy+s*.01); } g.stroke(); } }; }
+// ---- a salt cart (鹽車) hauled by an old thin horse: two heavy wheels, the bed piled with sacks of salt, the shafts to the horse
+function saltCartItems(ph){ const ink=.88, it=[], rot=ph*6.283*1.2;
+  it.push(...wheelItems(-1010,-250,250,rot).map(x=>x[0]==='s'?[x[0],x[1],x[2]*.7,x[3]*.6,x[4],x[5]]:x));
+  const bed=wob([[-1320,-440,1],[-640,-440,1],[-630,-380,1],[-1310,-380,1]],3,4); it.push(['o',cr(bed,true),1],['f',cr(bed,true),.6,WOOD,2],['s',cr(bed.concat([bed[0]])),2.6,ink,'i']);
+  const r=mulberry(14); for(const [cx,cy,w,h] of [[-1220,-500,150,110],[-1060,-500,170,120],[-900,-500,160,116],[-760,-494,140,100],[-1140,-610,160,110],[-980,-616,170,116],[-830,-600,140,100],[-1050,-710,170,100]]){
+    const sk=wob([[cx-w*.5,cy+h*.45],[cx-w*.55,cy-h*.1],[cx-w*.35,cy-h*.5],[cx+w*.35,cy-h*.52],[cx+w*.55,cy-h*.08],[cx+w*.5,cy+h*.45]],6,(cx+cy)&255);
+    it.push(['o',cr(sk,true),1],['f',cr(sk,true),.4,[214,210,196],3],['f',cr([[cx-w*.5,cy+h*.45],[cx-w*.55,cy],[cx-w*.2,cy+h*.1],[cx-w*.1,cy+h*.45]],true),.25,K,3],['s',cr(sk,true),2.2,ink,'l'],['s',cr([[cx-w*.3,cy-h*.48],[cx-w*.36,cy-h*.62],[cx-w*.22,cy-h*.56]]),2,ink*.8,'i']); }
+  it.push(['s',cr([[-1300,-560],[-1000,-760],[-700,-540]])+' '+cr([[-1290,-470],[-960,-640],[-660,-470]]),2.4,ink*.8,'i']);
+  it.push(['s',cr([[-640,-420],[-300,-470],[100,-520],[220,-540]]),7,ink,'n'],['s',cr([[160,-560],[220,-500],[290,-470]]),3,ink*.8,'i']);
+  it.push(...horseKey(ph,{thin:1,tack:0}));
+  it.push(...wheelItems(-990,-240,260,rot));
+  return it; }
+defFig('saltcart',{A:paintFig(saltCartItems(0)),B:paintFig(saltCartItems(.25)),C:paintFig(saltCartItems(.5)),D:paintFig(saltCartItems(.75))});
+// ['saltcart',{x,y,h,dir}]: (x,y) = the horse's forefeet on the ground; h = the horse's height (as fig horse); with a motion window it hauls
+XACT.saltcart=(g,c)=>{ const {o,t,x,y,dir,H}=c, s=H*(o.h||.2)*1.15, mv=o.m&&c.u>0&&c.u<1; if(mv) figCycle(g,'saltcart',WK4,t*1.1,x,y,s,dir); else figSprite(g,'saltcart','A',x,y,s,dir); };
+// ---- scarecrow poles (插竿冠笠): a bamboo pole stuck in the pond with an old rain hat on top and a straw cape hung under it
+// ['scarecrow',{x,y,y1,wy}]: y = the foot of the pole (the water line when wy is given: ripples there), y1 = the top (default y-.24)
+XACT.scarecrow=(g,c)=>{ const {o,t,x,y,W,H,i}=c, y1=H*(o.y1??(y/H-.24)), sw=Math.sin(t*.9+i)*H*.004, lw=Math.max(.8,H*.002), tx=x+sw, R=H*.035;
+  stroke(g,[[x,y],[x+sw*.5,lerp(y,y1,.5)],[tx,y1]],{w:Math.max(1.5,H*.006),k:.85,col:[150,130,80],h:1,e:.25,tp:1,seed:3+i});
+  const cy=y1+R*.4, cape=[[tx-R*.5,cy],[tx+R*.55,cy],[tx+R*.9,cy+R*2.2],[tx+R*.2,cy+R*2.4],[tx-R*.5,cy+R*2.3],[tx-R*.9,cy+R*2.1]], cp=new Path2D(cr(cape,true));
+  g.fillStyle=rgba(P2,1); g.fill(cp); g.fillStyle=rgba(COL.straw,.62); g.fill(cp); g.strokeStyle=rgba(K,.55); g.lineWidth=lw*.7; g.beginPath(); const r=mulberry(9+i);
+  for(let k=0;k<14;k++){ const u=k/13, a=lerp(tx-R*.5,tx+R*.55,u), b=lerp(tx-R*.9,tx+R*.9,u)+(r()-.5)*R*.2; g.moveTo(a,cy+R*.1); g.lineTo(b+Math.sin(t*1.3+k)*R*.04,cy+R*(2.1+r()*.35)); } g.stroke(); g.strokeStyle=rgba(K,.8); g.lineWidth=lw; g.stroke(cp);
+  const hat=new Path2D(); hat.moveTo(tx-R*1.3,y1+R*.15); hat.quadraticCurveTo(tx,y1-R*1.1,tx+R*1.3,y1+R*.1); hat.quadraticCurveTo(tx,y1+R*.4,tx-R*1.3,y1+R*.15); g.fillStyle=rgba(P2,1); g.fill(hat); g.fillStyle=rgba(COL.straw,.7); g.fill(hat);
+  g.strokeStyle=rgba(K,.45); g.lineWidth=lw*.6; g.beginPath(); for(let k=1;k<7;k++){ const u=k/7; g.moveTo(tx,y1-R*.62); g.lineTo(lerp(tx-R*1.25,tx+R*1.25,u),y1+R*.18); } g.stroke(); g.strokeStyle=rgba(K,.85); g.lineWidth=lw*1.2; g.stroke(hat);
+  if(o.wy!=null||o.water){ const wy=o.wy!=null?H*o.wy:y; for(let k=0;k<2;k++){ const ph=(t*.4+k*.5)%1, rw=W*(.008+ph*.03); stroke(g,[[x-rw,wy+H*.003],[x,wy+H*.005],[x+rw,wy+H*.003]],{w:Math.max(.6,H*.002),k:.5*(1-ph),h:.6,e:.3,tp:1,seed:5+k,prof:'c'}); } } };
+// ---- dice (骰) in a bowl: thrown, they tumble and settle; pips in black, the one and the four in red.
+// ['dice',{x,y,ss,n,roll}]: y = the foot of the bowl; ss = the bowl's width (fraction of H); roll:[t0,t1] = when they are thrown (seconds or beats)
+XACT.dice=(g,c)=>{ const {o,t,x,y,H,i}=c, s=H*(o.ss||.08), n=o.n||5, r=mulberry(500+i), lw=Math.max(.5,s*.012), d=s*.13, rl=o.roll, rolling=Array.isArray(rl)&&t>=rl[0]&&t<rl[1];
+  const bowl=new Path2D(); bowl.moveTo(x-s*.5,y-s*.2); bowl.quadraticCurveTo(x-s*.46,y,x,y); bowl.quadraticCurveTo(x+s*.46,y,x+s*.5,y-s*.2); bowl.closePath(); const rim=new Path2D(); rim.ellipse(x,y-s*.2,s*.5,s*.11,0,0,6.283);
+  g.fillStyle=rgba(P2,1); g.fill(rim); g.fillStyle=rgba([60,50,40],.55); g.fill(rim); g.strokeStyle=rgba(K,.8); g.lineWidth=lw; g.stroke(rim);
+  const PIPS={1:[[0,0]],2:[[-.25,-.25],[.25,.25]],3:[[-.25,-.25],[0,0],[.25,.25]],4:[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]],5:[[-.25,-.25],[.25,-.25],[0,0],[-.25,.25],[.25,.25]],6:[[-.25,-.28],[.25,-.28],[-.25,0],[.25,0],[-.25,.28],[.25,.28]]};
+  for(let k=0;k<n;k++){ const bx=x+(r()-.5)*s*.6, by=y-s*.2+(r()-.3)*s*.08, fc=1+Math.floor(r()*6), ph=r()*6, jump=rolling?Math.abs(Math.sin(t*9+ph))*s*.25:0, rot=rolling?t*7+ph:(r()-.5)*.5, face=rolling?1+Math.floor(((t*6+ph)%6)):fc;
+    g.save(); g.translate(bx,by-jump); g.rotate(rolling?Math.sin(rot)*.6:rot*.3); const top=new Path2D(); top.moveTo(-d*.5,-d*.5); top.lineTo(d*.2,-d*.75); top.lineTo(d*.75,-d*.55); top.lineTo(0,-d*.3); top.closePath();
+    const fr=new Path2D(); fr.rect(-d*.5,-d*.5,d*.5+d*0,d*.5); const fr2=new Path2D(); fr2.moveTo(-d*.5,-d*.5); fr2.lineTo(0,-d*.3); fr2.lineTo(0,d*.1); fr2.lineTo(-d*.5,0); fr2.closePath(); const sd_=new Path2D(); sd_.moveTo(0,-d*.3); sd_.lineTo(d*.75,-d*.55); sd_.lineTo(d*.75,-d*.15); sd_.lineTo(0,d*.1); sd_.closePath();
+    for(const [p,a] of [[fr2,.08],[sd_,.22],[top,0]]){ g.fillStyle=rgba(P2,1); g.fill(p); g.fillStyle=rgba(K,a); g.fill(p); g.strokeStyle=rgba(K,.75); g.lineWidth=lw*.8; g.stroke(p); }
+    for(const [u,v] of PIPS[face]){ const px=lerp(lerp(-d*.5,d*.2,.5+u),lerp(0,d*.75,.5+u),.5+v), py=lerp(lerp(-d*.5,-d*.75,.5+u),lerp(-d*.3,-d*.55,.5+u),.5+v); g.fillStyle=rgba(face===1||face===4?COL.verm:K,.95); g.beginPath(); g.ellipse(px,py,d*.07,d*.045,0,0,6.283); g.fill(); }
+    g.restore(); }
+  g.fillStyle=rgba(P2,1); g.fill(bowl); g.fillStyle=rgba([70,56,42],.62); g.fill(bowl); g.strokeStyle=rgba(K,.85); g.lineWidth=lw*1.2; g.stroke(bowl); g.beginPath(); g.ellipse(x,y-s*.2,s*.5,s*.11,0,0,Math.PI); g.stroke(); };
+// ---- a wasps' nest (細腰): a grey paper nest hanging by its stalk from a twig, banded like a lantern, the wasps about it
+function waspNestItems(){ const ink=.85, it=[], GR=[160,150,130];
+  it.push(['s',cr([[-420,-980],[-200,-960],[60,-990],[300,-1010],[460,-1050]]),10,ink,'n'],['s',cr([[200,-1000],[280,-1080],[330,-1130]]),5,ink,'n']);
+  for(const [x,y,a] of [[300,-1010,-.6],[-260,-962,.5],[380,-1100,-.9]]){ const L=[[0,0],[40,-26],[96,-20],[130,0],[96,16],[40,18]].map(p=>v_rot(p,a)).map(p=>[x+p[0],y+p[1]]); it.push(['f',cr(L,true),.6,[90,120,84],2],['s',cr(L,true),1.6,ink*.8,'i']); }
+  it.push(['s',cr([[0,-990],[2,-900]]),9,ink,'n']);
+  const nest=wob([[0,-900],[-170,-820],[-260,-640],[-250,-420],[-170,-250],[-70,-170],[0,-150],[70,-170],[170,-250],[250,-420],[260,-640],[170,-820]],6,5);
+  it.push(['o',cr(nest,true),1],['f',cr(nest,true),.5,GR,4],['f',cr([[100,-820],[220,-640],[230,-420],[160,-260],[60,-190],[120,-420]],true),.3,K,6],['s',cr(nest,true),2.6,ink,'l']);
+  let bd=''; for(let k=1;k<9;k++){ const y=-900+k*85, w=Math.sin(Math.min(1,k/8)*3.14)*250+20; bd+=cr([[-w,y],[-w*.5,y+16],[0,y+8],[w*.5,y+18],[w,y]])+' '; } it.push(['s',bd,1.8,ink*.55,'l']);
+  it.push(['f',cr(blob(0,-170,40,22,3,.1,8),true),.9,K,1]);
+  return it; }
+defFig('waspnest',{a:paintFig(waspNestItems())});
+// ['waspnest',{x,y,ss}]: (x,y) = where its twig is held (the top); ss = the nest's height (fraction of H); n wasps about it
+XACT.waspnest=(g,c)=>{ const {o,t,x,y,H,i}=c, s=H*(o.ss||.08), n=o.n??6, r=mulberry(520+i); figSprite(g,'waspnest','a',x,y+s,s,1);
+  for(let k=0;k<n;k++){ const a=t*(1.6+r())+r()*6, rx=s*(.35+r()*.4), ry=s*(.2+r()*.2), px=x+Math.cos(a)*rx, py=y+s*.6+Math.sin(a*1.3)*ry, f=Math.sin(t*40+k)>0;
+    g.fillStyle=rgba(P2,.7); g.beginPath(); g.ellipse(px,py-s*.012,s*.02,s*(f?.012:.006),0,0,6.283); g.fill(); g.fillStyle=rgba(K,.9); g.beginPath(); g.ellipse(px,py,s*.018,s*.007,Math.cos(a)>0?.3:-.3,0,6.283); g.fill(); g.fillStyle=rgba([214,170,60],.9); g.beginPath(); g.ellipse(px+s*.008,py,s*.006,s*.005,0,0,6.283); g.fill(); } };
+// the royal carriage under its green canopy (青蓋): chariot canopy:'green'
+{ const GRN=[86,134,104]; defFig('chariotG',{A:paintFig(xf(chariotItems(0,0,GRN),.8,420,0)),B:paintFig(xf(chariotItems(1.57,0,GRN),.8,420,0)),C:paintFig(xf(chariotItems(3.14,0,GRN),.8,420,0)),D:paintFig(xf(chariotItems(4.71,0,GRN),.8,420,0))});
+  defFig('chariotKG',{A:paintFig(xf(chariotItems(0,1,GRN),.8,420,0)),B:paintFig(xf(chariotItems(1.57,1,GRN),.8,420,0)),C:paintFig(xf(chariotItems(3.14,1,GRN),.8,420,0)),D:paintFig(xf(chariotItems(4.71,1,GRN),.8,420,0))}); }
+
+
+
+
+
+
+
+
+
+// ===== redrawn 2026-11-12 (P6): the pig, the standing goose, the cypress, the terrace, the boulder, the arch bridge, the laundry
+// the pig: a black farm pig — sagging back and belly, a wrinkled snout, big flopping ears, bristles along the spine, a curled tail;
+// ink washes, the belly and jowl lighter. Same box as before (feet at 0, the back about 290 high, the snout forward at +x).
+function pigItems(){ const ink=.9, it=[], BK=[52,48,46], r=mulberry(53);
+  const leg=(x,far,ang)=>{ const P=rotAbout([[x,-120],[x+4,-60],[x+8,-14],[x+12,0]],[x,-120],ang), {L,R,sh}=limbEdges(P,[64,48,40,40]), q=P[3];
+    return [['o',sh,1],['f',sh,far?.86:.78,BK,3],['s',cr(L.slice(1)),far?2.2:2.6,ink,'l'],['s',cr(R.slice(1)),far?2.2:2.6,ink,'l'],['d',cr([[q[0]-20,q[1]+2],[q[0]-16,q[1]-22],[q[0]+20,q[1]-22],[q[0]+24,q[1]+2]],true),.9],['s',cr([[q[0]+2,q[1]-20],[q[0]+3,q[1]+2]]),1.4,.35,'w',1]]; };
+  it.push(...leg(104,1,.05),...leg(-150,1,-.05));
+  const body=wob([[-250,-170],[-236,-232],[-170,-266],[-60,-286],[60,-276],[150,-256],[196,-224],[214,-170],[196,-118],[120,-96],[20,-80],[-90,-84],[-180,-100],[-236,-128]],4,3);
+  it.push(['o',cr(body,true),1],['f',cr(body,true),.82,BK,5],['f',cr([[-200,-120],[-90,-96],[20,-92],[130,-110],[150,-150],[20,-130],[-120,-134]],true),.3,P2,6],['f',cr([[-220,-230],[-100,-270],[60,-262],[-60,-240]],true),.14,P2,8],
+    ['s',cr(body.slice(0,8)),3.4,ink,'n'],['s',cr(body.slice(7).concat([body[0]])),2.8,ink,'l']);
+  let br=''; for(let k=0;k<16;k++){ const x=-220+k*24, y=-268-Math.sin((k/15)*3.14)*14+(r()-.5)*6; br+=cr([[x,y],[x+6,y-16-r()*8]])+' '; } it.push(['s',br,1.8,ink*.9,'l']);
+  it.push(['s',cr([[-120,-240],[-110,-170],[-130,-110]])+' '+cr([[90,-250],[110,-190],[96,-120]]),2,.4,'w',1],['s',cr([[-250,-180],[-290,-200],[-300,-176],[-276,-168],[-286,-150]]),2.6,ink,'l']);
+  it.push(...leg(140,0,-.06),...leg(-120,0,.06));
+  // the head, low and forward; the jowl, the snout disc, the flopping ear over the eye
+  const hd=wob([[160,-250],[230,-246],[290,-220],[330,-180],[338,-140],[300,-112],[236,-100],[180,-110],[150,-160]],3,5); it.push(['o',cr(hd,true),1],['f',cr(hd,true),.8,BK,4],['f',cr([[180,-130],[240,-108],[296,-116],[260,-140]],true),.28,P2,5],['s',cr(hd,true),2.8,ink,'l']);
+  const sn=[[322,-186],[350,-176],[352,-138],[332,-128],[316,-150]]; it.push(['o',cr(sn,true),1],['f',cr(sn,true),.55,[150,120,110],2],['s',cr(sn,true),2.2,ink,'i'],['d',cr(blob(338,-162,5,7,3,.1,6),true),.9],['d',cr(blob(338,-144,5,6,4,.1,6),true),.9]);
+  it.push(['s',cr([[290,-200],[300,-176]])+' '+cr([[276,-196],[284,-170]])+' '+cr([[262,-190],[268,-166]]),1.6,.4,'w',1],['d',cr(blob(262,-196,6,5,6,.1,6),true),.95],['s',cr([[300,-118],[320,-126]]),2,ink,'i']);
+  const ear=[[200,-244],[214,-286],[270,-250],[284,-206],[250,-196],[226,-214]]; it.push(['o',cr(ear,true),1],['f',cr(ear,true),.86,BK,2],['s',cr(ear,true),2.4,ink,'l']);
+  return it; }
+defFig('pig',{a:paintFig(pigItems())});
+// the standing goose: the wild goose (雁, the swan goose) — grey-brown, every feather of the back and wing edged pale, a dark stripe
+// down the back of the long neck and a pale throat, a black bill, orange legs; white:1 = the white farm goose with its orange knobbed bill
+function gooseStandItems(white){ const ink=.88, it=[], OR=[214,140,60], BRN=white?[226,222,212]:[132,114,92], BRd=white?[150,150,146]:[96,80,62], PL=white?[226,222,212]:[214,204,186];
+  for(const [x,d] of [[-6,-1],[44,1]]) it.push(['s',cr([[x,-150],[x+d*2,-70],[x,-8]]),6,ink*.8,'n'],['f',cr([[x-30,0],[x+44,0],[x+20,-16],[x,-18]],true),.85,OR,1],['s',cr([[x-30,0],[x+44,0]]),2,ink,'i']);
+  const body=wob([[-250,-230],[-180,-300],[-40,-330],[90,-320],[160,-270],[170,-200],[120,-150],[-10,-130],[-150,-150],[-240,-180]],2,3);
+  it.push(['o',cr(body,true),1],['f',cr(body,true),white?.2:.55,BRN,4],['f',cr([[-240,-180],[-150,-150],[-10,-132],[120,-150],[60,-170],[-120,-176]],true),white?.25:.6,PL,5],['f',cr([[-250,-210],[-300,-200],[-240,-160]],true),.9,PAPERW,2],['s',cr(body,true),2.6,ink,'l']);
+  const wg=[[-230,-230],[-120,-290],[40,-300],[90,-260],[-20,-210],[-190,-196]]; it.push(['f',cr(wg,true),white?.3:.6,BRd,3],['s',cr(wg.slice(0,4)),2.2,ink,'l']);
+  let fe=''; for(let row=0;row<3;row++) for(let k=0;k<6;k++){ const x=-200+k*48+row*14, y=-268+row*24+k*3; fe+=cr([[x-22,y],[x,y+10],[x+22,y]])+' '; } it.push(['s',fe,white?1.2:1.8,white?ink*.5:.55,white?'l':'w',1]);
+  it.push(['f',cr([[-250,-230],[-300,-246],[-286,-214],[-240,-196]],true),.6,BRd,2],['s',cr([[-250,-230],[-300,-246],[-286,-214]]),2,ink,'l']);
+  const nk=[[110,-300],[150,-400],[132,-500],[150,-570]], nR=ribbon(nk,74,38,5); it.push(['o',nR,1],['f',nR,white?.18:.35,PL,3]);
+  if(!white) it.push(['f',ribbon(nk.map(p=>[p[0]-14,p[1]]),34,18,5),.75,BRd,3]);
+  it.push(['s',cr(nk.map(p=>[p[0]+30,p[1]]).slice(0,3)),2.2,ink,'l'],['s',cr(nk.map(p=>[p[0]-24,p[1]])),2,ink*.8,'l']);
+  const hd=[[118,-560],[132,-610],[176,-620],[204,-590],[196,-556],[150,-546]]; it.push(['o',cr(hd,true),1],['f',cr(hd,true),white?.15:.6,white?PL:BRd,2],['s',cr(hd,true),2.2,ink,'l'],['d',cr(blob(170,-590,6,6,3,.1,6),true),.95]);
+  if(white) it.push(['f',cr(blob(206,-600,16,14,4,.1,8),true),.9,OR,1],['f',cr([[200,-588],[262,-574],[260,-562],[200,-566]],true),.92,OR,1],['s',cr([[200,-588],[262,-574],[260,-562],[200,-566]]),1.8,ink,'i']);
+  else it.push(['f',cr([[198,-590],[266,-576],[264,-564],[198,-566]],true),.92,K,1],['f',cr([[150,-552],[200,-560],[190,-540],[140,-530]],true),.5,PAPERW,2]);
+  return it; }
+defFig('goosestand',{a:paintFig(gooseStandItems(0)),w:paintFig(gooseStandItems(1))});
+XACT.goosestand=(g,c)=>{ const {o,t,x,y,H,dir,i}=c; figSprite(g,'goosestand',o.white?'w':'a',x,y+Math.sin(t*1.2+i)*H*.0006,H*(o.ss||.08),dir); };
+// the cypress (柏): a gnarled trunk twisting up, bark in spiralling grain, short arms carrying dense clumps of scale-leaf foliage laid on
+// in ink over a dark green wash; columnar, ragged at the edges. Same height and spread as before (plant k:'cypress', h = height in s).
+{ const base=SPRITES.plant[2]; SPRITES.plant=[SPRITES.plant[0],SPRITES.plant[1],(g,s,o,env)=>{ if(o.k!=='cypress') return base(g,s,o,env); const sd=o.seed||211, r=mulberry(sd), ht=s*(o.h||1.1), lw=Math.max(.8,s*.006), DG=[52,76,62], BR=[96,82,66];
+  const tr=[[0,0],[s*.03,-ht*.22],[-s*.02,-ht*.45],[s*.02,-ht*.68],[-s*.005,-ht*.9]], tp=ribbon(tr,s*.085,s*.025,6), tpp=new Path2D(tp);
+  g.fillStyle=rgba(P2,1); g.fill(tpp); g.fillStyle=rgba(BR,.6); g.fill(tpp); g.fillStyle=rgba(K,.18); g.fill(new Path2D(ribbon(tr.map(p=>[p[0]+s*.015,p[1]]),s*.04,s*.012,6)));
+  for(let k=0;k<12;k++){ const y0=-ht*(.04+k*.072), x0=-s*.035+((k*7)%5)*s*.004; stroke(g,[[x0,y0],[x0+s*.03,y0-ht*.03],[x0+s*.05,y0-ht*.07]],{w:lw*1.2,k:.6,h:.8,e:.3,tp:1,dry:.5,seed:sd+k}); }
+  stroke(g,crPts(tr.map(p=>[p[0]-s*.04,p[1]]),3),{w:lw*2,k:.85,h:.9,e:.4,tp:1,dry:.35,seed:sd+30,prof:'c'}); stroke(g,crPts(tr.map(p=>[p[0]+s*.04,p[1]]),3),{w:lw*2.4,k:.9,h:.9,e:.4,tp:1,dry:.35,seed:sd+31,prof:'c'});
+  // arms and their clumps, from the bottom of the crown to the top; the topmost clump crowns the trunk
+  const clumps=[]; for(let k=0;k<9;k++){ const u=k/8, y=-ht*(.32+u*.6), sg=k%2?1:-1, reach=s*(.15-u*.07)*(.8+r()*.4), a=[sg*s*.01,y], b=[sg*reach,y-ht*.04-r()*ht*.03];
+    stroke(g,[a,v_lerp(a,b,.5).map((v,j)=>v+(j?-ht*.02:0)),b],{w:lw*2.6*(1-u*.5),k:.85,col:BR,h:1,e:.3,tp:1,dry:.3,seed:sd+40+k}); clumps.push([b[0],b[1],s*(.115-u*.045)*(.85+r()*.3),k]); }
+  clumps.push([0,-ht*.95,s*.08,9]);
+  for(const [cx,cy,rr,k] of clumps){ const bp=blobPath(cx,cy,rr*1.2,rr*.62,sd+k*5,.35); g.fillStyle=rgba(DG,.45); g.fill(bp); wash(g,bp,DG,.55,rr*.12,.5);
+    g.strokeStyle=rgba(K,.75); g.lineWidth=lw*.9; g.beginPath(); for(let j=0;j<46;j++){ const a=r()*6.283, q=Math.sqrt(r()), px=cx+Math.cos(a)*q*rr*1.1, py=cy+Math.sin(a)*q*rr*.55; g.moveTo(px-rr*.06,py+rr*.03); g.lineTo(px,py-rr*.03); g.lineTo(px+rr*.06,py+rr*.03); } g.stroke();
+    g.fillStyle=rgba([150,170,130],.55); for(let j=0;j<10;j++){ const px=cx+(r()-.5)*rr*1.6, py=cy-rr*.35+(r()-.5)*rr*.3; g.beginPath(); g.ellipse(px,py,rr*.08,rr*.04,0,0,6.283); g.fill(); }
+    stroke(g,crPts([[cx-rr*1.15,cy+rr*.1],[cx-rr*.6,cy-rr*.55],[cx+rr*.4,cy-rr*.6],[cx+rr*1.15,cy+rr*.05]],3),{w:lw*1.2,k:.7,h:.8,e:.4,tp:1,dry:.4,seed:sd+60+k,prof:'c'}); } }]; }
+// the terrace (台): a raised platform faced with squared stone, its top paved, a step up at the front; seen through the picture's camera.
+// Same anchor and spread as before (y = its foot; about 1.3 s wide, its top about .3 s up).
+SPRITES.terrace=[1.6,.6,(g,s,o,env)=>{ const C=perspCam(s,o,env), a=s*.62, h=s*.26, D=s*.5, lw=Math.max(.8,s*.006), ST=[156,150,136], r=mulberry(o.seed||6);
+  const bbOf=pts=>{ const b=[1e9,1e9,-1e9,-1e9]; for(const q of pts){ b[0]=Math.min(b[0],q[0]); b[1]=Math.min(b[1],q[1]); b[2]=Math.max(b[2],q[0]); b[3]=Math.max(b[3],q[1]); } return b; };
+  const lp=pts=>{ const p=new Path2D(); pts.forEach((q,j)=>j?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1])); p.closePath(); return p; }, face=(pts,col,al)=>{ const p=lp(wob(pts,s*.004,(o.seed||6)+pts.length)); g.fillStyle=rgba(P2,1); g.fill(p); g.fillStyle=rgba(col,al); g.fill(p); return p; };
+  const sideX=C.vx<-a?-a:C.vx>a?a:null; if(sideX!=null){ const sp=face([C.P(sideX,0,0),C.P(sideX,0,D),C.P(sideX,h,D),C.P(sideX,h,0)],ST,.6,s*.01); g.fillStyle=rgba(K,.18); g.fill(sp); }
+  const tp=face([C.P(-a,h,0),C.P(a,h,0),C.P(a,h,D),C.P(-a,h,D)],[190,182,164],.4,s*.012);
+  for(let k=0;k<5;k++){ const p=C.P(-a+r()*2*a,h,D*r()); stroke(g,[p,[p[0]+s*(.03+r()*.05),p[1]+s*.004]],{w:lw*.8,k:.35,h:.8,e:.4,tp:1,dry:.5,seed:k+60}); }
+  const fr=face([C.P(-a,0,0),C.P(a,0,0),C.P(a,h,0),C.P(-a,h,0)],ST,.5,s*.012);
+  // squared stones of uneven size, each laid on in its own tone, the joints dark, the lower courses darker with damp
+  g.save(); g.clip(fr); const rows=4; for(let k=0;k<rows;k++){ const Y0=h*k/rows, Y1=h*(k+1)/rows; let X=-a-r()*s*.06;
+    while(X<a){ const w=s*(.08+r()*.07), p0=C.P(X+s*.004,Y0+s*.004,0), p1=C.P(X+w-s*.004,Y1-s*.004,0), q=lp(wob([[p0[0],p0[1]],[p1[0],p0[1]],[p1[0],p1[1]],[p0[0],p1[1]]],s*.003,(X*7)|0));
+      g.fillStyle=rgba(r()<.5?K:P2,.06+r()*.12+(k===0?.06:0)); g.fill(q); g.strokeStyle=rgba(K,.35+r()*.2); g.lineWidth=lw*.8; g.stroke(q); X+=w; } }
+  const dmp=g.createLinearGradient(0,C.P(0,h*.5,0)[1],0,C.P(0,0,0)[1]); dmp.addColorStop(0,rgba(K,0)); dmp.addColorStop(1,rgba(K,.22)); g.fillStyle=dmp; g.fill(fr); g.restore();
+  stroke(g,[C.P(-a,h,0),C.P(-a*.3,h,0),C.P(a*.4,h,0),C.P(a,h,0)],{w:lw*2.2,k:.88,h:.9,e:.4,tp:1,dry:.3,seed:3,prof:'c'}); stroke(g,[C.P(-a,0,0),C.P(-a,h,0)],{w:lw*1.6,k:.8,h:.9,e:.4,tp:1,dry:.3,seed:4}); stroke(g,[C.P(a,0,0),C.P(a,h,0)],{w:lw*1.8,k:.85,h:.9,e:.4,tp:1,dry:.3,seed:5});
+  stroke(g,[C.P(-a,h,D),C.P(a,h,D)],{w:lw,k:.45,h:.9,e:.4,tp:1,dry:.4,seed:6}); stroke(g,[C.P(-a,0,0),C.P(a,0,0)],{w:lw*1.6,k:.8,h:.9,e:.4,tp:1,dry:.4,seed:7});
+  for(let k=0;k<18;k++){ const p=C.P(-a+r()*2*a,h,r()*s*.02), up=r()<.5; if(up) stroke(g,[p,[p[0]+(r()-.5)*s*.02,p[1]-s*(.015+r()*.025)]],{w:lw,k:.7,col:[90,110,74],h:1,e:.1,tp:1.4,seed:k+20}); else { g.fillStyle=rgba(k%3?[70,96,64]:K,.6); g.beginPath(); g.ellipse(p[0],p[1],s*.007,s*.004,0,0,6.283); g.fill(); } }
+  for(let k=0;k<14;k++){ const p=C.P(-a+r()*2*a,0,0); stroke(g,[[p[0],p[1]],[p[0]+(r()-.5)*s*.02,p[1]-s*(.02+r()*.03)]],{w:lw,k:.7,col:[90,110,74],h:1,e:.1,tp:1.4,seed:k+40}); } }];
+// the boulder: a weathered stone of facets — the top plane in the light, the front in half tone, the side away from the light dark —
+// cut with axe-stroke texture, broken contour heavier on the shaded side, moss on the crown, grass at the foot. Same anchor and size.
+SPRITES.boulder=[1.5,.7,(g,s,o)=>{ const sd=o.seed||101, r=mulberry(sd), lw=Math.max(1,s*.008), hh=s*(o.hh||.34), ST=[160,156,146];
+  const P=wob([[-s*.68,0],[-s*.71,-hh*.3],[-s*.63,-hh*.7],[-s*.46,-hh*.93],[-s*.1,-hh],[s*.28,-hh*.98],[s*.5,-hh*.88],[s*.65,-hh*.52],[s*.71,-hh*.16],[s*.69,0]],s*.008,sd), lp=pts=>{ const p=new Path2D(); pts.forEach((q,j)=>j?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1])); p.closePath(); return p; };
+  const pth=lp(P); pth.bb=[-s*.73,-hh*1.03,s*.73,2]; g.fillStyle=rgba(P2,1); g.fill(pth); wash(g,pth,ST,.55,s*.015,.4);
+  // the planes: the top in the light, the face in half tone, the side away from the light dark
+  const T=[P[2],P[3],P[4],P[5],P[6],[s*.36,-hh*.74],[-s*.04,-hh*.8],[-s*.4,-hh*.72]], Sd=[P[6],P[7],P[8],P[9],[s*.4,0],[s*.44,-hh*.4],[s*.36,-hh*.74]];
+  const tp=lp(T); tp.bb=[-s*.66,-hh*1.02,s*.54,-hh*.66]; g.fillStyle=rgba(P2,.6); g.fill(tp); const sp=lp(Sd); sp.bb=[s*.34,-hh*.9,s*.73,2]; wash(g,sp,K,.3,s*.015,.45);
+  g.save(); g.clip(pth); for(let k=0;k<9;k++){ const x=s*(.4+r()*.26), y=-hh*(.15+r()*.6); stroke(g,[[x,y],[x-s*.05,y+hh*.18],[x-s*.06,y+hh*.34]],{w:lw*(3+r()*3),k:.32,h:.6,e:.3,tp:1,dry:.6,seed:sd+k,prof:'c'}); }
+  for(let k=0;k<10;k++){ const x=-s*.55+r()*s*.9, y=-hh*(.15+r()*.5); stroke(g,[[x,y],[x-s*.03,y+hh*.16],[x-s*.035,y+hh*.3]],{w:lw*(1+r()),k:.38,h:.8,e:.3,tp:1,dry:.55,seed:sd+20+k,prof:'c'}); }
+  stroke(g,[[-s*.4,-hh*.72],[-s*.04,-hh*.8],[s*.36,-hh*.74]],{w:lw*1.1,k:.5,h:.9,e:.4,tp:1,dry:.4,seed:sd+40}); stroke(g,[[s*.36,-hh*.74],[s*.44,-hh*.4],[s*.4,0]],{w:lw*1.2,k:.55,h:.9,e:.4,tp:1,dry:.4,seed:sd+41}); g.restore();
+  stroke(g,[...P,P[0]],{w:lw*2,k:.88,h:.9,e:.45,tp:1,dry:.3,seed:sd+30,prof:'c'});
+  for(let k=0;k<16;k++){ const x=-s*.42+r()*s*.8, y=-hh*(.86+r()*.12); g.fillStyle=rgba(k%3?[70,96,64]:K,.7); g.beginPath(); g.ellipse(x,y,s*(.006+r()*.006),s*.004,r()*3,0,6.283); g.fill(); }
+  for(let k=0;k<12;k++){ const x=-s*.7+r()*s*1.4; stroke(g,[[x,0],[x+(r()-.5)*s*.03,-s*(.04+r()*.05)]],{w:lw,k:.6,col:[100,110,80],h:1,e:.1,tp:1.4,seed:sd+50+k}); } }];
+// the stone arch bridge, now with its banks — stone-faced abutments running down from the deck ends into the water, rocks and reeds at
+// their feet (not for a ghost bridge; banks:false leaves them out) — and darkened by the night like everything else. Same anchor and size.
+SPRITES.bridge=[1.25,.45,(g,s,o)=>{ const night=typeof RTINT!=='undefined'&&RTINT===0, lw=Math.max(.8,s*.006), r=mulberry(o.seed||17), y0=s*.12, ST=[150,148,140];
+  if(!o.ghost&&o.banks!==false) for(const sd of [-1,1]){ const e=[sd*s*.5,y0-s*.02], ab=[[e[0],e[1]],[e[0]+sd*s*.04,e[1]-s*.005],[e[0]+sd*s*.16,y0+s*.05],[e[0]+sd*s*.16,y0+s*.09],[e[0]-sd*s*.06,y0+s*.09],[e[0]-sd*s*.06,y0+s*.02]], p=new Path2D(cr(ab.map(q=>[...q,1]),true));
+    p.bb=[Math.min(e[0],e[0]+sd*s*.16)-s*.07,e[1]-s*.02,Math.max(e[0],e[0]+sd*s*.16)+s*.07,y0+s*.1]; g.fillStyle=rgba(P2,1); g.fill(p); wash(g,p,ST,.6,s*.008,.4);
+    g.save(); g.clip(p); g.strokeStyle=rgba(K,.4); g.lineWidth=lw*.7; g.beginPath(); for(let k=0;k<5;k++){ const y=e[1]+k*s*.022; g.moveTo(e[0]-sd*s*.07,y); g.lineTo(e[0]+sd*s*.18,y+s*.005); for(let x=0;x<4;x++){ const px=e[0]+sd*(x*s*.045+(k%2)*s*.02); g.moveTo(px,y); g.lineTo(px,y+s*.022); } } g.stroke(); g.restore();
+    stroke(g,crPts(ab.slice(0,4),2),{w:lw*1.8,k:.85,h:.9,e:.4,tp:1,dry:.3,seed:30+sd,prof:'c'});
+    for(let k=0;k<4;k++){ const rx=s*(.02+r()*.02), pa=blobPath(e[0]+sd*s*(.05+k*.04),y0+s*.09,rx,rx*.55,k+40+sd,.3); g.fillStyle=rgba(P2,1); g.fill(pa); g.fillStyle=rgba([120,118,110],.6); g.fill(pa); g.strokeStyle=rgba(K,.7); g.lineWidth=lw; g.stroke(pa); }
+    for(let k=0;k<7;k++){ const x=e[0]+sd*s*(.08+r()*.1), h=s*(.04+r()*.05); stroke(g,[[x,y0+s*.085],[x+(r()-.5)*s*.02,y0+s*.085-h]],{w:lw,k:.7,col:[80,96,70],h:1,e:.2,tp:1.3,seed:k+50+sd}); } }
+  archBridge(g,0,0,s);
+  if(night){ g.save(); g.globalCompositeOperation='source-atop'; g.fillStyle=rgba([26,32,46],.42); g.fillRect(-s,-s,s*2,s*1.5); g.restore(); } }];
+// laundry (晾衣): a jacket and a cloth hung out on a cord (from a branch, as the scenes hang it) or, with posts:1, on a bamboo pole between
+// two forked sticks; they move with the air; washes and folds in ink. ['laundry',{x,y,n,posts}]: (x,y) = the middle of the cord; n pieces (3)
+XACT.laundry=(g,c)=>{ const {o,t,x,y,W,H,i}=c, n=o.n||3, r=mulberry(97+i), lw=Math.max(.7,H*.0018), L=W*.06*n/3+W*.03, wind=.6+(c.L&&c.L.wind||0)*.4;
+  if(o.posts) for(const sx of [-1,1]){ const px=x+sx*L*.55; stroke(g,[[px,y+H*.11],[px+sx*H*.004,y-H*.004]],{w:Math.max(1.2,H*.004),k:.85,col:[110,88,60],h:1,e:.3,tp:1,seed:3+sx}); stroke(g,[[px,y+H*.004],[px+sx*H*.01,y-H*.014]],{w:Math.max(1,H*.003),k:.8,col:[110,88,60],h:1,e:.3,tp:1,seed:5+sx}); }
+  if(o.posts) stroke(g,[[x-L*.62,y],[x,y+H*.004],[x+L*.62,y]],{w:Math.max(1.2,H*.004),k:.85,col:[150,130,80],h:1,e:.4,tp:1,seed:7}); else stroke(g,[[x-L*.56,y-H*.004],[x,y+H*.01],[x+L*.56,y-H*.002]],{w:Math.max(.7,H*.0016),k:.75,h:1,e:.6,tp:1,seed:7});
+  for(let k=0;k<n;k++){ const bx=x-L*.42+L*.84*(n>1?k/(n-1):.5), w=W*.035, h=H*(.06+r()*.02), sw=Math.sin(t*1.5*wind+k*1.3)*w*.18*wind, col=[[60,82,128],[236,230,214],[150,118,96]][k%3], jacket=k%2===0;
+    const P=jacket?[[bx-w*.55,y],[bx+w*.55,y],[bx+w*1.05,y+h*.25],[bx+w*.62+sw*.6,y+h*.38],[bx+w*.5+sw,y+h],[bx-w*.5+sw,y+h],[bx-w*.62+sw*.6,y+h*.38],[bx-w*1.05,y+h*.25]]:[[bx-w*.5,y],[bx+w*.5,y],[bx+w*.48+sw,y+h*1.1],[bx+sw*.6,y+h*1.16],[bx-w*.5+sw,y+h*1.08]];
+    const p=new Path2D(cr(P,true)); g.fillStyle=rgba(P2,1); g.fill(p); g.fillStyle=rgba(col,.62); g.fill(p); g.fillStyle=rgba(K,.12); g.fill(new Path2D(cr([P[0],[bx-w*.1,y],[bx-w*.2+sw,y+h],[P[P.length-1][0]+w*.1,P[P.length-1][1]]],true)));
+    stroke(g,crPts([...P,P[0]],2),{w:lw,k:.75,h:.9,e:.4,tp:1,seed:k+11,prof:'c'}); g.strokeStyle=rgba(K,.35); g.lineWidth=lw*.8; g.beginPath(); for(let j=0;j<3;j++){ const fx=bx-w*.3+j*w*.3; g.moveTo(fx,y+h*.15); g.quadraticCurveTo(fx+sw*.3,y+h*.6,fx+sw*.8,y+h*.95); } if(jacket){ g.moveTo(bx-w*.2,y); g.lineTo(bx+w*.05,y+h*.4); } g.stroke(); } };

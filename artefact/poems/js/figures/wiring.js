@@ -7,7 +7,7 @@ function figMid(name,a,b){ const F=FIG[name], id=a+'>'+b; if(!F[id]){ const A=F[
 function figCycle(g,name,keys,p,x,y,h,dir){ const n=keys.length, f=((p%n)+n)%n, i0=Math.floor(f), u=f-i0, a=keys[i0], b=keys[(i0+1)%n];
   const key=u<.25?a:u<.75?figMid(name,a,b):b; figSprite(g,name,key,x,y,h,dir); }
 const WK4=['A','B','C','D'];
-function scholar(g,x,y,h,ph,walk,dir=1,pose){ if(walk) figCycle(g,'sch2',['walkA','walkB','walkC','walkD'],ph/6.283*4*.8,x,y,h,dir); else figSprite(g,'sch2',pose==='wave'||pose==='point'?pose:'stand',x,y,h,dir); }
+function scholar(g,x,y,h,ph,walk,dir=1,pose){ if(walk) figCycle(g,'sch2',['walkA','walkB','walkC','walkD'],ph/6.283*4*.8,x,y,h,dir); else figSprite(g,'sch2',pose==='wave'||pose==='point'||pose==='bow'?pose:'stand',x,y,h,dir); }
 function sleeper(g,x,y,w,t){ figSprite(g,'sleep2','a',x,y,w*.9,1); }
 function monkStand(g,x,y,h,dir=1){ figSprite(g,'monk2','stand',x,y,h,dir); }
 function warrior(g,x,y,h,t,o={}){ figSprite(g,'general',o.big?'big':'stand',x,y,h,o.dir||1); }
@@ -901,9 +901,10 @@ function spadeItems(a,b){ const d=v_nrm(v_sub(b,a)), n=[-d[1],d[0]], bl=[v_add(b
   return [['s',cr([a,b]),7,.9,'n'],['o',cr(bl,true),1],['f',cr(bl,true),.7,COL.grey,2],['s',cr(bl,true),2.2,.9,'i'],['s',cr([v_add(a,v_mul(n,-24)),v_add(a,v_mul(n,24))]),6,.9,'n']]; }
 menFig('spademan',(P,k)=>workerItems(P,{hat:'cap',tone:.1,young:1,pole:Q=>spadeItems(v_add(Q.wrN,[70,60]),v_add(Q.wrN,[-260,-220]))}),{stand:RIG.pstand},[140,130,110],TOOL,'pw');
 // ---- a rooster: tall red comb, hackles, sickle tail; it crows with head thrown back
-function roosterItems(crow){ const ink=.88, it=[], R=[188,110,60], hd=crow?[-30,-60]:[0,0], H_=p=>[p[0]+hd[0],p[1]+hd[1]];
-  const tail=[[[-140,-400],[-250,-640],[-340,-560],[-330,-400]],[[-150,-380],[-230,-560],[-300,-500],[-290,-360]],[[-150,-360],[-210,-470],[-260,-420],[-250,-320]]];
+function roosterItems(crow,broken){ const ink=.88, it=[], R=[188,110,60], hd=crow?[-30,-60]:[0,0], H_=p=>[p[0]+hd[0],p[1]+hd[1]];
+  const tail=broken?[[[-140,-400],[-196,-500],[-236,-470],[-224,-410]],[[-150,-380],[-206,-440],[-232,-414],[-214,-370]],[[-150,-360],[-190,-392],[-206,-372],[-190,-344]]]:[[[-140,-400],[-250,-640],[-340,-560],[-330,-400]],[[-150,-380],[-230,-560],[-300,-500],[-290,-360]],[[-150,-360],[-210,-470],[-260,-420],[-250,-320]]];
   for(const [k,T] of tail.entries()){ const rb=ribbon(T,30-k*6,8,5); it.push(['o',rb,1],['f',rb,.75,[40,56,52],3],['s',rb,1.6,ink,'l']); }
+  if(broken){ let rg=''; for(const T of tail){ const e=T[T.length-1]; rg+=cr([e,v_add(e,[-14,10])])+' '+cr([e,v_add(e,[-6,18])])+' '+cr([e,v_add(e,[4,14])])+' '; } it.push(['s',rg,1.6,ink*.8,'l']); }
   for(const x of [-10,40]){ const L=[[x,-250],[x+6,-120],[x-4,-20]]; it.push(['f',ribbon(L,16,12,4),.6,COL.ochre,1],['s',cr(L),2,ink,'i'],['s',cr([[x-4,-20],[x+40,-6]])+' '+cr([[x-4,-20],[x-36,-6]])+' '+cr([[x-4,-20],[x+10,-2]]),2.2,ink,'i']); }
   const body=wob([[-170,-330],[-120,-440],[0,-470],[110,-450],[160,-380],[140,-290],[60,-230],[-90,-240]],4,3); it.push(['o',cr(body,true),1],['f',cr(body,true),.58,R,3],['s',cr(body,true),2.6,ink,'l']);
   const wing=[[-110,-410],[30,-430],[80,-360],[-20,-300],[-130,-320]]; it.push(['f',cr(wing,true),.55,[120,70,40],2],['s',cr(wing,true),1.8,ink,'l'],['s',cr([[-90,-380],[40,-390]])+' '+cr([[-80,-350],[50,-360]]),1.2,ink*.6,'l',1]);
@@ -918,7 +919,12 @@ defFig('rooster',{stand:roosterItems(false),crow:roosterItems(true)});
 { const WH={'188,110,60':[234,230,220],'214,156,80':[240,236,226],'120,70,40':[206,202,192],'40,56,52':[214,212,204]},
     wht=it=>it.map(x=>x&&x[0]==='f'&&Array.isArray(x[3])&&WH[x[3].join(',')]?['f',x[1],Math.min(.9,x[2]+.1),WH[x[3].join(',')],x[4]]:x);
   defFig('roosterW',{stand:wht(roosterItems(false)),crow:wht(roosterItems(true))}); }
-XACT.rooster=(g,c)=>{ const {o,t,x,y,H,dir}=c, cr_=o.crow&&Math.sin(t*.8+c.i)>0; figDraw(g,o.white?'roosterW':'rooster',x,y,H*(o.ss||.08),dir,{a:cr_?'crow':'stand',paint:true}); };
+// the cock that pecked off its own tail (斷尾): broken:1, with white:1 or without
+defFig('roosterB',{stand:roosterItems(false,1),crow:roosterItems(true,1)});
+{ const WH={'188,110,60':[234,230,220],'214,156,80':[240,236,226],'120,70,40':[206,202,192],'40,56,52':[214,212,204]},
+    wht=it=>it.map(x=>x&&x[0]==='f'&&Array.isArray(x[3])&&WH[x[3].join(',')]?['f',x[1],Math.min(.9,x[2]+.1),WH[x[3].join(',')],x[4]]:x);
+  defFig('roosterWB',{stand:wht(roosterItems(false,1)),crow:wht(roosterItems(true,1))}); }
+XACT.rooster=(g,c)=>{ const {o,t,x,y,H,dir}=c, cr_=o.crow&&Math.sin(t*.8+c.i)>0; figDraw(g,(o.white?'roosterW':'rooster')+(o.broken?'B':''),x,y,H*(o.ss||.08),dir,{a:cr_?'crow':'stand',paint:true}); };
 // ---- a kitchen stove of beaten earth, an iron pot, a chimney; cold, or with a fire in its mouth
 function stoveItems(){ const ink=.85, it=[], E=[176,152,120];
   const ch=wob([[300,-380],[296,-900],[384,-904],[380,-380]],5,7); it.push(['o',cr(ch,true),1],['f',cr(ch,true),.5,E,3],['s',cr(ch,true),2.4,ink,'l']);
@@ -1068,5 +1074,156 @@ function chestItems(){ const ink=.88, it=[], box=[[-300,0,1],[-300,-260,1],[300,
   return paintFig(it); }
 defFig('chest',{a:chestItems()});
 SPRITES.chest=[1.1,.8,(g,s)=>figDraw(g,'chest',0,0,s*.6,1,{a:'a',paint:true})];
+
+
+// ===== 99: figures the couplets waited for (2026-11-12) — a bow for the plain scholars; the tattered man's bow, kowtow, carry,
+// walk and dance; a singing girl with a flute and a sheng player (standing or seated); a woman sewing; a monk carrying firewood or
+// water; a monk plaiting straw sandals on his rush mat; a mason with mallet and chisel; the old man's sickle at his waist; a rider
+// on a donkey (sitting forward, or backward as Pan Lang rode). All built from the figure machinery above.
+// -- a bow for the plain scholar kinds: the body inclined from the hips, the hands joined inside the sleeves
+RIG.schBow=Object.assign({},RIG.stand,{head:[112,-846],tilt:.48,N:[74,-786],shN:[16,-766],shF:[108,-750],elN:[66,-630],wrN:[150,-668],elF:[128,-642],wrF:[164,-672],handN:'hidden',handF:'hidden'});
+FIG.sch2.bow=figCompile(paintFig(personItems(RIG.schBow,{beard:2,tone:.06,hs:1.1,bag:150,sway:0}),COL.bluegrey));
+FIG.schb.bow=figCompile(paintFig(personItems(RIG.schBow,{hat:'futou',beard:'short',tone:.07,hs:1.04,bag:160,sway:0}),[150,128,104]));
+// -- the tattered man: bows low with his fists joined, kowtows, walks, carries a bundle in his arms, dances for joy
+RIG.wwA=WWALK.A; RIG.wwB=WWALK.B; RIG.wwC=WWALK.C; RIG.wwD=WWALK.D;
+RIG.tatBow=Object.assign({},RIG.stand,{head:[136,-814],tilt:.62,N:[92,-764],shN:[36,-752],shF:[124,-730],elN:[110,-636],wrN:[186,-690],elF:[150,-646],wrF:[196,-700],handN:'fist',handF:'fist'});
+RIG.tatKneel={head:[318,-196],tilt:1.55,N:[248,-326],shN:[206,-352],shF:[270,-316],H:[0,-262],elN:[286,-196],wrN:[386,-50],elF:[318,-190],wrF:[412,-52],handN:'open',handF:'open',
+  knN:[176,-28],anN:[-36,-36],toeN:[-112,-8],knF:[196,-34],anF:[-16,-42],toeF:[-92,-12]};
+RIG.tatDanceA=Object.assign({},RIG.stand,{head:[26,-874],tilt:-.24,N:[10,-800],shN:[-40,-768],shF:[52,-772],elN:[-90,-858],wrN:[-60,-990],elF:[130,-836],wrF:[196,-960],handN:'open',handF:'open',
+  knN:[112,-356],anN:[132,-164],toeN:[198,-150],knF:[6,-268],anF:[-4,-44],toeF:[56,-10]});
+RIG.tatDanceB=Object.assign({},RIG.stand,{head:[48,-862],tilt:.18,N:[26,-794],shN:[-26,-764],shF:[70,-768],elN:[-80,-690],wrN:[-150,-780],elF:[150,-830],wrF:[150,-980],handN:'open',handF:'open',
+  knN:[30,-268],anN:[22,-44],toeN:[84,-10],knF:[-70,-330],anF:[-150,-180],toeF:[-100,-150]});
+RIG.tatCarry=Object.assign({},RIG.stand,{head:[40,-860],tilt:.14,elN:[20,-646],wrN:[122,-650],elF:[106,-652],wrF:[196,-662],handN:'fist',handF:'fist'});
+const TAT_CARRY={elN:[20,-646],wrN:[122,-650],elF:[106,-652],wrF:[196,-662],handN:'fist',handF:'fist'};
+// the treasure wrapped in a worn rush mat and a felt, tied with cord, held against the chest
+function matBundle(P){ const c=v_add(v_lerp(P.wrN,P.wrF,.5),[-10,-50]), w=118, hh=60, r=mulberry(31);
+  const mat=wob([[c[0]-w,c[1]-hh*.7],[c[0]-w*.4,c[1]-hh],[c[0]+w*.5,c[1]-hh*.95],[c[0]+w,c[1]-hh*.6],[c[0]+w*1.04,c[1]+hh*.55],[c[0]+w*.3,c[1]+hh],[c[0]-w*.5,c[1]+hh*.9],[c[0]-w*1.02,c[1]+hh*.5]],4,7);
+  const felt=[[c[0]-w*.92,c[1]-hh*.2],[c[0]-w*.6,c[1]-hh*.95],[c[0]-w*.2,c[1]-hh*1.05],[c[0]-w*.3,c[1]+hh*.2]];
+  let wv=''; for(let k=1;k<9;k++){ const x=c[0]-w+k*w*2/9; wv+=cr([[x+(r()-.5)*6,c[1]-hh*.9],[x+8,c[1]],[x+(r()-.5)*6,c[1]+hh*.88]])+' '; }
+  return [['o',cr(mat,true),1],['f',cr(mat,true),.5,COL.straw,3],['k',cr(mat,true)],['s',wv,1.3,.55,'i',1],['K'],['f',cr(felt,true),.42,[150,140,128],3],['s',cr(felt),1.8,.6,'l'],
+    ['s',cr(mat,true),2.6,.85,'l'],['s',cr([[c[0]-w*.36,c[1]-hh*1.02],[c[0]-w*.4,c[1]],[c[0]-w*.38,c[1]+hh*.95]])+' '+cr([[c[0]+w*.42,c[1]-hh*.96],[c[0]+w*.4,c[1]],[c[0]+w*.42,c[1]+hh*.95]]),3,.85,'i'],
+    ['s',cr([[c[0]+w*.4,c[1]+hh*.95],[c[0]+w*.5,c[1]+hh*1.5],[c[0]+w*.46,c[1]+hh*1.9]]),1.6,.7,'l']]; }
+const tatItems=(P,x)=>workerItems(P,Object.assign({beard:2,tone:.1,roll:.2,hs:1.04,over:Q=>patchItems(Q)},x||{}));
+menFig('tattered',(P,k)=>tatItems(P),{tug:RIG.tug,bow:RIG.tatBow,kneel:RIG.tatKneel,danceA:RIG.tatDanceA,danceB:RIG.tatDanceB},[130,126,116],true,'ww');
+menFig('tatteredc',(P,k)=>tatItems(P,{pole:Q=>matBundle(Q)}),{carry:RIG.tatCarry},[130,126,116],TAT_CARRY,'ww');
+XFIG.tattered=((f)=>(g,c)=>{ const {o,t,x,y,h,dir}=c, p=o.pose;
+  if(p==='carry'||o.carry){ if(c.walking) figCycle(g,'tatteredc',['walkA','walkB','walkC','walkD'],c.ph/6.283*4*(o.pace||.8),x,y,h,dir); else figSprite(g,'tatteredc','carry',x+Math.sin(t*1.1+(o.ph||0))*h*.003,y,h,dir); return; }
+  if((p==='dance'||o.dance)&&!c.walking){ figCycle(g,'tattered',['danceA','danceB'],t*.62+(o.ph||0),x,y-Math.abs(Math.sin((t*.62+(o.ph||0))*Math.PI))*h*.02,h,dir); return; }
+  f(g,c); })(XFIG.tattered);
+// -- a singing girl of the prefecture playing the transverse flute (笛), standing or seated; and a lady playing the sheng (笙)
+function diziItems(a,b){ const d=v_nrm(v_sub(b,a)), n=[-d[1],d[0]], it=[['s',cr([a,b]),10,.88,'n'],['s',cr([v_add(a,v_mul(n,-2.5)),v_add(b,v_mul(n,-2.5))]),2.6,.45,'w',1]];
+  let hl=''; for(let k=4;k<10;k++){ const p=v_lerp(a,b,k/12); hl+=cr([p,v_add(p,v_mul(d,7))])+' '; } it.push(['s',hl,3.4,.95,'i',1],['s',cr([v_lerp(a,b,.14),v_add(v_lerp(a,b,.14),v_mul(d,9))]),4,.95,'i',1]);
+  for(const u of [.03,.5,.97]){ const p=v_lerp(a,b,u); it.push(['s',cr([v_add(p,v_mul(n,7)),v_add(p,v_mul(n,-7))]),2.6,.9,'i',1]); }
+  const tp=v_add(b,v_mul(d,-4)); it.push(['s',cr([tp,v_add(tp,[3,26])]),1.4,.8,'i',1],['f',ribbon([v_add(tp,[3,24]),v_add(tp,[6,60]),v_add(tp,[2,104])],12,3,4),.85,COL.verm,1]);
+  return it; }
+RIG.wFlute=Object.assign({},RIG.wStand,{head:[34,-860],tilt:.14,elN:[30,-688],wrN:[112,-806],elF:[150,-694],wrF:[232,-794],handN:'hidden',handF:'hidden'});
+RIG.sitFlute=Object.assign({},SITB,{head:[40,-478],tilt:.14,elN:[34,-322],wrN:[116,-426],elF:[154,-330],wrF:[236,-412],handN:'hidden',handF:'hidden'});
+const FLGIRL={hair:'buns',bag:110,tone:.07,sash:COL.teal};
+defFig('flutegirl',{stand:paintFig([...wP(RIG.wFlute,FLGIRL),...diziItems([62,-836],[392,-788])],[196,138,128]),
+  sit:paintFig([...sitterItems(RIG.sitFlute,Object.assign({woman:1,young:1,hs:.98,bagN:90,bagF:70},FLGIRL)),...diziItems([68,-456],[398,-406])],[196,138,128])});
+XFIG.flutegirl=(g,c)=>{ const {o,t,x,y,h,dir}=c; figSprite(g,'flutegirl','stand',x+Math.sin(t*1.2+(o.ph||0))*h*.004,y,h,dir); };
+XFIG.flutegirlsit=(g,c)=>{ const {o,t,x,y,h,dir}=c; figSprite(g,'flutegirl','sit',x,y,h*1.45,dir); };
+// the sheng: a lacquered wind-chest held in both hands under the chin, its mouthpiece at the lips, a sheaf of bamboo pipes rising
+function shengItems(m,o={}){ const it=[], bc=[m[0]+58,m[1]+26], rx=46, ry=20, jade=[190,210,184], lac=[108,62,44];
+  const bowl=[[bc[0]-rx,bc[1]],[bc[0]-rx*.92,bc[1]+ry*1.5],[bc[0]-rx*.5,bc[1]+ry*2.6],[bc[0]+rx*.5,bc[1]+ry*2.6],[bc[0]+rx*.92,bc[1]+ry*1.5],[bc[0]+rx,bc[1]]];
+  const top=[]; for(let k=0;k<14;k++){ const a=k/14*6.283; top.push([bc[0]+Math.cos(a)*rx,bc[1]+Math.sin(a)*ry]); }
+  // pipes: seen round the chest, the two wings of the sheaf highest at the back, the front ones short
+  const H_=[236,262,284,300,288,262,226,190,168,184,222,258,286,302,280,250]; let pp='', pd='';
+  for(let k=0;k<H_.length;k++){ const u=k/(H_.length-1), x=bc[0]-rx*.84+u*rx*1.68, y0=bc[1]-ry*.4*Math.sin(u*3.1416), y1=bc[1]-H_[k]*(o.s||1);
+    const sh=[[x-4,y0],[x-4,y1+3],[x,y1-2],[x+4,y1+3],[x+4,y0]]; it.push(['o',cr(sh.map(p=>[...p,1]),true),1],['f',cr(sh.map(p=>[...p,1]),true),.42+((k*7)%3)*.06,jade,1]);
+    pp+=cr([[x-4,y0],[x-4,y1+3]])+' '; pd+=cr([[x-4,y1+3],[x,y1-2],[x+4,y1+3]])+' '; }
+  it.push(['s',pp,1.2,.55,'i'],['s',pd,1.4,.8,'i'],['s',cr([[bc[0]-rx*.84,bc[1]-150],[bc[0]+rx*.84,bc[1]-150]]),1.2,.45,'i',1]);
+  const band=[[bc[0]-rx*.84,bc[1]-96],[bc[0]+rx*.84,bc[1]-96],[bc[0]+rx*.84,bc[1]-80],[bc[0]-rx*.84,bc[1]-80]]; it.push(['f',cr(band,true),.7,COL.ochre,1],['s',cr([band[0],band[1]])+' '+cr([band[3],band[2]]),1.4,.8,'i']);
+  it.push(['o',cr(bowl,true),1],['f',cr(bowl,true),.62,lac,2],['f',cr([bowl[0],bowl[1],bowl[2],[bc[0]-rx*.1,bc[1]+ry*2],[bc[0]-rx*.3,bc[1]+ry*.6]],true),.3,P2,2],['s',cr(bowl),2.4,.9,'i'],['s',cr(top,true),2,.85,'i'],
+    ['s',cr([[bc[0]-rx,bc[1]+ry*.4],[m[0]+2,m[1]+6]])+' '+cr([[bc[0]-rx,bc[1]+ry*1.1],[m[0]+4,m[1]+14]]),3.4,.9,'n'],['f',cr([[bc[0]-rx,bc[1]+ry*.4],[m[0]+2,m[1]+6],[m[0]+4,m[1]+14],[bc[0]-rx,bc[1]+ry*1.1]],true),.55,COL.ochre,1]);
+  return it; }
+RIG.wSheng=Object.assign({},RIG.wStand,{head:[30,-862],tilt:.08,elN:[-14,-668],wrN:[84,-786],elF:[100,-676],wrF:[164,-790],handN:'hidden',handF:'hidden'});
+RIG.sitSheng=Object.assign({},SITB,{head:[36,-480],tilt:.08,elN:[-10,-300],wrN:[88,-404],elF:[104,-306],wrF:[168,-408],handN:'hidden',handF:'hidden'});
+const SHLADY={hair:'tall',bag:120,tone:.07,sash:COL.ochre};
+defFig('shengp',{stand:paintFig([...wP(RIG.wSheng,SHLADY),...shengItems([80,-840])],[150,170,196]),sit:paintFig([...sitterItems(RIG.sitSheng,Object.assign({woman:1,young:1,hs:.98,bagN:90,bagF:70},SHLADY)),...shengItems([86,-458])],[150,170,196])});
+XFIG.sheng=(g,c)=>{ const {o,t,x,y,h,dir}=c; figSprite(g,'shengp','stand',x+Math.sin(t*1.2+(o.ph||0))*h*.004,y,h,dir); };
+XFIG.shengsit=(g,c)=>{ const {o,t,x,y,h,dir}=c; figSprite(g,'shengp','sit',x,y,h*1.45,dir); };
+// -- a woman sewing by lamplight: a shirt across her knees, the needle hand drawing the thread up and down
+RIG.sewA=Object.assign({},SITB,{head:[56,-470],tilt:.44,elN:[46,-262],wrN:[168,-210],elF:[124,-258],wrF:[214,-196],handN:'open',handF:'hidden'});
+RIG.sewB=Object.assign({},RIG.sewA,{head:[52,-474],tilt:.3,elN:[34,-296],wrN:[134,-356]});
+function sewCloth(){ const ink=.88, C=[150,166,186], sh=[[46,-160],[100,-182],[176,-188],[236,-176],[256,-150],[238,-112],[160,-100],[86,-106],[44,-128]], sl=[[206,-130],[246,-118],[262,-70],[274,-8],[226,-6],[214,-62],[194,-110]];
+  return [['o',cr(sl,true),1],['f',cr(sl,true),.5,C,3],['s',cr(sl.slice(1,5)),2.2,ink,'l'],['s',cr([[214,-62],[226,-6]])+' '+cr([[234,-100],[244,-40]]),1.4,ink*.5,'l',1],['s',cr([[226,-8],[274,-10]]),2.2,ink,'i'],
+    ['o',cr(sh,true),1],['f',cr(sh,true),.5,C,3],['s',cr(sh.slice(0,6)),2.4,ink,'l'],['s',cr(sh.slice(5).concat([sh[0]])),1.8,ink*.7,'l'],['s',cr([[80,-170],[140,-148],[216,-160]])+' '+cr([[120,-180],[136,-140],[150,-104]]),1.4,ink*.45,'l',1],
+    ['f',cr([[60,-166],[96,-150],[132,-128],[148,-112],[136,-108],[90,-134],[54,-150]],true),.75,[236,230,216],2],['s',cr([[60,-166],[96,-150],[132,-128],[148,-112]])+' '+cr([[54,-150],[90,-134],[136,-108]]),1.6,ink*.85,'i'],
+    ['s',cr([[176,-186],[200,-176],[226,-168],[246,-162]]),1.3,ink*.75,'i',1],['s',cr([[184,-186],[188,-178]])+' '+cr([[204,-178],[208,-170]])+' '+cr([[224,-170],[228,-162]]),1.2,ink*.8,'i',1]]; }
+function sewThread(P){ const st=[230,-166], hd=v_add(P.wrN,v_mul(v_nrm(v_sub(P.wrN,P.elN)),34)), nd=v_add(hd,[8,-24]); return [['s',cr([st,v_lerp(st,hd,.5),hd]),1,.66,'i'],['s',cr([hd,nd]),1.6,.88,'i']]; }
+const SEWO={woman:1,hair:'kerchief',kc:[150,120,104],young:0,hs:.98,tone:.07,bagN:80,bagF:70};
+defFig('sewer',{A:paintFig(sitterItems(RIG.sewA,Object.assign({front:sewCloth(),top:sewThread(RIG.sewA)},SEWO)),[160,150,132]),B:paintFig(sitterItems(RIG.sewB,Object.assign({front:sewCloth(),top:sewThread(RIG.sewB)},SEWO)),[160,150,132])});
+XFIG.sewer=(g,c)=>{ const {o,t,x,y,h,dir}=c, p=t*.42+(o.ph||0), f=p-Math.floor(p), u=f<.5?f*2:2-f*2; figSprite(g,'sewer',u<.3?'A':u<.7?figMid('sewer','A','B'):'B',x,y,h*1.45,dir); };
+// -- a monk with a carrying pole: firewood (load:'wood', the default) or two buckets of water (load:'water'); walks
+function bucketLoad(c,sw){ const ink=.88, b=[[c[0]-60,c[1]-50],[c[0]+60,c[1]-50],[c[0]+50+sw*.2,c[1]+86],[c[0]-50+sw*.2,c[1]+86]], top=[];
+  for(let k=0;k<12;k++){ const a=k/12*6.283; top.push([c[0]+Math.cos(a)*60,c[1]-50+Math.sin(a)*14]); }
+  return [['o',cr(b.map(p=>[...p,1]),true),1],['f',cr(b.map(p=>[...p,1]),true),.5,WOOD,2],['f',cr([b[0],[c[0]-30,c[1]-50],[c[0]-24,c[1]+86],b[3]].map(p=>[...p,1]),true),.25,P2,2],
+    ['s',cr([b[0],b[3]])+' '+cr([b[1],b[2]])+' '+cr([b[3],[c[0],c[1]+92],b[2]]),2.6,ink,'i'],['s',cr([[c[0]-58,c[1]-16],[c[0],c[1]-8],[c[0]+58,c[1]-16]])+' '+cr([[c[0]-53,c[1]+52],[c[0],c[1]+60],[c[0]+53,c[1]+52]]),4,ink*.85,'n'],
+    ['f',cr(top,true),.4,[150,176,186],2],['s',cr(top,true),2,ink,'i'],['s',cr([[c[0]-60,c[1]-50],[c[0]-30,c[1]-170],[c[0],c[1]-200],[c[0]+30,c[1]-170],[c[0]+60,c[1]-50]]),2,ink*.8,'i']]; }
+function bucketPole(P,sw){ const s=v_add(P.shN,[14,-34]), L=[s[0]-280,s[1]+8+sw*.2], R=[s[0]+280,s[1]-8-sw*.2];
+  return [...bucketLoad(v_add(L,[-sw*.4,250]),sw*.3),...bucketLoad(v_add(R,[-sw*.4,250]),sw*.3),['s',cr([L,v_add(L,[-sw*.4,50])])+' '+cr([R,v_add(R,[-sw*.4,50])]),1.8,.75,'i'],['s',cr([L,v_lerp(L,R,.5).map((v,i)=>v+(i?12:0)),R]),8,.9,'n']]; }
+const MPOLE={elN:[30,-690],wrN:[98,-752],handN:'fist',elF:[96,-636],wrF:[112,-580],handF:'hidden'};
+RIG.monkPole=Object.assign({},RIG.stand,MPOLE);
+function fagotLoad(c,sw,seed){ const r=mulberry(seed), it=[], tops=[]; for(let k=0;k<11;k++){ const x=c[0]-58+k*11.6+(r()-.5)*6, t=[x+(r()-.5)*10,c[1]-128-r()*26], b=[x+(r()-.5)*16+sw*.6,c[1]+120+r()*26], S=[t,v_add(v_lerp(t,b,.5),[(r()-.5)*8+sw*.3,0]),b];
+    const rb=ribbon(S,10+r()*7,9+r()*6,4); it.push(['o',rb,1],['f',rb,.42+r()*.2,SIEN,1],['s',rb,1.4,.82,'l']); tops.push(t); }
+  let tw=''; for(let k=0;k<5;k++){ const p=tops[Math.floor(r()*tops.length)]; tw+=cr([p,v_add(p,[(r()-.5)*40,-24-r()*30]),v_add(p,[(r()-.5)*60,-50-r()*30])])+' '; } it.push(['s',tw,1.4,.75,'l']);
+  for(const u of [-.42,.5]){ const y=c[1]+u*150, x0=c[0]-66+sw*(u+.5)*.5; it.push(['f',ribbon([[x0,y+4],[c[0]+sw*(u+.5)*.5,y+10],[x0+132,y+2]],14,14,4),.78,K,1]); }
+  return it; }
+function fagotPole(P,sw){ const s=v_add(P.shN,[14,-34]), L=[s[0]-300,s[1]+8+sw*.2], R=[s[0]+300,s[1]-8-sw*.2];
+  return [...fagotLoad(v_add(L,[-sw*.4,250]),sw*.3,3),...fagotLoad(v_add(R,[-sw*.4,250]),sw*.3,9),['s',cr([L,v_add(L,[-sw*.4,120])])+' '+cr([R,v_add(R,[-sw*.4,120])]),1.8,.75,'i'],['s',cr([L,v_lerp(L,R,.5).map((v,i)=>v+(i?12:0)),R]),8,.9,'n']]; }
+for(const [nm,pole] of [['monkwood',fagotPole],['monkwater',bucketPole]]) menFig(nm,(P,k)=>{ const sw={walkA:14,walkB:0,walkC:-14,walkD:0}[k]||0; return personItems(P,{bald:1,tone:.07,hs:1.08,bag:130,over:Q=>[...kasayaItems(Q,{}),...pole(Q,sw)]}); },{stand:RIG.monkPole},COL.grey,MPOLE,'walk');
+XFIG.monkwood=((fw,fb)=>(g,c)=>(c.o.load==='water'?fb:fw)(g,c))(XFIG.monkwood,XFIG.monkwater);
+// -- a monk on his rush mat plaiting straw sandals: the hands draw the strands, a finished pair beside him
+RIG.sitPlait=Object.assign({},RIG.sitWeave,{head:[50,-474],tilt:.36});
+RIG.sitPlaitB=Object.assign({},RIG.sitPlait,{elN:[36,-276],wrN:[130,-236],elF:[122,-266],wrF:[206,-192]});
+function rushMat(){ const m=[[-300,4],[-250,-26],[380,-26],[420,4],[360,22],[-270,22]]; let wv=''; for(let k=0;k<26;k++){ const x=-280+k*26; wv+=cr([[x,-24],[x+10,20]])+' '; }
+  return [['o',cr(m,true),1],['f',cr(m,true),.5,COL.straw,3],['k',cr(m,true)],['s',wv,1.2,.45,'i',1],['K'],['s',cr(m,true),2,.75,'l']]; }
+function sandalWork(P){ const a=v_add(P.wrN,[18,10]), b=v_add(P.wrF,[10,8]), m=v_lerp(a,b,.5), s=wob([[m[0]-60,m[1]+4],[m[0]-50,m[1]-14],[m[0]+50,m[1]-16],[m[0]+64,m[1]-2],[m[0]+50,m[1]+12],[m[0]-48,m[1]+12]],2,5);
+  let cd=''; for(let k=0;k<5;k++) cd+=cr([v_add(m,[-40+k*20,-6]),v_add(m,[-30+k*20,6])])+' ';
+  return [['o',cr(s,true),1],['f',cr(s,true),.62,COL.straw,1],['s',cr(s,true),1.6,.85,'i'],['s',cd,1.2,.6,'i',1],['s',cr([v_add(m,[40,0]),v_add(m,[150,60]),[m[0]+210,-6]])+' '+cr([v_add(m,[44,6]),v_add(m,[140,80]),[m[0]+180,-4]]),1.4,.75,'l']]; }
+defFig('monksandal',Object.fromEntries(['A','B'].map(k=>{ const P=k==='A'?RIG.sitPlait:RIG.sitPlaitB;
+  return [k,[...rushMat(),...paintFig([...sitterItems(P,{bald:1,hs:1.08,tone:.07,bagN:80,bagF:70,over:Q=>kasayaItems(Object.assign({},Q,{knN:[60,-104],knF:[120,-104]}),{}),top:sandalWork(P)}),...strawSheaf(v_add(P.wrF,[10,10]),[P.wrF[0]+120,-6]),...sandalPair(270,-8)],COL.grey)]]; })));
+XFIG.monksandal=(g,c)=>{ const {o,t,x,y,h,dir}=c, p=t*.5+(o.ph||0), f=p-Math.floor(p), u=f<.5?f*2:2-f*2; figSprite(g,'monksandal',u<.3?'A':u<.7?figMid('monksandal','A','B'):'B',x,y,h*1.45,dir); };
+// -- a mason: mallet on the shoulder and chisel in hand when he walks or stands; work:1 strikes the chisel held to the stone
+function malletItems(h,d,L=170){ const n=[-d[1],d[0]], e=v_add(h,v_mul(d,L)), P=(a,b)=>v_add(e,v_add(v_mul(n,a),v_mul(d,b))), hd=[P(-32,-17),P(32,-20),P(34,22),P(-30,20)];
+  return [['s',cr([v_add(h,v_mul(d,-26)),v_lerp(h,e,.5),e]),7,.9,'n'],['s',cr([v_add(h,v_mul(d,-20)),v_lerp(h,e,.4)]),2,.4,'w',1],['o',cr(hd.map(p=>[...p,1]),true),1],['f',cr(hd.map(p=>[...p,1]),true),.72,[84,84,88],1],
+    ['s',cr([...hd,hd[0]].map(p=>[...p,1])),2.2,.92,'i'],['s',cr([P(-26,-10),P(24,-12)]),2.2,.4,'w',1]]; }
+function chiselItems(h,d){ const n=[-d[1],d[0]], a=v_add(h,v_mul(d,-34)), b=v_add(h,v_mul(d,96)), Q=(p,x,y)=>v_add(p,v_add(v_mul(d,x),v_mul(n,y))), body=[Q(a,0,-6),Q(b,0,-6),Q(b,20,-2),Q(b,20,2),Q(b,0,6),Q(a,0,6)], cap=[Q(a,-8,-9),Q(a,4,-7),Q(a,4,7),Q(a,-8,9)];
+  return [['o',cr(body.map(p=>[...p,1]),true),1],['f',cr(body.map(p=>[...p,1]),true),.6,[96,100,104],1],['s',cr([body[0],body[1],body[2]].map(p=>[...p,1]))+' '+cr([body[3],body[4],body[5]].map(p=>[...p,1])),1.8,.9,'i'],
+    ['d',cr(cap.map(p=>[...p,1]),true),.8],['s',cr([Q(b,2,-4),Q(b,18,0)]),1.4,.5,'w',1]]; }
+const MSN_A={elN:[34,-680],wrN:[86,-744],handN:'fist',elF:[100,-640],wrF:[168,-660],handF:'fist'};
+RIG.masonStand=Object.assign({},RIG.pstand,MSN_A);
+RIG.masonA=Object.assign({},RIG.stand,{head:[72,-838],tilt:.42,N:[46,-776],shN:[-4,-748],shF:[86,-752],H:[0,-494],elN:[18,-706],wrN:[58,-836],handN:'fist',elF:[124,-616],wrF:[184,-566],handF:'fist',
+  knN:[60,-268],anN:[80,-44],toeN:[140,-10],knF:[-20,-262],anF:[-60,-44],toeF:[0,-10]});
+RIG.masonB=Object.assign({},RIG.masonA,{head:[76,-834],tilt:.46,elN:[-30,-664],wrN:[58,-706]});
+const msnTools=(P,k)=>{ const work=k==='A'||k==='B', dN=v_nrm(v_sub(P.wrN,P.elN)), dF=v_nrm(v_sub(P.wrF,P.elF));
+  return Q=>work?[...chiselItems(v_add(Q.wrF,v_mul(dF,16)),v_nrm([.45,.89])),...malletItems(v_add(Q.wrN,v_mul(dN,12)),k==='A'?v_nrm([-.25,-1]):v_nrm([.85,.53]),150)]
+    :[...chiselItems(v_add(Q.wrF,v_mul(dF,20)),v_nrm([.7,-.7])),...malletItems(v_add(Q.wrN,v_mul(dN,10)),v_nrm([-.75,-.66]))]; };
+menFig('mason',(P,k)=>workerItems(P,{hat:'band',tone:.11,beard:'stubble',pole:msnTools(P,k),over:Q=>apronItems(Q,{ac:[160,150,130]})}),{stand:RIG.masonStand,A:RIG.masonA,B:RIG.masonB},[140,136,120],MSN_A,'pw');
+XFIG.mason=((f)=>(g,c)=>{ if(c.o.work&&!c.walking) figCycle(g,'mason',['A','B'],c.t*1.1+(c.o.ph||0),c.x,c.y,c.h,c.dir); else f(g,c); })(XFIG.mason);
+// -- the old man of seventy with a sickle stuck in his belt (oldfarmer with sickle:1)
+function sickleAtWaist(Q){ const B=spineB(Q), W=v_lerp(Q.H,Q.N,.26), h0=B(W,-30,50), h1=B(W,-70,-150);
+  const bl=[h0,B(W,-56,108),B(W,-120,128),B(W,-176,96),B(W,-196,46),B(W,-180,60),B(W,-140,96),B(W,-82,92),B(W,-40,60)];
+  return [['s',cr([h0,v_lerp(h0,h1,.5),h1]),8,.9,'n'],['s',cr([v_lerp(h0,h1,.2),v_lerp(h0,h1,.25)]),10,.9,'n'],['o',cr(bl,true),1],['f',cr(bl,true),.55,COL.grey,2],['s',cr(bl.slice(0,5)),2.2,.9,'i'],['s',cr(bl.slice(4)),1.6,.7,'i'],
+    ['s',cr([B(W,-60,104),B(W,-120,120),B(W,-170,92)]),1.4,.5,'w',1]]; }
+menFig('oldfarmerS',(P,k)=>{ const st=[[P.wrN[0]+6,P.wrN[1]-50],[P.wrN[0]+50,0]]; return workerItems(P,{bald:1,hat:'wisps',beard:'bushy',grey:1,tone:.1,over:Q=>sickleAtWaist(Q),pole:Q=>[['s',cr([st[0],st[1]]),7,.9,'n']]}); },
+  {stand:RIG.oldStand},[140,130,110],{elN:[64,-590],wrN:[150,-610],handN:'fist',head:[74,-818],tilt:.32,N:[50,-754],shN:[0,-726],shF:[88,-730]},'pw');
+XFIG.oldfarmer=((f,fs)=>(g,c)=>(c.o.sickle?fs:f)(g,Object.assign({},c,{o:Object.assign({pace:.45},c.o)})))(XFIG.oldfarmer,XFIG.oldfarmerS);
+// -- a rider on a donkey: ['donkey',{…,rider:1}] (the poet) or rider:'schb' (a man in a gauze cap); back:1 sits him facing the tail
+RIG.rideD=Object.assign({},RIG.ride,{knN:[116,-424],anN:[92,-196]});
+RIG.rideDB=Object.assign({},RIG.rideD,{head:[30,-874],tilt:-.34});
+function donkeyCloth(){ const c=[[-170,-596],[-60,-604],[60,-600],[118,-594],[112,-470],[40,-446],[-90,-446],[-176,-470]];
+  return [['o',cr(c,true),1],['f',cr(c,true),.58,COL.indigo,2],['s',cr(c,true),2.6,.85,'l'],['s',cr([[-160,-486],[-60,-462],[40,-462],[104,-486]]),2,.6,'i',1],['f',ribbon([[-168,-470],[-150,-420],[-160,-380]],14,8,4),.6,COL.verm,1],['f',ribbon([[110,-470],[124,-422],[116,-384]],14,8,4),.6,COL.verm,1]]; }
+for(const [nm,rk,o,back] of [['donkeyR','rideD',{beard:2,hs:1.1},0],['donkeyRB','rideDB',{beard:2,hs:1.1},1],['donkeyRb','rideD',{hat:'futou',beard:'short',hs:1.04},0],['donkeyRbB','rideDB',{hat:'futou',beard:'short',hs:1.04},1]]){
+  const R=paintFig(riderItems(RIG[rk],o),o.hat?[150,128,104]:COL.bluegrey), s=1.08, keys={};
+  for(const k of ['stand','walk']){ const bob=k==='walk'?-10:0, dx=back?-96:-30, dy=-574+500*s+bob; keys[k]=[...paintFig(donkeyItems(k)),...donkeyCloth(),...(back?xf2(R,-s,s,dx,dy):xf(R,s,dx,dy))]; }
+  defFig(nm,keys); }
+Object.assign(SCALEK,{bear:['h','H',.62,1.0,'ani'],lion:['h','H',.7,1.2,'ani'],qilin:['h','H',1.04,1.9,'ani'],saltcart:['h','H',1.04,1.75,'ani'],house:['s','W',.87,4.5,'bld']});
+DEPTH_SUP.slabbridge=1;
+Object.assign(SCALEK,{'fig:flutegirl':['h','H',.992,1.6,'hum'],'fig:flutegirlsit':['h','H',.885,.98,'hum'],'fig:sheng':['h','H',1.118,1.77,'hum'],'fig:shengsit':['h','H',1.067,1.2,'hum'],
+  'fig:sewer':['h','H',.828,.93,'hum'],'fig:monkwood':['h','H',.954,1.65,'hum'],'fig:monkwater':['h','H',.954,1.65,'hum'],'fig:monksandal':['h','H',.816,.92,'hum'],'fig:mason':['h','H',.979,1.65,'hum']});
+{ const base=XACT.donkey; XACT.donkey=(g,c)=>{ const {o}=c; if(!o.rider) return base(g,c); const {t,x,y,H,dir,u}=c, mv=o.m&&u>0&&u<1, s=H*(o.ss||.2), nm='donkeyR'+(o.rider==='schb'?'b':'')+(o.back?'B':'');
+  if(mv) figCycle(g,nm,['stand','walk'],t*2.2,x,y,s,dir); else figSprite(g,nm,'stand',x,y+Math.sin(t*1.1+c.i)*s*.002,s,dir); }; }
 
 /*FIGS-END*/

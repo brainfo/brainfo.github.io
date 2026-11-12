@@ -3,7 +3,7 @@
 
 /* ============ directed scenes: the stage ============ */
 // figure kinds that have a walk (or run) cycle of their own; the rest step with a bob when they walk
-const WALKS=Object.fromEntries('scholar villager child rider horse woman archer official elder zhaojun maid granny farmwife mother girl angler woodcutter farmer peddler servant youngsch daoist oldfarmer schb herdboy toddler mournerw schweep spademan'.split(' ').map(k=>[k,1]));
+const WALKS=Object.fromEntries('scholar villager child rider horse woman archer official elder zhaojun maid granny farmwife mother girl angler woodcutter farmer peddler servant youngsch daoist oldfarmer schb herdboy toddler mournerw schweep spademan tattered monkwood monkwater mason'.split(' ').map(k=>[k,1]));
 const SKY_T={moon:1,sun:1,stars:1,clouds:1,rays:1,birds:1,rainbow:1};
 const SWAY={tree:1,pine:.55,willow:1,bamboo:1.5,plum:.5};
 function stars(g,W,H,t,P,y1){ for(const [x,y,s,sp,ph] of P){ const a=.5+.5*Math.sin(t*(1+sp*2)+ph*6); g.fillStyle=rgba(P2,.5+.5*a); g.beginPath(); g.arc(x*W,y*H*y1,(.6+s*1.4)*H/600,0,6.283); g.fill(); } }
@@ -175,7 +175,7 @@ function D(sp){
     put(g,L.bg,off.sky-M,0);
     if(L.drift) for(const [my,mh,ma,mp,ms] of L.drift){ g.save(); g.translate(off.sky,0); mist2(g,W,my,mh,ma,mp+t*ms); g.restore(); }
     // solid things (boats, people, animals, carts) are drawn far-to-near by where they stand, so a nearer one hides what is behind it
-    const SOLID={boat:1,junk:1,raft:1,fig:1,dragonboat:1,whale:1,sedan:1,chariot:1,deer:1,whitedeer:1,hare:1,tiger:1,monkey:1};
+    const SOLID={boat:1,junk:1,raft:1,fig:1,dragonboat:1,whale:1,sedan:1,chariot:1,deer:1,whitedeer:1,hare:1,tiger:1,monkey:1,bear:1,lion:1,qilin:1,saltcart:1};
     const uOf=o=>{ const m=o.m||[Math.max(0,o.t?o.t[0]:0),Math.min(Dur,o.t?o.t[1]:Dur)]; return ease(clamp((t-m[0])/((m[1]-m[0])||1))); };
     const order=z=>{ const L_=acts.map((a,i)=>[a,i]).filter(([[ty,o]])=>zOf(L,ty,o,W,H,uOf(o))===z), slots=[], sol=[];
       L_.forEach((e,k)=>{ if(SOLID[e[0][0]]){ slots.push(k); sol.push(e); } });

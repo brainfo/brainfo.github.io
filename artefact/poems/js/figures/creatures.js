@@ -22,6 +22,7 @@ function gibbonItems(howl){ const ink=.85, it=[], hu=howl?1:0, C=COL.ink;
   return it; }
 defFig('gibbon',{calm:gibbonItems(0),howl:gibbonItems(1)});
 function monkey(g,x,y,s,t,o={}){ const dir=o.dir||1, howl=o.howl?Math.max(0,Math.sin(t*1.6)):0;
+  if(o.sit){ figSprite(g,'gibbonSit',howl>.5?'howl':'a',x,y,s*1.15,dir); return; }
   if(o.branch!==false){ stroke(g,bz(x-dir*s*3.2,y+s*.55,x-dir*s*2,y+s*.3,x-dir*s*.8,y+s*.25,x+dir*s*.8,y+s*.15,14),{w:s*.18,k:.85,h:1,e:.35,tp:1,dry:.4,seed:3}); pad(g,x+dir*s*.6,y-s*.05,s*.8,s*.25,mulberry(4),1); }
   figDraw(g,'gibbon',x,y+s*.22,s*1.15,dir,{a:'calm',b:'howl',u:howl,paint:true}); }
 // sika deer: built on the horse's anatomy, then made a deer: slender legs, a smaller pointed head, white scut, spotted coat, antlers; grazing bends the neck down
@@ -353,19 +354,19 @@ XACT.waves=(g,c)=>{ const {o,t,W,H,i}=c, y0=c.V(o.y??.7)*H, rows=o.rows||5; // c
 function wheelItems(cx,cy,R,rot){ const ink=.85, rim=blob(cx,cy,R,R*1.02,7,.02,18), hub=blob(cx,cy,R*.16,R*.16,9,.05,8); let sp='';
   for(let k=0;k<10;k++){ const a=rot+k*.628; sp+=cr([[cx+Math.cos(a)*R*.16,cy+Math.sin(a)*R*.16],[cx+Math.cos(a)*R*.95,cy+Math.sin(a)*R*.95]])+' '; }
   return [['s',cr(rim,true),6,ink,'n'],['s',cr(blob(cx,cy,R*.86,R*.88,8,.02,18),true),2,ink*.6,'i'],['s',sp,2.4,ink*.8,'i'],['f',cr(hub,true),.7,WOOD,2],['s',cr(hub,true),2,ink,'i']]; }
-function chariotItems(ph,king){ const ink=.85, it=[], rot=ph*2.5;
+function chariotItems(ph,king,cc){ const ink=.85, it=[], rot=ph*2.5;
   it.push(...wheelItems(-700,-220,220,rot).map(x=>x[0]==='s'?[x[0],x[1],x[2]*.7,x[3]*.6,x[4],x[5]]:x));
   if(king) it.push(...xf(kingItems(),.46,-700,-300));
   const box=wob([[-920,-300,1],[-480,-300,1],[-460,-520,1],[-940,-520,1]],4,3); it.push(['o',cr(box,true),1],['f',cr(box,true),.5,COL.verm,3],['s',cr(box.concat([box[0]])),3,ink,'i'],['s',cr([[-920,-410],[-470,-410]]),2,ink*.6,'i']);
   it.push(['s',cr([[-700,-520],[-704,-940]]),5,ink,'n']);
-  const can=wob([[-1000,-900],[-700,-1020],[-400,-900],[-520,-880],[-700,-920],[-880,-880]],4,4); it.push(['o',cr(can,true),1],['f',cr(can,true),.6,COL.ochre,3],['s',cr(can,true),3,ink,'l'],['s',locks([[-1000,-900],[-1010,-820]],3,20,2,.1)+' '+locks([[-400,-900],[-390,-820]],3,20,3,.1),1.6,.6,'l']);
+  const can=wob([[-1000,-900],[-700,-1020],[-400,-900],[-520,-880],[-700,-920],[-880,-880]],4,4); it.push(['o',cr(can,true),1],['f',cr(can,true),.6,cc||COL.ochre,3],['s',cr(can,true),3,ink,'l'],['s',locks([[-1000,-900],[-1010,-820]],3,20,2,.1)+' '+locks([[-400,-900],[-390,-820]],3,20,3,.1),1.6,.6,'l']);
   it.push(['s',cr([[-480,-340],[-100,-420],[260,-470]]),6,ink,'n'],['s',cr([[160,-600],[220,-520],[300,-480]])+' '+cr([[60,-610],[-200,-560],[-480,-480]]),2,ink*.7,'i']);
   it.push(...horseKey(ph/6.283,{}));
   it.push(...wheelItems(-680,-220,230,rot));
   return it; }
 // (the king is drawn into the car, between the far wheel and the side panel)
 function kingItems_(){ return kingItems(); }
-XACT.chariot=(g,c)=>{ const {o,t,x,y,dir,H}=c, s=H*(o.h||.24), nm=o.king?'chariotK':'chariot', walking=o.m&&c.u>0&&c.u<1;
+XACT.chariot=(g,c)=>{ const {o,t,x,y,dir,H}=c, s=H*(o.h||.24), nm=(o.king?'chariotK':'chariot')+(o.canopy==='green'?'G':''), walking=o.m&&c.u>0&&c.u<1;
   if(o.rider) drawActor(g,'fig',{k:o.rider,x:(x-dir*s*.14)/c.W,y:(y-s*.2)/H,h:s*.58/H,dir},t,c.L,c.W,H,c.Dur,-1,c.u); /* a passenger standing in the box, leaning on the rail */ if(walking) figCycle(g,nm,WK4,t*1.6,x,y,s,dir); else figSprite(g,nm,'A',x,y,s,dir); };
 // a king: robe with a flat-topped crown hung with bead strings
 function kingItems(){ const P=RIG.stand, it=personItems(P,{beard:2,hs:1.08,tone:.06}), hc=v_add(P.head,[6,-14]);
@@ -555,7 +556,7 @@ function tigerItems(k){ const ink=.88, it=[], ST=[198,126,54], STd=[142,82,38], 
   const at=(Q,y)=>{ const b=Q.reduce((m,p,i)=>p[1]>Q[m][1]?i:m,0), A=Q.slice(0,b+1), B=Q.slice(b).reverse(), xs=C=>{ for(let i=1;i<C.length;i++){ const p=C[i-1], q=C[i]; if((p[1]-y)*(q[1]-y)<=0&&p[1]!==q[1]) return p[0]+(q[0]-p[0])*(y-p[1])/(q[1]-p[1]); } return C[0][0]; }; return [xs(A),xs(B)]; };
   // a leg; its top runs up under the body, which is drawn over it. Bands are short tapered strokes across the leg at heights ys
   const leg=(P,st,sd,far,ys)=>{ const Q=wob(swing(P,st),2,sd), d=cr(Q,true), out=[['o',d,1],['f',d,far?.72:.58,ST,3]];
-    out.push(far?['f',d,.22,K,3]:['f',cr(Q.slice(Math.floor(Q.length/2)-3,Math.floor(Q.length/2)+3),true),.6,PAPERW,2]);
+    out.push(far?['f',d,.22,K,3]:['f',cr(Q.slice(Math.floor(Q.length/2)-3,Math.floor(Q.length/2)+3),true),.6,PAPERW,2]); if(!far) out.push(['f',cr(Q.slice(0,Math.floor(Q.length/2)-1),true),.16,K,6]);
     out.push(['s',cr(Q.slice(1,-1)),far?2.2:2.6,ink,'l']);
     let b=''; for(const y of ys){ const [x0,x1]=at(Q,y), w=x1-x0; b+=cr([[x0+w*.04,y-6],[x0+w*.4,y+4],[x0+w*.7,y+2]])+' '; }
     if(b) out.push(['s',b,far?6:8,ink*(far?.65:.85),'l']); return out; };
@@ -573,7 +574,10 @@ function tigerItems(k){ const ink=.88, it=[], ST=[198,126,54], STd=[142,82,38], 
   const belly=[[-270,-306],[-200,-282],[-100,-260],[10,-248],[120,-240],[220,-236],[300,-248],[330,-290],[250,-276],[120,-282],[0,-290],[-110,-300],[-210,-318]];
   const back=[[-366,-430],[-240,-464],[-120,-444],[0,-450],[110,-474],[180,-498],[252,-490],[296,-460],[220,-450],[150,-450],[40,-422],[-90,-414],[-220,-424]];
   it.push(['o',cr(body,true),1],['f',cr(body,true),.5,ST,3],['f',cr(back,true),.42,STd,6],['f',cr(belly,true),.92,PAPERW,3],
-    ['f',cr([[-390,-380],[-330,-300],[-240,-262],[-300,-330]],true),.14,K,5],['f',cr([[230,-300],[320,-296],[340,-350],[300,-330]],true),.1,K,4],['s',cr(body,true),3,ink,'l']);
+    ['f',cr([[-390,-380],[-330,-300],[-240,-262],[-300,-330]],true),.14,K,5],['f',cr([[230,-300],[320,-296],[340,-350],[300,-330]],true),.1,K,4],
+    ['f',cr([[-340,-340],[-200,-296],[-60,-280],[100,-266],[260,-266],[330,-310],[200,-336],[0,-340],[-200,-352]],true),.26,K,12],['f',cr([[110,-480],[176,-500],[166,-380],[196,-290],[136,-300],[116,-400]],true),.2,K,10],['f',cr([[-250,-456],[-186,-446],[-166,-360],[-196,-286],[-262,-330],[-286,-404]],true),.2,K,10],
+    ['f',cr([[-330,-452],[-200,-470],[-60,-454],[80,-466],[180,-496],[120,-476],[-60,-440],[-220,-448]],true),.22,P2,8],['s',cr(body,true),3,ink,'l']);
+  { const rf=mulberry(83); let fd='', fl=''; for(let j=0;j<76;j++){ const x=-340+rf()*620, yb=x<110?-460-Math.max(0,x)*.1:-474-(x-110)*.3, y=yb+30+rf()*150; const q=cr([[x,y],[x+8,y+14],[x+12,y+30]])+' '; if(j%2) fd+=q; else fl+=q; } it.push(['s',fd,1.8,ink*.5,'l',1],['s',fl,2.4,.45,'w',1]); }
   it.push(['s',furEdge([[-200,-272],[-100,-250],[10,-238],[120,-230],[220,-226]],28,11,16),1.1,ink*.6,'i',1]);
   // the shoulder and the haunch, as the muscles show on the near side
   it.push(['s',cr([[170,-486],[156,-410],[170,-330],[196,-262]])+' '+cr([[-250,-456],[-196,-400],[-188,-336],[-206,-282]]),2.2,ink*.7,'l']);
@@ -628,8 +632,13 @@ XACT.crows=(g,c)=>{ const {o,t,x,y,W,H}=c, n=o.n||8; for(let k=0;k<n;k++){ const
 // more site units: a thatched hut, a coffin in its niche, a cave mouth
 UNIT.hut=o=>hutItems(Object.assign({w:300,seed:7,fence:1},o));
 UNIT.coffin=o=>coffinItems();
-UNIT.cave=o=>{ const r=mulberry(o.seed||4), P=[]; for(let k=0;k<16;k++){ const a=Math.PI*(1+k/15), rr=(o.r||300)*(.8+r()*.3); P.push([Math.cos(a)*rr*1.15,Math.sin(a)*rr*1.1]); }
-  return [['o',cr(P,true),1],['f',cr(P,true),.82,K,3],['f',cr(P.map(p=>[p[0]*1.25,p[1]*1.2]),true),.18,K,8],['s',cr(P),4,.85,'n'],['s',locks([[-200,-260],[-240,-120],[-230,0]],5,40,3,.3)+' '+locks([[220,-250],[250,-120],[240,0]],5,40,4,.3),1.6,.6,'l']]; };
+UNIT.cave=o=>{ const r=mulberry(o.seed||4), R_=o.r||300, P=[]; for(let k=0;k<=16;k++){ const a=Math.PI*(1+k/16), rr=R_*(.82+r()*.26)*(k===0||k===16?1:1); P.push([Math.cos(a)*R_*1.08*(k===0||k===16?1:(.9+r()*.2)),Math.sin(a)*rr*1.05]); }
+  const ring=[...P.map(p=>[p[0]*1.32,p[1]*1.22-R_*.06]),[R_*1.3,R_*.04],[-R_*1.3,R_*.04]], inner=P.map(p=>[p[0]*.72,p[1]*.7+R_*.08]), back=P.map(p=>[p[0]*.42,p[1]*.45+R_*.12]);
+  let tx=''; for(let k=0;k<14;k++){ const a=Math.PI*(1.05+k/14*.9), p=[Math.cos(a)*R_*1.2,Math.sin(a)*R_*1.12]; tx+=cr([p,[p[0]+(r()-.5)*R_*.15,p[1]+R_*.12],[p[0]+(r()-.5)*R_*.1,p[1]+R_*.22]])+' '; }
+  return [['o',cr(ring,true),1],['f',cr(ring,true),.38,[130,124,110],6],['f',cr(ring.map(p=>[p[0]*.98,p[1]*.98]).slice(9),true),.2,K,8],['s',tx,2.4,.45,'l',1],
+    ['o',cr(P,true),1],['f',cr(P,true),.72,K,4],['f',cr(inner,true),.4,K,8],['f',cr(back,true),.5,K,10],['f',cr([[-R_*.8,0],[-R_*.4,-R_*.12],[R_*.4,-R_*.12],[R_*.8,0]],true),.35,[200,190,170],6],
+    ['s',cr(P.slice(3,14)),7,.9,'n'],['s',cr(P.slice(0,4))+' '+cr(P.slice(13)),4,.8,'l'],['s',cr(ring.slice(1,16)),2.6,.6,'l'],
+    ['s',locks([[-R_*.62,-R_*.92],[-R_*.7,-R_*.6],[-R_*.66,-R_*.3]],5,R_*.14,3,.3)+' '+locks([[R_*.6,-R_*.9],[R_*.68,-R_*.58],[R_*.62,-R_*.32]],5,R_*.14,4,.3),1.6,.6,'l']]; };
 defSite('hermit',{rock:[[-700,-80],[-560,-420],[-420,-700],[-300,-760],[260,-770],[380,-700],[520,-400],[700,-80]],rockO:{seed:41,n:80},trees:[[-320,-770,230,411,.35],[300,-770,160,412,-.3,-20]],units:[{t:'hut',x:60,y:-772,s:.34,z:-10}]});
 defSite('coffincliff',{rock:[[-1100,-60],[-960,-560],[-860,-960],[-600,-1080],[-200,-1100],[200,-1080],[560,-1020],[820,-760],[920,-360],[1050,-60]],rockO:{seed:51,n:110},
   ledges:[{top:[[-520,-380],[-420,-420],[260,-430],[380,-380],[460,-200],[520,-40]],foot:0,k:-200,o:{seed:52}}],
@@ -1118,7 +1127,7 @@ function hawkBird(g,x,y,s,f,dir=1){ const col=[78,62,46], pale=[206,188,158]; g.
   g.fillStyle=rgba([238,198,84],1); g.beginPath(); g.arc(.395,-.072,.024,0,6.283); g.fill(); g.fillStyle=rgba(K,1); g.beginPath(); g.arc(.4,-.072,.012,0,6.283); g.fill();
   g.strokeStyle=rgba(K,.85); g.lineWidth=.016; g.beginPath(); g.moveTo(.345,-.1); g.lineTo(.43,-.092); g.stroke();
   wing(g,.05,-.05,1.08,f,col,.92,8,.16,.75); g.restore(); }
-XACT.hawk=(g,c)=>{ const {o,t,x,y,dir,i}=c, s=c.H*(o.ss||.08)*.82, f=o.flap?Math.sin(t*5+i)*.75:.4+.13*Math.sin(t*1.3+i), tilt=o.dive?.55*(1-sstep(.75,1,c.u)):Math.sin(t*.6+i)*.05;
+XACT.hawk=(g,c)=>{ const {o,t,x,y,dir,i}=c, s=c.H*(o.ss||.08)*.82, f=o.flap?Math.sin(t*5+i)*.75:o.dive?.4+.13*Math.sin(t*1.3+i):.2+.07*Math.sin(t*1.3+i), tilt=o.dive?.55*(1-sstep(.75,1,c.u)):Math.sin(t*.6+i)*.05;
   if(o.perch){ hawkPerch(g,x,y,s,t,dir,i*1.3); return; }
   g.save(); g.translate(x,y+(o.dive?0:Math.sin(t*.9+i)*s*.05)); g.rotate(dir*tilt); hawkBird(g,0,0,s,f,dir); g.restore(); };
 
@@ -1315,3 +1324,208 @@ XACT.rainbow=(g,c)=>{ const {o,t,x,y,W,H}=c, R=W*(o.r||.42), al=c.V(o.al??.5), b
   const C=[[196,70,60],[214,140,60],[220,200,90],[120,170,100],[90,130,170],[110,90,150]];
   g.save(); g.lineCap='butt'; C.forEach((col,k)=>{ g.strokeStyle=rgba(col,.22*al); g.lineWidth=bw*1.4; g.beginPath(); g.arc(x,y,R-k*bw,Math.PI,0); g.stroke(); });
   g.strokeStyle=rgba(P2,.18*al); g.lineWidth=bw*2.5; g.beginPath(); g.arc(x,y,R-6.4*bw,Math.PI,0); g.stroke(); g.restore(); };
+
+
+
+
+
+
+// ===== drawings added 2026-11-12 (P6): a bear, the lion (狻猊), the qilin, a kingfisher, a cuckoo, a pelican, the Peng
+// a limb from joint points with a width at each: the two edges, and the closed outline (shared by the beasts below)
+function limbEdges(P,W_){ const L=[], R=[]; for(let i=0;i<P.length;i++){ const a=P[Math.max(0,i-1)], b=P[Math.min(P.length-1,i+1)], d=v_nrm(v_sub(b,a)), n=[-d[1],d[0]]; L.push(v_add(P[i],v_mul(n,W_[i]/2))); R.push(v_sub(P[i],v_mul(n,W_[i]/2))); } return {L,R,sh:crShape(L,R)}; }
+const rotAbout=(P,o,ang)=>{ const c=Math.cos(ang), s_=Math.sin(ang); return P.map(p=>{ const d=v_sub(p,o); return [o[0]+d[0]*c-d[1]*s_,o[1]+d[0]*s_+d[1]*c]; }); };
+// a curl of mane or tail: a spiral from its outer end in to its eye
+function curlPts(c,r,turns,a0,sd=1,n=10){ const P=[]; for(let i=0;i<=n;i++){ const u=i/n, a=a0+sd*turns*6.283*u, rr=r*(1-u*.8); P.push([c[0]+Math.cos(a)*rr,c[1]+Math.sin(a)*rr]); } return P; }
+
+// ---- the bear (熊): the black bear of the southern hills — a heavy humped body low on short thick legs, a small head carried low,
+// round ears, a tan muzzle and the pale crescent on the chest; the coat in wet black washes, dry-brushed light along the back, fur
+// strokes at every edge. Keys A, B: walking; lick, lickB: three-legged, one forepaw lifted to the mouth.
+function bearItems(k){ const ink=.9, it=[], BK=[40,38,36], TAN=[168,132,96], f=k==='B'?1:0, lick=k==='lick'||k==='lickB', lb=k==='lickB'?1:0;
+  const legItems=(P,W_,far,sd)=>{ const {L,R,sh}=limbEdges(P,W_), q=P[P.length-1], pw=wob([[q[0]-W_[W_.length-1]*.5,q[1]+2],[q[0]-W_[W_.length-1]*.45,q[1]-46],[q[0]+W_[W_.length-1]*.5,q[1]-50],[q[0]+W_[W_.length-1]*.78,q[1]-10],[q[0]+W_[W_.length-1]*.7,q[1]+2]],3,sd);
+    return [['o',sh,1],['f',sh,far?.94:.88,BK,4],['f',crShape(L.slice(0,2),R.slice(0,2)),.3,K,6],['o',cr(pw,true),1],['f',cr(pw,true),.92,BK,3],['s',cr(L.slice(1)),far?2.6:3.2,ink,'l'],['s',cr(R.slice(1)),far?2.6:3.2,ink,'l'],['s',furEdge(R.slice(0,3),30,sd,8),1.4,ink*.8,'l',1],
+      ['s',cr([[q[0]+W_[W_.length-1]*.5,q[1]-6],[q[0]+W_[W_.length-1]*.82,q[1]+2]])+' '+cr([[q[0]+W_[W_.length-1]*.36,q[1]-4],[q[0]+W_[W_.length-1]*.62,q[1]+4]]),2.4,ink,'i',1]]; };
+  const FN=lick?[[236,-430],[300,-300],[372,-372],[404,-436]]:rotAbout([[234,-430],[240,-260],[250,-90],[262,0]],[234,-430],-.2+f*.4);
+  const FF=rotAbout([[190,-440],[196,-270],[206,-96],[218,0]],[190,-440],lick?.06:.16-f*.32);
+  const HN=rotAbout([[-250,-430],[-196,-262],[-280,-110],[-252,0]],[-250,-430],lick?.08:.14-f*.28), HF=rotAbout([[-290,-440],[-236,-272],[-318,-118],[-292,0]],[-290,-440],lick?-.06:-.12+f*.24);
+  it.push(...legItems(FF,[150,124,96,96],1,3),...legItems(HF,[170,124,92,96],1,4));
+  const body=wob([[-404,-430],[-366,-500],[-250,-536],[-90,-548],[60,-572],[176,-604],[262,-584],[322,-534],[350,-470],[356,-400],[330,-318],[250,-284],[120,-262],[-20,-252],[-150,-268],[-270,-300],[-370,-340]],4,7);
+  it.push(['o',cr(body,true),1],['f',cr(body,true),.9,BK,6],['f',cr([[-300,-400],[-100,-430],[100,-450],[250,-430],[300,-340],[100,-300],[-150,-310]],true),.35,K,12],['f',cr([[-360,-470],[-250,-520],[-90,-532],[60,-556],[176,-586],[250,-570],[180,-540],[40,-512],[-120,-494],[-280,-468]],true),.16,P2,8],
+    ['f',cr([[-300,-300],[-150,-276],[-20,-262],[120,-272],[240,-296],[200,-330],[0,-310],[-200,-320]],true),.3,K,5]);
+  const r=mulberry(41); let dry='', dry2=''; for(let j=0;j<30;j++){ const x=-350+j*20+(r()-.5)*14, y=-506-(x>0?x*.17:0)+(r()-.5)*22+(j%3)*14; const q=cr([[x,y],[x+16,y+10+r()*8],[x+34,y+26+r()*12]])+' '; if(j%2) dry+=q; else dry2+=q; }
+  it.push(['s',dry,3.4,.4,'w',1],['s',dry2,2.2,.3,'w',1]); let hr=''; for(let j=0;j<24;j++){ const x=-320+j*26, y=-440+(r()-.5)*90; hr+=cr([[x,y],[x+14,y+18],[x+20,y+36]])+' '; } it.push(['s',hr,1.4,.18,'w',1]);
+  it.push(['s',cr(body.slice(0,9)),4.2,ink,'n'],['s',cr(body.slice(9).concat([body[0]])),3.4,ink,'l'],['s',furEdge(body.slice(10,16),34,9,22),1.4,ink,'l',1],['s',furEdge(body.slice(1,8),26,13,16),1.3,ink*.85,'l',1]);
+  it.push(['s',cr([[160,-560],[150,-470],[176,-380]])+' '+cr([[-230,-500],[-180,-430],[-196,-340]]),2,.35,'w',1]);
+  it.push(...legItems(HN,[180,132,96,102],0,5),...legItems(FN,[164,130,104,106],0,6));
+  // the chest crescent, the head carried low (lowered further to lick), the near ear, muzzle, eye, nose; the tongue at the paw
+  it.push(['f',cr([[352,-450],[330,-392],[300,-360],[316,-354],[344,-386],[366,-436]],true),.85,PAPERW,2],['f',cr([[326,-464],[300,-404],[276,-384],[290,-378],[318,-410],[338,-458]],true),.7,PAPERW,2]);
+  const ha=lick?.42+lb*.06:.08, hc=lick?[430,-430]:[420,-470], T=(x,y)=>v_add(hc,v_rot([x,y],ha)), TP=a=>a.map(p=>T(p[0],p[1]));
+  const head=TP([[-90,-50],[-40,-90],[40,-92],[100,-60],[150,-36],[170,-6],[160,20],[120,34],[40,48],[-40,50],[-96,24]]), earF=TP([[-30,-82],[-28,-122],[6,-130],[14,-92]]), earN=TP([[10,-88],[18,-132],[56,-130],[58,-86]]);
+  it.push(['o',cr(earF,true),1],['f',cr(earF,true),.85,BK,2],['o',cr(head,true),1],['f',cr(head,true),.88,BK,4],['f',cr(TP([[-60,-60],[20,-80],[60,-50],[0,-30]]),true),.18,P2,6],['f',cr(TP([[70,-40],[150,-30],[168,-4],[156,20],[110,30],[80,4]]),true),.7,TAN,3],
+    ['s',cr(head,true),3,ink,'l'],['o',cr(earN,true),1],['f',cr(earN,true),.88,BK,2],['f',cr(TP([[22,-100],[30,-120],[46,-118],[44,-98]]),true),.45,P2,2],['s',cr(earN),2.4,ink,'l'],
+    ['d',cr(TP([[150,-28],[172,-24],[172,-8],[154,-10]]),true),.95],['f',cr(TP([[44,-46],[60,-52],[66,-40],[50,-36]]),true),.9,[150,110,60],1],['d',cr(TP([[52,-48],[60,-48],[60,-40],[52,-40]]),true),.95],
+    ['s',cr(TP([[120,22],[150,16],[166,8]])),2.2,ink,'i'],['s',furEdge(TP([[-96,24],[-40,50],[40,48]]),24,21,8),1.3,ink,'l',1]);
+  if(lick){ const p=FN[3]; it.push(['f',cr([T(154,14),T(178,22),v_add(p,[14,-20]),v_add(p,[-2,-26])],true),.8,[196,90,90],1]); }
+  return it; }
+defFig('bear',{A:paintFig(bearItems('A')),B:paintFig(bearItems('B')),lick:paintFig(bearItems('lick')),lickB:paintFig(bearItems('lickB'))});
+// ['bear',{x,y,h,dir}]: y = its feet, h = its height at the hump as a fraction of H (as the tiger); moving with a motion window it walks;
+// lick:1 = it stands on three legs licking a lifted forepaw. ghost/halo as for any actor.
+XACT.bear=(g,c)=>{ const {o,t,x,y,dir,H,i}=c, s=H*(o.h||.15), mv=o.m&&c.u>0&&c.u<1;
+  if(mv) figCycle(g,'bear',['A','B'],t*1.3,x,y,s,dir); else if(o.lick) figCycle(g,'bear',['lick','lickB'],t*.9+i,x,y,s,dir); else figSprite(g,'bear','A',x,y+Math.sin(t*1.1+i)*s*.003,s,dir); };
+
+// ---- the lion (狻猊), mount of the Bodhisattva: a sturdy golden body, a mane of blue-green spiral curls over head and neck, curls at
+// the elbows and on the tail plume, round staring eyes, a red tassel and bell at the throat; saddle:1 = a saddle cloth and lotus seat
+// for a rider. Keys A, B: pacing; stand.
+function lionItems(k,o={}){ const ink=.9, it=[], GO=[204,154,84], GOd=[140,92,44], MN=[64,112,104], f=k==='B'?1:0, st=k==='stand'?1:0;
+  const swing=(P,stp)=>P.map(([x,y])=>[x+stp*Math.pow(clamp((y+330)/330),1.4),y]);
+  const leg=(P,stp,sd,far)=>{ const Q=wob(swing(P,stp),2,sd), d=cr(Q,true), out=[['o',d,1],['f',d,far?.7:.56,GO,3]];
+    out.push(far?['f',d,.24,K,3]:['f',cr(Q.slice(Math.floor(Q.length/2)-3,Math.floor(Q.length/2)+3),true),.42,PAPERW,2]); out.push(['s',cr(Q.slice(1,-1)),far?2.2:2.8,ink,'l']);
+    out.push(['s',cr(curlPts(v_add(Q[2],[-4,34]),30,1.3,-1.4,1,9)),far?2:2.8,ink*.85,'l']);
+    const q=Q[Math.floor(Q.length/2)]; out.push(['s',cr([v_add(q,[-26,-4]),v_add(q,[-22,-24])])+' '+cr([v_add(q,[-2,-4]),v_add(q,[0,-26])])+' '+cr([v_add(q,[22,-4]),v_add(q,[20,-24])]),1.8,ink,'i',1]); return out; };
+  const FL=[[176,-330],[180,-250],[202,-170],[224,-96],[228,-46],[236,-14],[256,0],[326,0],[348,-12],[342,-34],[308,-48],[300,-96],[310,-170],[326,-250],[330,-330]];
+  const HL=[[-400,-360],[-390,-262],[-364,-176],[-344,-124],[-334,-60],[-326,-14],[-306,0],[-232,0],[-206,-10],[-214,-32],[-248,-46],[-256,-110],[-248,-164],[-212,-232],[-188,-300],[-198,-360]];
+  it.push(...leg(FL.map(([x,y])=>[x-48,y]),st?14:40-f*130,5,1),...leg(HL.map(([x,y])=>[x+46,y]),st?-12:-50+f*130,6,1));
+  // the tail: a rope ending in a plume of curls, raised in a curve
+  const tl=[[-372,-432],[-450,-470],[-500,-560],[-480,-650]], tR=ribbon(tl,40,22,6); it.push(['o',tR,1],['f',tR,.6,GO,3],['s',tR,2.2,ink,'l']);
+  const plume=wob([[-540,-610],[-560,-700],[-500,-770],[-420,-760],[-400,-690],[-440,-620]],8,3); it.push(['o',cr(plume,true),1],['f',cr(plume,true),.55,MN,5],['f',cr(plume,true),.18,K,6]);
+  let tc=''; for(const [cx,cy,rr,a0,sd] of [[-500,-700,40,0,1],[-450,-660,34,1.2,-1],[-470,-740,30,2.4,1],[-520,-640,28,3,-1],[-420,-720,26,.5,1]]) tc+=cr(curlPts([cx,cy],rr,1.4,a0,sd,9))+' '; it.push(['s',tc,2.6,ink*.9,'l']);
+  it.push(...leg(HL,st?24:60-f*140,4,0),...leg(FL,st?-22:-70+f*150,3,0));
+  const body=wob([[-372,-436],[-336,-470],[-240,-478],[-120,-462],[0,-470],[110,-500],[190,-530],[262,-524],[312,-486],[348,-430],[356,-350],[342,-282],[300,-238],[220,-226],[120,-230],[10,-238],[-100,-250],[-200,-272],[-270,-298],[-330,-322],[-384,-352],[-398,-402]],3,3);
+  it.push(['o',cr(body,true),1],['f',cr(body,true),.52,GO,4],['f',cr([[-366,-430],[-240,-470],[-120,-454],[0,-460],[110,-488],[190,-516],[150,-470],[40,-436],[-90,-424],[-220,-432]],true),.42,GOd,7],
+    ['f',cr([[-270,-306],[-200,-282],[-100,-262],[10,-250],[120,-242],[220,-240],[280,-262],[200,-286],[60,-292],[-110,-300]],true),.75,PAPERW,4],['f',cr([[-390,-380],[-330,-300],[-240,-262],[-300,-330]],true),.16,K,5],['s',cr(body,true),3,ink,'l']);
+  // the coat: short strokes laid along the body, curls on the haunch and the shoulder
+  const rr=mulberry(29); let fr=''; for(let j=0;j<34;j++){ const x=-330+rr()*560, y=-440+rr()*150+(x>100?-(x-100)*.25:0); fr+=cr([[x,y],[x+16,y+10],[x+26,y+24]])+' '; } it.push(['s',fr,1.8,ink*.45,'l',1]);
+  it.push(['s',cr(curlPts([-250,-390],46,1.5,0,1,12))+' '+cr(curlPts([-210,-330],30,1.3,2,-1,9))+' '+cr(curlPts([-300,-420],28,1.3,1,1,9)),2.6,ink*.75,'l'],['s',furEdge([[-200,-272],[-100,-250],[10,-238],[120,-230],[220,-226]],30,11,16),1.2,ink*.6,'i',1]);
+  if(o.saddle){ const cl=[[-170,-470],[-40,-458],[110,-480],[140,-380],[60,-334],[-110,-334],[-190,-380]]; it.push(['o',cr(cl,true),1],['f',cr(cl,true),.6,COL.verm,2],['s',cr(cl,true),2.4,ink,'l'],['f',ribbon([[-130,-346],[-40,-340],[60,-348]],18,18,4),.7,COL.ochre,1]);
+    let pt=''; for(let j=0;j<7;j++){ const c=[-30+(j-3)*32,-478]; pt+=cr([[c[0]-20,c[1]],[c[0],c[1]-46],[c[0]+20,c[1]]])+' '; } it.push(['f',cr([[-140,-472],[80,-476],[60,-522],[-120,-518]],true),.55,[214,170,176],2],['s',pt,2,ink*.8,'l']); }
+  // the mane: a heavy fall of blue-green curls from the crown over the nape, the shoulders and down the chest
+  const mane=wob([[220,-500],[250,-600],[320,-670],[420,-704],[506,-680],[540,-620],[536,-540],[500,-450],[440,-360],[380,-300],[320,-280],[270,-320],[230,-410]],10,9);
+  it.push(['o',cr(mane,true),1],['f',cr(mane,true),.55,MN,5],['f',cr([[230,-500],[260,-600],[330,-660],[360,-560],[320,-430],[270,-330]],true),.3,K,8]);
+  const r=mulberry(61); let c1='', c2=''; for(let j=0;j<26;j++){ const u=r(), v=r(), cc=[250+u*260+(v-.5)*40,-660+v*360+(u>.7?u*60:0)]; const q=cr(curlPts(cc,20+r()*18,1.5,r()*6,r()<.5?1:-1,10))+' '; if(j%2) c1+=q; else c2+=q; }
+  it.push(['s',c1,2.6,ink*.85,'l'],['s',c2,2,ink*.7,'l'],['s',cr(mane.slice(5).concat([mane[0]])),2.4,ink*.8,'l']);
+  let lk=''; for(let j=0;j<5;j++){ const p=[300+j*40,-320-j*20]; lk+=cr([p,v_add(p,[10,40]),v_add(p,[-6,74])])+' '+cr(curlPts(v_add(p,[-6,80]),16,1.2,0,1,7))+' '; } it.push(['s',lk,2.4,ink*.8,'l']);
+  // the head, raised: broad brow and square muzzle, a staring eye under a heavy brow, the mouth open on its fangs
+  const hd=wob([[400,-640],[470,-672],[540,-660],[586,-620],[608,-560],[600,-506],[570,-480],[520,-470],[460,-484],[416,-530],[398,-590]],3,4);
+  it.push(['o',cr(hd,true),1],['f',cr(hd,true),.56,GO,3],['f',cr([[530,-570],[600,-566],[606,-520],[580,-490],[530,-486],[516,-528]],true),.55,PAPERW,2],['f',cr([[410,-620],[470,-660],[540,-650],[480,-620]],true),.3,GOd,4],['s',cr(hd,true),2.8,ink,'l'],
+    ['f',cr(blob(524,-604,24,20,5,.1,9),true),.95,PAPERW,1],['s',cr(blob(524,-604,24,20,5,.1,9),true),2.4,ink,'i'],['d',cr(blob(530,-602,10,11,6,.1,8),true),.95],['s',cr([[490,-640],[524,-652],[562,-630]]),6,ink,'n'],
+    ['d',cr([[584,-566],[610,-562],[612,-540],[590,-542]],true),.9],['s',cr([[600,-540],[590,-524],[566,-520]]),2,ink,'i'],['f',cr([[548,-506],[598,-512],[590,-476],[552,-478]],true),.8,[176,64,54],1],['s',cr([[540,-512],[602,-514]])+' '+cr([[550,-478],[592,-478]]),2.2,ink,'i'],
+    ['d',cr([[556,-512],[562,-490],[568,-512]],true),.9],['d',cr([[584,-512],[588,-494],[594,-512]],true),.9],['s',cr([[566,-548],[540,-540],[520,-520]])+' '+cr([[574,-536],[556,-526]]),1.6,ink*.7,'i',1]);
+  it.push(['s',cr([[430,-470],[460,-440],[490,-434]]),3,ink,'i'],['f',ribbon([[460,-440],[456,-384],[466,-334]],22,10,4),.8,COL.verm,1],['f',cr(blob(490,-424,18,18,3,.1,8),true),.85,COL.ochre,1],['s',cr(blob(490,-424,18,18,3,.1,8),true),1.8,ink,'i']);
+  return it; }
+defFig('lion',{A:paintFig(lionItems('A')),B:paintFig(lionItems('B')),stand:paintFig(lionItems('stand'))});
+defFig('lionS',{A:paintFig(lionItems('A',{saddle:1})),B:paintFig(lionItems('B',{saddle:1})),stand:paintFig(lionItems('stand',{saddle:1}))});
+// ['lion',{x,y,h,dir}]: y = its feet, h = its height at the shoulder (as the tiger); saddle:1; moving with a motion window it paces
+XACT.lion=(g,c)=>{ const {o,t,x,y,dir,H,i}=c, s=H*(o.h||.15), nm=o.saddle?'lionS':'lion', mv=o.m&&c.u>0&&c.u<1; if(mv) figCycle(g,nm,['A','B'],t*1.5,x,y,s,dir); else figSprite(g,nm,'stand',x,y+Math.sin(t*1.1+i)*s*.003,s,dir); };
+
+// ---- the qilin (麒麟): a deer's body under a coat of scales, hooves, an ox's tail with a curling tuft, one horn, a beard and a
+// curling mane, flames at the elbows and hocks; gold and green. The deer's own walk (A–D) and stand.
+function qilinKey(ph,o={}){ LEGW=.62; const base=horseKey(ph,{deer:1,stand:o.stand}); LEGW=1; const it=base.slice(), ink=.88, b=HB, G2=[96,140,110];
+  // scales: rows of small arcs over the barrel and haunch
+  it.push(['f',cr([[-300,-586],[-100,-588],[120,-560],[200,-520],[180,-420],[0,-392],[-200,-410],[-320,-470]],true),.35,G2,6]);
+  let sc='', sf=''; for(let row=0;row<5;row++) for(let j=0;j<10;j++){ const x=-260+j*50+(row%2)*25, y=-580+row*44; if(x>210-row*24) continue; const q=cr([[x-22,y],[x,y+18],[x+22,y]])+' '; sc+=q; if((row+j)%2) sf+=cr([[x-20,y],[x,y+16],[x+20,y],[x,y+4]],true)+' '; }
+  it.push(['f',sf,.4,COL.ochre,2],['s',sc,2.8,.62,'l']);
+  // the ox tail with its tuft
+  const tl=[[-330,-590],[-372,-560],[-392,-470],[-386,-380]], tR=ribbon(tl,16,10,4); it.push(['f',tR,.6,COL.ochre,2],['s',tR,1.6,ink,'l'],['f',cr(blob(-388,-350,30,44,3,.3,9),true),.75,G2,3],['s',cr(curlPts([-388,-340],34,1.2,-1,1))+' '+cr(curlPts([-372,-310],24,1,2,-1)),2.2,ink,'l']);
+  // flames rising from the elbows and hocks, the curling mane down the crest, horn, beard
+  for(const [x,y] of [[206,-350],[150,-356],[-196,-372],[-246,-362]]){ const A=[[x,y],[x-34,y-46],[x-22,y-92],[x-58,y-134]], B=[[x+18,y],[x-4,y-40],[x+8,y-74]];
+    it.push(['f',ribbon(A,34,4,4),.75,COL.verm,2],['f',ribbon(B,24,4,4),.65,COL.ochre,2],['s',cr(A)+' '+cr(B),1.6,ink*.8,'l']); }
+  const crest=[b.poll,b.crest1,b.crest2,b.crest3,b.crest4,b.withers]; let mn=''; for(let j=0;j<crest.length-1;j++){ const p=v_lerp(crest[j],crest[j+1],.5); mn+=cr(curlPts(v_add(p,[-24,-6]),26,1.2,1.6,-1,8))+' '; } it.push(['f',ribbon(crest.map(p=>v_add(p,[-18,-8])),46,30,5),.55,G2,3],['s',mn,2.4,ink,'l']);
+  const pl=hx(400,-860); it.push(['f',ribbon([pl,v_add(pl,[18,-60]),v_add(pl,[48,-110])],22,6,4),.8,COL.ochre,1],['s',cr([pl,v_add(pl,[18,-60]),v_add(pl,[48,-110])]),2,ink,'l']);
+  const ch=b.chin; it.push(['s',locks([ch,v_add(ch,[-10,40]),v_add(ch,[-30,90])],5,16,23,.3),1.8,ink*.8,'l']);
+  return it; }
+defFig('qilin',{A:paintFig(qilinKey(0),[176,150,90]),B:paintFig(qilinKey(.25),[176,150,90]),C:paintFig(qilinKey(.5),[176,150,90]),D:paintFig(qilinKey(.75),[176,150,90]),stand:paintFig(qilinKey(0,{stand:1}),[176,150,90])});
+// ['qilin',{x,y,h,dir}]: y = its hooves, h = its height to the top of the head (as the horse); moving with a motion window it walks
+XACT.qilin=(g,c)=>{ const {o,t,x,y,dir,H,i}=c, s=H*(o.h||.2)*1.04, mv=o.m&&c.u>0&&c.u<1; if(mv) figCycle(g,'qilin',WK4,t*2,x,y,s,dir); else figSprite(g,'qilin','stand',x,y+Math.sin(t*1.1+i)*s*.004,s,dir); };
+
+// ---- small birds as figure sheets (1000 units = the bird's length, feet at y 0): the kingfisher (翡翠) and the cuckoo (布穀)
+function kfItems(k){ const ink=.9, it=[], BL=[40,118,150], CY=[70,170,186], OR=[210,116,52], up=k==='look'?1:0;
+  it.push(['s',cr([[-30,-150],[-36,-60],[-46,0]])+' '+cr([[30,-150],[34,-64],[40,0]]),5,.9,'n'],['s',cr([[-86,0],[-6,0]])+' '+cr([[0,0],[80,0]]),5,.85,'n']);
+  const body=wob([[-330,-200],[-250,-260],[-100,-300],[40,-300],[130,-250],[150,-180],[90,-120],[-20,-110],[-160,-140],[-300,-170]],2,3), tail=[[-300,-190],[-470,-150],[-480,-128],[-300,-160]];
+  it.push(['o',cr(tail,true),1],['f',cr(tail,true),.8,BL,2],['s',cr(tail,true),2,ink,'i'],['o',cr(body,true),1],['f',cr(body,true),.8,BL,3],['f',cr([[140,-230],[150,-180],[90,-120],[-20,-110],[-160,-140],[-60,-170],[60,-200]],true),.85,OR,3],
+    ['f',cr([[-280,-210],[-120,-270],[20,-270],[-100,-230]],true),.6,CY,2],['s',cr(body,true),2.6,ink,'l']);
+  const wg=[[-260,-200],[-120,-262],[40,-262],[60,-220],[-80,-190],[-300,-176]]; it.push(['f',cr(wg,true),.75,[30,90,120],2],['s',cr(wg),2.2,ink,'l']); let sp=''; for(let j=0;j<6;j++) sp+=cr(blob(-180+j*34,-224+j*-4,6,5,j,.2,6),true)+' '; it.push(['f',sp,.8,CY,1]);
+  const hc=[150,-330-up*20], T=(x,y)=>v_add(hc,v_rot([x,y],-up*.3)), TP=a=>a.map(p=>T(p[0],p[1]));
+  const hd=TP([[-110,30],[-100,-50],[-30,-90],[50,-80],[100,-30],[90,30],[0,50]]); it.push(['o',cr(hd,true),1],['f',cr(hd,true),.82,BL,2],['f',cr(TP([[0,0],[60,-10],[80,26],[20,40]]),true),.85,OR,2],['f',cr(TP([[-20,30],[40,40],[20,70],[-40,60]]),true),.9,PAPERW,1],['s',cr(hd,true),2.4,ink,'l']);
+  let ds=''; for(let j=0;j<6;j++) ds+=cr(blob(...T(-70+j*20,-60+j*4),5,4,j+9,.2,6),true)+' '; it.push(['f',ds,.85,CY,1]);
+  it.push(['f',cr(TP([[90,-30],[300,-6],[300,4],[92,24]]),true),.95,K,1],['f',cr(TP([[10,-26],[34,-28],[36,-8],[14,-6]]),true),.95,K,1],['f',cr(TP([[18,-24],[24,-24],[24,-18],[18,-18]]),true),.9,P2,1]);
+  return it; }
+defFig('kingfisher',{a:paintFig(kfItems('a')),look:paintFig(kfItems('look'))});
+function cuckooItems(k){ const ink=.88, it=[], GR=[118,122,126], GRd=[84,88,94], call=k==='call'?1:0;
+  it.push(['s',cr([[-20,-150],[-24,-60],[-36,0]])+' '+cr([[30,-150],[30,-60],[36,0]]),5,.85,'n'],['s',cr([[-80,0],[0,0]])+' '+cr([[0,0],[80,0]]),4,.8,'n']);
+  const tail=[[-260,-240],[-520,-90],[-540,-60],[-500,-50],[-250,-200]]; it.push(['o',cr(tail,true),1],['f',cr(tail,true),.7,GRd,3],['s',cr(tail,true),2.2,ink,'l']); let tsp=''; for(let j=0;j<5;j++) tsp+=cr(blob(-300-j*44,-196+j*30,7,5,j+3,.2,6),true)+' '; it.push(['f',tsp,.9,PAPERW,1]);
+  const body=wob([[-280,-240],[-160,-320],[0,-350],[120,-330],[170,-270],[150,-190],[80,-140],[-60,-130],[-200,-170],[-290,-210]],2,4);
+  it.push(['o',cr(body,true),1],['f',cr(body,true),.6,GR,3],['f',cr([[150,-260],[150,-190],[80,-140],[-60,-130],[-180,-170],[-40,-200],[80,-230]],true),.9,PAPERW,3]);
+  let bar=''; for(let j=0;j<9;j++){ const x=-150+j*30, y=-176+Math.abs(j-4)*-4; bar+=cr([[x-14,y-10],[x,y-6],[x+14,y-10]])+' '; } for(let j=0;j<7;j++){ const x=-110+j*32, yb=-150-j*2; bar+=cr([[x-14,yb],[x,yb+4],[x+14,yb]])+' '; }
+  it.push(['s',bar,1.4,ink*.75,'i',1],['s',cr(body,true),2.4,ink,'l']);
+  const wg=[[-250,-230],[-100,-310],[60,-320],[70,-270],[-60,-220],[-290,-200]]; it.push(['f',cr(wg,true),.7,GRd,2],['s',cr(wg),2,ink,'l'],['s',cr([[-220,-216],[-60,-250]])+' '+cr([[-240,-206],[-80,-232]]),1.2,ink*.5,'i',1]);
+  const hc=[170,-380-call*20], T=(x,y)=>v_add(hc,v_rot([x,y],-call*.35)), TP=a=>a.map(p=>T(p[0],p[1])), hd=TP([[-90,40],[-80,-40],[-10,-70],[60,-56],[90,-10],[70,36],[0,56]]);
+  it.push(['o',cr(hd,true),1],['f',cr(hd,true),.62,GR,2],['s',cr(hd,true),2.2,ink,'l'],['f',cr(blob(...T(14,-18),16,14,3,.1,8),true),.9,[214,178,60],1],['d',cr(blob(...T(16,-18),7,7,4,.1,7),true),.95],
+    ['f',cr(TP(call?[[86,-16],[170,-50],[96,0],[164,30],[86,10]]:[[86,-16],[170,-10],[86,10]]),true),.9,K,1]);
+  return it; }
+defFig('cuckoo',{a:paintFig(cuckooItems('a')),call:paintFig(cuckooItems('call'))});
+// ['kingfisher',{x,y,ss,dir}] / ['cuckoo',{x,y,ss,dir,call:1}]: y = where the feet grip (a twig, a reed, a branch); ss = the bird's
+// length as a fraction of H. The kingfisher bobs and looks about; the cuckoo, with call:1, throws its head up and calls.
+XACT.kingfisher=(g,c)=>{ const {o,t,x,y,dir,H,i}=c, s=H*(o.ss||.05), lk=Math.sin(t*.7+i*2)>.5; figSprite(g,'kingfisher',lk?'look':'a',x,y+Math.abs(Math.sin(t*1.9+i))*s*.012,s,dir); };
+XACT.cuckoo=(g,c)=>{ const {o,t,x,y,dir,H,i}=c, s=H*(o.ss||.06), cl=o.call&&Math.sin(t*1.4+i)>.2; figSprite(g,'cuckoo',cl?'call':'a',x,y,s,dir); if(cl&&Math.sin(t*1.4+i)>.5) sayMarks(g,x+dir*s*.32,y-s*.44,s*.25,t); };
+// the cage keeps its songbird unless bird:'kingfisher'
+{ const base=XACT.cage; XACT.cage=(g,c)=>{ const {o}=c; if(o.bird!=='kingfisher') return base(g,c); const {t,x,y,dir}=c, s=c.H*(o.ss||.2); figDraw(g,'cage',x,y,s,dir,{paint:true});
+  const hop=Math.abs(Math.sin(t*1.7))*s*.02; figSprite(g,'kingfisher',Math.sin(t*.6+c.i)>.3?'look':'a',x-dir*s*.04,y-s*.2-hop,s*.42,(Math.sin(t*.5)>0?1:-1)*dir); }; }
+
+// ---- the pelican (鵜鶘): white, black flight feathers, the long bill with its yellow pouch; standing (y = feet) or fly:1 (y = body)
+function pelicanItems(k){ const ink=.88, it=[], YE=[226,180,80], PK=[236,214,200];
+  { it.push(['s',cr([[-40,-240],[-50,-120],[-60,0]])+' '+cr([[40,-240],[44,-120],[50,0]]),10,.85,'n'],['f',cr([[-110,0],[-10,0],[-50,-20]],true),.85,[200,140,60],1],['f',cr([[0,0],[110,0],[50,-20]],true),.85,[200,140,60],1]);
+    const body=wob([[-320,-360],[-200,-470],[0,-500],[160,-460],[220,-380],[180,-280],[60,-230],[-120,-230],[-280,-280]],3,5); it.push(['o',cr(body,true),1],['f',cr(body,true),.3,PK,4],['f',cr([[-300,-330],[-180,-410],[0,-420],[-60,-340],[-220,-300]],true),.55,K,4],['s',cr(body,true),2.6,ink,'l']);
+    const nk=[[150,-430],[200,-560],[160,-660],[200,-720],[240,-660],[260,-560],[220,-430]]; it.push(['o',cr(nk,true),1],['f',cr(nk,true),.2,PK,3],['s',cr(nk.slice(0,4))+' '+cr(nk.slice(4)),2.4,ink,'l']);
+    const hd=[[170,-700],[200,-750],[250,-746],[268,-708],[236,-680]]; it.push(['o',cr(hd,true),1],['f',cr(hd,true),.2,PK,2],['s',cr(hd,true),2.2,ink,'l'],['d',cr(blob(236,-722,6,6,3,.1,6),true),.95]);
+    const bill=[[260,-720],[560,-640],[580,-626],[560,-616],[300,-600],[230,-660]]; it.push(['o',cr(bill,true),1],['f',cr(bill,true),.75,YE,2],['f',cr([[250,-680],[540,-620],[300,-560],[240,-610]],true),.6,[232,150,90],3],['s',cr(bill,true),2.4,ink,'l'],['s',cr([[250,-680],[540,-620],[300,-560],[240,-610]]),1.8,ink*.7,'l']);
+    return it; }
+  return it; }
+defFig('pelican',{stand:paintFig(pelicanItems('stand'))});
+XACT.pelican=(g,c)=>{ const {o,t,x,y,dir,H,i}=c, s=H*(o.ss||.12); if(!o.fly){ figSprite(g,'pelican','stand',x,y,s,dir); return; }
+  const f=Math.sin(t*2.4+i); g.save(); g.translate(x,y+Math.sin(t*1.1+i)*s*.03); g.scale(dir*s,s); g.lineCap='round';
+  wing(g,0,-.04,1.25,f*.8+.18,K,.82,10,.15,.7); wing(g,.02,-.05,.96,f*.8+.18,P2,.98,9,.13,.5);
+  const B=new Path2D(); B.ellipse(0,0,.42,.12,-.03,0,6.283); g.fillStyle=rgba(P2,1); g.fill(B); g.fillStyle=rgba([236,220,206],.6); g.fill(B); g.strokeStyle=rgba(K,.75); g.lineWidth=.016; g.stroke(B);
+  g.fillStyle=rgba(K,.75); g.beginPath(); g.moveTo(-.4,-.02); g.lineTo(-.56,.0); g.lineTo(-.4,.05); g.closePath(); g.fill();
+  // the neck folded back, the head on the shoulders, the long bill and its pouch laid along the breast
+  g.fillStyle=rgba(P2,1); g.beginPath(); g.ellipse(.34,-.1,.11,.09,0,0,6.283); g.fill(); g.strokeStyle=rgba(K,.7); g.stroke(); g.fillStyle=rgba(K,1); g.beginPath(); g.arc(.38,-.12,.014,0,6.283); g.fill();
+  g.fillStyle=rgba([228,180,82],1); g.beginPath(); g.moveTo(.42,-.14); g.lineTo(.98,-.06); g.lineTo(.99,-.035); g.quadraticCurveTo(.7,.04,.44,-.04); g.closePath(); g.fill(); g.strokeStyle=rgba(K,.8); g.lineWidth=.014; g.stroke();
+  g.fillStyle=rgba([232,150,90],.6); g.beginPath(); g.moveTo(.46,-.06); g.quadraticCurveTo(.7,.1,.94,-.04); g.quadraticCurveTo(.7,.02,.46,-.06); g.fill();
+  wing(g,.06,-.06,1.35,f,K,.85,11,.16,.7); wing(g,.08,-.07,1.04,f,P2,.98,10,.14,.5); g.restore(); };
+
+// ---- the Peng (鵬): the bird so vast that its back is like Mount Tai and its wings like clouds hung across the sky. Seen from below
+// and a little behind, its wings sweep out over the whole picture, their tips frayed into cloud; the slow beat of the wings.
+// ['peng',{x,y,ss,dir}]: (x,y) = its body; ss = the span of its wings as a fraction of the width. A thing of the sky (z:'sky' or ghost).
+function pengItems(k){ const ink=.85, it=[], f=k==='up'?1:k==='down'?-1:0, r=mulberry(77);
+  const wingSet=(sd)=>{ const tip=[sd*1040,-320-f*300], mid=[sd*520,-250-f*160], root=[sd*110,-70], back=[sd*880,-80-f*230];
+    const lead=[root,[sd*300,-200-f*70],mid,[sd*800,-320-f*250],tip], trail=[tip,[sd*980,-170-f*260],back,[sd*640,0-f*130],[sd*380,40-f*40],[sd*110,50]];
+    const sh=[...lead,...trail.slice(1)], out=[['o',cr(sh,true),.85],['f',cr(sh,true),.28,K,10],['f',cr([root,[sd*300,-190-f*65],mid,[sd*760,-280-f*220],[sd*560,-160-f*120],[sd*260,-30]],true),.5,K,12],['f',cr([root,[sd*260,-170],[sd*340,-110],[sd*200,-20]],true),.4,K,6]];
+    // primaries and secondaries: long wet strokes fanning from the hand and the arm, each laid separately
+    for(let j=0;j<18;j++){ const u=j/17, base=u<.5?v_lerp([sd*170,30],[sd*640,-30-f*130],u*2):v_lerp([sd*640,-30-f*130],v_lerp(mid,tip,.8),(u-.5)*2), d=v_nrm([sd*(.15+u*1.1),1.2-u*1.5-f*.2]), L=150+u*170;
+      out.push(['s',cr([base,v_add(base,v_mul(d,L*.5)),v_add(base,v_add(v_mul(d,L),[sd*8,6]))]),14+u*8,ink*(.55+r()*.25),'l']); }
+    let cov=''; for(let row=0;row<3;row++) for(let j=0;j<8;j++){ const u=.12+j*.1, p=v_lerp(v_lerp(root,mid,u*1.4),v_lerp([sd*110,50],[sd*640,0-f*130],u*1.4),.25+row*.2); cov+=cr([p,v_add(p,[sd*16,24]),v_add(p,[sd*10,46])])+' '; } out.push(['s',cov,3,ink*.5,'l',1],['s',cr(lead),6,ink,'n']);
+    for(let j=0;j<6;j++) out.push(['f',cr(blob(sd*(700+r()*360),-240-f*240+(r()-.5)*160,110+r()*80,46+r()*30,j+sd*7+20,.35,10),true),.55,P2,18]);
+    return out; };
+  it.push(...wingSet(-1),...wingSet(1));
+  const tail=[[-80,170],[-200,430],[-60,560],[0,500],[60,560],[200,430],[80,170]]; it.push(['o',cr(tail,true),.85],['f',cr(tail,true),.3,K,10]); for(let j=-4;j<=4;j++) it.push(['s',cr([[j*14,190],[j*42,420],[j*48,520]]),12,ink*.6,'l']);
+  const body=wob([[-150,-90],[0,-160],[160,-100],[190,40],[100,170],[0,210],[-100,170],[-190,40]],6,3); it.push(['o',cr(body,true),1],['f',cr(body,true),.72,K,8],['f',cr([[-80,-80],[40,-120],[60,0],[-40,40]],true),.18,P2,10],['s',cr(body,true),3.4,ink,'l']);
+  const hd=[[-54,-140],[-46,-226],[0,-262],[46,-226],[54,-140]]; it.push(['o',cr(hd,true),1],['f',cr(hd,true),.8,K,3],['s',cr(hd,true),2.6,ink,'l'],['f',cr([[-16,-256],[0,-316],[16,-256]],true),.9,COL.ochre,1],['s',cr([[-16,-256],[0,-316],[16,-256]]),2,ink,'i']);
+  for(let j=0;j<4;j++) it.push(['f',cr(blob((r()-.5)*900,140+r()*160,160+r()*90,40+r()*20,j+60,.3,12),true),.5,P2,18]);
+  return it; }
+defFig('peng',{up:pengItems('up'),mid:pengItems('mid'),down:pengItems('down')});
+XACT.peng=(g,c)=>{ const {o,t,x,y,W,H,dir,i}=c, s=W*(o.ss||.8)/2.1, p=t*.32+i, u=(p-Math.floor(p)), key=u<.25?'up':u<.5?'mid':u<.75?'down':'mid';
+  figSprite(g,'peng',key,x,y+Math.sin(p*6.283)*s*.03,s,dir); };
+// the monkey (gibbon) sitting: hunched on its haunches, knees up, one long arm along the knee, the other reaching down to the ground;
+// monkey sit:1 (no branch; y = where it sits). howl:1 throws the head back.
+function gibbonSitItems(howl){ const ink=.85, it=[], C=COL.ink, hu=howl?1:0;
+  const tube=(P,w0,w1,tone)=>{ const rb=ribbon(P,w0,w1,5); return [['o',rb,1],['f',rb,tone,C,3],['s',rb,2.2,ink,'l'],['s',furEdge(P,14,P.length*7+5,12),1.2,ink*.7,'l',1]]; };
+  it.push(...tube([[10,-310],[-70,-200],[-110,-90],[-130,-6]],40,26,.6),['s',cr([[-146,-4],[-120,-2]])+' '+cr([[-130,-10],[-104,-2]]),2,ink,'i']);
+  it.push(...tube([[-10,-60],[120,-196],[176,-30],[200,-4]],64,36,.66),['s',cr([[186,0],[230,0]]),3,ink,'i']);
+  const body=[[-90,-30],[-120,-150],[-90,-290],[-10,-366],[80,-346],[120,-250],[110,-110],[60,-34]];
+  it.push(['o',cr(body,true),1],['f',cr(body,true),.72,C,3],['f',cr([[0,-300],[80,-300],[96,-160],[50,-80],[20,-180]],true),.22,PAPERW,6],['s',cr(body,true),3,ink,'l'],['s',furEdge(body,30,19,36),1.4,ink*.75,'l',1],['s',locks([[-40,-320],[-60,-200],[-50,-80]],6,80,23,.4),1.2,.5,'w',1]);
+  it.push(...tube([[30,-60],[150,-210],[200,-40],[226,-6]],72,40,.7),['s',cr([[214,-2],[260,0]]),3,ink,'i']);
+  it.push(...tube([[70,-320],[160,-250],[220,-214],[250,-206]],42,28,.62),['s',cr([[250,-206],[276,-200],[284,-186]])+' '+cr([[252,-198],[274,-186]]),2,ink,'i']);
+  const hc=[80,-430-hu*10], tl=-hu*.6, T=(x,y)=>{ const r_=v_rot([x,y],tl); return [hc[0]+r_[0],hc[1]+r_[1]]; }, TP=a=>a.map(p=>T(p[0],p[1]));
+  const hd=[[-80,10],[-70,-60],[-10,-96],[60,-80],[96,-24],[96,36],[50,80],[-20,82],[-66,54]], ring=[[0,-54],[62,-50],[88,0],[80,52],[36,70],[-8,52],[-18,0]];
+  it.push(['o',cr(TP(hd),true),1],['f',cr(TP(hd),true),.72,C,3],['s',cr(TP(hd),true),2.6,ink,'l'],['s',furEdge(TP(hd),22,7,14),1.2,ink*.7,'l',1],['f',cr(TP(ring),true),.8,PAPERW,2],['s',cr(TP(ring),true),1.4,ink*.6,'i',1],
+    ['d',cr(TP([[38,-22],[50,-22],[50,-10],[38,-10]]),true),.9],['d',cr(TP([[64,-20],[74,-20],[74,-9],[64,-9]]),true),.9],['d',cr(TP(hu?[[40,26],[70,24],[76,52],[54,62],[38,48]]:[[44,36],[68,36],[68,42],[44,42]]),true),.85]);
+  return it; }
+defFig('gibbonSit',{a:paintFig(gibbonSitItems(0)),howl:paintFig(gibbonSitItems(1))});
