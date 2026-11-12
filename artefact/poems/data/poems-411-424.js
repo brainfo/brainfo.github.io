@@ -9,7 +9,7 @@ DIRP.push(
  c:[
  ['From desks piled a hundred deep I wrench myself free;','at one leaf’s autumn sound we sleep on facing couches.','堆案 · 一葉','Documents heaped on the desk: Ji Kang complained of “the affairs of the world, documents piled on the desk”. One leaf falling tells that autumn has come (Huainanzi).',
   S('left','room','dusk',[['desk',{x:.58,y:.88,s:.2,vase:false,t:[-1,'l2+.6']}],['books',{x:.54,y:.81,s:.12,t:[-1,'l2+.6']}],['scrolls',{x:.64,y:.8,s:.08,t:[-1,'l2+.6']}],['fig',{k:'scholar',v:0,x:[.44,.92],y:.88,h:.4,dir:1,walk:1,m:['l1+.6','l1e+1'],t:[-1,'l2']}],
- ['fig',{k:'sleeper',x:.34,y:.88,h:.2,at:2}],['fig',{k:'sleeper',x:.72,y:.88,h:.2,at:2}],['lamp2',{x:.53,y:.9,ss:.24,at:2}]],{win:[.14,.14,.2,.28],bed:false})],
+ ['fig',{k:'sleeper',x:.34,y:.88,h:.2,at:2}],['fig',{k:'sleeper',x:.72,y:.88,h:.2,at:2}],['lamp2',{x:.53,y:.9,ss:.24,at:2}]],{win:[.26,.14,.2,.28],bed:false})],
  ['Below the bed, snow and frost: the moon coming in at the door;','in my pillow, zither and zhu: the spring falling by the steps.','琴筑','The qin zither and the zhu, a zither struck with a bamboo: the sound of the spring running down by the steps, heard from the pillow. The “frost” under the bed is moonlight, as in Li Bai’s “I took it for frost on the ground”.',
   S('right','room','night',[['beam',{x:.28,x1:.5,al:.32}],['fig',{k:'sleeper',x:.44,y:.88,h:.22}]],{win:[.62,.14,.2,.28],view:'sky',cam:[[1,.5,.5],[1.3,.4,.72]]})],
  ['The rough tastes of the world I must have tried them all;','the lonely life of the hills grows easier with age.','山棲','Living in the hills: the recluse’s life, which Su Shi, in office, could only visit.',
