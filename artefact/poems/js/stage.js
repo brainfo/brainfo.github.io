@@ -4,7 +4,7 @@
 /* ============ directed scenes: the stage ============ */
 // figure kinds that have a walk (or run) cycle of their own; the rest step with a bob when they walk
 const WALKS=Object.fromEntries('scholar villager child rider horse woman archer official elder zhaojun maid granny farmwife mother girl angler woodcutter farmer peddler servant youngsch daoist oldfarmer schb herdboy toddler mournerw schweep spademan'.split(' ').map(k=>[k,1]));
-const SKY_T={moon:1,sun:1,stars:1,clouds:1,rays:1,birds:1};
+const SKY_T={moon:1,sun:1,stars:1,clouds:1,rays:1,birds:1,rainbow:1};
 const SWAY={tree:1,pine:.55,willow:1,bamboo:1.5,plum:.5};
 function stars(g,W,H,t,P,y1){ for(const [x,y,s,sp,ph] of P){ const a=.5+.5*Math.sin(t*(1+sp*2)+ph*6); g.fillStyle=rgba(P2,.5+.5*a); g.beginPath(); g.arc(x*W,y*H*y1,(.6+s*1.4)*H/600,0,6.283); g.fill(); } }
 // The near bank stands in front of the water and of everything out on it or beyond: below its crest those are hidden.

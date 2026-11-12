@@ -708,22 +708,27 @@ function hipRoof3(g,C,R,st){ const {x0,x1,z0,z1,he,hr,rin}=R, SH={back:.1,left:-
   const edge=gab?(cx,cz,rx,l)=>l<=gab?hip(cx,cz,rx,l):[lerp(cx,rx,gab),he+(hr-he)*prof(l)+lift(l),lerp(cz,zm,l)]:hip;
   const hipL=(cx,cz,rx,l0=0,l1=1,fn=hip)=>{ const a=[]; for(let k=0;k<=N;k++) a.push(fn(cx,cz,rx,l0+(l1-l0)*k/N)); return a; };
   const edgeL=(cx,cz,rx,l0=0)=>gab&&gab>l0?[...hipL(cx,cz,rx,l0,gab),...hipL(cx,cz,rx,gab,1,edge).slice(1)]:hipL(cx,cz,rx,l0,lF);
-  const eave=(ax,az,bx,bz)=>{ const a=[]; for(let k=0;k<=12;k++){ const t=k/12, e=Math.abs(2*t-1); a.push([lerp(ax,bx,t),he+up*Math.pow(e,4),lerp(az,bz,t)]); } return a; };
+  const eave=(ax,az,bx,bz,fl=0)=>{ const a=[]; for(let k=0;k<=12;k++){ const t=k/12, e=Math.abs(2*t-1); a.push([lerp(ax,bx,t),he+up*(fl+(1-fl)*Math.pow(e,4)),lerp(az,bz,t)]); } return a; };
   const rise=hr-he, run=zm-z0, rs=lS<1?0:1, lmF=lm=>gab?(lm<gab?lm:1):Math.min(lm,lF);
   // each slope: is it turned toward the eye, its outline from a height l0 up, its eave, its tile lines
   const S={
     back:{vis:sees([x0,he,z1],[0,run,rise]), out:l0=>[...(l0?[edge(x1,z1,xb,l0),edge(x0,z1,xa,l0)]:eave(x1,z1,x0,z1)),...edgeL(x0,z1,xa,l0).slice(1),...edgeL(x1,z1,xb,l0).reverse().slice(0,-1)], ev:eave(x1,z1,x0,z1),
       tile:t=>{ const x=lerp(x1,x0,t), lm=lmF(x<xa?(x-x0)/rin:x>xb?(x1-x)/rin:1), e=Math.abs(2*t-1); return [0,.4,.75,1].map(u=>[x,he+rise*prof(u*lm)+up*Math.pow(e,4)*Math.pow(1-u*lm,3),lerp(z1,zm,u*lm)]); }, n:st.tiles||18},
-    left:{vis:sees([x0,he,z0],[-rise,rin,0]), out:l0=>[...(l0?[hip(x0,z1,xa,l0),hip(x0,z0,xa,l0)]:eave(x0,z1,x0,z0)),...hipL(x0,z0,xa,l0,lS).slice(1),...hipL(x0,z1,xa,l0,lS).reverse().slice(rs,-1)], ev:eave(x0,z1,x0,z0),
-      tile:t=>{ const z=lerp(z1,z0,t), lm=Math.min(1-Math.abs(2*t-1),lS), e=Math.abs(2*t-1); return [0,.4,.75,1].map(u=>[lerp(x0,xa,u*lm),he+rise*prof(u*lm)+up*Math.pow(e,4)*Math.pow(1-u*lm,3),z]); }, n:Math.max(5,Math.round((st.tiles||18)*(z1-z0)/(x1-x0)))},
-    right:{vis:sees([x1,he,z0],[rise,rin,0]), out:l0=>[...(l0?[hip(x1,z0,xb,l0),hip(x1,z1,xb,l0)]:eave(x1,z0,x1,z1)),...hipL(x1,z1,xb,l0,lS).slice(1),...hipL(x1,z0,xb,l0,lS).reverse().slice(rs,-1)], ev:eave(x1,z0,x1,z1),
-      tile:t=>{ const z=lerp(z0,z1,t), lm=Math.min(1-Math.abs(2*t-1),lS), e=Math.abs(2*t-1); return [0,.4,.75,1].map(u=>[lerp(x1,xb,u*lm),he+rise*prof(u*lm)+up*Math.pow(e,4)*Math.pow(1-u*lm,3),z]); }, n:Math.max(5,Math.round((st.tiles||18)*(z1-z0)/(x1-x0)))},
+    left:{fl:0, vis:sees([x0,he,z0],[-rise,rin,0]), out:l0=>[...(l0?[hip(x0,z1,xa,l0),hip(x0,z0,xa,l0)]:eave(x0,z1,x0,z0,S.left.fl)),...hipL(x0,z0,xa,l0,lS).slice(1),...hipL(x0,z1,xa,l0,lS).reverse().slice(rs,-1)], ev:eave(x0,z1,x0,z0), evf:fl=>eave(x0,z1,x0,z0,fl),
+      tile:t=>{ const z=lerp(z1,z0,t), lm=Math.min(1-Math.abs(2*t-1),lS), e=Math.abs(2*t-1), fl=S.left.fl; return [0,.4,.75,1].map(u=>[lerp(x0,xa,u*lm),he+rise*prof(u*lm)+up*(fl+(1-fl)*Math.pow(e,4))*Math.pow(1-u*lm,3),z]); }, n:Math.max(5,Math.round((st.tiles||18)*(z1-z0)/(x1-x0)))},
+    right:{fl:0, vis:sees([x1,he,z0],[rise,rin,0]), out:l0=>[...(l0?[hip(x1,z0,xb,l0),hip(x1,z1,xb,l0)]:eave(x1,z0,x1,z1,S.right.fl)),...hipL(x1,z1,xb,l0,lS).slice(1),...hipL(x1,z0,xb,l0,lS).reverse().slice(rs,-1)], ev:eave(x1,z0,x1,z1), evf:fl=>eave(x1,z0,x1,z1,fl),
+      tile:t=>{ const z=lerp(z0,z1,t), lm=Math.min(1-Math.abs(2*t-1),lS), e=Math.abs(2*t-1), fl=S.right.fl; return [0,.4,.75,1].map(u=>[lerp(x1,xb,u*lm),he+rise*prof(u*lm)+up*(fl+(1-fl)*Math.pow(e,4))*Math.pow(1-u*lm,3),z]); }, n:Math.max(5,Math.round((st.tiles||18)*(z1-z0)/(x1-x0)))},
     front:{vis:sees([x0,he,z0],[0,run,-rise]), out:l0=>[...(l0?[edge(x0,z0,xa,l0),edge(x1,z0,xb,l0)]:eave(x0,z0,x1,z0)),...edgeL(x1,z0,xb,l0).slice(1),...edgeL(x0,z0,xa,l0).reverse().slice(0,-1)], ev:eave(x0,z0,x1,z0),
       tile:t=>{ const x=lerp(x0,x1,t), lm=lmF(x<xa?(x-x0)/rin:x>xb?(x1-x)/rin:1), e=Math.abs(2*t-1); return [0,.4,.75,1].map(u=>[x,he+rise*prof(u*lm)+up*Math.pow(e,4)*Math.pow(1-u*lm,3),lerp(z0,zm,u*lm)]); }, n:st.tiles||18}};
   let q=0;
-  for(const k of ['back','left','right','front']){ const sl=S[k]; if(!sl.vis) continue; const O=F(sl.out(0)); let ar=0; for(let i=0;i<O.length;i++){ const a=O[i], b=O[(i+1)%O.length]; ar+=a[0]*b[1]-b[0]*a[1]; } if(Math.abs(ar)<s*s*.012){ sl.vis=false; continue; }
-    const sh=SH[k]; ix_fill(g,O,P2,1); ix_fill(g,O,col,al); if(sh>0) ix_fill(g,O,K,sh); else if(sh<0) ix_fill(g,O,P2,-sh);
-    for(let j=1;j<sl.n;j++){ const T=F(sl.tile(j/sl.n)); if(Math.hypot(T[3][0]-T[0][0],T[3][1]-T[0][1])<s*.012) continue; stroke(g,T,{w:lw*.7,k:.5*ink,h:.9,e:.5,tp:1,seed:sd+(q++)}); }
+  for(const k of ['back','left','right','front']){ const sl=S[k]; if(!sl.vis) continue; let O=F(sl.out(0)); let ar=0; for(let i=0;i<O.length;i++){ const a=O[i], b=O[(i+1)%O.length]; ar+=a[0]*b[1]-b[0]*a[1]; } if(Math.abs(ar)<s*s*.012){ sl.vis=false; continue; }
+    // (seen edge-on, an end slope's eave would dip between its lifted corners into a narrow pouch; it is drawn level instead, at the corners' height)
+    if(sl.evf){ const g0=clamp(Math.abs(ar)/(s*s*.07)); if(g0<.6){ sl.fl=clamp((.6-g0)/.3); O=F(sl.out(0)); sl.ev=sl.evf(sl.fl); } }
+    // an end slope seen nearly edge-on (near eye level) is a thin sliver whose lifted far corner would crowd into a dark flap:
+    // its shade and its tile lines thin out with how edge-on it is, so the corner reads as an upturned eave
+    const gz=k==='left'||k==='right'?clamp(Math.abs(ar)/(s*s*.07)):1, sh=SH[k]*(gz<.6?Math.pow(gz/.6,2):1), stp=gz<.35?4:gz<.6?2:1; sl.gz=gz;
+    ix_fill(g,O,P2,1); ix_fill(g,O,col,al); if(sh>0) ix_fill(g,O,K,sh); else if(sh<0) ix_fill(g,O,P2,-sh);
+    for(let j=1;j<sl.n;j++){ if(j%stp) continue; const T=F(sl.tile(j/sl.n)); if(Math.hypot(T[3][0]-T[0][0],T[3][1]-T[0][1])<s*.012) continue; stroke(g,T,{w:lw*.7,k:.5*ink,h:.9,e:.5,tp:1,seed:sd+(q++)}); }
     if(st.snow){ const W_=F(sl.out(.13)); ix_fill(g,W_,P2,.96); stroke(g,ix_hand([W_[0],W_[1]],s*.004,sd+90+q),{w:lw*.9,k:.32,h:.8,e:.5,tp:1,seed:sd+91+q});
       for(let j=1;j<sl.n;j+=2){ const T=F(sl.tile(j/sl.n)); stroke(g,[v_lerp(T[1],T[2],.2),T[2]],{w:lw*.5,k:.13,h:.9,e:.5,tp:1,seed:sd+(q++)}); } } }
   // hip-and-gable: the gable that faces the eye (plastered, boarded, its verges), standing on the line where the end slope stops
@@ -734,12 +739,12 @@ function hipRoof3(g,C,R,st){ const {x0,x1,z0,z1,he,hr,rin}=R, SH={back:.1,left:-
     if(S.front.vis) stroke(g,F(fv),{w:lw*1.3,k:.85*ink,h:.9,e:.5,tp:1,seed:sd+70+(q++),prof:'c'}); if(gv||S.back.vis) stroke(g,F(bv),{w:lw*1.1,k:.8*ink,h:.9,e:.5,tp:1,seed:sd+70+(q++),prof:'c'});
     if(S[sg<0?'left':'right'].vis) stroke(g,F([fv[0],bv[0]]),{w:lw*1.4,k:.85*ink,h:.9,e:.5,tp:1,seed:sd+74+(q++),prof:'c'}); }
   // the eaves (a heavy line, the drip tiles under it), the hips, the ridge with its two end ornaments
-  for(const k of ['back','left','right','front']){ const sl=S[k]; if(!sl.vis) continue; const E=F(sl.ev);
-    stroke(g,E,{w:lw*(k==='front'?2.2:1.7),k:.9*ink,h:.9,e:.5,tp:1,seed:sd+120+q,prof:'c'}); if(k!=='back') stroke(g,F(sl.ev.map(p=>[p[0],p[1]-.016,p[2]])),{w:lw,k:.6*ink,h:.9,e:.5,tp:1,seed:sd+121+(q++),prof:'c'});
+  for(const k of ['back','left','right','front']){ const sl=S[k]; if(!sl.vis) continue; const E=F(sl.ev), gz=sl.gz??1, thin=gz<.6;
+    stroke(g,E,{w:lw*(k==='front'?2.2:thin?lerp(.8,1.7,gz/.6):1.7),k:.9*ink*(thin?.75:1),h:.9,e:.5,tp:1,seed:sd+120+q,prof:'c'}); if(k!=='back'&&!thin) stroke(g,F(sl.ev.map(p=>[p[0],p[1]-.016,p[2]])),{w:lw,k:.6*ink,h:.9,e:.5,tp:1,seed:sd+121+(q++),prof:'c'}); else if(thin) q++;
     if(st.snow&&k!=='back') for(let j=1;j<9;j++){ const p=E[Math.round(j/9*(E.length-1))], rr=mulberry(sd+j*7+q); stroke(g,[[p[0],p[1]+lw],[p[0],p[1]+lw+s*(.012+rr()*.02)]],{w:lw*1.3,k:.25,col:[200,210,220],h:1,e:.1,tp:1,seed:sd+140+j}); } }
   const HP=[['left','front',x0,z0,xa],['front','right',x1,z0,xb],['right','back',x1,z1,xb],['back','left',x0,z1,xa]];
-  for(const [a,b,cx,cz,rx] of HP){ if(!S[a].vis&&!S[b].vis) continue; const dx=cx<(x0+x1)/2?-1:1, dz=cz<zm?-1:1, c0=hip(cx,cz,rx,0);
-    stroke(g,crPts(F([...hipL(cx,cz,rx,0,lS).reverse(),[c0[0]+dx*.03,c0[1]+.04,c0[2]+dz*.016]]),4),{w:lw*1.5,k:.85*ink,h:.8,e:.25,tp:1.2,seed:sd+130+(q++)}); }
+  for(const [a,b,cx,cz,rx] of HP){ if(!S[a].vis&&!S[b].vis) continue; const dx=cx<(x0+x1)/2?-1:1, dz=cz<zm?-1:1, c0=hip(cx,cz,rx,0), far=dz>0&&!(S[a].vis&&(S[a].gz??1)>=.6&&a!=='back'||S[b].vis&&(S[b].gz??1)>=.6&&b!=='back');
+    stroke(g,crPts(F([...hipL(cx,cz,rx,0,lS).reverse(),[c0[0]+dx*.03,c0[1]+.04,c0[2]+dz*.016]]),4),{w:lw*(far?.9:1.5),k:.85*ink*(far?.7:1),h:.8,e:.25,tp:1.2,seed:sd+130+(q++)}); }
   if(cut) return;
   const r0=[xg0,hr+.012,zm], r1=[xg1,hr+.012,zm], RL=F([r0,r1]), rw=lw*2.6*C.m(zm*s);
   ix_fill(g,F([[xg0-.02,hr-.012,zm],[xg1+.02,hr-.012,zm],[xg1+.02,hr+.024,zm],[xg0-.02,hr+.024,zm]]),col,.96); if(st.snow) ix_fill(g,F([[xg0,hr+.008,zm],[xg1,hr+.008,zm],[xg1,hr+.034,zm],[xg0,hr+.034,zm]]),P2,.96);
@@ -842,8 +847,24 @@ SPRITES.gatehouse=[2.4,1.2,(g,s,o,env)=>{ const sd=o.seed||71, r=mulberry(sd), C
   // what stands far off is paler and cooler
   farVeil(g,C,-s*2,-s*2,s*4,s*3);
 }];
-defFig('site___jar0',{a:paintFig(JAR.map(x=>x))});
-XACT.winejar=(g,c)=>{ const {o,x,y,H}=c; figDraw(g,o.plain?'site___jar0':'site___jar',x,y,H*(o.ss||.1)*2.4,1,{paint:true}); };
+// the wine jar: a wide-shouldered stoneware jar, dark glaze running down to an unglazed buff foot, a red cloth tied over the mouth.
+// Same anchor and height as before (drawn right of x, centred at x+.70 ss·H, about .24 ss·H wide; the cap reaches .38 ss·H up). Plain is the default;
+// sprigs:1 puts the two leafy sprigs in its mouth (plain:1 is still accepted and means plain).
+function wineJarItems(sprigs){ const ink=.88, it=[], GL=[80,54,36], BUFF=[202,178,136], RED=[170,54,36];
+  const body=[[266,0],[257,-12],[247,-38],[242,-64],[242,-88],[249,-106],[261,-120],[275,-130],[280,-136],[279,-142],[281,-145],[303,-145],[305,-142],[304,-136],[309,-130],[323,-120],[335,-106],[342,-88],[342,-64],[337,-38],[327,-12],[318,0]];
+  const glaze=[[244,-52],[242,-64],[242,-88],[249,-106],[261,-120],[275,-130],[280,-136],[304,-136],[309,-130],[323,-120],[335,-106],[342,-88],[342,-64],[340,-50],[333,-46],[328,-52],[322,-36],[316,-48],[306,-44],[298,-49],[291,-41],[284,-28],[279,-44],[270,-47],[262,-42],[255,-49]];
+  const lit=[[252,-66],[252,-90],[259,-106],[271,-118],[281,-124],[284,-119],[272,-108],[265,-92],[263,-70],[259,-58]];
+  const shade=[[342,-88],[335,-106],[322,-120],[326,-100],[328,-76],[326,-52],[333,-46],[340,-50],[342,-64]];
+  it.push(['o',cr(body,true),1],['f',cr(body,true),.5,BUFF,2],['f',cr(glaze,true),.74,GL,2],['f',cr(shade,true),.35,K,3],['f',cr(lit,true),.42,P2,3]);
+  it.push(['s',cr([[246,-100],[292,-110],[338,-100]]),1.2,.32,'i']); // a thrown ridge round the shoulder
+  it.push(['s',cr(body.slice(0,11))+' '+cr(body.slice(11)),2.6,ink,'i'],['s',cr([[266,0],[292,3],[318,0]]),2.2,ink*.8,'i']);
+  const cap=[[273,-133],[276,-146],[283,-156],[292,-160],[301,-156],[308,-146],[311,-133],[305,-137],[299,-132],[292,-136],[285,-132],[279,-136]];
+  it.push(['o',cr(cap,true),1],['f',cr(cap,true),.68,RED,2],['f',cr([[281,-150],[290,-158],[298,-156],[288,-150]],true),.28,P2,2],['s',cr(cap,true),1.8,ink*.85,'i'],
+    ['s',cr([[277,-139],[292,-142],[307,-139]])+' '+cr([[303,-140],[309,-131],[307,-122]]),1.6,ink,'i']);
+  if(sprigs){ const X=v=>v*1.3+80, Y=v=>v*1.3; it.push(['s',cr([[X(160),Y(-120)],[X(200),Y(-260)]])+' '+cr([[X(165),Y(-120)],[X(120),Y(-250)]]),3,.8,'n'],['f',cr([[X(200),Y(-260)],[X(260),Y(-300)],[X(230),Y(-250)]],true),.7,MALA,2],['f',cr([[X(120),Y(-250)],[X(60),Y(-290)],[X(100),Y(-240)]],true),.7,MALA,2]); }
+  return it; }
+defFig('winejar',{plain:wineJarItems(0),sprigs:wineJarItems(1)});
+XACT.winejar=(g,c)=>{ const {o,x,y,H}=c; figSprite(g,'winejar',o.sprigs&&!o.plain?'sprigs':'plain',x,y,H*(o.ss||.1)*2.4,1); };
 
 // ===== 89i: the Eight Sights of Fengxiang — stone drums, a hound, temple murals, a mouse, a stone dragon spout,
 // a phoenix, a many-storeyed pavilion
@@ -1060,13 +1081,13 @@ XACT.rod=(g,c)=>{ const {o,t,x,y,W,H,i}=c, tx=W*(o.x1??.7), ty=H*(o.y1??.4), wy=
   for(let k=0;k<2;k++){ const ph=(t*.4+k*.5)%1, rw=W*(.01+ph*.04); stroke(g,[[tx-rw,wy+H*.004],[tx+W*.006,wy+H*.006],[tx+rw+W*.012,wy+H*.004]],{w:Math.max(.6,H*.002),k:.5*(1-ph),h:.6,e:.3,tp:1,seed:5+k,prof:'c'}); } };
 
 /* ---------- an oil lamp on a tall stand: splayed foot, slim shaft with a knop, a shallow dish, the wick's flame and its glow ---------- */
-XACT.lamp2=(g,c)=>{ const {o,t,x,y,H,i}=c, h=H*(o.ss||.3), lw=Math.max(1,H*.0025), br=[96,84,60], fy=y-h, fl=1+Math.sin(t*7+i)*.08+Math.sin(t*13)*.05;
-  const gr=g.createRadialGradient(x,fy-h*.05,0,x,fy-h*.05,h*.9); gr.addColorStop(0,'rgba(255,214,140,.32)'); gr.addColorStop(.4,'rgba(255,200,120,.12)'); gr.addColorStop(1,'rgba(255,200,120,0)'); g.fillStyle=gr; g.fillRect(x-h,fy-h,h*2,h*2);
+XACT.lamp2=(g,c)=>{ const {o,t,x,y,H,i}=c, h=H*(o.ss||.3), lw=Math.max(1,H*.0025), br=[96,84,60], fy=y-h, fl=1+Math.sin(t*7+i)*.08+Math.sin(t*13)*.05, lit=o.lit!==false; // lit:false = the lamp is out (no flame, no glow)
+  if(lit){ const gr=g.createRadialGradient(x,fy-h*.05,0,x,fy-h*.05,h*.9); gr.addColorStop(0,'rgba(255,214,140,.32)'); gr.addColorStop(.4,'rgba(255,200,120,.12)'); gr.addColorStop(1,'rgba(255,200,120,0)'); g.fillStyle=gr; g.fillRect(x-h,fy-h,h*2,h*2); }
   const foot=[[x-h*.16,y],[x-h*.12,y-h*.04],[x-h*.03,y-h*.08],[x+h*.03,y-h*.08],[x+h*.12,y-h*.04],[x+h*.16,y]]; g.fillStyle=rgba(br,.9); g.fill(new Path2D(cr(foot,true))); stroke(g,crPts(foot,4),{w:lw,k:.85,h:.9,e:.5,tp:1,seed:3,prof:'c'});
   stroke(g,[[x,y-h*.07],[x,fy+h*.04]],{w:Math.max(1.5,h*.025),k:.85,col:br,h:1,e:.9,tp:1,seed:4}); g.fillStyle=rgba(br,.95); g.fill(blobPath(x,y-h*.5,h*.03,h*.02,5,.15));
   const dish=[[x-h*.11,fy],[x-h*.08,fy+h*.035],[x+h*.08,fy+h*.035],[x+h*.11,fy]]; g.fillStyle=rgba(br,.95); g.fill(new Path2D(cr(dish,true))); stroke(g,crPts(dish,3),{w:lw,k:.85,h:.9,e:.5,tp:1,seed:6,prof:'c'});
   stroke(g,[[x+h*.02,fy],[x+h*.05,fy-h*.02]],{w:lw,k:.9,h:1,e:.5,tp:1,seed:7});
-  const f=[[x+h*.05,fy-h*.015],[x+h*.03,fy-h*.06*fl],[x+h*.055,fy-h*.13*fl],[x+h*.075,fy-h*.06*fl]]; g.fillStyle='rgba(255,190,90,.95)'; g.fill(new Path2D(cr(f,true))); g.fillStyle='rgba(255,240,200,.95)'; g.fill(new Path2D(cr(f.map(p=>[x+h*.055+(p[0]-x-h*.055)*.5,fy-h*.02+(p[1]-fy+h*.02)*.6]),true)));
+  const f=[[x+h*.05,fy-h*.015],[x+h*.03,fy-h*.06*fl],[x+h*.055,fy-h*.13*fl],[x+h*.075,fy-h*.06*fl]]; if(lit){ g.fillStyle='rgba(255,190,90,.95)'; g.fill(new Path2D(cr(f,true))); g.fillStyle='rgba(255,240,200,.95)'; g.fill(new Path2D(cr(f.map(p=>[x+h*.055+(p[0]-x-h*.055)*.5,fy-h*.02+(p[1]-fy+h*.02)*.6]),true))); }
   if(o.smoke) stroke(g,crPts([[x+h*.055,fy-h*.14],[x+h*.07,fy-h*.25],[x+h*.04,fy-h*.36]],4),{w:lw,k:.2,h:.6,e:.1,tp:1,seed:8,prof:'c'}); };
 
 /* ---------- a low boulder with a flattish top, for sitting or kneeling on ---------- */
@@ -1293,18 +1314,57 @@ XACT.bamboorat=(g,c)=>{ const {o,t,x,y,H,dir,i}=c, s=H*(o.ss||.12), lw=Math.max(
   for(const fx of [-s*.35,-s*.18,s*.18,s*.32]){ const ft=[[fx-s*.05,-s*.08],[fx+s*.04,-s*.08],[fx+s*.06,0],[fx-s*.06,0]]; ix_fill(g,ft,[200,160,140],.95,1); stroke(g,crPts(ft,3),{w:lw*.8,k:.8,h:.9,e:.5,tp:1,seed:fx|0}); for(let q=0;q<3;q++) stroke(g,[[fx-s*.04+q*s*.04,0],[fx-s*.05+q*s*.04,s*.02]],{w:lw*.6,k:.8,h:1,e:.3,tp:1,seed:q}); }
   g.restore(); };
 
-/* ---------- a grass fire running across the reed beds: a ragged front of flame tongues, the glow, black smoke rolling off downwind ---------- */
-XACT.wildfire=(g,c)=>{ const {o,t,W,H,i}=c, y=c.V(o.y??.86)*H, x0=W*(o.x0??0), x1=W*(o.x1??1), n=o.n||26, r=mulberry(500+i), hh=H*(o.hh||.12);
-  const gr=g.createLinearGradient(0,y-hh*2.5,0,y); gr.addColorStop(0,'rgba(220,120,60,0)'); gr.addColorStop(1,'rgba(220,120,60,.28)'); g.fillStyle=gr; g.fillRect(x0,y-hh*2.5,x1-x0,hh*2.5);
-  // three ranks of tongues, each a wash that is brightest at the root and thins to nothing at the tip; every tongue licks and leans on its own beat
-  const wd=o.wind??1, tongue=(x,w,h,sw)=>{ const lean=wd*h*.22+sw; g.moveTo(x-w,y); g.bezierCurveTo(x-w*1.15,y-h*.34,x-w*.15+sw*.4,y-h*.56,x+lean,y-h); g.bezierCurveTo(x+w*.45+sw*.3,y-h*.62,x+w*1.25,y-h*.3,x+w,y); g.closePath(); };
-  for(const [m,hs,ws,c0,c1,a0] of [[1.35,1.5,1.25,[150,40,26],[196,66,34],.62],[1,1,1,[214,92,40],[236,140,56],.8],[.8,.55,.6,[244,176,84],[252,216,136],.9]]){
-    const gg=g.createLinearGradient(0,y-hh*hs*1.5,0,y); gg.addColorStop(0,rgba(c0,0)); gg.addColorStop(.45,rgba(c0,a0*.55)); gg.addColorStop(1,rgba(c1,a0)); g.fillStyle=gg; g.beginPath();
-    for(let k=0,nn=Math.round(n*m);k<nn;k++){ const x=lerp(x0,x1,(k+r())/nn), ph=r()*6.283, h=hh*hs*(.55+r()*.75)*(1+.22*Math.sin(t*(5+r()*3)+ph)), w=hh*ws*(.16+r()*.14); tongue(x,w,h,Math.sin(t*(3+r()*2)+ph)*h*.1); }
-    g.fill(); }
-  for(let k=0;k<(o.smoke??6);k++){ const sx=lerp(x0,x1,(k+.5)/(o.smoke??6)), ph=(t*.25+k*.17)%1; for(let q=0;q<5;q++){ const u=(q/5+ph)%1, xx=sx+u*W*.12*(o.wind??1), yy=y-hh-u*H*.45, rr=H*(.03+u*.07);
-    g.fillStyle=`rgba(50,46,44,${.28*(1-u)})`; g.fill(blobPath(xx,yy,rr,rr*.7,k*10+q,.35)); } }
-  for(let k=0;k<12;k++){ const ph=(t*.9+k*.083)%1; g.fillStyle=`rgba(255,170,80,${1-ph})`; g.fill(blobPath(lerp(x0,x1,((k*.37)%1))+ph*W*.05,y-hh-ph*H*.3,H*.004,H*.004,k,.2)); } };
+/* ---------- a grass fire running across the reed beds: a ragged front of curling flame tongues, a soft glow that follows them,
+   smoke rolling off downwind, sparks. y = the line the flames stand on (a number; or 'g' / 'r' to follow the near bank or the
+   ridge, with dy), x0..x1 the front, hh the flames' height, n tongues, wind (lean and smoke drift), smoke = number of plumes ---------- */
+const FIRESPR={}, FIREBUF=new Map();
+function fireSpr(k){ if(FIRESPR[k]) return FIRESPR[k]; const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'), gr=x.createRadialGradient(64,64,0,64,64,64);
+  if(k==='glow'){ gr.addColorStop(0,'rgba(232,124,58,1)'); gr.addColorStop(.4,'rgba(222,112,56,.55)'); gr.addColorStop(1,'rgba(214,104,56,0)'); }
+  else { gr.addColorStop(0,'rgba(48,44,42,.9)'); gr.addColorStop(.5,'rgba(52,48,46,.45)'); gr.addColorStop(1,'rgba(56,52,50,0)'); }
+  x.fillStyle=gr; x.fillRect(0,0,128,128); return FIRESPR[k]=c; }
+XACT.wildfire=(g,c)=>{ const {o,t,W,H,i,L}=c, y=c.V(typeof o.y==='number'||Array.isArray(o.y)?o.y:.86)*H, x0=W*(o.x0??0), x1=W*(o.x1??1), n=o.n||26, r=mulberry(500+i), hh=H*(o.hh||.12), wd=o.wind??1, dy=H*(o.dy||0);
+  const gl=o.y==='g'&&L&&L.ground?L.ground:o.y==='r'&&L&&L.ridge?L.ridge:null, ph0=i*1.7;
+  // the line the fire stands on: ragged (the front eats into the grass unevenly), or the ground itself
+  const base=x=>(gl?gl(x)+dy:y)+hh*(.07*Math.sin(x/hh*1.3+ph0)+.05*Math.sin(x/hh*3.1+ph0*2)-.04);
+  // the glow: soft warm light over the front, strongest where the flames are, tapering off past both ends
+  const G=fireSpr('glow'), m=Math.max(2,Math.min(28,Math.round((x1-x0)/(hh*1.1)))); g.save();
+  for(let k=0;k<m;k++){ const f=(k+.5)/m, px=lerp(x0,x1,f), end=Math.min(1,Math.min(f,1-f)*m/1.5), rx=hh*(1.1+.5*end), ry=hh*(1.25+.35*end), fl=1+.18*Math.sin(t*3.1+k*1.7)+.1*Math.sin(t*7.3+k);
+    g.globalAlpha=.2*(.55+.45*end)*fl; g.drawImage(G,px-rx,base(px)-hh*.55-ry,rx*2,ry*2); }
+  g.restore();
+  // the burning ground: a smouldering band the flames rise out of, so their roots merge and the front's lower edge is soft and ragged
+  { const N=Math.max(8,Math.round((x1-x0)/(hh*.25))), top=[], bot=[];
+    for(let k=0;k<=N;k++){ const x=lerp(x0-hh*.3,x1+hh*.3,k/N), b=base(x), e=Math.min(1,Math.min(x-x0+hh*.3,x1+hh*.3-x)/(hh*.6)); top.push([x,b-hh*(.05+.05*Math.sin(k*2.3+ph0))*e]); bot.push([x,b+hh*(.04+.04*Math.sin(k*1.7+ph0))*e]); }
+    const ys=top.map(p=>p[1]), yb=Math.min(...ys)-hh*.1, yb1=Math.max(...bot.map(p=>p[1]));
+    const gb=g.createLinearGradient(0,yb,0,yb1); gb.addColorStop(0,'rgba(200,84,40,.0)'); gb.addColorStop(.35,'rgba(176,70,36,.55)'); gb.addColorStop(.75,'rgba(70,40,30,.5)'); gb.addColorStop(1,'rgba(50,40,36,0)');
+    g.fillStyle=gb; g.beginPath(); top.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); for(let k=N;k>=0;k--) g.lineTo(bot[k][0],bot[k][1]); g.closePath(); g.fill(); }
+  // the tongues: curling brush shapes, wide at the root, licking up and hooking over at the tip; three ranks, dark red at the back to a yellow
+  // core. They are painted into a small buffer and laid back at full size, which leaves their edges soft as a wash (no blur filter)
+  let ylo=1e9, yhi=-1e9; for(let k=0;k<=8;k++){ const b=base(lerp(x0,x1,k/8)); if(b<ylo) ylo=b; if(b>yhi) yhi=b; }
+  const sc=clamp(16/hh,.2,.5), bx=x0-hh*1.2, by=ylo-hh*2.4, bw=x1-x0+hh*2.4+W*.04*wd, bh=yhi-by+hh*.3, key=i+'|'+Math.round(bw)+'|'+Math.round(bh);
+  let buf=FIREBUF.get(key); if(!buf){ buf=document.createElement('canvas'); buf.width=Math.max(1,Math.ceil(bw*sc)); buf.height=Math.max(1,Math.ceil(bh*sc)); if(FIREBUF.size>12) FIREBUF.delete(FIREBUF.keys().next().value); FIREBUF.set(key,buf); }
+  const fb=buf.getContext('2d'); fb.setTransform(1,0,0,1,0,0); fb.clearRect(0,0,buf.width,buf.height); fb.setTransform(sc,0,0,sc,-bx*sc,-by*sc);
+  const tongue=(x,w,h,ph,sp)=>{ const b=base(x)+hh*.03, N=8, Lp=[], Rp=[], lean=wd*h*.2, lick=Math.sin(t*sp+ph), curl=Math.sin(t*sp*.55+ph*1.3)*(.6+.4*Math.sin(ph*3));
+    for(let q=0;q<=N;q++){ const u=q/N, cx=x+lean*Math.pow(u,1.4)+w*1.1*u*Math.sin(u*2.8+ph+lick*.8)+curl*w*1.8*u*u*u, cy=b-h*u*(1+.08*lick), hw=w*Math.pow(1-u,.7)*(1+.3*Math.sin(u*2.8));
+      Lp.push([cx-hw,cy]); Rp.push([cx+hw*.85,cy]); }
+    fb.moveTo(Lp[0][0],Lp[0][1]); for(let q=1;q<=N;q++) fb.lineTo(Lp[q][0],Lp[q][1]); for(let q=N;q>=0;q--) fb.lineTo(Rp[q][0],Rp[q][1]); fb.closePath(); return Lp; };
+  const ranks=[[1.25,1.4,1.2,[150,40,26],[192,62,32],.62],[1,1,1.05,[208,86,40],[234,130,54],.8],[.75,.55,.7,[242,170,80],[252,214,134],.9]], edges=[];
+  ranks.forEach(([mm,hs,ws,c0,c1,a0],ri)=>{ const ytop=ylo-hh*hs*1.5, gg=fb.createLinearGradient(0,ytop,0,yhi+hh*.05); gg.addColorStop(0,rgba(c0,0)); gg.addColorStop(.3,rgba(c0,a0*.3)); gg.addColorStop(.7,rgba(c0,a0*.78)); gg.addColorStop(1,rgba(c1,a0));
+    fb.fillStyle=gg; fb.beginPath(); const nn=Math.max(2,Math.round(n*mm)), sp=(x1-x0)/nn;
+    for(let k=0;k<nn;k++){ const x=lerp(x0,x1,(k+r())/nn), ph=r()*6.283, end=Math.min(1,Math.min(x-x0,x1-x)/(hh*.8)+.35), h=hh*hs*(.4+Math.pow(r(),1.5)*.9)*end*(1+.2*Math.sin(t*(5+r()*3)+ph)), w=Math.max(hh*ws*(.15+r()*.12),sp*.62);
+      const Lp=tongue(x,w,h,ph,3+r()*2.5); if(ri===0&&k%3===0) edges.push(Lp); }
+    fb.fill(); });
+  g.drawImage(buf,bx,by,buf.width/sc,buf.height/sc);
+  // a thin dark edge on some of the back tongues, as a brush would draw them; reeds burning black against the flames
+  g.strokeStyle='rgba(120,34,22,.32)'; g.lineWidth=Math.max(.6,hh*.014); g.lineCap='round'; g.beginPath(); for(const Lp of edges){ g.moveTo(Lp[3][0],Lp[3][1]); for(let q=4;q<Lp.length;q++) g.lineTo(Lp[q][0],Lp[q][1]); } g.stroke();
+  g.strokeStyle='rgba(36,30,26,.55)'; g.lineWidth=Math.max(.6,hh*.016); g.beginPath();
+  for(let k=0,nr=Math.round(n*.8);k<nr;k++){ const x=lerp(x0,x1,(k+.5)/nr)+hh*.2*Math.sin(k*3.7), b=base(x)+hh*.04, h=hh*(.25+.35*Math.abs(Math.sin(k*2.1+ph0))), bend=(wd*.25+.15*Math.sin(t*1.3+k))*h; g.moveTo(x,b); g.quadraticCurveTo(x+bend*.3,b-h*.6,x+bend,b-h); } g.stroke();
+  // smoke: soft plumes rising and spreading downwind
+  const S=fireSpr('smoke'), ns=o.smoke??6; g.save();
+  for(let k=0;k<ns;k++){ const sx=lerp(x0,x1,(k+.5)/ns), sb=base(sx); for(let q=0;q<5;q++){ const u=(q/5+t*.06+k*.17)%1, xx=sx+u*W*.13*wd+Math.sin(u*5+k)*hh*.3, yy=sb-hh*.9-u*H*.4, rr=H*(.045+u*.1);
+    g.globalAlpha=.34*Math.sin(Math.PI*Math.min(1,u*1.4+.12))*(1-u*.35); g.drawImage(S,xx-rr*1.4,yy-rr*.8,rr*2.8,rr*1.6); } }
+  g.restore();
+  // sparks
+  for(let k=0;k<12;k++){ const ph=(t*.9+k*.083)%1, sx=lerp(x0,x1,((k*.37)%1)); g.fillStyle=`rgba(255,176,86,${(1-ph)*.9})`; g.beginPath(); g.arc(sx+ph*W*.05*wd+Math.sin(ph*9+k)*hh*.15,base(sx)-hh-ph*H*.3,Math.max(.7,H*.0028*(1-ph*.5)),0,6.283); g.fill(); } };
 
 /* ---------- a heap of worn-out brushes against the wall, splayed tips and split bamboo shafts, with a brush pot ---------- */
 SPRITES.brushheap=[1.6,.8,(g,s,o)=>{ const sd=o.seed||233, r=mulberry(sd), lw=Math.max(.8,s*.005);

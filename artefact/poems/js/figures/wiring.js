@@ -848,7 +848,7 @@ SETX.push((g,W,H,sp,L,ph)=>{ if(ph!=='fg'||!sp.seed||!L.ground||sp.s==='room') r
     g.fillStyle=rgba(K,.65); for(let j=0;j<4;j++) g.fill(blobPath(x+(r()-.5)*w*1.4,y-w*.75+r()*w*.2,w*.08,w*.05,k*11+j,.3)); } });
 
 // ---- the sky lies behind the land: sun, moon and stars are clipped to the region above every hill line, far and middle
-const CELEST={sun:1,moon:1,stars:1,rays:1,constel:1,milkyway:1,meteor:1};
+const CELEST={sun:1,moon:1,stars:1,rays:1,constel:1,milkyway:1,meteor:1,rainbow:1};
 function skyClips(L,W,H,sp){ const M=L.M||0, lands=L.lands||[]; const mk_=layer=>{ const fs=lands.filter(e=>e.layer===layer).map(e=>e.f); if(!fs.length) return null;
     const p=new Path2D(), pts=[]; for(let x=-M-6;x<=W+M+6;x+=3){ let y=H*2; for(const f of fs){ const v=f(x); if(v<y) y=v; } pts.push([x,y+H*.004]); }
     p.moveTo(-M-6,-H); p.lineTo(W+M+6,-H); for(let k=pts.length-1;k>=0;k--) p.lineTo(pts[k][0],pts[k][1]); p.closePath(); return p; };
@@ -915,7 +915,10 @@ function roosterItems(crow){ const ink=.88, it=[], R=[188,110,60], hd=crow?[-30,
   it.push(['d',cr(blob(...H_([180,-714]),6,6,3,.2,6),true),.95]);
   return paintFig(it); }
 defFig('rooster',{stand:roosterItems(false),crow:roosterItems(true)});
-XACT.rooster=(g,c)=>{ const {o,t,x,y,H,dir}=c, cr_=o.crow&&Math.sin(t*.8+c.i)>0; figDraw(g,'rooster',x,y,H*(o.ss||.08),dir,{a:cr_?'crow':'stand',paint:true}); };
+{ const WH={'188,110,60':[234,230,220],'214,156,80':[240,236,226],'120,70,40':[206,202,192],'40,56,52':[214,212,204]},
+    wht=it=>it.map(x=>x&&x[0]==='f'&&Array.isArray(x[3])&&WH[x[3].join(',')]?['f',x[1],Math.min(.9,x[2]+.1),WH[x[3].join(',')],x[4]]:x);
+  defFig('roosterW',{stand:wht(roosterItems(false)),crow:wht(roosterItems(true))}); }
+XACT.rooster=(g,c)=>{ const {o,t,x,y,H,dir}=c, cr_=o.crow&&Math.sin(t*.8+c.i)>0; figDraw(g,o.white?'roosterW':'rooster',x,y,H*(o.ss||.08),dir,{a:cr_?'crow':'stand',paint:true}); };
 // ---- a kitchen stove of beaten earth, an iron pot, a chimney; cold, or with a fire in its mouth
 function stoveItems(){ const ink=.85, it=[], E=[176,152,120];
   const ch=wob([[300,-380],[296,-900],[384,-904],[380,-380]],5,7); it.push(['o',cr(ch,true),1],['f',cr(ch,true),.5,E,3],['s',cr(ch,true),2.4,ink,'l']);
