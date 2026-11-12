@@ -37,7 +37,7 @@ function resolveBeats(sp){ const B=sp.__B=beatTimes(sp), T=v=>beatTime(B,v);
   for(const [,o] of sp.a||[]){ if(!o) continue;
     if(o.at===1&&!o.t) o.t=[-1,T('l2+.6')]; else if(o.at===2&&!o.t) o.t=[T('l2-.3'),B.end+2];
     if(o.mv&&!o.m) o.m=o.mv===1?[B.l1,T('l1e')]:o.mv===2?[B.l2,T('l2e+1')]:[B.l1,T('l2e+1')];
-    for(const k of ['t','m','say']) if(Array.isArray(o[k])) o[k]=o[k].map(T);
+    for(const k of ['t','m','say','low']) if(Array.isArray(o[k])) o[k]=o[k].map(T);
     if(Array.isArray(o.act)) o.act=[o.act[0],T(o.act[1]),o.act[2]!=null?T(o.act[2]):B.end+5]; }
   for(const k of ['cm','wxt']) if(Array.isArray(sp[k])) sp[k]=sp[k].map(T);
   return B; }
@@ -108,7 +108,7 @@ function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
       else if(k==='warrior') warrior(g,x,y,h,t,o);
       else if(k==='villager') villager(g,x,y,h,ph,walking?1:0,dir,o.load||'',o.v||0);
       else if(k==='child') child(g,x,y,h,t,o);
-      else if(k==='sleeper') sleeper(g,x,y,h*2.4,t);
+      else if(k==='sleeper') sleeper(g,x,y,h*2.4,t,{W,H,L,o}); // (the couch is drawn in the picture's perspective)
       else if(k==='sitter'||k==='monk') sitter(g,x,y,h,{dir,cup:o.cup,qin:o.qin,read:o.read,monk:k==='monk'||o.monk,v:o.v,pose:o.pose});
       else if(k==='rider'||k==='horse'){ g.save(); if(dir<0){ g.translate(x,0); g.scale(-1,1); g.translate(-x,0); } rider(g,x,y,h,{ph:walking?t*6:0,walk:walking?1:0,droop:o.droop||0,t,ra:k==='rider'?1:0}); g.restore(); }
       else if(k==='monkstand') monkStand(g,x,y,h,dir);
@@ -117,8 +117,10 @@ function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
       if(o.fan){ const fx=x+dir*h*.22, fy=y-h*.58, a=Math.sin(t*2)*.4; g.save(); g.translate(fx,fy); g.rotate(a*dir); g.fillStyle=rgba(P2,.95); g.beginPath(); g.moveTo(0,0); g.arc(0,-h*.12,h*.1,Math.PI*.15,Math.PI*.85,true); g.closePath(); g.fill(); g.strokeStyle=rgba(K,.7); g.lineWidth=1; g.stroke(); g.restore(); }
       if(o.say&&t>o.say[0]&&t<o.say[1]) sayMarks(g,x+dir*h*.12,y-h*.86,h*.25,t);
       break; }
-    case 'boat': boat(g,x,y,sz,t,{fig:o.fig??'fisher',canopy:o.canopy,dir,ph:o.ph||i}); break;
-    case 'junk': junk(g,x,y,sz,t,Object.assign({ph:i},o)); break;
+    case 'boat': if(o.on!=null&&typeof boreRide==='function'){ boreRide(g,o,t,L,W,H,Dur,i,x,(yy,sc,tl)=>boat(g,x,yy,sz*sc,t,{fig:o.fig??'fisher',canopy:o.canopy,dir,ph:o.ph||i}),dir); break; }
+      boat(g,x,y,sz,t,{fig:o.fig??'fisher',canopy:o.canopy,dir,ph:o.ph||i}); break;
+    case 'junk': if(o.on!=null&&typeof boreRide==='function'){ boreRide(g,o,t,L,W,H,Dur,i,x,(yy,sc)=>junk(g,x,yy,sz*sc,t,Object.assign({ph:i},o)),dir); break; }
+      junk(g,x,y,sz,t,Object.assign({ph:i},o)); break;
     case 'raft': raft(g,x,y,sz,t,{dir,ph:i}); break;
     case 'birds': { const n=o.n||5, sc=V(o.bs??.016)*H; for(let k=0;k<n;k++){ const row=Math.ceil(k/2), sd=k%2?1:-1, vx=o.v?row*sc*2.2:(k%3)*sc*3, vy=o.v?sd*row*sc*1.1:((k*7)%5-2)*sc*1.6;
       bird(g,x-dir*vx,y+vy+Math.sin(t*2+k)*sc*.4,sc,t*(o.fast?9:6)+k*1.3,dir,o.al??.8); } break; }
@@ -186,8 +188,9 @@ function D(sp){
     if(typeof perchify==='function') perchify(sp,L,W,H);
     if(typeof varify==='function') varify(sp);
     if(typeof normScale==='function') normScale(sp,L,W,H);
-    L.acts=sp.a; L.winter=sp.wx==='snow'; L.wind=sp.wind??(sp.wx==='storm'?2.5:0);
+    L.acts=sp.a; L.tm=sp.tm||'day'; L.winter=sp.wx==='snow'; L.wind=sp.wind??(sp.wx==='storm'?2.5:0);
     L.spr=(sp.a||[]).map(([ty,o])=>SPRITES[ty]?makeSprite(ty,o,(Array.isArray(o.s)?o.s[0]:(o.s||.2))*W,{W,H,L}):null);
+    (sp.a||[]).forEach(([ty,o],i)=>{ if(ty==='bore'&&typeof boreGet==='function') boreGet(L,o,i,W,H); }); // a bore's layers are made with the scene, not on its first frame
     L.cl=[cloudPuff(W*.22,seed+1),cloudPuff(W*.17,seed+2),cloudPuff(W*.26,seed+3)];
     L.P={rain:sp.wx==='rain'||sp.wx==='storm'?particles(sp.wx==='storm'?240:140,seed):null,snow:sp.wx==='snow'?particles(110,seed):null};
     (sp.a||[]).forEach(([ty,o],i)=>{ if(ty==='stars'||ty==='leaves'||ty==='dew'||ty==='dust') L.P[i]=particles(o.n||(ty==='stars'?40:18),seed+i); });
@@ -204,11 +207,11 @@ function D(sp){
     if(!room) put(g,L.bg,off.sky-M,0);
     if(L.drift) for(const [my,mh,ma,mp,ms] of L.drift){ g.save(); g.translate(off.sky,0); mist2(g,W,my,mh,ma,mp+t*ms); g.restore(); }
     // solid things (boats, people, animals, carts) are drawn far-to-near by where they stand, so a nearer one hides what is behind it
-    const SOLID={boat:1,junk:1,raft:1,fig:1,dragonboat:1,whale:1,sedan:1,chariot:1,deer:1,whitedeer:1,hare:1,tiger:1,monkey:1,bear:1,lion:1,qilin:1,saltcart:1};
+    const SOLID={boat:1,junk:1,raft:1,fig:1,dragonboat:1,whale:1,sedan:1,chariot:1,deer:1,whitedeer:1,hare:1,tiger:1,monkey:1,bear:1,lion:1,qilin:1,saltcart:1,bore:1,tiderider:1};
     const uOf=o=>{ const m=o.m||[Math.max(0,o.t?o.t[0]:0),Math.min(Dur,o.t?o.t[1]:Dur)]; return ease(clamp((t-m[0])/((m[1]-m[0])||1))); };
     const order=z=>{ const L_=acts.map((a,i)=>[a,i]).filter(([[ty,o]])=>zOf(L,ty,o,W,H,uOf(o))===z), slots=[], sol=[];
       L_.forEach((e,k)=>{ if(SOLID[e[0][0]]){ slots.push(k); sol.push(e); } });
-      const yOf=([[ty,o]])=>{ const m=o.m||[Math.max(0,o.t?o.t[0]:0),Math.min(Dur,o.t?o.t[1]:Dur)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1))), V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, x=V(o.x??.5)*W;
+      const yOf=([[ty,o]])=>{ if(o.on!=null&&acts[o.on]&&acts[o.on][0]==='bore') return yOf([acts[o.on]])+.01; const m=o.m||[Math.max(0,o.t?o.t[0]:0),Math.min(Dur,o.t?o.t[1]:Dur)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1))), V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, x=V(o.x??.5)*W;
         return (o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):V(o.y??.8)*H)+H*(o.dy||0); };
       sol.sort((a,b)=>yOf(a)-yOf(b)); slots.forEach((k,j)=>L_[k]=sol[j]); return L_; };
     const C={};
@@ -218,7 +221,7 @@ function D(sp){
       const m=o.m||[Math.max(0,t0),Math.min(Dur,t1)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1)));
       g.save(); { const lc=layerClip(sp,L,W,H,ty,o,z,u,off,C); if(lc) g.clip(lc); } g.translate(off[z],0); if(z==='sky'&&L.win){ const V=L.winV||L.win; g.beginPath(); g.rect(V[0],V[1],V[2],V[3]); g.clip(); }
       if(z==='sky'&&typeof CELEST!=='undefined'&&CELEST[ty]&&!o.front){ if(L.clipBg) g.clip(L.clipBg); if(L.clipMid){ g.translate(off.mid-off[z],0); g.clip(L.clipMid); g.translate(off[z]-off.mid,0); } }
-      if(o.ghost){ const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, gx=V(o.x??.5)*W, gy=(o.y==='g'?H*.9:o.y==='r'?H*.6:V(o.y??.8)*H)-H*.12, rr=H*(o.halo||.22);
+      if(o.ghost){ const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, gx=V(o.x??.5)*W, Sb=o.on!=null&&typeof boreOf==='function'?boreOf(L,o.on,t,H,Dur):null, gy=(Sb?Sb.foot-Sb.hf*.9:o.y==='g'?H*.9:o.y==='r'?H*.6:V(o.y??.8)*H)-H*.12, rr=H*(o.halo||.22); // (a ghost riding a bore: its halo on the crest)
         const hg=g.createRadialGradient(gx,gy,0,gx,gy,rr); hg.addColorStop(0,rgba(P2,.75*al)); hg.addColorStop(1,rgba(P2,0)); g.fillStyle=hg; g.fillRect(gx-rr,gy-rr,rr*2,rr*2); }
       const dm=WXDIM[ty]?dim:1; g.globalAlpha=al*dm*(o.ghost?.55:1); const cl=z==='sky'&&typeof CELEST!=='undefined'&&CELEST[ty]&&o.glint&&L.water; drawActor(g,ty,cl?Object.assign({},o,{glint:0}):o,t,L,W,H,Dur,i,u); g.restore();
       if(cl){ g.save(); g.clip(C.w||(C.w=waterPath(sp,L,W,H,off.fg))); g.translate(off[z],0); g.globalAlpha=al*dm; const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, gx=V(o.x??.5)*W; if(ty==='moon') glints(g,gx,L.water+H*.03,H*.92,W*.07,t,P2,.85); else if(ty==='sun') glints(g,gx,L.water+H*.03,H*.8,W*.05,t,ZHU,.35); g.restore(); } });
@@ -227,6 +230,9 @@ function D(sp){
     if(room&&L.winV&&wa>.01&&(L.P.rain||L.P.snow)) roomFall(g,L,t,wa,off.mid,sp.wind??(sp.wx==='storm'?2.5:0),H); // a room's weather is seen through its window, beyond the lattice
     if(L.hasBank){ g.save(); g.clip(C.c||(C.c=crestPath(L,W,H,off.fg))); put(g,L.mid,off.mid-M,0); g.restore(); } else if(!(L.rb&&L.rb.mid)) put(g,L.mid,off.mid-M,0);
     if(L.water){ g.save(); g.clip(C.w||(C.w=waterPath(sp,L,W,H,off.fg))); waterLines(g,W,L.water+3,H,t,sp.seed||7,.36); g.restore(); }
+    if(typeof UNDER!=='undefined') acts.forEach(([ty,o],i)=>{ if(!UNDER[ty]) return; const t0=o.t?o.t[0]:-1, t1=o.t?o.t[1]:Dur+5; if(t<t0||t>t1) return; // (the rough water behind a bore)
+      const al=(t0<=0?1:sstep(t0,t0+.9,t))*(t1>=Dur?1:1-sstep(t1-.9,t1,t)); if(al<=.01) return; const m=o.m||[Math.max(0,t0),Math.min(Dur,t1)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1)));
+      g.save(); if(L.water) g.clip(C.w||(C.w=waterPath(sp,L,W,H,off.fg))); g.translate(off.mid,0); g.globalAlpha=al; UNDER[ty](g,{o,t,L,W,H,i,u,Dur}); g.restore(); });
     run('mid'); if(!L.fgEmpty) put(g,L.fg,off.fg-M,0); if(L.tufts){ g.save(); g.translate(off.fg,0); bankGrass(g,L.tufts,t,L.wind||0); g.restore(); } run('fg');
     if(room) roomNight(g,sp,L,W,H,t,Dur,off.mid);
     if(!room&&wa>.01){ g.save(); g.globalAlpha=wa; if(L.P.snow) snowfall(g,W,H,t,L.P.snow,sp.wind||0); if(L.P.rain) rainfall(g,W,H,t,L.P.rain,sp.wind??(sp.wx==='storm'?2.5:0)); g.restore(); }
