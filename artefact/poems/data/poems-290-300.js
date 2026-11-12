@@ -135,7 +135,9 @@ DIRP.push(
  ['Turning back, we saw the flying rails of the prefecture’s pavilions far off;','looking north, the masts half hidden behind the dyke.','',' ',
   S('left','shore','day',[['tower',{x:.3,y:.5,s:.045,noscale:1}],['willow',{x:.86,y:'g',s:.3}],['fig',{k:'scholar',v:0,x:.46,y:'g',h:.26,dir:-1,at:1}],['fig',{k:'scholar',v:0,x:.46,y:'g',h:.26,dir:1,at:2}],['junk',{x:.68,y:.557,s:.1,sail:1,z:'sky',at:2}],['junk',{x:.6,y:.556,s:.08,sail:1,z:'sky',at:2}],['sandbar',{x:.645,y:.558,s:.24,bare:1}]],{far:'flat'})],
  ['Eating beans and goosefoot broth, they thought of the two swans;','drinking the river, spitting water — we owe it to the long rainbow.','兩鵠','When a Han minister drained the Hongxi reservoir, the people sang that they were left to eat beans and taro, and that two yellow swans said the reservoir would come back.',
-  S('right','shore','day',[['stonegrid',{y:.56,y1:.86,rows:5,cols:8,at:1}],['fig',{k:'oldfarmer',x:.3,y:'g',h:.26,dir:1}],['bowl',{x:.36,y:.92,ss:.025,z:'fg'}],['clouds',{y:.24,n:3}],['geese',{x:[.4,.62],y:.26,n:2,ss:.16,ghost:1,noscale:1,mv:1}],['waves',{y:.6,rows:3,at:2}]],{wx:'rain',wxt:['l2','end']})],
+  S('right','shore','day',[['stonegrid',{y:.56,y1:.86,rows:5,cols:8,at:1}],['fig',{k:'oldfarmer',x:.3,y:'g',h:.26,dir:1}],['bowl',{x:.36,y:.92,ss:.025,z:'fg'}],['clouds',{y:.24,n:3}],['swan',{x:[.36,.56],y:.24,ss:.12,fly:1,ghost:1,noscale:1,mv:1}],
+ ['swan',{x:[.44,.66],y:.3,ss:.11,fly:1,ghost:1,noscale:1,mv:1}],
+ ['rainbow',{x:.58,y:.5,r:.34,al:.6,z:'sky',at:2}],['waves',{y:.6,rows:3,at:2}]],{wx:'rain',wxt:['l2','end']})],
  ['Now there is no one to share these fine things with;','under the flowers the gourd-bird calls on me to take up the wine.','壺盧鳥','A bird whose call sounds like tí húlu, “carry the gourd” of wine.',
   S('left','shore','day',[['fruit',{x:.6,y:'g',s:.36,flower:1,col:[236,150,160],n:90}],['fig',{k:'scholar',x:.44,y:'g',h:.26,dir:1}],['songbird',{x:.54,y:'g',ss:.14,sing:1,dir:-1,at:2}],['willow',{x:.86,y:'g',s:.3}]],{})]
  ]},

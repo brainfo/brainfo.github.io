@@ -73,7 +73,7 @@ DIRP.push(
  about:'At the Fantian Temple in Hangzhou, Su Shi found a little poem by the monk Shouquan, clear and graceful, and matched its rhymes. In Shouquan’s poem the monk walks home alone at sunset to his temple in the woods, with a sliver of moon following his steps.',
  c:[
  ['I hear only the bell beyond the mist,','and cannot see the temple in the mist.','',' ',
-  S('left','valley','dawn',[['temple',{x:.62,y:'r',s:.1}],['mist',{y:.44,mh:.2,al:[.7,1],mv:2}],['mist',{y:.5,mh:.12,al:[.4,.9],mv:2}],['bells',{x:.62,y:.3,s:.1,ghost:1,halo:.3,t:['l1','end']}],
+  S('left','valley','dawn',[['temple',{x:.62,y:'r',s:.1}],['mist',{y:.44,mh:.2,al:[.7,1],mv:2}],['mist',{y:.5,mh:.12,al:[.4,.9],mv:2}],['bell',{x:.62,y:.32,ss:.1,ghost:1,halo:.3,ring:1,z:'sky',t:['l1','end']}],
    ['fig',{k:'monkstand',x:.34,y:'g',h:.24,dir:1}]],{fx:.62,noperch:1})],
  ['The recluse walks on and on;','the dew in the grass soaks his straw sandals.','幽人','The recluse: here, it seems, Shouquan himself, walking back to his temple as in his own poem. Straw sandals, woven of miscanthus, were worn by monks and poor travellers.',
   S('right','valley','dusk',[['mist',{y:.5,mh:.14,al:.6}],['grass',{x0:0,x1:.8,y:.98,n:60,hh:.12,autumn:1,z:'fg'}],['fig',{k:'monkstand',x:[.12,.44],y:'g',h:.24,dir:1,walk:1,mv:12}],

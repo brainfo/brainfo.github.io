@@ -161,7 +161,7 @@ DIRP.push(
  ['Too much talent has long annoyed the Lord of Heaven;','that the food has run out, only the kitchen wife knows.','爨婦','The woman who tends the stove.',
   S('left','room','night',[['fig',{k:'sitter',x:.3,y:.88,h:.36,dir:1,read:1}],['lamp2',{x:.44,y:.9,ss:.26}],['stove',{x:.66,y:.86,ss:.24}],['fig',{k:'woman',pose:'poor',x:.84,y:.88,h:.4,dir:-1,at:2}],['winejar',{x:.52,y:.88,ss:.12,plain:1,at:2}]],{win:false})],
  ['Old Du tugs at his coat — it won’t reach his shins;','Lord Yan eats gruel — how could he speak of cooking?','杜叟 · 顔公','Du Fu wrote of a coat too short to cover his shins; the calligrapher Yan Zhenqing, short of food, wrote begging for rice.',
-  S('right','field','day',[['fig',{k:'tattered',x:.28,y:'g',h:.4,dir:1}],['fig',{k:'sitter',x:.56,y:'g',h:.2,dir:-1,v:3,at:2}],['bowl',{x:.5,y:.95,ss:.06,z:'fg',at:2}],['leaves',{kind:'leaf',n:8,wind:2}]],{wind:1.5})],
+  S('right','field','day',[['fig',{k:'tattered',x:.28,y:'g',h:.4,dir:1}],['fig',{k:'sitter',x:.56,y:'g',h:.2,dir:-1,v:3,at:2}],['bowl',{x:.5,y:.95,ss:.06,z:'fg',at:2,fill:'rice'}],['leaves',{kind:'leaf',n:8,wind:2}]],{wind:1.5})],
  ['A poet truly tastes every flavour of feeling;','tell me, what is it you lack today?','',' ',
   S('left','room','night',[['desk',{x:.5,y:.86,s:.14}],['lamp2',{x:.82,y:.9,ss:.3}],['fig',{k:'sitter',x:.66,y:.88,h:.36,dir:-1,read:1}],['fig',{k:'scholar',x:[-.06,.3],y:.89,h:.4,dir:1,v:0,walk:1,at:2,mv:2,say:['l2e','end-2']}]],{})]
  ]},

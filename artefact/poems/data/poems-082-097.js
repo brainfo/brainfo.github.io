@@ -293,7 +293,7 @@ DIRP.push(
  ['They said: General Li, long ago,','who held this strong place in the troubled last days.','李將軍','Li Maozhen (856–924), warlord of Fengxiang at the end of the Tang.',
   S('left','field','dusk',[['fig',{k:'warrior',x:.56,y:'g',h:.56,big:1,ghost:1}],['banner',{x:.74,y:.36,fs:.08,pole:.4,char:'李'}],['site',{v:'crag',x:.3,y:.62,ss:.3,ghost:1,halo:.15,at:2}]],{mem:1,bank:1})],
  ['He drew money by counting every mouth,','stopping short only at taxing soup and gruel.','',' ',
-  S('right','room','day',[['fig',{k:'official',x:.62,y:.88,h:.44,dir:-1,say:['l1','l1e']}],['fig',{k:'villager',x:.3,y:.9,h:.4,dir:1}],['scrolls',{x:.46,y:.92,s:.12}],['bowl',{x:.22,y:.9,ss:.08,at:2}]],{win:[.14,.12,.12,.18],cols:[.03,.97],floor:1,wall:1})],
+  S('right','room','day',[['fig',{k:'official',x:.62,y:.88,h:.44,dir:-1,say:['l1','l1e']}],['fig',{k:'villager',x:.3,y:.9,h:.4,dir:1}],['scrolls',{x:.46,y:.92,s:.12}],['bowl',{x:.22,y:.9,ss:.08,at:2,fill:'rice'}]],{win:[.14,.12,.12,.18],cols:[.03,.97],floor:1,wall:1})],
  ['He seized the people’s fields;','who dared weep for the work they lost?','',' ',
   S('left','field','dusk',[['paddies2',{hy:.6,vx:.5,rows:4}],['fig',{k:'villager',x:.3,y:.97,h:.38,dir:1,v:1,z:'fg',at:1}],['fig',{k:'farmwife',x:.42,y:.97,h:.36,dir:1,z:'fg',at:1}],['fig',{k:'villager',x:[.3,.24],y:.97,h:.38,dir:-1,v:1,walk:1,z:'fg',at:2,m:['l2','l2e']}],['fig',{k:'farmwife',x:[.42,.35],y:.97,h:.36,dir:-1,walk:1,z:'fg',at:2,m:['l2','l2e']}],['fig',{k:'warrior',x:[1.1,.66],y:.97,h:.42,walk:1,dir:-1,mv:1,z:'fg'}]],{flat:1,far:'mtn'})],
  ['Any family’s lovely garden','was confiscated, with no redeeming it.','',' ',

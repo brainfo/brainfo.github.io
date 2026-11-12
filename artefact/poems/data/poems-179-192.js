@@ -26,7 +26,7 @@ DIRP.push(
  ['The mountain spring runs of itself into the jar;','wild cassia wood is too good to burn.','',' ',
   S('right','valley','day',[['tree',{x:.76,y:'g',s:.36,seed:1801}],['falls',{x:.48,y:.6,y1:.87,w:.01,z:'fg'}],['winejar',{x:.36,y:.99,ss:.3,plain:1,z:'fg'}],['fig',{k:'villager',x:[-.06,.6],y:'g',h:.2,walk:1,dir:1,load:'wood',mv:2}]],{fx:.6,bank:1})],
  ['Beautiful indeed — but how could one stay long?','One should first learn to bear hunger.','',' ',
-  S('left','room','day',[['pot',{x:.5,y:.9,ss:.12,at:1}],['bowl',{x:.42,y:.9,ss:.035}],['fig',{k:'sitter',x:.34,y:.88,h:.42,dir:1,say:['l1','l1e']}],['fig',{k:'monk',x:.66,y:.88,h:.42,dir:-1,say:['l2','l2e+.5']}]],{win:[.14,.12,.2,.26],cols:[.03,.97],floor:1,wall:1})]
+  S('left','room','day',[['pot',{x:.5,y:.9,ss:.12,at:1}],['bowl',{x:.42,y:.9,ss:.035,fill:'none'}],['fig',{k:'sitter',x:.34,y:.88,h:.42,dir:1,say:['l1','l1e']}],['fig',{k:'monk',x:.66,y:.88,h:.42,dir:-1,say:['l2','l2e+.5']}]],{win:[.14,.12,.2,.26],cols:[.03,.97],floor:1,wall:1})]
  ]},
 {n:181, title:"自清平鎮遊樓觀五郡大秦延生仙遊往返四日得十一詩寄子由同作 馬融石室",
  text:"未應將軍聘，初從季直游。絳紗生不識，蒼石尚能留。豈害依梁冀，何須困李侯。吾詩慎勿刻，猿鶴爲君羞。",
@@ -63,7 +63,7 @@ DIRP.push(
  ['Who would think below the South Mountains','even fetching water needs a tally?','',' ',
   S('left','valley','day',[['falls',{x:.64,y:.56,y1:.86,w:.014}],['fig',{k:'peddler',x:[.22,.54],y:'g',h:.26,walk:1,dir:1,mv:1}],['fig',{k:'monkstand',x:.74,y:'g',h:.26,dir:-1,at:2,say:['l2+.4','l2e+1.5']}]],{fx:.62,bank:1,far:'grand'})],
  ['The ancients could tell the Zi from the Sheng,','as clear as a crane from a duck.','淄澠','Yi Ya could tell water from the Zi from water of the Sheng.',
-  S('right','shore','day',[['fig',{k:'sitter',x:.26,y:'g',h:.22,dir:1,act:['cup','l1+.4']}],['crane',{x:.5,y:.95,ss:.22,dir:1,at:2}],['goosestand',{x:.68,y:.96,ss:.2,dir:-1,at:2}]],{far:'mtn',bankY:.9})],
+  S('right','shore','day',[['fig',{k:'sitter',x:.26,y:'g',h:.22,dir:1,act:['cup','l1+.4']}],['crane',{x:.5,y:.95,ss:.22,dir:1,at:2}],['duck',{x:.68,y:.96,ss:.13,dir:-1,at:2}]],{far:'mtn',bankY:.9})],
  ['I can’t do that now;','I just look whether the tally is there.','',' ',
   S('left','room','day',[['winejar',{x:.44,y:.9,ss:.34,plain:1}],['fig',{k:'peddler',x:[-.1,.3],y:.88,h:.42,walk:1,dir:1,mv:1}],['fig',{k:'sitter',x:.7,y:.88,h:.42,dir:-1,act:['read','l2+.2'],say:['l2+.6','l2e+1']}]],{win:[.14,.12,.12,.18],cols:[.03,.97],floor:1,wall:1})],
  ['I always fear the water-carriers','will be cleverer than the tally.','',' ',

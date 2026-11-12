@@ -102,7 +102,7 @@ DIRP.push(
  ['Working hard to remember, I often lose the old;','letting my fingers go home, they leave their own traces.','',' ',
   S('left','room','night',[['fig',{k:'sitter',x:.58,y:.88,h:.42,dir:-1,read:1,act:['qin','l2']}],['lamp2',{x:.24,y:.9,ss:.36}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
  ['There must be immortals leaning on the trees to listen,','and lean cranes dancing in the wind for nothing.','',' ',
-  S('right','valley','day',[['pine',{x:.22,y:'g',s:.36,seed:1571}],['fig',{k:'immortal',x:.28,y:'g',h:.36,dir:1,ghost:1,halo:.15,t:['l1+.4','end+2']}],['crane',{x:.43,y:[.84,.77],ss:.2,dir:1,fly:1,at:2,mv:2}],['crane',{x:.5,y:'g',ss:.22,dir:-1,call:1,at:2}],['leaves',{kind:'leaf',n:10,wind:2.5,at:2}],['fig',{k:'sitter',x:.7,y:'g',h:.32,dir:-1,qin:1}]],{fx:.4,bank:1,wind:2})],
+  S('right','valley','day',[['pine',{x:.22,y:'g',s:.36,seed:1571}],['fig',{k:'immortal',x:.28,y:'g',h:.36,dir:1,ghost:1,halo:.15,t:['l1+.4','end+2']}],['crane',{x:.36,y:'g',ss:.19,dir:1,dance:1,at:2}],['crane',{x:.47,y:'g',ss:.2,dir:-1,dance:1,at:2}],['leaves',{kind:'leaf',n:10,wind:2.5,at:2}],['fig',{k:'sitter',x:.7,y:'g',h:.32,dir:-1,qin:1}]],{fx:.4,bank:1,wind:2})],
  ['Who knows that a thousand li away, by night in the stream hall,','now and then it draws startled gibbons to shake the bamboo porch?','',' ',
   S('left','valley','night',[['moon',{x:.7,y:.22,r:.04}],['bamboo',{x:.4,y:.99,s:.36,z:'fg'}],['monkey',{x:.5,y:.6,h:.15,howl:1,at:2}],['leaves',{kind:'leaf',n:9,wind:1.5,at:2}],['pavilion',{x:.7,y:.88,s:.16}],['lamps',{x:.7,x1:.72,y:.8,n:1}]],{fx:.6,bank:1,wind:2})]
  ]},

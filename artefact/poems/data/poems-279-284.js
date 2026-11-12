@@ -66,7 +66,7 @@ DIRP.push(
  ['Its branches thrust up, splitting the cloudy peak;','its roots coil down into the stone cave.','',' ',
   S('right','valley','day',[['clouds',{y:.12,n:4,spread:.4}],['cave',{x:.44,y:'r',dy:.06,ss:.22}],['plant',{k:'cypress',x:.44,y:'r',dy:.02,s:.28}]],{fx:.44,cam:[[1.25,.44,.32],[1.25,.44,.6]]})],
  ['Clearing the weeds, we found a broken stele;','cutting into the cliff, they brought out a gold coffin.','金棺','A gold coffin for Buddhist relics, which Li Deyu had buried at the temple; it came out of the hillside when the cliff was cut.',
-  S('left','valley','day',[['grass',{x0:.2,x1:.62,y:.99,n:40,hh:.1,z:'fg'}],['fig',{k:'monkhoe',x:.34,y:'g',h:.2,dir:1}],['stele',{x:.5,y:.97,s:.13,z:'fg',t:['l1+1.2',16]}],['coffin',{x:.72,y:'r',dy:.04,s:.1,at:2}],['dust',{x:.72,y:.6,w:.14,hh:.12,n:20,at:2}]],{fx:.72})],
+  S('left','valley','day',[['grass',{x0:.2,x1:.62,y:.99,n:40,hh:.1,z:'fg'}],['fig',{k:'monkhoe',x:.34,y:'g',h:.2,dir:1}],['stele',{x:.5,y:.97,s:.13,z:'fg',broken:1,t:['l1+1.2',16]}],['coffin',{x:.72,y:'r',dy:.04,s:.1,at:2}],['dust',{x:.72,y:.6,w:.14,hh:.12,n:20,at:2}]],{fx:.72})],
  ['Was the burial not secure?','Coming to light, lying hidden — the way of it makes one sigh.','',' ',
   S('right','valley','day',[['coffin',{x:.48,y:.97,s:.3,z:'fg'}],['jade',{x:.48,y:.8,ss:.08,ghost:1,halo:.4,at:1,z:'fg'}],['mist',{y:.86,mh:.2,al:[0,1],mv:2,z:'fg'}],['fig',{k:'scholar',x:.2,y:'g',h:.2,dir:1}]],{fx:.6})],
  ['The four heroes were all dragons and tigers;','their traces still stand, solemn, not yet worn away.','四雄','The great men whose traces the temple keeps: the men of the Ram Stone, Emperor Wu of Liang, Li Deyu.',

@@ -35,7 +35,7 @@ DIRP.push(
  ['A guest alone, chanting bitterly,','sets himself his silent task in the clear night.','',' ',
   S('left','room','night',[['desk',{x:.56,y:.9,s:.2,vase:false}],['fig',{k:'sitter',x:.36,y:.88,h:.4,dir:1,say:['l1','l1e+.3'],act:['read','l2']}],['lamp2',{x:.76,y:.9,ss:.36}]],{win:false,cols:[.03,.97],floor:1,wall:1})],
  ['Poets as a rule are poor and luckless;','their fine lines come from cold and hunger.','',' ',
-  S('right','room','night',[['bowl',{x:.3,y:.9,ss:.07}],['fig',{k:'sitter',x:.42,y:.88,h:.42,dir:1,act:['read','l2']}],['scrolls',{x:.6,y:.92,s:.12,at:2}]],{win:[.66,.12,.16,.22],view:'sky',wx:'snow',cols:[.03,.97],floor:1,wall:1})],
+  S('right','room','night',[['bowl',{x:.3,y:.9,ss:.07,fill:'none'}],['fig',{k:'sitter',x:.42,y:.88,h:.42,dir:1,act:['read','l2']}],['scrolls',{x:.6,y:.92,s:.12,at:2}]],{win:[.66,.12,.16,.22],view:'sky',wx:'snow',cols:[.03,.97],floor:1,wall:1})],
  ['When shall I expose myself to the snow and frost,','to follow in the steps of Meng Jiao and Jia Dao?','郊賀','Meng Jiao and Jia Dao (or Li He), Tang poets famous for poverty and painful verse.',
   S('left','field','day',[['fig',{k:'scholar',x:[.2,.46],y:'g',h:.42,walk:1,m:['l1','l2e+1.5']}],['tracks',{x:.4,y:.96,s:.4,z:'fg'}],['fig',{k:'scholar',x:[.6,.7],y:'g',dy:-.04,h:.3,ghost:1,halo:.15,walk:1,at:2,mv:2}],['fig',{k:'scholar',x:[.7,.8],y:'g',dy:-.04,h:.3,ghost:1,halo:.15,walk:1,t:['l2',16],mv:2}]],{bank:1,wx:'snow'})]
  ]},
@@ -164,7 +164,7 @@ DIRP.push(
  ['Lately I heard that Master Xue','retired early, startling the common run.','',' ',
   S('right','field','day',[['pavilion',{x:.62,y:'r',s:.12}],['fig',{k:'official',x:.3,y:'g',h:.32,dir:1,v:1,at:1}],['fig',{k:'elder',x:[.3,.44],y:'g',h:.32,dir:1,walk:1,v:1,at:2,mv:2}]],{bank:1})],
  ['He bought a garden to call in the wild cranes,','dug a well and stirred the hidden dragon.','',' ',
-  S('left','field','day',[['crane',{x:.64,y:.95,ss:.22,dir:-1}],['crane',{x:[1.08,.78],y:[.52,.83],ss:.14,dir:-1,fly:1,t:['l1','l1e+.2'],m:['l1','l1e']}],['crane',{x:.78,y:.94,ss:.2,dir:-1,t:['l1e-.3','end+2']}],['well',{x:.36,y:.98,s:.18,windlass:1,z:'fg'}],['dragon',{x:[.36,.48],y:[.84,.46],ss:.2,ghost:1,mv:2,at:2}]],{bank:1})],
+  S('left','field','day',[['crane',{x:.64,y:.95,ss:.22,dir:-1}],['crane',{x:[1.1,.78],y:[.5,.94],ss:.2,dir:-1,land:1,t:['l1','end+2'],m:['l1','l1e']}],['well',{x:.36,y:.98,s:.18,windlass:1,z:'fg'}],['dragon',{x:[.36,.48],y:[.84,.46],ss:.2,ghost:1,mv:2,at:2}]],{bank:1})],
  ['He says that the delight in wine —','one peck is worth Liangzhou.','涼州','A rich man once bribed his way to the governorship of Liangzhou with a peck of grape wine.',
   S('right','room','day',[['winejar',{x:.42,y:.9,ss:.48,plain:1}],['fig',{k:'sitter',x:.7,y:.88,h:.42,dir:-1,say:['l1','l1e'],act:['cup','l2']}],['wall',{x:.27,y:.4,s:.1,z:'sky',ghost:1,halo:.15,at:2}]],{win:[.12,.1,.3,.34],view:'sky',cols:[.03,.97],floor:1,wall:1})],
  ['Lightly he shook out his robe and left;','friends and family pulled at him, but he would not stay.','',' ',

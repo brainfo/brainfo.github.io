@@ -87,7 +87,7 @@ DIRP.push(
   S('left','valley','day',[['bamboo',{x:.62,y:'g',s:.24}],['bamboo',{x:.74,y:'g',s:.2,seed:3}],['fig',{k:'oldfarmer',x:[.16,.46],y:'g',h:.22,dir:1,walk:1,mv:1}],['herbs',{x:.56,y:.96,n:7,ss:.07,z:'fg',at:2}],['herbs',{x:.34,y:.97,n:5,ss:.06,z:'fg',t:['l2+.6','end']}]],{fx:.7})],
  ['It is not that, like one who heard the Shao, he has forgotten the taste of food:','these three months he has eaten without salt.','聞韶','When Confucius heard the Shao music in Qi, for three months he did not know the taste of meat (Analects 7.14).',
   S('right','room','day',[['cloudS',{x:.62,y:.52,ss:.36,at:1}],['fig',{k:'sage',x:.58,y:.5,h:.2,dir:1,ghost:1,halo:.2,noscale:1,at:1}],['bells',{x:.68,y:.5,s:.08,ghost:1,noscale:1,at:1}],
-   ['pot',{x:.56,y:.9,ss:.1,at:2}],['smoke',{x:.56,y:.82,len:.12,at:2}],['bowl',{x:.48,y:.9,ss:.06,at:2}],['fig',{k:'oldfarmer',x:.38,y:.9,h:.38,dir:1,at:2}]],{win:[.18,.14,.18,.26],bed:false})]
+   ['pot',{x:.56,y:.9,ss:.1,at:2}],['smoke',{x:.56,y:.82,len:.12,at:2}],['bowl',{x:.48,y:.9,ss:.06,at:2,fill:'rice'}],['fig',{k:'oldfarmer',x:.38,y:.9,h:.38,dir:1,at:2}]],{win:[.18,.14,.18,.26],bed:false})]
  ]},
 {n:390, title:"山村五絕  其四",
  text:"杖藜裹飯去匆匆，過眼青錢轉手空。贏得兒童語音好，一年強半在城中。",
@@ -118,7 +118,7 @@ DIRP.push(
  ['The tangled hills drip green, and my furs hang heavy;','the twin streams ring through the void and set the windows shaking.','雙澗','The twin streams of Changhua, which part in front of the county seat.',
   S('left','valley','day',[['pav',{x:.8,y:'r',s:.14}],['fig',{k:'scholar',v:0,x:.26,y:'g',h:.22,dir:1}],['mist',{y:.5,mh:.2,al:.6}],['falls',{x:.42,y:.5,y1:.8,w:.016,at:2}],['falls',{x:.62,y:.46,y1:.78,w:.016,t:['l2+.5','end']}]],{fx:.55,wx:'rain',far:'layers'})],
  ['Well fed, I do not mind that the bamboo shoots by the stream are thin;','through the woods I idly look for sprouts of wild lovage.','芎','Xiong, chuanxiong, a kind of lovage whose root is used in medicine.',
-  S('right','valley','day',[['bamboo',{x:.12,y:'g',s:.22}],['bamboo',{x:.2,y:'g',s:.18,seed:3}],['fig',{k:'sitter',v:0,x:.32,y:'g',h:.2,dir:1,at:1}],['bowl',{x:.4,y:.96,ss:.05,z:'fg',at:1}],['tree',{x:.6,y:'g',s:.26}],['tree',{x:.74,y:'g',s:.3,seed:5}],
+  S('right','valley','day',[['bamboo',{x:.12,y:'g',s:.22}],['bamboo',{x:.2,y:'g',s:.18,seed:3}],['fig',{k:'sitter',v:0,x:.32,y:'g',h:.2,dir:1,at:1}],['bowl',{x:.4,y:.96,ss:.05,z:'fg',at:1,fill:'rice'}],['tree',{x:.6,y:'g',s:.26}],['tree',{x:.74,y:'g',s:.3,seed:5}],
    ['fig',{k:'scholar',v:0,x:[.32,.66],y:'g',h:.22,dir:1,walk:1,at:2,mv:2}],['herbs',{x:.7,y:.96,n:5,ss:.06,z:'fg',at:2}]],{fx:.6})],
  ['I only fear the magistrate will hear that I am visiting the temple;','still, I am glad to see the fishermen jostling to cross the bridge.','縣令','The magistrate of Changhua, who would feel obliged to come out and attend on an official from the prefecture.',
   S('left','gorge','day',[['site',{v:'sheer',x:.5,y:.66,ss:.32,z:'sky'}],['temple',{x:.5,y:.372,s:.07,z:'sky',noperch:1,noscale:1}],['logbridge',{x:.12,x1:.88,y:.68}],['fig',{k:'scholar',v:0,x:.4,y:.695,h:.12,dir:1,noscale:1}],
