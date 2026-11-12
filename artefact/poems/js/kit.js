@@ -158,6 +158,187 @@ function skyTone(g,Wd,H,tm,wx,r,q){
   if(wx==='rain'||wx==='storm') for(let k=0;k<5;k++){ const p=blobPath(Wd*(.1+k*.2+(r()-.5)*.1),H*(.08+r()*.16),Wd*(.14+r()*.08),H*(.05+r()*.04),k+11,.35), a=.16+r()*.12, t=q?q.c:g;
     if(t){ wash(t,p,K,a,Wd*.025,.2); if(q) q.bot=Math.max(q.bot||0,p.bb[3]+Wd*.025*2.6+2); } }
 }
+/* ============ the room, in one-point perspective ============ */
+// An interior is seen by an eye at the room's horizon, .4 of the height: where the interiors' figures and furniture already put it (a
+// standing person's head comes about a tenth of the height below it, so the eye is some 2 m above the floor, and the tops of desks and
+// tables are seen from above by as much as they were drawn). The vanishing point is the middle of the picture on that line and the lens
+// the picture's width, as perspCam's. The back wall stands where the room's wall always stood (its foot at .8, its top at .08, or .05 under
+// the beam of wall:1), so whatever hangs on it or stands before it keeps its place; its two ends turn into side walls that run out to the
+// frame, the ceiling runs overhead to the top edge and the floor toward the viewer. A point of the room is written as the point of the
+// back wall's plane straight behind it and k, how much nearer it is than the wall (1 = on it; the frame's bottom edge is k = 1.5 on the
+// floor; k < 1 is behind the wall): R.pt(x,y,k) gives it on the picture.
+function roomGeo(sp,W,H){ const hz=sp.hz??.4, vx=W/2, vy=H*hz, yF=H*.8, yC=H*(sp.wall?.05:.08), pt=(x,y,k)=>[vx+(x-vx)*k,vy+(y-vy)*k];
+  // the back wall ends a tenth of the width in from each edge, or nearer the edge when a window, the doorway or a scroll on it would cross a corner
+  let a=.1, b=.9; const ext=(l,r)=>{ a=Math.min(a,l-.025); b=Math.max(b,r+.025); }, wn=sp.win;
+  if(Array.isArray(wn)) ext(wn[0],wn[0]+wn[2]); else if(wn==null) ext(.56,.86);
+  if(wn===false&&sp.door!==false){ if((sp.side||'right')==='right') ext(.065,.27); else ext(.72,.92); }
+  if(sp.scroll){ const [fx,,sz]=sp.scroll; ext(fx-.3*(sz||.09),fx+.3*(sz||.09)); }
+  for(const [ty,o] of sp.a||[]) if((ty==='mural'||ty==='hscroll')&&typeof o.x==='number'&&!o.ghost&&o.z!=='sky'){ const hw=(ty==='mural'?1.05:.3)*(o.s||.2); ext(o.x-hw,o.x+hw); }
+  a=clamp(a,.012,.1); b=clamp(b,.9,.988);
+  // kO: the outer face of the wall (its thickness 8% of the eye's distance from it, some 0.7 m: a thick plastered wall), where the window's lattice is set
+  return {hz,vx,vy,yF,yC,pt,x0:W*a,x1:W*b,kB:(H-vy)/(yF-vy),kO:1/1.08}; }
+const roomPoly=P=>{ const p=new Path2D(); P.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1])); p.closePath(); return p; };
+// the plaster of the room: back wall, side walls and ceiling (the floor is laid in the middle layer). The side wall on the side of the window
+// (or the doorway) takes its light, the other is in shade; the ceiling is darker than the walls, and darkest overhead.
+function roomShell(g,sp,L,R,W,H,tm,r,seed){
+  const {pt,x0,x1,yF,yC}=R, F=8, night=tm==='night';
+  R.back=roomPoly([[x0,yC],[x1,yC],[x1,yF],[x0,yF]]); R.left=roomPoly([[x0,yC],[x0,yF],pt(x0,yF,F),pt(x0,yC,F)]); R.right=roomPoly([[x1,yC],pt(x1,yC,F),pt(x1,yF,F),[x1,yF]]);
+  R.ceil=roomPoly([[x0,yC],pt(x0,yC,F),pt(x1,yC,F),[x1,yC]]); R.floor=roomPoly([[x0,yF],[x1,yF],pt(x1,yF,F),pt(x0,yF,F)]);
+  const wc=night?[64,66,80]:tm==='dusk'?[112,88,66]:tm==='dawn'?[112,96,84]:[104,96,82]; R.wc=wc;
+  g.fillStyle=rgba(wc,night?.32:.27); g.fillRect(-W,0,W*3,H);
+  for(let k=0;k<7;k++) wash(g,blobPath(W*(r()*1.1-.05),H*(.1+r()*.6),W*(.12+r()*.16),H*(.08+r()*.14),seed+60+k,.3),k%3?wc:P2,k%3?.05+r()*.05:.07,W*.03,0);
+  let gr=g.createLinearGradient(0,0,0,H*.5); gr.addColorStop(0,rgba(K,night?.16:.11)); gr.addColorStop(1,rgba(K,0)); g.fillStyle=gr; g.fillRect(-W,0,W*3,H*.5);
+  // where the light comes in from: the window's middle, or the doorway's
+  const lx=Array.isArray(sp.win)||sp.win==null?(L.win[0]+L.win[2]/2)/W:sp.win===false&&sp.door!==false?((sp.side||'right')==='right'?.18:.8):.5, sh=night?.07:.15;
+  for(const [p,lit] of [[R.left,lx<.5],[R.right,lx>.5]]){ g.fillStyle=lit?rgba(P2,night?.04:.12):rgba(K,sh); g.fill(p); }
+  // the corners where two walls meet gather a little shadow
+  for(const [x,sg] of [[x0,1],[x1,-1]]){ const cg=g.createLinearGradient(x-sg*W*.03,0,x+sg*W*.05,0); cg.addColorStop(0,rgba(K,0)); cg.addColorStop(.38,rgba(K,.08)); cg.addColorStop(1,rgba(K,0)); g.fillStyle=cg; g.fillRect(Math.min(x-sg*W*.03,x+sg*W*.05),yC,W*.08,yF-yC); }
+  g.fillStyle=rgba(K,night?.1:.12); g.fill(R.ceil); gr=g.createLinearGradient(0,0,0,yC); gr.addColorStop(0,rgba(K,.1)); gr.addColorStop(1,rgba(K,0)); g.save(); g.clip(R.ceil); g.fillStyle=gr; g.fillRect(-W,0,W*3,yC); g.restore();
+  gr=g.createRadialGradient(W*.5,H*.5,W*.38,W*.5,H*.5,W*.75); gr.addColorStop(0,rgba(K,0)); gr.addColorStop(1,rgba(K,night?.16:.11)); g.fillStyle=gr; g.fillRect(-W,0,W*3,H); }
+// the window: its opening in the back wall (L.win, the inner edge), the lattice set in the outer face of the wall (L.winO) and what can
+// be seen through both (L.winV: the wall's thickness hides the rest)
+function roomWin(L,R){ const [x,y,w,h]=L.win, [a0,b0]=R.pt(x,y,R.kO), [a1,b1]=R.pt(x+w,y+h,R.kO); L.winO=[a0,b0,a1-a0,b1-b0];
+  const vx0=Math.max(x,a0), vy0=Math.max(y,b0); L.winV=[vx0,vy0,Math.min(x+w,a1)-vx0,Math.min(y+h,b1)-vy0]; }
+// the sky seen through a window or a doorway, strongly by the time of day: day's pale blue, dawn's rose and gold low down, dusk's fire under
+// a violet sky, the night's indigo; the light is strongest at the horizon (the room's eye level)
+function roomSky(g,W,H,tm,hz){ const gr=g.createLinearGradient(0,0,0,H), st=(p,c,a)=>gr.addColorStop(clamp(p),rgba(c,a));
+  if(tm==='night'){ st(0,[16,20,38],.82); st(hz,[40,48,74],.66); st(1,[26,30,46],.74); }
+  else if(tm==='dusk'){ st(0,[92,86,116],.36); st(hz*.55,[176,112,98],.36); st(hz,[238,150,76],.58); st(hz+.1,[200,130,90],.4); st(1,[140,104,86],.34); }
+  else if(tm==='dawn'){ st(0,[112,128,156],.3); st(hz*.6,[214,168,162],.34); st(hz,[246,196,136],.52); st(hz+.1,[220,180,150],.3); st(1,[160,146,130],.26); }
+  else { st(0,[112,144,182],.36); st(hz*.8,[190,206,222],.22); st(hz,[236,236,226],.2); st(1,[150,158,146],.22); }
+  g.fillStyle=gr; g.fillRect(-W,0,W*3,H); }
+// the weather beyond the window: a grey veil over sky and hills and low cloud for rain (darker for a storm), a white-grey veil for snow
+function roomWeather(g,W,H,wx,x,y,w,h,seed){ if(wx!=='rain'&&wx!=='storm'&&wx!=='snow') return; const r=mulberry(seed*3+11);
+  g.fillStyle=wx==='snow'?rgba([206,210,216],.42):rgba([84,90,100],wx==='storm'?.5:.38); g.fillRect(x,y,w,h);
+  if(wx!=='snow') for(let k=0;k<4;k++) wash(g,blobPath(x+w*(k+.5)/4+(r()-.5)*w*.2,y+h*(.05+r()*.18),w*(.22+r()*.1),h*(.08+r()*.05),seed+90+k,.35),K,(wx==='storm'?.3:.2)+r()*.1,Math.max(1,w*.03),.2); }
+// the middle layer of the room: the floor (boards with floor:1, square tiles otherwise; every joint into the depth runs to the vanishing
+// point, the rows of tiles close up toward the wall as they recede), the corners where the planes meet drawn in ink, the joists of the
+// ceiling and a beam across it, and the window: the wall's thickness showing on the side of the opening that faces the middle (and the
+// sill seen from above or the head from below, as the eye is), the lattice set back in the outer face of the wall, a rolled blind
+function roomMid(g,sp,L,R,W,H,tm,seed){
+  const {pt,x0,x1,yF,yC,vx,vy,kB}=R, ink=(P,wd,k,d,sd)=>stroke(g,P,{w:wd,k,h:.9,e:.7,tp:1,dry:d,seed:sd}), lw=Math.max(1,H*.003), kE=1.9;
+  // the floor
+  g.save(); g.clip(R.floor);
+  { const fl=g.createLinearGradient(0,yF,0,H); fl.addColorStop(0,rgba([52,44,36],.26)); fl.addColorStop(.25,rgba([52,44,36],.14)); fl.addColorStop(1,rgba([52,44,36],.1)); g.fillStyle=fl; g.fillRect(-W,yF,W*3,H-yF); }
+  const rr=mulberry(seed*11+5);
+  if(sp.floor){ const bw=W*.024, n=Math.round((x1-x0)/bw), b=(x1-x0)/n;
+    for(let j=1;j<n;j++){ const xb=x0+j*b; stroke(g,ix_hand0([pt(xb,yF,1),pt(xb,yF,kE)],H*.0015,j+50),{w:lw*.7,k:.2+rr()*.06,h:.8,e:.6,tp:1,dry:.5,seed:j+50}); }
+    // the ends of the boards, staggered: short joints across a board at depths of their own
+    for(let j=0;j<n;j++){ const xa=x0+j*b, xc=xa+b; for(let q=0;q<2;q++){ const k=1+rr()*(kB-1)*1.05; stroke(g,[pt(xa,yF,k),pt(xc,yF,k)],{w:lw*.55,k:.16,h:.8,e:.6,tp:1,dry:.4,seed:j*3+q}); } } }
+  else { const tw=W*.045, n=Math.max(1,Math.round((x1-x0)/tw)), b=(x1-x0)/n;
+    for(let j=1;j<n;j++){ const xb=x0+j*b; stroke(g,ix_hand0([pt(xb,yF,1),pt(xb,yF,kE)],H*.0015,j+50),{w:lw*.6,k:.14,h:.8,e:.6,tp:1,dry:.5,seed:j+50}); }
+    for(let j=1;j<30;j++){ const k=1/(1-j*b/W); if(k>kE) break; stroke(g,ix_hand0([pt(x0,yF,k),pt(x1,yF,k)],H*.0015,j+80),{w:lw*.6,k:.13,h:.8,e:.6,tp:1,dry:.5,seed:j+80}); } }
+  g.restore();
+  roomPatch(g,sp,L,R,W,H,tm,seed);
+  // a shadow along the foot of the back wall
+  { const sk=g.createLinearGradient(0,yF-H*.035,0,yF); sk.addColorStop(0,rgba(K,0)); sk.addColorStop(1,rgba(K,.1)); g.fillStyle=sk; g.fillRect(x0,yF-H*.035,x1-x0,H*.035); }
+  // the ceiling: joists running back to the wall, a beam across it overhead
+  g.save(); g.clip(R.ceil); { const jw=W*.034, n=Math.max(1,Math.round((x1-x0)/jw)), b=(x1-x0)/n;
+    for(let j=1;j<n;j++){ const xb=x0+j*b; ink([pt(xb,yC,1),pt(xb,yC,1.5)],lw*1.4,.32,.4,j+90); }
+    const kb=1.2, bh=H*.026, f0=pt(x0,yC,kb), f1=pt(x1,yC,kb), u0=pt(x0,yC+bh,kb), u1=pt(x1,yC+bh,kb), v0=pt(x0,yC+bh,kb*.975), v1=pt(x1,yC+bh,kb*.975);
+    g.fillStyle=rgba(P2,1); g.fill(roomPoly([f0,f1,u1,v1,v0,u0])); g.fillStyle=rgba(WOOD,.6); g.fill(roomPoly([f0,f1,u1,u0])); g.fillStyle=rgba([70,44,34],.7); g.fill(roomPoly([u0,u1,v1,v0]));
+    ink([u0,u1],lw*1.3,.75,.3,97); ink([f0,f1],lw,.6,.3,98); }
+  g.restore();
+  // the corners of the room
+  ink([[x0,yF],[x1,yF]],H*.007,.7,.4,6); ink([[x0,yC],[x1,yC]],H*.012,.6,.4,5);
+  for(const x of [x0,x1]){ ink([[x,yC],[x,yF]],H*.005,.55,.35,x>vx?7:8); ink([[x,yF],pt(x,yF,kE)],H*.006,.6,.4,x>vx?9:10); ink([[x,yC],pt(x,yC,1.5)],H*.009,.55,.4,x>vx?11:12); }
+  if(sp.win===false) return;
+  const [x,y,w,h]=L.win, [ox,oy,ow,oh]=L.winO, wc=R.wc;
+  // the wall's thickness round the opening, on the sides the eye can see
+  const F=[]; if(x<vx) F.push([[[x,y],[ox,oy],[ox,oy+oh],[x,y+h]],.14]); if(x+w>vx) F.push([[[x+w,y],[ox+ow,oy],[ox+ow,oy+oh],[x+w,y+h]],.14]);
+  if(y<vy) F.push([[[x,y],[x+w,y],[ox+ow,oy],[ox,oy]],.22]); if(y+h>vy) F.push([[[x,y+h],[x+w,y+h],[ox+ow,oy+oh],[ox,oy+oh]],.04]);
+  for(const [P,d] of F){ const p=roomPoly(P); g.fillStyle=rgba(P2,1); g.fill(p); g.fillStyle=rgba(wc,.42); g.fill(p); g.fillStyle=rgba(K,d); g.fill(p); }
+  // the lattice in its frame, set in the outer face of the wall; the wall's edge hides what lies behind it
+  g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip();
+  const wv=(a,b,sd)=>{ const r2=mulberry(sd), P=[]; for(let i=0;i<=6;i++){ const u=i/6; P.push([a[0]+(b[0]-a[0])*u+(r2()-.5)*H*.003,a[1]+(b[1]-a[1])*u+(r2()-.5)*H*.003]); } return P; };
+  const lv=sp.lattice??(seed%3), X=ox, Y=oy, Wl=ow, Hl=oh;
+  if(lv===1){ for(let k=1;k<10;k++) ink(wv([X+Wl*k/10,Y],[X+Wl*k/10,Y+Hl],k+20),Math.max(1,H*.0035),.6,.15,k+20); ink(wv([X,Y+Hl*.5],[X+Wl,Y+Hl*.5],41),Math.max(1,H*.004),.6,.15,41); }
+  else if(lv===2){ // cracked-ice lattice: points on a jittered grid, each joined to its three nearest: a net of small many-sided cells, the frame closing them in
+    const r3=mulberry(seed*7+3), pts=[], nx=7, ny=5; for(let i=0;i<=nx;i++) for(let j=0;j<=ny;j++){ const ex=i===0||i===nx, ey=j===0||j===ny; pts.push([X+Wl*(i/nx+(ex?0:(r3()-.5)*.1)),Y+Hl*(j/ny+(ey?0:(r3()-.5)*.14))]); }
+    const seen=new Set(); for(let k=0;k<pts.length;k++){ const p=pts[k], ds=pts.map((q,j)=>[Math.hypot(q[0]-p[0],q[1]-p[1]),j]).filter(d=>d[1]!==k).sort((a,b)=>a[0]-b[0]).slice(0,3);
+      for(const [,j] of ds){ const id=Math.min(k,j)+'_'+Math.max(k,j); if(seen.has(id)) continue; seen.add(id); const q=pts[j]; if((p[0]===q[0]&&(p[0]===X||p[0]===X+Wl))||(p[1]===q[1]&&(p[1]===Y||p[1]===Y+Hl))) continue; ink([p,q],Math.max(1,H*.0032),.55,.12,60+k); } } }
+  else { for(let k=1;k<6;k++) ink(wv([X+Wl*k/6,Y],[X+Wl*k/6,Y+Hl],k+20),Math.max(1,H*.004),.6,.15,k+20);
+    for(let k=1;k<4;k++) ink(wv([X,Y+Hl*k/4],[X+Wl,Y+Hl*k/4],k+40),Math.max(1,H*.004),.6,.15,k+40); }
+  const fw=H*.011; ink([[X,Y],[X+Wl,Y]],fw,.8,.35,1); ink([[X,Y+Hl],[X+Wl,Y+Hl]],fw,.8,.35,2); ink([[X,Y],[X,Y+Hl]],fw,.8,.35,3); ink([[X+Wl,Y],[X+Wl,Y+Hl]],fw,.8,.35,4);
+  g.restore();
+  // the edge of the wall round the opening
+  const ew=H*.006; ink([[x,y],[x+w,y]],ew,.75,.3,31); ink([[x,y+h],[x+w,y+h]],ew,.75,.3,32); ink([[x,y],[x,y+h]],ew,.75,.3,33); ink([[x+w,y],[x+w,y+h]],ew,.75,.3,34);
+  for(const [a,b] of [[[x,y],[ox,oy]],[[x+w,y],[ox+ow,oy]],[[x,y+h],[ox,oy+oh]],[[x+w,y+h],[ox+ow,oy+oh]]]) if(a[0]>=x-1&&b[0]>=x-1&&a[0]<=x+w+1&&b[0]<=x+w+1&&b[1]>=y-1&&b[1]<=y+h+1) ink([a,b],H*.003,.5,.3,35);
+  // a rolled bamboo blind hanging inside the opening under its head
+  { const by=y+h*.02, bh=h*.07; g.fillStyle=rgba([178,150,96],.55); g.beginPath(); g.moveTo(x-w*.02,by); g.bezierCurveTo(x+w*.3,by-bh*.2,x+w*.7,by+bh*.15,x+w*1.02,by); g.lineTo(x+w*1.02,by+bh); g.bezierCurveTo(x+w*.7,by+bh*1.15,x+w*.3,by+bh*.85,x-w*.02,by+bh); g.closePath(); g.fill();
+    for(let k=0;k<4;k++) ink(wv([x-w*.02,by+bh*(.2+k*.22)],[x+w*1.02,by+bh*(.2+k*.22)],k+60),Math.max(.8,H*.0022),.5,.1,k+60); ink(wv([x+w*.3,by+bh],[x+w*.3,by+bh*2.2],70),Math.max(.8,H*.002),.6,0,70); ink(wv([x+w*.7,by+bh],[x+w*.7,by+bh*2.4],71),Math.max(.8,H*.002),.6,0,71); } }
+// The light of the room. The sun comes in through the window along a direction of its own for the time of day (c: how far forward it
+// travels for each unit it falls; sg: how far sideways, toward the middle of the room): every point of the window throws its light onto the
+// floor, so the patch is the window's own shape laid down on the floor, the lattice's bars as shadows in it. By day it lies short below
+// the window; at dawn and dusk the sun is low, so it is long, warm and slanting. None under rain or snow; at night none (the moon's light,
+// when a moon is out, is a faint cool hole in the dark instead).
+function roomSun(L,R,W,H,tm){ if(!L.winV||!(L.win[2]>2)) return null; const [x,y,w,h]=L.win, mid=x+w/2<W/2?1:-1;
+  const c=tm==='dusk'?.95:tm==='dawn'?.85:tm==='night'?.7:.55, sg=(tm==='dusk'||tm==='dawn'?.32:.12)*mid;
+  const F=(X,Y)=>{ const hh=R.yF-Y, d=Math.min(W*.6,hh*c), k=W/(W-d); return R.pt(X+hh*sg,R.yF,k); };
+  return {F,poly:[F(x,y+h),F(x+w,y+h),F(x+w,y),F(x,y)]}; }
+// a soft-edged polygon (build time): a canvas around it, the shape filled through a blur; a = its alpha, col its colour
+function softPoly(P,col,a,blur){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const [x,y] of P){ x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y); }
+  const m=blur*3+2; x0-=m; y0-=m; x1+=m; y1+=m; const [c,g]=mk(Math.max(2,x1-x0),Math.max(2,y1-y0)); g.translate(-x0,-y0);
+  soft(g,blur,rgba(col,a),(q,f)=>{ q.fillStyle=f; q.fill(roomPoly(P)); }); c.x0=x0; c.y0=y0; return c; }
+// the patch of sunlight on the floor (in the room's middle layer), with the lattice's shadow in it
+function roomPatch(g,sp,L,R,W,H,tm,seed){ if(tm==='night'||sp.wx||sp.win===false) return; const S=roomSun(L,R,W,H,tm); if(!S) return;
+  const col=tm==='dusk'?[255,190,112]:tm==='dawn'?[252,206,160]:[255,252,236], a=tm==='day'?.42:.42, c=softPoly(S.poly,col,a,H*.012);
+  g.save(); g.clip(R.floor); put(g,c,c.x0,c.y0);
+  const [x,y,w,h]=L.winO, lv=sp.lattice??(seed%3); if(lv!==2){ const nv=lv===1?10:6, nh=lv===1?2:4; g.strokeStyle=rgba(K,.07); g.lineWidth=Math.max(1,H*.004); g.beginPath();
+    for(let k=1;k<nv;k++){ const X=x+w*k/nv, a0=S.F(X,y+h), b0=S.F(X,y); g.moveTo(a0[0],a0[1]); g.lineTo(b0[0],b0[1]); }
+    for(let k=1;k<nh;k++){ const Y=y+h*k/nh, a0=S.F(x,Y), b0=S.F(x+w,Y); g.moveTo(a0[0],a0[1]); g.lineTo(b0[0],b0[1]); } g.stroke(); }
+  g.restore(); }
+// The dark of a night room (and the dimness of dusk and dawn): one layer laid over the whole room after everything in it, with soft holes
+// where light is: the window and the doorway, the sun's or the moon's patch, and a pool round every lamp, candle or fire, on the wall and
+// on the floor at its foot, so that what stands near a lamp is lit on the side toward it and the corners stay dark. Each light also has a
+// warm glow, laid on after the dark with the flame's flicker; a light that is lit or put out during the scene has its hole filled in
+// (a "plug") while it is out. All of it is built here, once; a frame lays the layer down and the glows over it (roomNight in stage.js).
+const LIGHT_T={lamp2:1,lamps:1,pot:1,ding:1,stove:1,torch:1};
+function roomLight(sp,L,W,H){ const tm=sp.tm||'day', R=L.room; if(!R) return; const N=tm==='night'?1:tm==='dusk'?.4:tm==='dawn'?.3:0;
+  const lights=[]; (sp.a||[]).forEach(([ty,o],i)=>{ // a ghost (a vision, a dream, the dead) is pale and haloed: it keeps its light in the dark, without a lamp's glow
+    if(o.ghost&&o.z!=='sky'&&!Array.isArray(o.x)&&!Array.isArray(o.y)){ lights.push({i,ty:'ghost',x:(o.x??.5)*W,y:(o.y==='g'?H*.9:o.y==='r'?H*.6:(o.y??.8)*H)-H*.12,fy:null,R:H*(o.halo||.22)*1.15,k:.75,ghost:1}); return; }
+    if(!LIGHT_T[ty]||o.ghost||o.z==='sky'||o.lit===false) return; const V=v=>Array.isArray(v)?v[0]:v, x=V(o.x??.5)*W, y=(typeof V(o.y)==='number'?V(o.y):.8)*H+H*(o.dy||0);
+    if(ty==='lamp2'){ const h=H*(V(o.ss)||.3); lights.push({i,ty,x,y:y-h*1.05,fy:y,R:Math.max(h*1.25,H*.3),k:1,h}); }
+    else if(ty==='torch'){ const h=H*(V(o.ss)||.12); lights.push({i,ty,x:x+h*.12,y:y-h*1.1,fy:y,R:h*2.6,k:1}); }
+    else if(ty==='lamps'){ const n=o.n||8, x1=V(o.x1??o.x)*W; for(let k=0;k<n;k++) lights.push({i,ty,x:lerp(x,x1,(k+.5)/n),y:y+Math.sin(k*1.7)*H*.02,fy:null,R:H*.13,k:.8}); }
+    else { const s=H*(V(o.ss)||(ty==='stove'?.2:.1)); lights.push({i,ty,x,y:y-s*(ty==='stove'?.3:.15),fy:y,R:Math.max(s*2.2,H*.16),k:.85}); } });
+  L.lights=lights; L.lightN=N;
+  // the glow of each light, added ('lighter') with the flame's flicker: in a room with a dark layer only a small glow round the flame (the
+  // wide warm pool is in the layer itself); in a day room that a 'dark' actor darkens, the whole pool, on the wall and on the floor at its foot
+  for(const l of lights){ if(l.ghost) continue; const big=N<=0, r=l.R*(big?.85:.42), dy=big&&l.fy!=null?Math.max(0,l.fy-l.y):0, [c,g]=mk(r*2,r*2+dy*.6), gr=g.createRadialGradient(r,r,0,r,r,r);
+    gr.addColorStop(0,`rgba(255,196,120,${big?.36:.3})`); gr.addColorStop(.35,`rgba(255,186,110,${big?.14:.12})`); gr.addColorStop(1,'rgba(255,180,100,0)'); g.fillStyle=gr; g.fillRect(0,0,r*2,r*2);
+    if(dy){ g.save(); g.translate(r,r+dy); g.scale(1,.26); const pg=g.createRadialGradient(0,0,0,0,0,r*.8); pg.addColorStop(0,'rgba(255,190,110,.2)'); pg.addColorStop(1,'rgba(255,190,110,0)'); g.fillStyle=pg; g.fillRect(-r,-r,r*2,r*2); g.restore(); }
+    l.glow=c; l.gx=l.x-r; l.gy=l.y-r; }
+  if(N<=0) return; // a day room: no layer of its own (a 'dark' actor darkens it, and its lights glow over that)
+  const M=L.M, Wd=W+M*2, col=tm==='night'?[14,18,32]:tm==='dusk'?[46,30,22]:[30,30,44], A=tm==='night'?.5:tm==='dusk'?.22:.17;
+  const [c,g]=mk(Wd,H); g.translate(M,0); g.fillStyle=rgba(col,A); g.fillRect(-M,0,Wd,H);
+  g.globalCompositeOperation='destination-out';
+  const hole=(P,a,blur)=>{ const pc=softPoly(P,[0,0,0],a,blur); put(g,pc,pc.x0,pc.y0); };
+  const openR=[L.winV,L.doorV].filter(V=>V&&V[2]>2);
+  for(const [x,y,w,h] of openR) hole([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],.62,H*.006);
+  // furniture standing in front of the window or the doorway hides it: over it the dark is laid back (its own silhouette, tinted)
+  if(openR.length){ g.save(); g.globalCompositeOperation='source-over'; const cl=new Path2D(); for(const [x,y,w,h] of openR) cl.rect(x,y,w,h); g.clip(cl);
+    (sp.a||[]).forEach(([ty,o],i)=>{ if(o.ghost||o.z==='sky'||Array.isArray(o.x)||Array.isArray(o.y)||Array.isArray(o.s)||Array.isArray(o.ss)) return;
+      const x=(o.x??.5)*W, y=(o.y==='g'?R.yF:typeof o.y==='number'?o.y*H:R.yF)+H*(o.dy||0), cv=L.spr&&L.spr[i]?L.spr[i]:ty==='bed'&&typeof bedCanvas==='function'?bedCanvas(o,i,x,y,W,H,L):ty==='bookcase'&&typeof bookcaseCanvas==='function'?bookcaseCanvas(o,i,x,y,W,H,L,o.dir||1):null; if(!cv) return;
+      const x0=x-cv.ax, y0=y-cv.ay; if(!openR.some(([a,b,w,h])=>x0<a+w&&x0+cv.cw>a&&y0<b+h&&y0+cv.ch>b)) return;
+      const [tc,tg]=mk(cv.cw,cv.ch); tg.drawImage(cv,0,0,cv.cw,cv.ch); tg.globalCompositeOperation='source-in'; tg.fillStyle=rgba(col,A*.85); tg.fillRect(0,0,cv.cw,cv.ch); g.drawImage(tc,x0,y0,cv.cw,cv.ch); tc.width=tc.height=1; });
+    g.restore(); }
+  // the inscription's column is left lighter, as a painter leaves the paper bare where the poem will be written
+  { const cx=(sp.side||'right')==='right'?W*.92:W*.08; g.save(); g.translate(cx,H*.36); g.scale(1,3.2); const gr=g.createRadialGradient(0,0,0,0,0,W*.15); gr.addColorStop(0,'rgba(0,0,0,.5)'); gr.addColorStop(.55,'rgba(0,0,0,.3)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(-W*.15,-W*.15,W*.3,W*.3); g.restore(); }
+  { const S=sp.win!==false&&!sp.wx?roomSun(L,R,W,H,tm):null, moon=(sp.a||[]).some(a=>a[0]==='moon'&&!(a[1].z==='fg'))&&!(sp.a||[]).some(a=>a[0]==='beam'); if(S&&(tm!=='night'||moon)){ g.save(); g.clip(R.floor); hole(S.poly,tm==='night'?.35:.6,H*.014); g.restore(); } }
+  const holeR=(x,y,r,a,sy)=>{ g.save(); g.translate(x,y); g.scale(1,sy); const gr=g.createRadialGradient(0,0,0,0,0,r); gr.addColorStop(0,`rgba(0,0,0,${a})`); gr.addColorStop(.4,`rgba(0,0,0,${a*.62})`); gr.addColorStop(.75,`rgba(0,0,0,${a*.2})`); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(-r,-r,r*2,r*2); g.restore(); };
+  const warm=(x,y,r,a,sy)=>{ g.save(); g.globalCompositeOperation='source-over'; g.translate(x,y); g.scale(1,sy); const gr=g.createRadialGradient(0,0,0,0,0,r); gr.addColorStop(0,`rgba(255,190,112,${a})`); gr.addColorStop(.45,`rgba(255,184,106,${a*.45})`); gr.addColorStop(1,'rgba(255,180,100,0)'); g.fillStyle=gr; g.fillRect(-r,-r,r*2,r*2); g.restore(); };
+  for(const l of lights){ holeR(l.x,l.y,l.R,.92*l.k,1); if(l.fy!=null) holeR(l.x,l.fy,l.R*.9,.7*l.k,.3); if(!l.ghost){ warm(l.x,l.y,l.R*.95,.1*l.k,1); if(l.fy!=null) warm(l.x,l.fy,l.R*.75,.1*l.k,.3); }
+    // the plug that fills this light's hole again while it is not lit (a lamp lit with line 2, or put out)
+    const o=sp.a[l.i][1]; if(o.t&&(o.t[0]>0||o.t[1]<(sp.dur||14))){ const r=l.R, dy=l.fy!=null?l.fy-l.y:0, [pc,pg]=mk(r*2,r*2+dy*1.3), cy=r;
+      const st=(q,u,a)=>q.addColorStop(u,rgba(col,A*a/(1-A+A*a)));
+      let gr=pg.createRadialGradient(r,cy,0,r,cy,r); st(gr,0,.92*l.k); st(gr,.4,.92*l.k*.62); st(gr,.75,.92*l.k*.2); st(gr,1,0); pg.fillStyle=gr; pg.fillRect(0,0,r*2,r*2);
+      if(l.fy!=null){ pg.save(); pg.translate(r,cy+dy); pg.scale(1,.3); gr=pg.createRadialGradient(0,0,0,0,0,r*.9); st(gr,0,.7*l.k); st(gr,.4,.7*l.k*.62); st(gr,1,0); pg.fillStyle=gr; pg.fillRect(-r,-r,r*2,r*2); pg.restore(); }
+      l.plug=pc; l.px=l.x-r; l.py=l.y-cy; } }
+  g.globalCompositeOperation='source-over';
+  L.nightOv=c; }
+// a hand-ruled line (as ix_hand in props.js, which loads later)
+const ix_hand0=(P,amp,seed)=>{ const r=mulberry(seed), out=[]; for(let i=0;i<P.length-1;i++){ const a=P[i], b=P[i+1], d=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(2,Math.ceil(d/Math.max(4,amp*30))); for(let j=0;j<n;j++){ const u=j/n; out.push([a[0]+(b[0]-a[0])*u+(r()-.5)*amp,a[1]+(b[1]-a[1])*u+(r()-.5)*amp]); } } out.push(P[P.length-1].slice(0,2)); return out; };
 function buildSet(sp,W,H,seed){
   const L={M:W*.05}, M=L.M, r=mulberry(seed), k6=H/600, Wd=W+M*2, S=sp.s||'river', tm=sp.tm||'day';
   const lay=()=>{ const [c,g]=mk(Wd,H); g.translate(M,0); return [c,g]; };
@@ -166,25 +347,28 @@ function buildSet(sp,W,H,seed){
   // weather that comes (or goes) during the scene: L.late holds the clear sky and the weather's layers, drawn by stage.js under the land
   const late=!!(sp.wxt&&(sp.wx==='rain'||sp.wx==='storm'||sp.wx==='snow'));
   let [c,g]=lay(); L.bg=c;
-  if(late){ const [cc,cg]=sp.wx==='snow'?[null,null]:mk(Wd,H), q={g:null,c:cg}; skyTone(null,Wd,H,tm,sp.wx,r,q); // (snow has no clouds)
+  if(late){ const [cc,cg]=sp.wx==='snow'||S==='room'?[null,null]:mk(Wd,H), q={g:null,c:cg}; skyTone(null,Wd,H,tm,sp.wx,r,q); // (snow has no clouds, a room none on its walls)
     let cl=null; if(q.bot){ const ch=Math.min(H,Math.ceil(q.bot)); [cl]=mk(Wd,ch); cl.getContext('2d').drawImage(cc,0,0,cc.cw,cc.ch); } if(cc) cc.width=cc.height=1;
-    L.late={Wd,tm,tone:sp.wx==='storm'?0:.12,cl}; }
-  else { g.save(); g.translate(-M,0); skyTone(g,Wd,H,tm,sp.wx,r); g.restore(); }
+    L.late={Wd,tm,tone:S==='room'?(sp.wx==='snow'?.05:.1):sp.wx==='storm'?0:.12,cl}; }
+  else if(S!=='room'){ g.save(); g.translate(-M,0); skyTone(g,Wd,H,tm,sp.wx,r); g.restore(); }
   if(S==='room'){
-    // the wall: plaster laid in as an uneven wash, warm by day and indigo at night, darker under the ceiling and in the corners
-    { const night=tm==='night', wc=night?[30,34,48]:tm==='dusk'?[112,88,66]:tm==='dawn'?[112,96,84]:[104,96,82]; g.fillStyle=rgba(wc,night?.4:.27); g.fillRect(-M,0,Wd,H);
-      for(let k=0;k<7;k++) wash(g,blobPath(W*(r()*1.1-.05),H*(.1+r()*.6),W*(.12+r()*.16),H*(.08+r()*.14),seed+60+k,.3),k%3?wc:P2,k%3?.05+r()*.05:.07,W*.03,0);
-      let gr=g.createLinearGradient(0,0,0,H*.5); gr.addColorStop(0,rgba(K,night?.2:.13)); gr.addColorStop(1,rgba(K,0)); g.fillStyle=gr; g.fillRect(-M,0,Wd,H*.5);
-      gr=g.createRadialGradient(W*.5,H*.5,W*.38,W*.5,H*.5,W*.75); gr.addColorStop(0,rgba(K,0)); gr.addColorStop(1,rgba(K,night?.2:.13)); g.fillStyle=gr; g.fillRect(-M,0,Wd,H); }
-    const wn=sp.win===false?[-1,-1,.001,.001]:sp.win||[.56,.13,.3,.38]; L.win=[W*wn[0],H*wn[1],W*wn[2],H*wn[3]];
-    const wclip=x=>{ x.beginPath(); x.rect(L.win[0]+M,L.win[1],L.win[2],L.win[3]); x.clip(); };
-    g.save(); g.translate(-M,0); wclip(g); g.fillStyle=rgba(P2,1); g.fillRect(0,0,Wd,H);
-    if(late){ const [oc,og]=mk(Wd,H); og.save(); wclip(og); skyTone(g,Wd,H,tm,sp.wx,r,{g:og,c:og}); og.restore(); g.restore(); // the window's sky clear, its grey and clouds in their own layer (cut to the window), the view on a new one
-      const [ov]=mk(L.win[2],L.win[3]); ov.getContext('2d').drawImage(oc,-(L.win[0]+M),-L.win[1],oc.cw,oc.ch); oc.width=oc.height=1;
-      Object.assign(L.late,{room:1,bg0:c,ov,ox:L.win[0]+M,oy:L.win[1]}); [c,g]=lay(); L.bg=c; g.save(); g.translate(-M,0); wclip(g); }
-    else skyTone(g,Wd,H,tm,sp.wx,r);
-    if(sp.view!=='sky'){ const rg=ridge(W,H,{base:(L.win[1]+L.win[3]*.85)/H,amp:.1,freq:3,seed:seed+1,dark:.5,fade:.2,tex:.1}); put(g,rg.c,0,0); } g.restore();
-    if(sp.win!==false){ const [wx,wy,ww,wh]=L.win, cx=wx+ww/2, cy=wy+wh/2, rr=Math.max(ww,wh)*1.25, gl=g.createRadialGradient(cx,cy,Math.min(ww,wh)*.4,cx,cy,rr); gl.addColorStop(0,rgba(P2,tm==='night'?.1:.3)); gl.addColorStop(1,rgba(P2,0)); g.fillStyle=gl; g.fillRect(cx-rr,cy-rr,rr*2,rr*2); }
+    // the room in perspective (roomGeo): plaster walls and ceiling, the window an opening in the back wall with the view beyond it
+    const R=L.room=roomGeo(sp,W,H); L.hz=R.hz;
+    const wn=sp.win===false?[-1,-1,.001,.001]:sp.win||[.56,.13,.3,.38]; L.win=[W*wn[0],H*wn[1],W*wn[2],H*wn[3]]; if(sp.win!==false) roomWin(L,R);
+    roomShell(g,sp,L,R,W,H,tm,r,seed);
+    if(!late&&(sp.wx==='rain'||sp.wx==='storm'||sp.wx==='snow')){ g.fillStyle=rgba(K,sp.wx==='snow'?.05:.1); g.fillRect(-W,0,W*3,H); } // a wet day dims the room
+    if(sp.win!==false){ const [vx0,vy0,vw,vh]=L.winV, vclip=x=>{ x.beginPath(); x.rect(vx0,vy0,vw,vh); x.clip(); };
+      g.save(); vclip(g); g.fillStyle=rgba(P2,1); g.fillRect(vx0,vy0,vw,vh); roomSky(g,W,H,tm,R.hz);
+      if(tm==='night'&&!sp.wx){ const rs=mulberry(seed*5+1); for(let k=0;k<26;k++){ const sx=vx0+rs()*vw, sy=vy0+rs()*vh, a=.35+rs()*.6; if(sy>H*R.hz) continue; g.fillStyle=rgba(P2,a); g.beginPath(); g.arc(sx,sy,(.5+rs()*1.1)*k6,0,6.283); g.fill(); } }
+      if(sp.view!=='sky'){ const rg=ridge(W,H,{base:R.hz+.012,amp:.09,freq:3,seed:seed+1,dark:tm==='night'?.85:.5,fade:.14,tex:.1}); put(g,rg.c,-M,0); }
+      if(!late) roomWeather(g,W,H,sp.wx,vx0,vy0,vw,vh,seed);
+      g.restore();
+      if(late){ const [ov,og]=mk(L.win[2],L.win[3]); og.translate(-L.win[0],-L.win[1]); og.save(); vclip(og); roomWeather(og,W,H,sp.wx,vx0,vy0,vw,vh,seed); og.restore(); // the weather beyond the window in its own layer, laid over the clear view as it comes
+        Object.assign(L.late,{room:1,bg0:c,ov,ox:L.win[0]+M,oy:L.win[1]}); [c,g]=lay(); L.bg=c; }
+      // the daylight round the window, on the wall only
+      { const [wx,wy,ww,wh]=L.win, cx=wx+ww/2, cy=wy+wh/2, rr=Math.max(ww,wh)*1.25, gl=g.createRadialGradient(cx,cy,Math.min(ww,wh)*.4,cx,cy,rr), wet=sp.wx&&!late?.5:1; gl.addColorStop(0,rgba(P2,(tm==='night'?.08:.26)*wet)); gl.addColorStop(1,rgba(P2,0));
+        g.save(); const cp=new Path2D(); cp.addPath(R.back); cp.rect(wx,wy,ww,wh); g.clip(cp,'evenodd'); g.fillStyle=gl; g.fillRect(cx-rr,cy-rr,rr*2,rr*2); g.restore(); } }
+    else if(late){ const [ov]=mk(1,1); Object.assign(L.late,{room:1,bg0:c,ov,ox:0,oy:0}); [c,g]=lay(); L.bg=c; }
   } else {
     const far=sp.far||(S==='gorge'?'peaks':S==='mist'||S==='sky'?'none':'hills');
     if(far==='peaks'){ for(let k=0;k<6;k++){ const px=W*(.06+k*.18+(r()-.5)*.05), ty=H*(.18+r()*.2), pw=W*(.06+r()*.05); place(g,pillar({x:px,ty,by:H*(hz+.04),w:pw,seed:seed+k,dark:.36,tex:.15,top:.5,dome:.3,fade:.55})); (L.lands||(L.lands=[])).push({f:x=>Math.abs(x-px)<pw*.42?ty+H*.012:H*2,layer:'bg'}); } }
@@ -209,28 +393,12 @@ function buildSet(sp,W,H,seed){
     if(S==='field') for(let k=0;k<9;k++){ const y0=H*(.6+k*.035), x0=W*(.1+r()*.3), x1=x0+W*(.25+r()*.3); stroke(g,bz(x0,y0,x0+(x1-x0)*.3,y0-H*.02,x0+(x1-x0)*.7,y0-H*.02,x1,y0,16),{w:1.2*k6,k:.4,h:.5,e:.5,tp:1,dry:.6,seed:k}); } }
   if(S==='peaks'){ const fx=sp.fx??.5; [-.13,0,.13].forEach((dx,k)=>{ const ty=H*(.08+r()*.2-(k===1?.05:0)), pw=W*(.11+r()*.06), px=W*(fx+dx); place(g,pillar({x:px,ty,by:H*1.04,w:pw,seed:seed+30+k,dark:.9,tex:.3,top:.6,dome:.3,fade:.35,side:dx<0?-1:1})); (L.lands||(L.lands=[])).push({f:x=>Math.abs(x-px)<pw*.42?ty+H*.01:H*2,layer:'mid'}); }); }
   if(S==='town'){ const tx=sp.tx??.5, rg=ridge(W,H,{base:hz+.01,amp:.16,freq:1.4,peakAt:(W*tx+M)/W,seed:seed+3,dark:.55,fade:.03,tex:.2}); put(g,rg.c,-M,0); L.ridge=x=>rg.yAt(x+M); (L.lands||(L.lands=[])).push({f:L.ridge,layer:'mid'}); }
-  if(S==='room'){ const [x,y,w,h]=L.win, ink=(P,wd,k,d,sd)=>stroke(g,P,{w:wd,k,h:.9,e:.7,tp:1,dry:d,seed:sd});
-    if(sp.win!==false){ ink([[x,y],[x+w,y]],H*.012,.8,.35,1); ink([[x,y+h],[x+w,y+h]],H*.012,.8,.35,2); ink([[x,y],[x,y+h]],H*.012,.8,.35,3); ink([[x+w,y],[x+w,y+h]],H*.012,.8,.35,4);
-    // lattice laid in by hand: each bar a brush stroke that wavers a little; a rolled bamboo blind under the lintel
-    const wv=(a,b,sd)=>{ const rr=mulberry(sd), P=[]; for(let i=0;i<=6;i++){ const u=i/6; P.push([a[0]+(b[0]-a[0])*u+(rr()-.5)*H*.003,a[1]+(b[1]-a[1])*u+(rr()-.5)*H*.003]); } return P; };
-    const lv=sp.lattice??(seed%3);
-    if(lv===1){ for(let k=1;k<10;k++) ink(wv([x+w*k/10,y],[x+w*k/10,y+h],k+20),Math.max(1,H*.0035),.6,.15,k+20); ink(wv([x,y+h*.5],[x+w,y+h*.5],41),Math.max(1,H*.004),.6,.15,41); }
-    else if(lv===2){ // cracked-ice lattice: bars meeting at odd angles, every cell its own shape
-      // points on a jittered grid, each joined to its three nearest: a net of small many-sided cells, the frame closing them in
-      const rr=mulberry(seed*7+3), pts=[], nx=7, ny=5; for(let i=0;i<=nx;i++) for(let j=0;j<=ny;j++){ const ex=i===0||i===nx, ey=j===0||j===ny; pts.push([x+w*(i/nx+(ex?0:(rr()-.5)*.1)),y+h*(j/ny+(ey?0:(rr()-.5)*.14))]); }
-      const seen=new Set(); for(let k=0;k<pts.length;k++){ const p=pts[k], ds=pts.map((q,j)=>[Math.hypot(q[0]-p[0],q[1]-p[1]),j]).filter(d=>d[1]!==k).sort((a,b)=>a[0]-b[0]).slice(0,3);
-        for(const [,j] of ds){ const id=Math.min(k,j)+'_'+Math.max(k,j); if(seen.has(id)) continue; seen.add(id); const q=pts[j]; if((p[0]===q[0]&&(p[0]===x||p[0]===x+w))||(p[1]===q[1]&&(p[1]===y||p[1]===y+h))) continue; ink([p,q],Math.max(1,H*.0032),.55,.12,60+k); } } }
-    else { for(let k=1;k<6;k++) ink(wv([x+w*k/6,y],[x+w*k/6,y+h],k+20),Math.max(1,H*.004),.6,.15,k+20);
-    for(let k=1;k<4;k++) ink(wv([x,y+h*k/4],[x+w,y+h*k/4],k+40),Math.max(1,H*.004),.6,.15,k+40); }
-    { const by=y+h*.02, bh=h*.07; g.fillStyle=rgba([178,150,96],.55); g.beginPath(); g.moveTo(x-w*.02,by); g.bezierCurveTo(x+w*.3,by-bh*.2,x+w*.7,by+bh*.15,x+w*1.02,by); g.lineTo(x+w*1.02,by+bh); g.bezierCurveTo(x+w*.7,by+bh*1.15,x+w*.3,by+bh*.85,x-w*.02,by+bh); g.closePath(); g.fill();
-      for(let k=0;k<4;k++) ink(wv([x-w*.02,by+bh*(.2+k*.22)],[x+w*1.02,by+bh*(.2+k*.22)],k+60),Math.max(.8,H*.0022),.5,.1,k+60); ink(wv([x+w*.3,by+bh],[x+w*.3,by+bh*2.2],70),Math.max(.8,H*.002),.6,0,70); ink(wv([x+w*.7,by+bh],[x+w*.7,by+bh*2.4],71),Math.max(.8,H*.002),.6,0,71); } }
-    ink([[-M,H*.08],[W+M,H*.08]],H*.02,.6,.4,5); ink([[-M,H*.8],[W+M,H*.8]],H*.008,.7,.4,6); { const fl=g.createLinearGradient(0,H*.8,0,H); fl.addColorStop(0,rgba([52,44,36],.26)); fl.addColorStop(.25,rgba([52,44,36],.14)); fl.addColorStop(1,rgba([52,44,36],.1)); g.fillStyle=fl; g.fillRect(-M,H*.8,Wd,H*.2);
-      const sk=g.createLinearGradient(0,H*.765,0,H*.8); sk.addColorStop(0,rgba(K,0)); sk.addColorStop(1,rgba(K,.1)); g.fillStyle=sk; g.fillRect(-M,H*.765,Wd,H*.035); }
+  if(S==='room'){ roomMid(g,sp,L,L.room,W,H,tm,seed);
     if(sp.bed===true){ g.save(); g.translate(W*.26,H*.8); figDraw(g,'couch',0,0,W*.2,1,{paint:true}); g.restore(); } }
   if(typeof SETX!=='undefined') SETX.forEach(f=>f(g,W,H,sp,L,'mid'));
   [c,g]=lay(); L.fg=c;
   if((S==='shore'||S==='valley'||S==='field'||sp.bank)&&!sp.flat){ const bank=ridge(W,H,{base:sp.bankY??.93,amp:.06,freq:1.3,seed:seed+7,dark:.72,fade:.07,tex:.3,pools:12,moss:.045}); put(g,bank.c,-M,0); L.ground=x=>bank.yAt(x+M); L.hasBank=1; }
-  if(S==='room') L.ground=()=>H*.8;
+  if(S==='room'){ L.ground=()=>H*.8; if(!sp.cols) L.fgEmpty=1; } // (a room's front layer holds only its columns)
   if(typeof SETX!=='undefined') SETX.forEach(f=>f(g,W,H,sp,L,'fg'));
   if(S!=='room'&&typeof skyClips==='function') skyClips(L,W,H,sp);
   return L;
@@ -249,7 +417,7 @@ function tracks(g,s){ for(let k=0;k<7;k++){ const x=-s+k*s*.32, y=Math.sin(k*1.3
 const SPRITES={ // [width, height] in units of s, then a painter with the base centre at the origin
   pav:[1.7,1.15,(g,s)=>inkHall(g,0,0,s)], tower:[1.7,1.95,(g,s)=>{ inkHall(g,0,0,s); g.fillStyle=rgba(P2,.95); g.fillRect(-s*.3,-s*.95,s*.6,s*.4); inkHall(g,0,-s*.78,s*.72); }],
   hut:[1.15,.8,(g,s,o)=>inkHut(g,0,0,s,o.seed||3)], temple:[2,1.3,(g,s)=>{ g.fillStyle=rgba(K,.12); g.fillRect(-s*.8,-s*.08,s*1.6,s*.08); stroke(g,[[-s*.85,0],[s*.85,0]],{w:s*.02,k:.75,h:1,e:.8,tp:1,dry:.4,seed:3}); inkHall(g,0,-s*.08,s*1.1); }],
-  pagoda:[.8,1.2,(g,s)=>pagoda(g,0,0,s)], wall:[2.6,1,(g,s,o)=>wallTown(g,s,o.seed||4)], buddha:[1.4,1.25,(g,s)=>buddha(g,s)], books:[1.4,1.05,(g,s)=>books(g,s)], tents:[2,.6,(g,s)=>tents(g,s)], tracks:[2.4,.5,(g,s)=>tracks(g,s)],
+  pagoda:[.8,1.2,(g,s)=>pagoda(g,0,0,s)], wall:[2.6,1,(g,s,o)=>wallTown(g,s,o.seed||4)], buddha:[1.4,1.25,(g,s)=>buddha(g,s)], books:[1.4,1.05,(g,s,o,env)=>books(g,s,o,env)], tents:[2,.6,(g,s)=>tents(g,s)], tracks:[2.4,.5,(g,s)=>tracks(g,s)],
   rock:[1.3,.75,(g,s,o)=>inkRock(g,0,0,s,s*(o.hr||.5),o.seed||5)], terrace:[1.6,.55,(g,s,o)=>{ inkRock(g,0,0,s*1.3,s*.3,o.seed||6); stroke(g,[[-s*.55,-s*.25],[s*.55,-s*.26]],{w:s*.02,k:.8,h:1,e:.8,tp:1,dry:.4,seed:6}); }],
   pine:[1.7,1.25,(g,s,o)=>inkPine(g,0,0,s,o.seed||7,o.lean||0)], tree:[1.5,1.25,(g,s,o)=>leafTree(g,0,0,s,o.seed||8,{lean:o.lean||0,autumn:o.autumn,bare:o.bare,blossom:o.blossom})],
   willow:[1.5,1.25,(g,s,o)=>{ const P=willowTrunk(g,0,0,s,o.seed||9); if(o.sink) willowStrands(g,P,s,0,0); else return (g2,t,wind,winter)=>willowStrands(g2,P,s,t,wind,winter); }], bamboo:[1.2,1.35,(g,s,o)=>{ const T=bambooStalks(g,0,0,s,o.seed||10,3); if(o.sink) bambooLeaves(g,T,s*.16,0,0); else return (g2,t,wind)=>bambooLeaves(g2,T,s*.16,t,wind); }],

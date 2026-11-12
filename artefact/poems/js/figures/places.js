@@ -573,7 +573,14 @@ function bookcaseItems(){ const ink=.85, it=[], r=mulberry(31);
         it.push(['o',cr(e,true),1],['f',cr(e,true),.4,PAPERW,2],['s',cr(e,true),2,ink,'i'],['d',cr(blob(cx,cy,9,8,k+i,.1,7),true),.6]); if(k%3===1) it.push(['f',ribbon([[cx,cy+28],[cx+6,cy+70]],10,8,3),.7,ZHU,2]); } } });
   return it; }
 defFig('bookcase',{a:bookcaseItems()});
-function books(g,s){ figDraw(g,'bookcase',0,0,s*.9,1,{paint:true}); }
+// the bookcase in the room's perspective: the cabinet .38 of its width deep, its top seen when the eye is above it, the end turned to the
+// middle; the front (shelves, books, scroll ends) as before. h = its height (as figDraw's), C = a perspCam for it (none: the front alone)
+function bookcaseP(g,h,dir,C){ if(C){ const sc=h/1000, vx=C.vx/sc, vy=-C.eh/sc, f=C.f/sc, D=430, Pp=(X,Y,Z)=>{ const m=f/(f+Z); return [(vx+(X-vx)*m)*sc,(vy+(Y-vy)*m)*sc]; };
+    const face=(Q,dk)=>{ const p=new Path2D(); Q.forEach((q,j)=>{ const a=Pp(...q); j?p.lineTo(a[0],a[1]):p.moveTo(a[0],a[1]); }); p.closePath(); g.fillStyle=rgba(P2,1); g.fill(p); g.fillStyle=rgba(WOOD,.5); g.fill(p); g.fillStyle=rgba(K,dk); g.fill(p); g.strokeStyle=rgba(K,.7); g.lineWidth=Math.max(.8,h*.004); g.stroke(p); };
+    const sx=vx>560?560:vx<-560?-560:null; if(sx!=null) face([[sx,0,0],[sx,0,D],[sx,-900,D],[sx,-900,0]],.22);
+    if(vy<-900) face([[-560,-900,0],[560,-900,0],[560,-900,D],[-560,-900,D]],.06); }
+  figDraw(g,'bookcase',0,0,h,dir,{paint:true}); }
+function books(g,s,o,env){ bookcaseP(g,s*.9,1,env&&env.W?perspCam(s,o,env):null); }
 // ---- hand scrolls tied with ribbons
 function scrollItems(){ const ink=.85, it=[];
   for(const [dx,dy,len,rot,sd] of [[-100,0,700,.06,1],[80,-40,600,-.08,2],[0,-110,650,.02,3]]){

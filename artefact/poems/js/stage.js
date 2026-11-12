@@ -50,10 +50,16 @@ function wxAt(sp,t,Dur){ const w=sp.wxt; if(!w) return 1; const a=w[0]<=0?1:sste
 // weather that comes during the scene (L.late, made by buildSet): two opaque layers made once the paper is known, A = the paper and the
 // clear sky, B = the same under the weather's grey and clouds (a room: its wall and window over both, the window's weather on B); the
 // frame lays B over A by the weather's strength, so the weather costs no more per frame than the paper did
-function bakeLate(L,H){ const Q=L.late, P=L.paper, M=L.M, one=wx=>{ const [c,x]=mk(Q.Wd,H); for(const dx of [M-P.cw,M,M+P.cw]) x.drawImage(P,dx,0,P.cw,P.ch); skyGrad(x,Q.Wd,H,Q.tm);
+function bakeLate(L,H){ const Q=L.late, P=L.paper, M=L.M, one=wx=>{ const [c,x]=mk(Q.Wd,H); for(const dx of [M-P.cw,M,M+P.cw]) x.drawImage(P,dx,0,P.cw,P.ch); if(!Q.room) skyGrad(x,Q.Wd,H,Q.tm);
     if(wx){ if(Q.tone){ x.fillStyle=rgba(K,Q.tone); x.fillRect(0,0,Q.Wd,H); } if(Q.cl) x.drawImage(Q.cl,0,0,Q.cl.cw,Q.cl.ch); }
-    if(Q.room){ x.drawImage(Q.bg0,0,0,Q.bg0.cw,Q.bg0.ch); if(wx) x.drawImage(Q.ov,Q.ox,Q.oy,Q.ov.cw,Q.ov.ch); } return c; };
+    if(Q.room){ x.drawImage(Q.bg0,0,0,Q.bg0.cw,Q.bg0.ch); if(wx) x.drawImage(Q.ov,Q.ox,Q.oy,Q.ov.cw,Q.ov.ch); x.drawImage(L.bg,0,0,L.bg.cw,L.bg.ch); } return c; };
   Q.A=one(0); Q.B=one(1); Q.paper=P; }
+// a room is one rigid body (it pans as one): its paper, wall layer and, when nothing is seen moving through the window (no sky actor,
+// no rain or snow), its middle layer too are laid together once, on the first frame, into one layer, so a frame lays down one layer
+// where it laid three (a room with weather coming does this in bakeLate)
+function bakeRoom(sp,L,H){ const P=L.paper, M=L.M, Wd=L.bg.cw, [c,x]=mk(Wd,H); for(const dx of [M-P.cw,M,M+P.cw]) x.drawImage(P,dx,0,P.cw,P.ch); x.drawImage(L.bg,0,0,L.bg.cw,L.bg.ch);
+  const mid=!(L.P.rain||L.P.snow)&&!(sp.a||[]).some(([ty,o])=>o.z==='sky'||SKY_T[ty]); if(mid) x.drawImage(L.mid,0,0,L.mid.cw,L.mid.ch);
+  if(L.rb) L.rb.c.width=L.rb.c.height=1; L.rb={c,paper:P,mid}; }
 // the sun and the moon dim behind the rain
 const WXDIM={sun:1,moon:1};
 // where actor j of a scene stands at time t: its foot, its height in px and which way it faces
@@ -145,13 +151,34 @@ function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
     case 'pot': cookPot(g,x,y,H*(o.ss||.08),t); break;
     case 'jade': jadePend(g,x,y,H*(o.ss||.1),t); break;
     case 'drum': drumSet(g,x,y,H*(o.ss||.1),t); break;
-    case 'dark': { const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,rgba(K,.5*V(o.al??.4))); gr.addColorStop(1,rgba(K,.25*V(o.al??.4))); g.fillStyle=gr; g.fillRect(-W,0,W*3,H); break; }
-    case 'beam': if(L.win){ const [wx,wy,ww,wh]=L.win; g.fillStyle=rgba(P2,V(o.al??.22)); g.beginPath(); g.moveTo(wx,wy+wh); g.lineTo(wx+ww,wy+wh); g.lineTo(V(o.x1)*W,H*.8); g.lineTo(x,H*.8); g.closePath(); g.fill(); } break;
+    case 'dark': { const dk=L.nightOv?1-.45*(L.lightN||0):1, gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,rgba(K,.5*V(o.al??.4)*dk)); gr.addColorStop(1,rgba(K,.25*V(o.al??.4)*dk)); g.fillStyle=gr; g.fillRect(-W,0,W*3,H); break; } // (a room that has its own night darkens less again)
+    case 'beam': if(L.win){ const [wx,wy,ww,wh]=L.win, ba=V(o.al??.22); if(L.nightOv){ const bg=g.createLinearGradient(0,wy+wh,0,H*.8); bg.addColorStop(0,rgba(P2,ba*1.1)); bg.addColorStop(1,rgba(P2,ba*.35)); g.fillStyle=bg; } else g.fillStyle=rgba(P2,ba); g.beginPath(); g.moveTo(wx,wy+wh); g.lineTo(wx+ww,wy+wh); g.lineTo(V(o.x1)*W,H*.8); g.lineTo(x,H*.8); g.closePath(); g.fill(); } break;
     case 'flowers': { const r=mulberry(30+i); for(let k=0;k<(o.n||4);k++){ const bx=x+(r()-.5)*W*.06, P=flow(bx,y,-1.57+(r()-.5)*.8,H*(.06+r()*.07),Math.sin(t*1.1+k)*.12,.05,.5,1,t,k,10), tp=P[P.length-1];
       stroke(g,P,{w:1.1,k:.6,h:1,e:.4,tp:1,seed:4}); for(let j=0;j<3;j++) blossom(g,tp[0]+(r()-.5)*H*.03,tp[1]+(r()-.5)*H*.02,H*(.007+r()*.004),j,o.red??r()<.5); } break; }
     default: if(typeof XACT!=='undefined'&&XACT[ty]) XACT[ty](g,{o,t,L,W,H,x,y,h,sz,dir,u,V,i,Dur});
   }
 }
+// rain or snow beyond a room's window: the whole fall of particles gathered into the opening, so it reads as weather and not as a few
+// stray streaks; drawn before the room's middle layer, so the lattice and anyone standing at the window are in front of it
+function roomFall(g,L,t,wa,dx,wind,H){ const [x,y,w,h]=L.winV, k6=H/600; if(w<=1||h<=1) return; g.save(); g.translate(dx,0); g.beginPath(); g.rect(x,y,w,h); g.clip(); g.globalAlpha=wa;
+  if(L.P.rain){ g.lineCap='round'; for(const [lt,c,a,lwd] of [[0,K,.3,1.1],[1,P2,.4,.8]]){ g.strokeStyle=rgba(c,a); g.lineWidth=lwd*k6; g.beginPath();
+      L.P.rain.forEach(([px,py,s,spd],j)=>{ if((j&1)!==lt) return; const len=H*(.022+s*.022), yy=y-len+((py*(h+len*2)+t*H*(.5+spd*.35))%(h+len*2)), xx=x-w*.15+((px*w*1.3-t*w*.05*(1+wind))%(w*1.3)+w*1.3)%(w*1.3);
+        g.moveTo(xx,yy); g.lineTo(xx-len*(.12+.18*wind),yy+len); }); g.stroke(); } }
+  if(L.P.snow){ g.fillStyle=rgba(P2,.95); for(const [px,py,s,spd,ph] of L.P.snow){ const yy=y-H*.01+((py*(h+H*.02)+t*H*(.022+spd*.03))%(h+H*.02)), xx=x+((px*w+t*w*.03*wind+Math.sin(t*.9+ph*6)*w*.04)%w+w)%w; g.beginPath(); g.arc(xx,yy,(.7+s*1.5)*k6,0,6.283); g.fill(); } }
+  g.restore(); }
+// a room's light at time t (roomLight in kit.js built its layers): the dark laid over everything, a plug in the hole of each light not lit
+// at this moment, then each light's glow with the flame's flicker and the lamp's flame itself again, bright, over the dark. The glows also
+// shine over a 'dark' actor that brings night on in a day or dusk room, as strongly as it has darkened. A beam of light is drawn after the dark.
+function roomNight(g,sp,L,W,H,t,Dur,dx){ const acts=sp.a||[], lights=L.lights||[], vis=o=>{ const t0=o.t?o.t[0]:-1, t1=o.t?o.t[1]:Dur+5; if(t<t0||t>t1) return 0; return (t0<=0?1:sstep(t0,t0+.9,t))*(t1>=Dur?1:1-sstep(t1-.9,t1,t)); };
+  let dk=0; for(const [ty,o] of acts) if(ty==='dark'){ const v=vis(o); if(v>0){ const m=o.m||[Math.max(0,o.t?o.t[0]:0),Math.min(Dur,o.t?o.t[1]:Dur)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1))), al=Array.isArray(o.al)?lerp(o.al[0],o.al[1],u):(o.al??.4); dk=Math.max(dk,al*v); } }
+  const G=clamp((L.lightN||0)+dk*1.6); if(!L.nightOv&&(G<=.01||!lights.some(l=>l.glow))) return;
+  g.save(); g.translate(dx,0);
+  if(L.nightOv){ put(g,L.nightOv,-L.M,0); for(const l of lights) if(l.plug){ const v=vis(acts[l.i][1]); if(v<.99){ g.globalAlpha=1-v; put(g,l.plug,l.px,l.py); } } g.globalAlpha=1; }
+  if(G>.01&&lights.length){ g.globalCompositeOperation='lighter'; for(const l of lights){ if(!l.glow) continue; const v=vis(acts[l.i][1]); if(v<=.01) continue; g.globalAlpha=clamp(G*v*(1+Math.sin(t*7+l.i)*.08+Math.sin(t*13)*.05)); put(g,l.glow,l.gx,l.gy); }
+    g.globalCompositeOperation='source-over'; g.globalAlpha=1;
+    for(const l of lights) if(l.ty==='lamp2'){ const v=vis(acts[l.i][1]); if(v>.01){ g.globalAlpha=v; lampFlame(g,l.x,l.fy-l.h,l.h,t,l.i); } } g.globalAlpha=1; }
+  if(L.nightOv) acts.forEach(([ty,o],i)=>{ if(ty!=='beam'&&!(ty==='rays'&&o.z!=='sky')) return; const v=vis(o); if(v<=.01) return; const m=o.m||[Math.max(0,o.t?o.t[0]:0),Math.min(Dur,o.t?o.t[1]:Dur)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1))); g.globalAlpha=v; drawActor(g,ty,o,t,L,W,H,Dur,i,u); });
+  g.restore(); }
 function D(sp){
   resolveBeats(sp);
   return { side:sp.side||'right', dur:sp.dur||14, cps:sp.cps||.48, desc:sp.d||'', sealAt:sp.seal,
@@ -164,15 +191,17 @@ function D(sp){
     L.cl=[cloudPuff(W*.22,seed+1),cloudPuff(W*.17,seed+2),cloudPuff(W*.26,seed+3)];
     L.P={rain:sp.wx==='rain'||sp.wx==='storm'?particles(sp.wx==='storm'?240:140,seed):null,snow:sp.wx==='snow'?particles(110,seed):null};
     (sp.a||[]).forEach(([ty,o],i)=>{ if(ty==='stars'||ty==='leaves'||ty==='dew'||ty==='dust') L.P[i]=particles(o.n||(ty==='stars'?40:18),seed+i); });
+    if(sp.s==='room'&&typeof roomLight==='function') roomLight(sp,L,W,H);
     return L; },
   draw(g,W,H,t,L,Dur){
-    const pan=(t/Dur-.5)*W*.03*(sp.pan??1), off={sky:-pan*.3,mid:-pan*.6,fg:-pan}, M=L.M, acts=sp.a||[];
+    const pan=(t/Dur-.5)*W*.03*(sp.pan??1), room=sp.s==='room', off=room?{sky:-pan*.6,mid:-pan*.6,fg:-pan*.6}:{sky:-pan*.3,mid:-pan*.6,fg:-pan}, M=L.M, acts=sp.a||[]; // a room pans as one body
     const cam=camAt(sp,t); g.save(); if(cam){ g.translate(W/2,H/2); g.scale(cam.z,cam.z); g.translate(-cam.x*W,-cam.y*H); }
     const wxa=wxAt(sp,t,Dur), dim=sp.wx==='rain'||sp.wx==='storm'?1-.65*wxa:1;
     if(L.late){ const Q=L.late; if(Q.paper!==L.paper) bakeLate(L,H); // the paper and the clear sky, the same with the weather laid over it as far as it has come; then the land
       g.save(); g.translate(off.sky-M,0); if(wxa<.996) put(g,Q.A); if(wxa>.004){ g.globalAlpha=wxa; put(g,Q.B); } g.restore(); }
+    else if(room){ if(!L.rb||L.rb.paper!==L.paper) bakeRoom(sp,L,H); g.save(); g.translate(off.mid-M,0); put(g,L.rb.c); g.restore(); }
     else put(g,L.paper);
-    put(g,L.bg,off.sky-M,0);
+    if(!room) put(g,L.bg,off.sky-M,0);
     if(L.drift) for(const [my,mh,ma,mp,ms] of L.drift){ g.save(); g.translate(off.sky,0); mist2(g,W,my,mh,ma,mp+t*ms); g.restore(); }
     // solid things (boats, people, animals, carts) are drawn far-to-near by where they stand, so a nearer one hides what is behind it
     const SOLID={boat:1,junk:1,raft:1,fig:1,dragonboat:1,whale:1,sedan:1,chariot:1,deer:1,whitedeer:1,hare:1,tiger:1,monkey:1,bear:1,lion:1,qilin:1,saltcart:1};
@@ -184,23 +213,23 @@ function D(sp){
       sol.sort((a,b)=>yOf(a)-yOf(b)); slots.forEach((k,j)=>L_[k]=sol[j]); return L_; };
     const C={};
     const run=z=>order(z).forEach(([[ty,o],i])=>{
-      const t0=o.t?o.t[0]:-1, t1=o.t?o.t[1]:Dur+5; if(t<t0||t>t1) return;
+      const t0=o.t?o.t[0]:-1, t1=o.t?o.t[1]:Dur+5; if(t<t0||t>t1) return; if(L.nightOv&&(ty==='beam'||ty==='rays'&&o.z!=='sky')) return; // (in a dark room a beam or rays of light come after the dark: roomNight)
       const al=(t0<=0?1:sstep(t0,t0+.9,t))*(t1>=Dur?1:1-sstep(t1-.9,t1,t)); if(al<=.01) return;
       const m=o.m||[Math.max(0,t0),Math.min(Dur,t1)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1)));
-      g.save(); { const lc=layerClip(sp,L,W,H,ty,o,z,u,off,C); if(lc) g.clip(lc); } g.translate(off[z],0); if(z==='sky'&&L.win){ g.beginPath(); g.rect(L.win[0],L.win[1],L.win[2],L.win[3]); g.clip(); }
+      g.save(); { const lc=layerClip(sp,L,W,H,ty,o,z,u,off,C); if(lc) g.clip(lc); } g.translate(off[z],0); if(z==='sky'&&L.win){ const V=L.winV||L.win; g.beginPath(); g.rect(V[0],V[1],V[2],V[3]); g.clip(); }
       if(z==='sky'&&typeof CELEST!=='undefined'&&CELEST[ty]&&!o.front){ if(L.clipBg) g.clip(L.clipBg); if(L.clipMid){ g.translate(off.mid-off[z],0); g.clip(L.clipMid); g.translate(off[z]-off.mid,0); } }
       if(o.ghost){ const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, gx=V(o.x??.5)*W, gy=(o.y==='g'?H*.9:o.y==='r'?H*.6:V(o.y??.8)*H)-H*.12, rr=H*(o.halo||.22);
         const hg=g.createRadialGradient(gx,gy,0,gx,gy,rr); hg.addColorStop(0,rgba(P2,.75*al)); hg.addColorStop(1,rgba(P2,0)); g.fillStyle=hg; g.fillRect(gx-rr,gy-rr,rr*2,rr*2); }
       const dm=WXDIM[ty]?dim:1; g.globalAlpha=al*dm*(o.ghost?.55:1); const cl=z==='sky'&&typeof CELEST!=='undefined'&&CELEST[ty]&&o.glint&&L.water; drawActor(g,ty,cl?Object.assign({},o,{glint:0}):o,t,L,W,H,Dur,i,u); g.restore();
       if(cl){ g.save(); g.clip(C.w||(C.w=waterPath(sp,L,W,H,off.fg))); g.translate(off[z],0); g.globalAlpha=al*dm; const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, gx=V(o.x??.5)*W; if(ty==='moon') glints(g,gx,L.water+H*.03,H*.92,W*.07,t,P2,.85); else if(ty==='sun') glints(g,gx,L.water+H*.03,H*.8,W*.05,t,ZHU,.35); g.restore(); } });
     run('sky');
-    if(L.hasBank){ g.save(); g.clip(C.c||(C.c=crestPath(L,W,H,off.fg))); put(g,L.mid,off.mid-M,0); g.restore(); } else put(g,L.mid,off.mid-M,0);
+    const wa=sp.wxt?sstep(sp.wxt[0],sp.wxt[0]+1.5,t)*(sp.wxt[1]>=Dur?1:1-sstep(sp.wxt[1]-1.5,sp.wxt[1],t)):1; // wxt: [t0,t1] — the rain or snow comes on at t0 and stops at t1
+    if(room&&L.winV&&wa>.01&&(L.P.rain||L.P.snow)) roomFall(g,L,t,wa,off.mid,sp.wind??(sp.wx==='storm'?2.5:0),H); // a room's weather is seen through its window, beyond the lattice
+    if(L.hasBank){ g.save(); g.clip(C.c||(C.c=crestPath(L,W,H,off.fg))); put(g,L.mid,off.mid-M,0); g.restore(); } else if(!(L.rb&&L.rb.mid)) put(g,L.mid,off.mid-M,0);
     if(L.water){ g.save(); g.clip(C.w||(C.w=waterPath(sp,L,W,H,off.fg))); waterLines(g,W,L.water+3,H,t,sp.seed||7,.36); g.restore(); }
-    run('mid'); put(g,L.fg,off.fg-M,0); if(L.tufts){ g.save(); g.translate(off.fg,0); bankGrass(g,L.tufts,t,L.wind||0); g.restore(); } run('fg');
-    if(sp.s==='room'&&L.win){ g.save(); g.beginPath(); g.rect(L.win[0],L.win[1],L.win[2],L.win[3]); g.clip(); }
-    { const wa=sp.wxt?sstep(sp.wxt[0],sp.wxt[0]+1.5,t)*(sp.wxt[1]>=Dur?1:1-sstep(sp.wxt[1]-1.5,sp.wxt[1],t)):1; // wxt: [t0,t1] — the rain or snow comes on at t0 and stops at t1
-      if(wa>.01){ g.save(); g.globalAlpha=wa; if(L.P.snow) snowfall(g,W,H,t,L.P.snow,sp.wind||0); if(L.P.rain) rainfall(g,W,H,t,L.P.rain,sp.wind??(sp.wx==='storm'?2.5:0)); g.restore(); } }
-    if(sp.s==='room'&&L.win) g.restore();
+    run('mid'); if(!L.fgEmpty) put(g,L.fg,off.fg-M,0); if(L.tufts){ g.save(); g.translate(off.fg,0); bankGrass(g,L.tufts,t,L.wind||0); g.restore(); } run('fg');
+    if(room) roomNight(g,sp,L,W,H,t,Dur,off.mid);
+    if(!room&&wa>.01){ g.save(); g.globalAlpha=wa; if(L.P.snow) snowfall(g,W,H,t,L.P.snow,sp.wind||0); if(L.P.rain) rainfall(g,W,H,t,L.P.rain,sp.wind??(sp.wx==='storm'?2.5:0)); g.restore(); }
     g.restore();
     if(sp.mem){ const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.62); vg.addColorStop(0,rgba(P2,0)); vg.addColorStop(1,rgba(P2,.9)); g.fillStyle=vg; g.fillRect(0,0,W,H); g.fillStyle='rgba(170,140,100,.07)'; g.fillRect(0,0,W,H); }
     veil(g,W,H,this.side,.42); grain(g,W,H);
