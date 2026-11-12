@@ -59,7 +59,7 @@ DIRP.push(
  ['Lodging in the world, the body is a dream;','at ease and idle, a day is like a year.','身如夢','The Vimalakīrti sutra: “This body is like a dream, a false seeing.”',
   S('left','valley','day',[['temple',{x:.68,y:'r',s:.11}],['pine',{x:.86,y:'g',s:.3}],['fig',{k:'sitter',monk:1,x:.66,y:'g',h:.2,dir:-1}],['sun',{x:[.2,.34],y:[.3,.22],r:.04,mv:2}],['mist',{y:.5,mh:.12,al:.4}]],{fx:.68,seed:15062})],
  ['On a worn rush mat he lies, turning this way and that;','his torn robe is patched again and again.','敗蒲 · 破裓','A worn-out rush mat and a torn monk’s robe (裓): the whole furnishing of the master’s cell.',
-  S('right','room','day',[['fig',{k:'sitter',monk:1,x:.42,y:.88,h:.46,dir:1}],['beam',{x:.3,x1:.56,al:.18}],['bowl',{x:.56,y:.9,ss:.04,fill:'none'}]],{win:[.16,.14,.18,.26],bed:false,cam:[[1,.5,.5],[1.3,.44,.66]]})],
+  S('right','room','day',[['fig',{k:'monklie',x:.4,y:.89,h:.46,dir:1}],['beam',{x:.3,x1:.56,al:.18}],['bowl',{x:.56,y:.9,ss:.04,fill:'none'}]],{win:[.16,.14,.18,.26],bed:false,cam:[[1,.5,.5],[1.3,.44,.66]]})],
  ['He bids his guest sleep among the wind-stirred bamboo;','keeping his long fast, he drinks from the stone spring.','長齋','A lasting vegetarian fast; Du Fu says of Su Jin that he “kept a long fast before an embroidered Buddha”.',
   S('left','valley','day',[['bamboo',{x:.62,y:'g',s:.26}],['bamboo',{x:.76,y:'g',s:.3}],['bamboo',{x:.9,y:'g',s:.24}],['fig',{k:'sleeper',x:.72,y:'g',h:.13}],['fig',{k:'monkstand',x:.46,y:'g',h:.22,dir:1,say:['l1','l1e'],at:1}],
  ['rock',{x:.2,y:'g',s:.16,hr:.9,at:2}],['falls',{x:.24,y:.8,y1:.93,w:.006,bare:1,z:'fg',at:2}],['fig',{k:'sitter',monk:1,x:.34,y:'g',h:.2,dir:-1,at:2}],['bowl',{x:.29,y:.95,ss:.028,fill:'water',z:'fg',at:2}]],{fx:.3,seed:15062,wind:2})],
@@ -71,12 +71,12 @@ DIRP.push(
  about:'The second of the three poems from the Guang’ai monastery: the mountain that Yang Huizhi, a sculptor of the eighth century and a contemporary of Wu Daozi, modelled in clay. A record of painters says he made the five hundred arhats over the temple gate and a Mount Lanka in its Mountain Pavilion court, and that his work alone survived when the temples of Luoyang were burned at the end of the Tang.',
  c:[
  ['Marvellous traces are hard indeed to find:','in this mountain, how many tiers appear!','妙跡','The marvellous traces: works of the great masters, few of which survived.',
-  S('left','room','day',[['dais',{x:.62,y:.86,s:.36}],['spire',{x:.55,y:.8,w:.05,hh:.36}],['spire',{x:.63,y:.8,w:.065,hh:.48}],['spire',{x:.71,y:.8,w:.045,hh:.3}],['fig',{k:'schb',v:1,x:.28,y:.88,h:.4,dir:1,act:['point','l2+.5']}]],
+  S('left','room','day',[['claymount',{x:.62,y:.86,s:.32}],['fig',{k:'schb',v:1,x:.28,y:.88,h:.4,dir:1,act:['point','l2+.5']}]],
    {win:false,door:false,bed:false,cam:[[1,.5,.5],[1.25,.62,.52]]})],
  ['Jumbled peaks rise like spiral topknots;','in the sheer ravines the banked clouds break and fall.','螺髻','Spiral topknots, like the Buddha’s curls; Pi Rixiu likened the peaks of Lake Tai to green snail-shell topknots.',
   S('right','peaks','day',[['clouds',{y:[.18,.46],n:5,drift:2,mv:2}],['clouds',{y:[.24,.52],n:4,drift:-2,m:['l2+.6','l2e+1.5']}],['mist',{y:.82,mh:.16,al:[.4,.8],mv:2}]],{fx:.45,far:'none',mem:1})],
  ['Its conception is at bottom the same as painting’s;','contemplating emptiness, I would ask the monk.','觀空','To contemplate emptiness: the Buddhist meditation on the emptiness of all things.',
-  S('left','room','day',[['dais',{x:.68,y:.86,s:.3}],['spire',{x:.62,y:.8,w:.045,hh:.32}],['spire',{x:.69,y:.8,w:.055,hh:.42}],['spire',{x:.76,y:.8,w:.04,hh:.26}],['fig',{k:'schb',v:1,x:.3,y:.88,h:.4,dir:1,say:['l2','l2e+.5']}],
+  S('left','room','day',[['claymount',{x:.68,y:.86,s:.26,seed:31}],['fig',{k:'schb',v:1,x:.3,y:.88,h:.4,dir:1,say:['l2','l2e+.5']}],
  ['fig',{k:'monkstand',x:.44,y:.88,h:.4,dir:-1,at:2}]],{win:false,door:false,bed:false,scroll:[.16,'mtn',.14]})],
  ['Do not let the wish for the woods','end in old age with the sigh, “Who ever went?”','林下 · 何曾','Wei Dan, governor of Jiangxi, wrote to the monk Lingche of his plan to retire to the woods. Lingche answered: “All who meet say how good it would be to leave office; in the woods, who has ever seen one?”',
   S('right','valley','day',[['tree',{x:.2,y:'g',s:.3}],['tree',{x:.36,y:'g',s:.26,seed:4}],['pine',{x:.08,y:'g',s:.32}],['fig',{k:'sitter',x:.28,y:'g',h:.18,dir:1,ghost:1,halo:.2,at:1}],['fig',{k:'official',x:[.86,.58],y:'g',h:.22,dir:-1,walk:1,at:2,m:['l2','l2e+1']}]],{fx:.6})]
@@ -102,13 +102,13 @@ DIRP.push(
  c:[
  ['The Marquis of Jiang, with his million troops,','still feared the words on the back of a tablet.','絳侯 · 書牘背','Zhou Bo, Marquis of Jiang, who had led armies for the founder of Han, was later accused of rebellion and jailed. He bribed the jailer, who wrote on the back of his tablet the hint that saved him. Freed, he said: “I once commanded a million men, but how was I to know the power of a jailer?” (Han shu)',
   S('left','field','day',[['army',{x:[.22,.44],y:.8,h:.1,n:10,dir:1,at:1,mv:1}],['banner',{x:.56,y:.58,fs:.06,pole:.2,at:1}],['fig',{k:'rider',x:.7,y:'g',h:.24,dir:-1,at:1}],
- ['fig',{k:'bower',x:.56,y:'g',h:.22,dir:1,at:2}],['fig',{k:'servant',x:.72,y:'g',h:.22,dir:-1,at:2,say:['l2+.3','l2e']}],['scrolls',{x:.78,y:.96,s:.07,z:'fg',at:2}]],{mem:1,flat:1})],
+ ['fig',{k:'bower',x:.56,y:'g',h:.22,dir:1,at:2}],['fig',{k:'jailer',x:.72,y:'g',h:.22,dir:-1,at:2}]],{mem:1,flat:1})],
  ['When the wish for merit and fame does not stop,','one meets with danger again and again.','危機','Zhuge Changmin of Jin sighed: “When poor and low I longed for wealth and rank; wealth and rank are sure to tread on danger.”',
   S('right','gorge','day',[['plankway',{x:.04,x1:.3,y:.44,y1:.48}],['fig',{k:'rider',x:[.06,.24],y:.45,h:.08,dir:1,walk:1,mv:12}],['rapids',{y:.78,n:8}],['clouds',{y:[-.04,.12],n:7,dark:1,drift:3,mv:2}],['lightning',{x:.62,y:.2,len:.3,per:1.8,t:['l2+.5','end']}]],{})],
  ['Our lord holds a matchless insight,','and stands, stern and upright, against the breaking flood.','鎮橫潰','To hold firm against a flood that has burst its banks: a figure for steadying the state in a crisis.',
   S('left','shore','day',[['fig',{k:'official',x:.4,y:'g',h:.26,dir:1}],['willow',{x:.18,y:'g',s:.28}],['waves',{y:.54,rows:6,t:[-1,'l2+1.5']}],['waves',{y:.62,rows:2,at:2}],['clouds',{y:.12,n:6,dark:1,drift:2,spread:[0,1],mv:2}]],{far:'hills',wind:3})],
  ['He would put away the deeds of Yi Yin and Lü Shang,','and stand far off, face to face with Chao and Xu.','伊呂 · 巢由','Yi Yin and Lü Shang, the great ministers who helped found the Shang and the Zhou (Lü Shang was fishing when King Wen found him); Chao Fu and Xu You, the hermits of Yao’s time. Offered the empire, Xu You washed his ears in the stream; Chao Fu led his calf upstream so that it should not drink the water that had washed them.',
-  S('right','shore','day',[['fig',{k:'angler',x:.4,y:'g',h:.22,dir:1,ghost:1,halo:.2,at:1}],['willow',{x:.12,y:'g',s:.26}],['fig',{k:'elder',x:.36,y:'g',h:.22,dir:1,at:2}],['fig',{k:'elder',v:2,x:[.5,.66],y:'g',h:.22,dir:1,walk:1,at:2,m:['l2+.3','l2e+1']}],
+  S('right','shore','day',[['fig',{k:'angler',x:.4,y:'g',h:.22,dir:1,ghost:1,halo:.2,at:1}],['willow',{x:.12,y:'g',s:.26}],['fig',{k:'xuyou',x:.36,y:'g',h:.22,dir:-1,at:2}],['fig',{k:'elder',v:2,x:[.5,.66],y:'g',h:.22,dir:1,walk:1,at:2,m:['l2+.3','l2e+1']}],
    ['ox',{x:[.6,.76],y:'g',h:.2,dir:1,at:2,m:['l2+.3','l2e+1']}],['eddy',{x:.34,y:.8,r:.03,n:3,at:2}]],{far:'hills'})],
  ['Though his sworn word has not yet been granted,','he decided it long ago within himself.','誓言','By 施注’s account, Han Jiang swore at his father’s grave, when the mourning ended, to seek no more office, and at fifty asked again and again to retire, citing Wang Xizhi’s oath; his requests were refused. 查慎行 doubted that he meant it.',
   S('left','room','day',[['desk',{x:.36,y:.88,s:.18,vase:false}],['scrolls',{x:.38,y:.8,s:.08}],['fig',{k:'official',x:.5,y:.88,h:.4,dir:-1,at:1}],['fig',{k:'official',x:.58,y:.88,h:.4,dir:1,at:2}]],{win:[.66,.14,.2,.3],bed:false})],
@@ -129,6 +129,7 @@ DIRP.push(
  ['And what is there in the garden?','A dense green growth beyond all counting.','薈蔚','Dense and luxuriant: the words come from the Book of Songs.',
   S('left','valley','day',[['bamboo',{x:.2,y:'g',s:.26,at:2}],['tree',{x:.36,y:'g',s:.3,at:2}],['willow',{x:.5,y:'g',s:.26,t:['l2+.4','end']}],['tree',{x:.64,y:'g',s:.26,seed:7,t:['l2+.8','end']}],['flowers',{x:.44,y:'g',n:6,z:'fg',at:2}],['grass',{x0:.14,x1:.76,y:.98,n:40,hh:.12,z:'fg',at:2}],['pine',{x:.86,y:'g',s:.3}],['mist',{y:.5,mh:.14,al:.4}]],{fx:.5})],
  ['I beg you, my lord, to look back:','when the year grows late, the dark junipers remain.','蒼檜','Junipers are evergreen: they are what is left when the year turns cold (“Only when the year turns cold do we know that the pine and the cypress are the last to fade,” Analects). Su Zhe’s poem ends with planting ten thousand junipers.',
-  S('right','field','day',[['plant',{k:'cypress',x:.34,y:'g',s:.3}],['plant',{k:'cypress',x:.46,y:'g',s:.34,seed:9}],['fig',{k:'official',x:[.56,.76],y:'g',h:.22,dir:1,walk:1,mv:1,t:[-1,'l2+.3']}],['fig',{k:'official',x:.76,y:'g',h:.22,dir:-1,at:2}],['snowcover',{}]],{wx:'snow'})]
+  S('right','field','day',[['plant',{k:'juniper',x:.34,y:'g',s:.3,snow:1}],
+ ['plant',{k:'juniper',x:.46,y:'g',s:.34,seed:9,snow:1}],['fig',{k:'official',x:[.56,.76],y:'g',h:.22,dir:1,walk:1,mv:1,t:[-1,'l2+.3']}],['fig',{k:'official',x:.76,y:'g',h:.22,dir:-1,at:2}],['snowcover',{}]],{wx:'snow'})]
  ]}
 );

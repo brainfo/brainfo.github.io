@@ -132,7 +132,7 @@ DIRP.push(
  about:'On the seventeenth of the eighth month, 1072, the list of successful candidates was posted, but Su Shi and two of the examiners stayed on. He climbed the Wanghai Tower again and matched his own five quatrains on its evening views (Nos. 324–328), on the same rhyme words. This is the first.',
  c:[
  ['Above the tower, strangely, the mist and clouds do not come;','before the tower, flying papers fall and pile in heaps.','飛紙','Flying papers: most likely the candidates’ scripts, done with now that the list is out. The quatrain this one matches (No. 324) had the bore’s spray piled like snow before the tower.',
-  S('left','river','day',[['rail',{x:.68,y:1.01,s:.62,wood:1,z:'fg'}],['fig',{k:'scholar',x:.78,y:.96,h:.3,dir:-1,v:0,z:'fg'}],['papers',{x:.28,y:'g',w:.16,n:30,ss:.026,z:'fg',at:2}],],{far:'hills',bank:1})],
+  S('left','river','day',[['rail',{x:.68,y:1.01,s:.62,wood:1,z:'fg'}],['fig',{k:'scholar',x:.78,y:.96,h:.3,dir:-1,v:0,z:'fg'}],['papers',{x:.28,y:'g',w:.16,n:30,ss:.026,z:'fg',at:2}]],{far:'hills',bank:1})],
  ['It is not that the writings must be read again;','it is the river and the hills that will not yet let me go home.','',' ',
   S('right','room','day',[['desk',{x:.24,y:.88,s:.18,vase:false}],['scrolls',{x:.12,y:.9,s:.1}],['fig',{k:'sitter',x:.36,y:.88,h:.34,dir:-1,v:0,read:1,at:1}],
    ['fig',{k:'scholar',x:.44,y:.9,h:.4,dir:1,v:0,at:2,act:['point','l2+.8']}]],{win:[.5,.12,.34,.42],bed:false,cam:[[1,.5,.5],[1.18,.58,.5]]})]

@@ -37,13 +37,14 @@ DIRP.push(
  about:'Ill in the heat of 1073, Su Shi visited the Patriarch’s Stupa cloister, the temple at the Tiger-Run Spring in the Daci hills south of the West Lake (Su Zhe’s answering poems call it the monks’ house at the Tiger-Run Spring).',
  c:[
  ['Purple plums and yellow melons scent the village road;','in a black gauze cap and white hemp, my Daoist robe is cool.','烏紗 · 白葛','A cap of black gauze and a robe of white kudzu cloth, light summer wear: Su Shi is out of his official dress, clothed like a man of the Way.',
-  S('left','valley','day',[['fruit',{x:.7,y:'g',s:.3,col:[118,62,104],n:60,size:.012}],['fruit',{x:.86,y:'g',s:.24,col:[118,62,104],n:40,seed:4,size:.012}],['fig',{k:'scholar',v:0,x:[.2,.48],y:'g',h:.24,dir:1,walk:1,mv:12}],['mist',{y:.5,mh:.12,al:.4}]],{fx:.4,wind:1.5,seed:15284})],
+  S('left','valley','day',[['fruit',{x:.7,y:'g',s:.3,col:[118,62,104],n:60,size:.012}],['fruit',{x:.86,y:'g',s:.24,col:[118,62,104],n:40,seed:4,size:.012}],['fig',{k:'scholar',v:0,x:[.2,.48],y:'g',h:.24,dir:1,walk:1,mv:12}],['melons',{x:.58,y:'g',s:.22}],
+ ['mist',{y:.5,mh:.12,al:.4}]],{fx:.4,wind:1.5,seed:15284})],
  ['The country temple’s gate is shut; the pine shade turns;','leaning on a pillow in the breezy gallery, the guest’s dream is long.','風軒','An open gallery that catches the breeze.',
   S('right','valley','day',[['temple',{x:.66,y:'r',s:.1}],['pine',{x:.28,y:'g',s:.32}],['sun',{x:[.36,.46],y:[.16,.1],r:.04,mv:1}],['fig',{k:'sleeper',x:.36,y:'g',h:.18,at:2}]],{fx:.66,wind:1.5,seed:15284})],
  ['To be ill, and so at leisure, is not bad at all;','a quiet mind is the medicine, and there is no other prescription.','安心','To set the mind at rest. Huike asked Bodhidharma to set his mind at rest; told to bring it, he said he could not find it. “There, I have set it at rest for you,” said Bodhidharma.',
   S('left','valley','day',[['pine',{x:.86,y:'g',s:.32}],['fig',{k:'sitter',v:0,x:.6,y:'g',h:.22,dir:-1}],['pot',{x:.5,y:.95,ss:.11,z:'fg',t:[-1,'l2+.6']}],['smoke',{x:.5,y:.9,len:.14,t:[-1,'l2+.6']}],['fig',{k:'sitter',monk:1,x:.4,y:'g',h:.22,dir:1,at:2}]],{fx:.4,seed:15284})],
  ['The monk does not grudge the water before his steps,','and lends me a gourd cup to taste it as I please.','匏樽','A cup made from a dried gourd.',
-  S('right','valley','day',[['rock',{x:.26,y:'g',s:.16,hr:.9}],['falls',{x:.29,y:.8,y1:.93,w:.006,bare:1,z:'fg'}],['eddy',{x:.3,y:.95,r:.03,n:3,z:'fg'}],['fig',{k:'monkstand',x:.42,y:'g',h:.22,dir:-1,at:1}],['fig',{k:'sitter',v:0,x:.46,y:'g',h:.22,dir:-1,cup:1,at:2,act:['cup','l2+.4']}],['pine',{x:.66,y:'g',s:.3}]],{fx:.4,seed:15284})]
+  S('right','valley','day',[['rock',{x:.26,y:'g',s:.16,hr:.9}],['falls',{x:.29,y:.8,y1:.93,w:.006,bare:1,z:'fg'}],['eddy',{x:.3,y:.95,r:.03,n:3,z:'fg'}],['fig',{k:'monkstand',x:.42,y:'g',h:.22,dir:-1,at:1}],['fig',{k:'sitter',v:0,x:.46,y:'g',h:.22,dir:-1,at:2,act:['gourd','l2+.4']}],['pine',{x:.66,y:'g',s:.3}]],{fx:.4,seed:15284})]
  ]},
 {n:414, title:"虎跑泉",
  text:"亭亭石塔東峰上，此老初來百神仰。虎移泉眼趁行脚，龍作浪花供撫掌。至今遊人灌濯罷，卧聽空階環玦響。故知此老如此泉，莫作人間去來想。",
@@ -92,7 +93,7 @@ DIRP.push(
  about:'The fourth of the five quatrains left for the elder Rong at the Buddha-Sun monastery: tea and a nap after the meal.',
  c:[
  ['After the meal the tea bowl need not be deep;','one couch in the clear breeze is worth a thousand in gold.','茶甌 · 一榻','A bowl of tea after the monks’ meal, then a couch in the breeze: the pleasures of an afternoon at the monastery.',
-  S('left','room','day',[['desk',{x:.36,y:.88,s:.16,vase:false}],['bowl',{x:.36,y:.8,ss:.04,fill:'none'}],['fig',{k:'sitter',v:0,x:.5,y:.88,h:.38,dir:-1,at:1}],['bed',{x:.62,y:.88,s:.3,sleep:false,wind:2,at:2}]],{win:[.14,.14,.18,.26],bed:false,wind:2})],
+  S('left','room','day',[['desk',{x:.36,y:.88,s:.16,vase:false}],['bowl',{x:.36,y:.8,ss:.04,fill:'none'}],['fig',{k:'sitter',v:0,x:.5,y:.88,h:.38,dir:-1,at:1}],['couch',{x:.68,y:.9,s:.28,at:2}]],{win:[.14,.14,.18,.26],bed:false,wind:2})],
  ['Belly heaving with my snores, while the courtyard flowers fall,','I make up all my life’s unsatisfied longing.','腹摇鼻息','Belly heaving and breath through the nose: a phrase from Sun Qiao, a late Tang writer, for his own deep sleep.',
   S('right','valley','day',[['fruit',{x:.3,y:'g',s:.3,flower:1,col:[236,170,180],n:80,bare:1}],['fig',{k:'sleeper',x:.5,y:'g',h:.16}],['leaves',{kind:'petal',n:22,wind:1,at:2}],['pine',{x:.86,y:'g',s:.3}]],{fx:.6,seed:15469})]
  ]},
@@ -103,7 +104,8 @@ DIRP.push(
  ['The sun strikes the winding gallery, my noon pillow is bright;','the aloeswood has burned away, and its blue smoke lies across.','水沈','Aloeswood incense, called “sinking in water” because the resinous wood is heavier than water.',
   S('left','room','day',[['beam',{x:.44,x1:.7,al:.26}],['fig',{k:'sleeper',x:.58,y:.88,h:.22}],['desk',{x:.28,y:.88,s:.14,vase:false,incense:1}],['smoke',{x:.27,y:.79,len:.16,t:[-1,'l2+.6']}],['mist',{y:.6,mh:.04,al:[0,.35],mv:2}]],{win:[.66,.14,.2,.28],bed:false})],
  ['The man of the hills wakes from his sleep, and no one sees;','only the flying mosquitoes whine about his temples.','飛蚊','Flying mosquitoes; 施注 cites a Tang rhapsody: “the sun slants in at the window, flying mosquitoes round the temples.”',
-  S('right','room','day',[['beam',{x:.3,x1:.56,al:.22}],['fig',{k:'sleeper',x:.44,y:.88,h:.22,at:1}],['fig',{k:'sitter',v:0,x:.42,y:.88,h:.4,dir:1,at:2}],['desk',{x:.72,y:.88,s:.14,vase:false,incense:1}]],{win:[.16,.14,.2,.28],bed:false,cam:[[1,.5,.5],[1.25,.44,.62]]})]
+  S('right','room','day',[['beam',{x:.3,x1:.56,al:.22}],['fig',{k:'sleeper',x:.44,y:.88,h:.22,at:1}],['fig',{k:'sitter',v:0,x:.42,y:.88,h:.4,dir:1,at:2}],['desk',{x:.72,y:.88,s:.14,vase:false,incense:1}],
+ ['mosquitoes',{x:.44,y:.6,n:12,w:.05,hh:.035,at:2}]],{win:[.16,.14,.2,.28],bed:false,cam:[[1,.5,.5],[1.25,.44,.62]]})]
  ]},
 // The spring equinox of 1073: snow on the blossom
 {n:420, title:"癸丑春分後雪",
@@ -126,13 +128,14 @@ DIRP.push(
  about:'Two poems on Gushan, the island hill in the West Lake. Su Shi’s preface: on Gushan there were two cypresses from the Chen dynasty; one had been cut for firewood, and the other an old man at the foot of the hill had known as a dead tree since he was a boy, yet it was as hard as metal and stone, and better than the living. The monk Zhiquan built a hall beside it, the Cypress Hall, next to the Bamboo Pavilion of Bai Juyi, and asked for two poems.',
  c:[
  ['Planted by a man of the Way, how many lives ago?','Its crane’s bones and dragon’s bearing are still plain to see.','鶴骨龍姿','Crane’s bones and dragon’s bearing: the gaunt, twisting trunk of the dead cypress. The local gazetteer says the cypresses were planted when the temple there was founded, in 561.',
-  S('left','shore','day',[['fig',{k:'monkstand',x:.58,y:'g',h:.22,dir:-1,ghost:1,halo:.2,at:1}],['tree',{x:.5,y:'g',s:.38,bare:1,lean:-.2,at:2}],['rock',{x:.66,y:'g',s:.12}],['mist',{y:.5,mh:.1,al:.5}]],{far:'hills',seed:15580})],
+  S('left','shore','day',[['fig',{k:'monkstand',x:.58,y:'g',h:.22,dir:-1,ghost:1,halo:.2,at:1}],['tree',{x:.5,y:'g',s:.38,dead:1,lean:-.2,at:2}],['rock',{x:.66,y:'g',s:.12}],['mist',{y:.5,mh:.1,al:.5}]],{far:'hills',seed:15580})],
  ['Of the twin trunks one went first, a divine thing transformed;','through nine dynasties it has seen three ages of peace.','九朝 · 三見太平','Nine dynasties: from the Chen, through the Sui, the Tang and the Five Dynasties, to the Song (施注). Three ages of peace: under the Sui, the Tang and the Song (查慎行).',
-  S('right','shore','day',[['tree',{x:.36,y:'g',s:.34,bare:1,seed:3,t:[-1,'l1e']}],['tree',{x:.5,y:'g',s:.38,bare:1,lean:-.2}],['rock',{x:.66,y:'g',s:.12}],['sun',{x:[.2,.8],y:[.4,.16],r:.04,mv:2}]],{far:'hills',seed:15580})],
+  S('right','shore','day',[['tree',{x:.36,y:'g',s:.34,dead:1,seed:3,t:[-1,'l1e']}],
+ ['tree',{x:.5,y:'g',s:.38,dead:1,lean:-.2}],['rock',{x:.66,y:'g',s:.12}],['sun',{x:[.2,.8],y:[.4,.16],r:.04,mv:2}]],{far:'hills',seed:15580})],
  ['Suddenly, to my surprise, a fine hall rises against the rock,','and lends it a good name to be passed on everywhere.','華構','The fine building: Zhiquan’s Cypress Hall.',
-  S('left','shore','day',[['tree',{x:.4,y:'g',s:.38,bare:1,lean:-.2}],['rock',{x:.56,y:'g',s:.12}],['temple',{x:.74,y:'g',s:.2,t:['l1+.4','end']}],['fig',{k:'villager',x:[1.05,.6],y:'g',h:.2,dir:-1,walk:1,at:2,m:['l2','l2e']}],['fig',{k:'scholar',x:[1.15,.66],y:'g',h:.2,dir:-1,walk:1,at:2,m:['l2+.5','l2e+.5']}]],{far:'hills',seed:15580})],
+  S('left','shore','day',[['tree',{x:.4,y:'g',s:.38,dead:1,lean:-.2}],['rock',{x:.56,y:'g',s:.12}],['temple',{x:.74,y:'g',s:.2,t:['l1+.4','end']}],['fig',{k:'villager',x:[1.05,.6],y:'g',h:.2,dir:-1,walk:1,at:2,m:['l2','l2e']}],['fig',{k:'scholar',x:[1.15,.66],y:'g',h:.2,dir:-1,walk:1,at:2,m:['l2+.5','l2e+.5']}]],{far:'hills',seed:15580})],
  ['This cypress is not dead: remember that;','with its heart of ashes it keeps a solitary meditation company.','灰心 · 小乘','A heart like dead ashes (Zhuangzi). The Lesser Vehicle: the way of the arhat who frees himself alone, as against the bodhisattva’s Great Vehicle. The dead tree keeps a monk’s solitary meditation company.',
-  S('right','shore','dusk',[['tree',{x:.5,y:'g',s:.38,bare:1,lean:-.2}],['fig',{k:'sitter',monk:1,x:.36,y:'g',h:.2,dir:1}],['smoke',{x:.44,y:.9,len:.16,at:2}],['mist',{y:.52,mh:.1,al:[.2,.6],mv:2}]],{far:'hills',seed:15580})]
+  S('right','shore','dusk',[['tree',{x:.5,y:'g',s:.38,dead:1,lean:-.2}],['fig',{k:'sitter',monk:1,x:.36,y:'g',h:.2,dir:1}],['smoke',{x:.44,y:.9,len:.16,at:2}],['mist',{y:.52,mh:.1,al:[.2,.6],mv:2}]],{far:'hills',seed:15580})]
  ]},
 {n:422, title:"孤山二詠 竹閣",
  text:"海山兜率兩茫然，古寺無人竹滿軒。白鶴不留歸後語，蒼龍猶是種時孫。兩叢却似蕭郎筆，千畝空懷渭上村。欲把新詩問遺像，病維摩詰更無言。",
@@ -173,8 +176,9 @@ DIRP.push(
  ['Beyond the sky a black wind blows the sea upright;','flying rain from east of the Zhe comes over the river.','黑風 · 海立','A black wind: in the Lotus sutra, the gale that drives ships to the land of demons. The sea standing upright: Du Fu wrote that “the waters of the four seas all stood up”; Huang Tingjian defended the line against readers who said the sea cannot stand.',
   S('right','river','day',[['waves',{y:.54,rows:6}],['clouds',{y:[-.04,.1],n:8,dark:1,drift:4,mv:1}],['clouds',{y:.16,n:6,dark:1,drift:6,at:2}]],{far:'hills',wx:'storm',wxt:['l2','end'],wind:4})],
  ['Brimming full, the golden goblet swells above its rim;','a thousand sticks clatter, the Jie drums urge it on.','金樽凸 · 羯鼓','Wine heaped above the rim of the cup (Du Mu: “wine bulging in the goblet’s heart”); the lake filling with rain may be meant as well. The Jie drum, beaten with two sticks, was the drum of quick, fierce tunes; Song Jing said a good drummer’s hands should fall “like white raindrops”.',
-  S('left','room','day',[['meal',{x:.42,y:.88,s:.22}],['winejar',{x:.6,y:.9,ss:.1}],['fig',{k:'sitter',x:.26,y:.88,h:.36,dir:1,cup:1}],['drum',{x:.78,y:.88,ss:.16,ghost:1,at:2}]],{win:[.62,.12,.24,.3],bed:false,wx:'storm'})],
+  S('left','room','day',[['meal',{x:.42,y:.88,s:.22}],['winejar',{x:.6,y:.9,ss:.1}],['fig',{k:'sitter',x:.26,y:.88,h:.36,dir:1,cup:1}],['fig',{k:'drummer',x:.78,y:.88,h:.34,dir:-1,ghost:1,halo:.15,at:2}]],{win:[.62,.12,.24,.3],bed:false,wx:'storm'})],
  ['It wakes the banished immortal, splashing spring water on his face,','and tips over the mermaid’s chamber, pouring out pearls and jade.','謫仙 · 鮫室','The banished immortal: Li Bai. Emperor Xuanzong wanted songs from him while he lay drunk; water was splashed on his face, he came round and wrote at once. A mermaid who had lodged with a family wept pearls for them when she left (Bowu zhi). The rain, it seems, is to wake the poet and pour fine lines out of him.',
-  S('right','room','day',[['fig',{k:'sleeper',x:.44,y:.88,h:.22,at:1}],['desk',{x:.5,y:.88,s:.18,vase:false,at:2}],['scrolls',{x:.54,y:.8,s:.08,at:2}],['fig',{k:'sitter',v:0,x:.34,y:.88,h:.38,dir:1,read:1,at:2}]],{win:[.14,.12,.24,.3],bed:false,wx:'storm'})]
+  S('right','room','day',[['fig',{k:'sleeper',x:.44,y:.88,h:.22,at:1}],['desk',{x:.5,y:.88,s:.18,vase:false,at:2}],['scrolls',{x:.54,y:.8,s:.08,at:2}],
+ ['pearls',{x:.6,y:.8,ss:.011,fall:.28,n:40,w:.07,rate:8,z:'fg',t:['l2+.3','end']}],['fig',{k:'sitter',v:0,x:.34,y:.88,h:.38,dir:1,read:1,at:2}]],{win:[.14,.12,.24,.3],bed:false,wx:'storm'})]
  ]}
 );

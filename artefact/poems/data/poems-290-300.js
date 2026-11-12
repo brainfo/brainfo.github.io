@@ -53,7 +53,7 @@ DIRP.push(
   S('right','valley','day',[['temple',{x:.66,y:'r',s:.18}],['peony',{x:.22,y:.99,s:.3,n:5,z:'fg'}],['peony',{x:.64,y:.99,s:.28,n:4,seed:2921,z:'fg'}],['fig',{k:'scholar',x:.44,y:'g',h:.3,dir:1}],['peony',{x:.448,y:'g',dy:-.268,s:.025,n:1,z:'fg',noscale:1}]],{cam:[[1,.5,.5],[1.3,.44,.62]]})],
  ['Going home drunk, helped along the road — people must be laughing;','for ten li the pearl blinds are half rolled up on their hooks.','十里珠簾','An echo of Du Mu on Yangzhou: “Ten li of spring breeze on the Yangzhou road; roll up every pearl blind, and none can match her.”',
   S('left','field','dusk',[['willow',{x:.88,y:'g',s:.3}],['fig',{k:'drinker',x:[.1,.34],y:'g',h:.26,dir:1,walk:1,mv:1}],['fig',{k:'servant',x:[.17,.41],y:'g',h:.26,dir:1,walk:1,mv:1}],['fig',{k:'villager',x:.52,y:'g',h:.26,dir:-1,say:['l1+1','l1e+1']}],['blinds',{x:.73,y:'g',s:.24,roll:.5,at:2}],
- ['fig',{k:'lady',x:.6,y:'g',h:.24,dir:-1,fan:1,at:2}],],{flat:1})]
+ ['fig',{k:'lady',x:.6,y:'g',h:.24,dir:-1,fan:1,at:2}]],{flat:1})]
  ]},
 {n:293, title:"吉祥寺僧求閣名",
  text:"過眼榮枯電與風，久長那得似花紅。上人宴坐觀空閣，觀色觀空色即空。",

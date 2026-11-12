@@ -122,7 +122,7 @@ DIRP.push(
   S('right','valley','day',[['pine',{x:.03,y:'g',s:.34,lean:.2}],['monkey',{x:.19,y:.44,h:.09,dir:1,z:'fg',act:['howl','l1','l2+.4']}],['gatehouse',{x:.56,y:.9,s:.22}],['birds',{x:[.36,.74],y:[.3,.2],n:6,mv:1,at:1}],['cloudS',{x:.56,y:.42,ss:.2,z:'sky',at:2}],['fig',{k:'sage',x:.56,y:.4,h:.16,dir:-1,ghost:1,halo:.2,z:'sky',noscale:1,at:2}]],{fx:.5,bank:1})],
  ['The black ox long ago left the shafts;','white cranes come now and then to visit his descendants.','青牛','Laozi rode west through the pass on a black ox.',
   S('left','field','day',[['temple',{x:.68,y:.8,s:.22,noscale:1}],['clouds',{y:.46,n:3}],['ox',{x:[.46,.2],y:.46,h:.14,dir:-1,ghost:1,halo:.15,z:'sky',noscale:1,mv:1,at:1}],['fig',{k:'daoist',x:.5,y:'g',h:.22,dir:-1}],['crane',{x:[-.08,.34],y:[.3,.95],ss:.2,dir:1,land:1,t:['l2-.3','end+2'],m:['l2','l2e']}],
- ['crane',{x:[-.15,.24],y:[.36,.96],ss:.19,dir:1,land:1,t:['l2-.1','end+2'],m:['l2+.3','l2e+.4']}],],{bank:1})],
+ ['crane',{x:[-.15,.24],y:[.36,.96],ss:.19,dir:1,land:1,t:['l2-.1','end+2'],m:['l2+.3','l2e+.4']}]],{bank:1})],
  ['The hills are near, the north wind blows the drifts;','the sky is cold, the setting sun pale on a lonely village.','',' ',
   S('right','field','dusk',[['snowcover',{}],['sun',{x:.44,y:[.27,.36],r:.04,at:2,mv:2}],['site',{v:'village',x:.6,y:.86,ss:.3}],['dark',{al:[0,.22],mv:2,z:'fg'}]],{bank:1,wx:'snow',wind:2,wxt:[0,'l2+.6']})],
  ['The Daoists must wonder at so many visitors:','they have drawn the well before the steps till it’s muddy.','',' ',
