@@ -31,6 +31,7 @@ $('play').addEventListener('click',()=>{
   else { state.playing=!state.playing; if(state.playing && state.t>=poem.scenes[state.scene].dur) state.t=0; }
   setPlayUI(); kick();
 });
+$('voice').addEventListener('click',()=>Voice.toggle());
 $('prev').addEventListener('click',()=>nav(state.scene-1));
 $('next').addEventListener('click',()=>nav(state.scene+1));
 document.addEventListener('keydown',e=>{
@@ -38,6 +39,7 @@ document.addEventListener('keydown',e=>{
   if(e.key===' ' && (e.target===document.body || e.target===document.documentElement)){ e.preventDefault(); $('play').click(); }
   else if(e.key==='ArrowRight'){ nav(state.scene+1); }
   else if(e.key==='ArrowLeft'){ nav(state.scene-1); }
+  else if((e.key==='m'||e.key==='M') && !e.ctrlKey && !e.metaKey && !e.altKey){ Voice.toggle(); }
 });
 
 function resize(){

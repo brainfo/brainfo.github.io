@@ -100,6 +100,9 @@ h1{font-family:var(--f-brush); font-weight:400; font-size:clamp(24px,3.4vw,40px)
 .btn:hover{border-color:var(--ink)}
 .btn.primary{width:50px; height:50px; background:var(--ink); color:var(--silk); border-color:var(--ink)}
 .btn svg{display:block}
+.btn[hidden]{display:none}
+.btn.off{color:var(--ink-2)}
+.btn.none{opacity:.5}
 .track{list-style:none; margin:0 0 0 6px; padding:0; flex:1; min-width:0; display:grid; grid-template-columns:repeat(var(--cols,4),minmax(0,1fr)); gap:4px 8px}
 @media (max-width:560px){ .track{grid-template-columns:repeat(var(--colsm,4),minmax(0,1fr))} .seg .lab{font-size:14px} }
 .seg{width:100%; background:none; border:0; padding:6px 2px; text-align:left; color:var(--ink-2); cursor:pointer; display:grid; gap:7px}

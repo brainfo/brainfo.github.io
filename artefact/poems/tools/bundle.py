@@ -21,6 +21,7 @@ def js(m):
         sys.exit(f'{m.group(1)} contains "</script" and cannot be inlined')
     return f'<script>\n// ---- {m.group(1)}\n{src}</script>'
 
+html = html.replace('<script src="voice/index.js"></script>\n', '')   # the bundle is one file: it carries no recordings
 html = re.sub(r'<link rel="stylesheet" href="(?!https?:)([^"]+)">', css, html)
 html = re.sub(r'<script src="([^"]+)"></script>', js, html)
 out.write_text(html, encoding='utf-8')

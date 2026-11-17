@@ -57,15 +57,19 @@ function buildIns(i){
   for(let li=0;li<2;li++){
     const ln=poem.lines[i*2+li]; if(!ln) continue; const chars=[...ln];
     for(let c0=0;c0<chars.length;c0+=8){ const col=el('span','col'); mx=Math.max(mx,Math.min(8,chars.length-c0));
-      chars.slice(c0,c0+8).forEach((ch,cj)=>{ const ci=c0+cj, b=el('b',null,ch); col.appendChild(b); insSpans.push({el:b,t:tt,ref:readChars[i*2+li]&&readChars[i*2+li][ci],p:-1}); tt+=chars.length>9?(sc.cps||.38)*.7:(sc.cps||.38); });
+      chars.slice(c0,c0+8).forEach((ch,cj)=>{ const ci=c0+cj, b=el('b',null,ch); col.appendChild(b); insSpans.push({el:b,t:tt,u:tt,ref:readChars[i*2+li]&&readChars[i*2+li][ci],p:-1}); tt+=chars.length>9?(sc.cps||.38)*.7:(sc.cps||.38); });
       insEl.appendChild(col); }
     tt+=.3;
   }
   insEl.style.fontSize=(mx>7&&H)?Math.max(11,Math.min(46,W*.042,H*.84/(mx*1.12)))+'px':'';
   insSeal=null;
   if(sc.sealAt!=null){ const s=el('span','seal'), inner=el('span',null,poem.seal); s.appendChild(inner); insEl.appendChild(s); insSeal={el:s,t:sc.sealAt,p:-1}; }
-  updIns(state.t);
+  retimeIns(); updIns(state.t);
 }
+// A character appears at its even time u, or, while the voice reads (js/voice.js), at the moment it is spoken. One already on
+// the paper keeps the time it had.
+function retimeIns(){ const vt=Voice.times(state.scene);
+  insSpans.forEach((s,k)=>{ const t=vt&&vt[k]!=null?vt[k]:s.u; if(t!==s.t&&(s.p<=0||state.t<Math.min(s.t,t))) s.t=t; }); }
 function updIns(t){
   for(const s of insSpans){ const p=Math.round(clamp((t-s.t)/.9)*100)/100;
     if(p!==s.p){ s.p=p; s.el.style.setProperty('--p',p); if(s.ref) s.ref.classList.toggle('mk',p>=.5); } }
@@ -102,7 +106,7 @@ function goTo(i){
   state.trans=(state.playing && !reduced && W) ? {from,fromT,seed:7+i*13+((Math.random()*997)|0)} : null;
   state.scene=i; state.t=state.playing?0:restT(i);
   for(const k of [...caches.keys()]) if(k!==i && k!==from && k!==i+1) caches.delete(k);
-  buildIns(i); updateReading(); updTrack(); kick(); prefetch(i+1);
+  Voice.scene(); buildIns(i); updateReading(); updTrack(); kick(); prefetch(i+1);
 }
 function nav(i){
   i=clamp(i,0,poem.scenes.length-1);
@@ -124,7 +128,7 @@ function loop(now){
       else { state.t=D; state.playing=false; state.ended=true; setPlayUI(); }
     }
   }
-  render(); updIns(state.t); updTrack();
+  Voice.tick(); render(); updIns(state.t); updTrack();
   if(state.playing) requestAnimationFrame(loop); else running=false;
 }
 
@@ -174,5 +178,5 @@ function setPoem(p){
   $('about').textContent=p.about;
   buildReading(); buildTrack();
   state.scene=0; state.trans=null; state.ended=false; state.playing=!reduced; state.t=state.playing?0:restT(0);
-  buildIns(0); updateReading(); updTrack(); setPlayUI(); kick();
+  Voice.scene(); buildIns(0); updateReading(); updTrack(); setPlayUI(); kick();
 }

@@ -44,6 +44,7 @@
     <button class="btn" id="prev" type="button" aria-label="Previous couplet"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="btn primary" id="play" type="button" aria-label="Pause"></button>
     <button class="btn" id="next" type="button" aria-label="Next couplet"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="btn" id="voice" type="button" aria-pressed="true" aria-label="Voice on" hidden></button>
     <ol class="track" id="track" aria-label="Couplets"></ol>
   </div>
 
@@ -53,7 +54,7 @@
       <p class="en" id="en"></p>
       <p class="note" id="note"></p>
       <p class="about" id="about"></p>
-      <p class="hint"><kbd>Space</kbd> plays or pauses. <kbd>←</kbd> <kbd>→</kbd> move between couplets.</p>
+      <p class="hint"><kbd>Space</kbd> plays or pauses. <kbd>←</kbd> <kbd>→</kbd> move between couplets. <kbd>M</kbd> turns the reading voice on or off.</p>
     </div>
     <div class="pv" id="pv" lang="zh-Hant"></div>
   </section>
@@ -112,6 +113,8 @@
 <script src="data/poems-435-442.js"></script>
 <script src="data/poems-443-446.js"></script>
 <script src="js/player.js"></script>
+<script src="js/voice.js"></script>
+<script src="voice/index.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
