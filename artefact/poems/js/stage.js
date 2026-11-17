@@ -181,9 +181,22 @@ function roomNight(g,sp,L,W,H,t,Dur,dx){ const acts=sp.a||[], lights=L.lights||[
     for(const l of lights) if(l.ty==='lamp2'){ const v=vis(acts[l.i][1]); if(v>.01){ g.globalAlpha=v; lampFlame(g,l.x,l.fy-l.h,l.h,t,l.i); } } g.globalAlpha=1; }
   if(L.nightOv) acts.forEach(([ty,o],i)=>{ if(ty!=='beam'&&!(ty==='rays'&&o.z!=='sky')) return; const v=vis(o); if(v<=.01) return; const m=o.m||[Math.max(0,o.t?o.t[0]:0),Math.min(Dur,o.t?o.t[1]:Dur)], u=ease(clamp((t-m[0])/((m[1]-m[0])||1))); g.globalAlpha=v; drawActor(g,ty,o,t,L,W,H,Dur,i,u); });
   g.restore(); }
+// The scene time by which everything staged has happened: line 2's staging (its moves and the camera are done by
+// l2e+1.5), or whatever begins later. A time at or past the scene's end means "to the end" and does not count. While the
+// voice reads, the scene ends here instead of at dur (js/voice.js); what only drifts through the whole scene is left
+// where it is, as it is when the reader moves on.
+function stagedEnd(sp,B){ const late=v=>typeof v==='number'&&v<B.end-.01?v:0; let e=B.l2e+1.5;
+  for(const [,o] of sp.a||[]){ if(!o) continue;
+    for(const k of ['t','say','low']) if(Array.isArray(o[k])) e=Math.max(e,late(o[k][0])+.9,late(o[k][1]));
+    if(Array.isArray(o.m)) e=Math.max(e,late(o.m[1]));
+    if(Array.isArray(o.act)) e=Math.max(e,late(o.act[1])+.9,late(o.act[2])); }
+  if(Array.isArray(sp.cm)) e=Math.max(e,late(sp.cm[1]));
+  if(Array.isArray(sp.wxt)) e=Math.max(e,late(sp.wxt[0])+2,late(sp.wxt[1])+1);
+  if(sp.seal!=null) e=Math.max(e,sp.seal+.8);
+  return Math.min(B.end,e+.3); }
 function D(sp){
-  resolveBeats(sp);
-  return { side:sp.side||'right', dur:sp.dur||14, cps:sp.cps||.48, desc:sp.d||'', sealAt:sp.seal,
+  const B=resolveBeats(sp);
+  return { side:sp.side||'right', dur:sp.dur||14, end:stagedEnd(sp,B), cps:sp.cps||.48, desc:sp.d||'', sealAt:sp.seal,
   build(W,H){ const seed=sp.seed||7, L=buildSet(sp,W,H,seed);
     if(typeof perchify==='function') perchify(sp,L,W,H);
     if(typeof varify==='function') varify(sp);

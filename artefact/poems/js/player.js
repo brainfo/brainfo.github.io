@@ -21,6 +21,7 @@ const state={scene:0,t:0,playing:false,ended:false,trans:null};
 const caches=new Map();
 let readChars=[], lineEls=[], segs=[], insSpans=[], insSeal=null;
 const restT=i=>poem.scenes[i].dur*.78;
+const sceneEnd=()=>Voice.end()??poem.scenes[state.scene].dur;   // where the couplet on stage ends: sooner while the voice leads (js/voice.js)
 const TR=1.8;
 
 function getL(i){ let L=caches.get(i); if(!L){ L=poem.scenes[i].build(W,H); L.paper=paperC; caches.set(i,L); } return L; }
@@ -66,9 +67,9 @@ function buildIns(i){
   if(sc.sealAt!=null){ const s=el('span','seal'), inner=el('span',null,poem.seal); s.appendChild(inner); insEl.appendChild(s); insSeal={el:s,t:sc.sealAt,p:-1}; }
   retimeIns(); updIns(state.t);
 }
-// A character appears at its even time u, or, while the voice reads (js/voice.js), at the moment it is spoken. One already on
-// the paper keeps the time it had.
-function retimeIns(){ const vt=Voice.times(state.scene);
+// A character appears at its even time u, or, while the voice leads the scene (js/voice.js), at the moment it is spoken. One
+// already on the paper keeps the time it had.
+function retimeIns(){ const vt=Voice.times();
   insSpans.forEach((s,k)=>{ const t=vt&&vt[k]!=null?vt[k]:s.u; if(t!==s.t&&(s.p<=0||state.t<Math.min(s.t,t))) s.t=t; }); }
 function updIns(t){
   for(const s of insSpans){ const p=Math.round(clamp((t-s.t)/.9)*100)/100;
@@ -77,7 +78,7 @@ function updIns(t){
 }
 function updTrack(){
   const i=state.scene;
-  segs.forEach((s,k)=>{ const w=k<i?1:k>i?0:clamp(state.t/poem.scenes[i].dur); if(s._w!==w){ s._w=w; s.style.setProperty('--w',w.toFixed(4)); } });
+  segs.forEach((s,k)=>{ const w=k<i?1:k>i?0:clamp(state.t/sceneEnd()); if(s._w!==w){ s._w=w; s.style.setProperty('--w',w.toFixed(4)); } });
 }
 function updateReading(){
   const i=state.scene, c=poem.couplets[i], n=poem.scenes.length;
@@ -121,8 +122,8 @@ function kick(){ if(!running){ running=true; last=performance.now(); requestAnim
 function loop(now){
   const dt=Math.min(.1,Math.max(0,(now-last)/1000)); last=now;
   if(state.playing){
-    state.t+=dt;
-    const D=poem.scenes[state.scene].dur;
+    state.t+=dt*Voice.rate(state.t);
+    const D=sceneEnd();
     if(state.t>=D){
       if(state.scene<poem.scenes.length-1) goTo(state.scene+1);
       else { state.t=D; state.playing=false; state.ended=true; setPlayUI(); }

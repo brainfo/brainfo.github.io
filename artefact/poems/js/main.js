@@ -28,7 +28,7 @@ $('idxBtn').addEventListener('click',()=>{ const ix=$('idx'), open=ix.hidden; ix
 
 $('play').addEventListener('click',()=>{
   if(state.ended){ state.ended=false; state.playing=true; goTo(0); }
-  else { state.playing=!state.playing; if(state.playing && state.t>=poem.scenes[state.scene].dur) state.t=0; }
+  else { state.playing=!state.playing; if(state.playing && state.t>=sceneEnd()) state.t=0; }
   setPlayUI(); kick();
 });
 $('voice').addEventListener('click',()=>Voice.toggle());
