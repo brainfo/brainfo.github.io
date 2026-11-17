@@ -4,9 +4,9 @@
     voice.py plan     lines.json + sounds.json + verse.json + overrides.json → plan.json: for every couplet the reading
                       of each character and the text sent to the speech model
     voice.py review   print every line with its reading, for proof-reading (corrections go into overrides.json)
-    voice.py synth    record the couplets that have no good recording yet            (needs qwen-tts)
-    voice.py check    transcribe and align the new recordings, accept or reject them (needs qwen-asr)
-    voice.py pack     cut, place on the scene's clock, encode → ../../voice/         (needs ffmpeg)
+    voice.py synth    record the couplets that have no good recording yet, each said twice      (needs qwen-tts)
+    voice.py check    keep the first reading, transcribe and align it, accept or reject it      (needs qwen-asr)
+    voice.py pack     cut at the pause, lay the lines out on the voice's clock, encode → ../../voice/ (needs ffmpeg)
     voice.py status   what is recorded, what failed, which readings could not be forced
     voice.py sounds   rebuild sounds.json (needs wordfreq; only when pypinyin changes)
 
@@ -20,10 +20,13 @@ HERE = pathlib.Path(__file__).resolve().parent
 POEMS = HERE.parent.parent
 WORK = pathlib.Path(os.environ.get('VOICE_WORK') or POEMS.parent.parent / '.claude/scratch/voice/work')
 CFG = {}
-PACK_VERSION = 3
+PACK_VERSION = 5
+RECORDING = 'twice'  # how a couplet is recorded (cmd_synth); part of every recording's identity
 LEAD_IN = .10        # silence at the head of every clip (js/voice.js starts a late clip from here)
 ONSET = .12          # a character's sound comes this long after it starts to appear (LEAD in js/voice.js)
-GAP = .28            # the least silence between the two lines
+L1 = .5              # the scene begins to write line 1 at this time (beatTimes() in js/stage.js)
+PAUSE = (.45, .85)   # the silence between the two lines: the speaker's own, kept within these bounds
+CLOSE = .20          # silence that closes every clip, so that nothing which ends playback a little early touches the voice
 
 
 def sha(*parts, n=10):
@@ -130,7 +133,7 @@ def cmd_plan(a):
                 if sum(map(han, given)) != sum(bool(r) for line in py for r in line): sys.exit(f'overrides.json {key}: "say" must have one character per syllable')
                 say = given
             plan[key] = dict(n=p['n'], k=k, l=c['l'], cps=c['cps'], dur=c['dur'], py=py, say=say, subs=subs,
-                             h=sha(say, CFG['model'], CFG['speaker'], CFG['instruct']))
+                             h=sha(say, CFG['model'], CFG['speaker'], CFG['instruct'], RECORDING))
     stale = sorted(set(over) - used - {'_'})
     if stale: sys.exit('overrides.json names lines that do not exist: ' + ', '.join(stale[:10]))
     blank = [k for k, v in plan.items() if any(han(ch) and not r for line, rs in zip(v['l'], v['py']) for ch, r in zip(line, rs))]
@@ -154,10 +157,11 @@ def cmd_review(a):
 # ---------------------------------------------------------------- recordings
 
 def take(key, it, t, ext):
-    """the files of try t of a couplet: .wav the recording, .txt the text that was said, .json the check's verdict"""
+    """the files of try t of a couplet: .raw.wav what the model said (the couplet twice), .wav the first reading cut
+    from it, .txt the couplet's text as sent, .json the check's verdict"""
     return WORK / 'take' / f"{key}.{it['h']}.{t}.{ext}"
 
-HARD = ('alignment lost', 'noise before', 's per character', 'held too long')
+HARD = ('alignment lost', 'no silence after', 'noise before', 's per character', 'held too long')
 def doubt(chk):
     """how far a rejected recording is from good: None = unusable (broken, or more than two syllables off), else smaller is better"""
     if any(h in w for w in chk['why'] for h in HARD) or len(chk['miss']) + chk['extra'] > 2: return None
@@ -170,7 +174,7 @@ def tries(key, it):
     seen = []
     for t in range(CFG['tries']):
         chk = jload(take(key, it, t, 'json'))
-        if chk is None: return ('check' if take(key, it, t, 'wav').exists() else 'need'), t
+        if chk is None: return ('check' if take(key, it, t, 'raw.wav').exists() else 'need'), t
         if chk['ok']: return 'ok', t
         seen.append(doubt(chk))
     best = [t for t, d in enumerate(seen) if d is not None]
@@ -195,6 +199,9 @@ def text_for(key, it, t, homo):
     return ''.join(out)
 
 def cmd_synth(a):
+    """The model stops dead on its last syllable: the sound is still at full level 40 ms before the file ends. So every
+    couplet is said twice in one go and only the first reading is kept (cmd_check cuts it): its last syllable then dies
+    away as a spoken one does, into the pause before the repeat."""
     homo = jload(HERE / 'sounds.json')['homo']; todo = []
     for key, it in items(a).items():
         st, t = tries(key, it)
@@ -208,10 +215,12 @@ def cmd_synth(a):
     for i in range(0, len(todo), B):
         part = todo[i:i + B]; n = len(part)
         torch.manual_seed(int(sha(part[0][0], part[0][1]['h'], part[0][2], n=8), 16))
-        wavs, sr = model.generate_custom_voice(text=[x[3] for x in part], language=['Chinese'] * n, speaker=[CFG['speaker']] * n,
-                                               instruct=[CFG['instruct']] * n, max_new_tokens=CFG.get('max_new_tokens', 300))
+        # (a couplet that closes on a comma is given a full stop before the repeat when its first try ran the two together)
+        twice = [(x[3] if x[2] == 0 or x[3][-1] in '。？！' else x[3][:-1] + '。') + x[3] for x in part]
+        wavs, sr = model.generate_custom_voice(text=twice, language=['Chinese'] * n, speaker=[CFG['speaker']] * n,
+                                               instruct=[CFG['instruct']] * n, max_new_tokens=CFG.get('max_new_tokens', 520))
         for (key, it, t, text), w in zip(part, wavs):
-            take(key, it, t, 'txt').write_text(text, encoding='utf-8'); sf.write(str(take(key, it, t, 'wav')), w, sr)
+            take(key, it, t, 'txt').write_text(text, encoding='utf-8'); sf.write(str(take(key, it, t, 'raw.wav')), w, sr)
         if (i // B) % 10 == 0: print(f'  {i + n}/{len(todo)}', flush=True)
 
 FUZZ = [(r'^zh', 'z'), (r'^ch', 'c'), (r'^sh', 's'), (r'^n', 'l'), (r'ing$', 'in'), (r'eng$', 'en')]
@@ -273,11 +282,35 @@ def cmd_check(a):
             else: chk['why'] = [f'heard {h.text}']
             jdump(take(key, it, t, 'json'), chk)
         return cleared
+    def first_reading(part):
+        """A recording holds the couplet twice (cmd_synth). Keep the first reading: cut once the sound has died away and
+        stayed away for 80 ms, before the second reading begins. → the recordings that could be cut"""
+        import numpy as np
+        raws = [str(take(k, it, t, 'raw.wav')) for k, it, t in part]; said = [take(k, it, t, 'txt').read_text(encoding='utf-8') for k, it, t in part]
+        kept = []
+        for (key, it, t), raw, text, al in zip(part, raws, said, fa.align(audio=raws, text=[x + x for x in said], language=['Chinese'] * len(part))):
+            n = len(hans(text)); sp = [(float(x.start_time), float(x.end_time)) for x in al]; x, sr = sf.read(raw, dtype='float32'); why = None
+            if x.ndim > 1: x = x.mean(axis=1)
+            if len(sp) != 2 * n: why = 'alignment lost characters'
+            else:
+                hop = int(sr * .01); env = np.array([np.sqrt(np.mean(x[i:i + 2 * hop] ** 2) + 1e-12) for i in range(0, max(1, len(x) - 2 * hop), hop)])
+                quiet = env < np.percentile(env, 95) * 10 ** (-45 / 20); cut = None; run = 0
+                for f in range(max(0, int(sp[n - 1][1] / .01) - 6), min(int(sp[n][0] / .01) + 4, len(env))):
+                    run = run + 1 if quiet[f] else 0
+                    if run >= 8: cut = f + 1; break
+                if cut is None: why = 'no silence after the couplet'
+                else:
+                    y = x[:cut * hop].copy(); k = int(sr * .03); y[-k:] *= np.linspace(1, 0, k); sf.write(str(take(key, it, t, 'wav')), y, sr)
+            if why: jdump(take(key, it, t, 'json'), dict(ok=False, why=[why], asr='', miss=[], extra=0, mishearing=False, spans=[], dur=round(len(x) / sr, 3)))
+            else: kept.append((key, it, t))
+        return kept
     for i in range(0, len(again), 32):
         n = hear_again(again[i:i + 32]); print(f'  heard again {min(i + 32, len(again))}/{len(again)}, cleared {n} of this batch', flush=True)
     bad = 0
     for i in range(0, len(todo), 32):
-        part = todo[i:i + 32]; files = [str(take(k, it, t, 'wav')) for k, it, t in part]
+        part = first_reading(todo[i:i + 32]); bad += len(todo[i:i + 32]) - len(part)
+        if not part: continue
+        files = [str(take(k, it, t, 'wav')) for k, it, t in part]
         said = [take(k, it, t, 'txt').read_text(encoding='utf-8') for k, it, t in part]
         heard = asr.transcribe(audio=files, language=['Chinese'] * len(part)); second = []
         spans = fa.align(audio=files, text=said, language=['Chinese'] * len(part))
@@ -293,22 +326,15 @@ def cmd_check(a):
                 if max(e - s for s, e in sp) > 1.8: why.append('a character held too long')
                 if dur - sp[-1][1] > 1.2 or sp[0][0] > 1.2: why.append('noise before or after')
                 if len(it['l']) > 1 and sp[n1][0] - sp[n1 - 1][1] < .1: why.append('no pause between the lines')
-                slot = beats(it)[1] - .8                  # what the scene gives line 1 before line 2 is due
-                if len(it['l']) > 1 and sp[n1 - 1][1] - sp[0][0] > slot + .6: why.append('line 1 too slow for its scene')
             only = len(why) == 1 and why[0].startswith('heard') and extra == 0 and len(miss) <= 2 and len(hans(h.text)) == len(want)
             jdump(take(key, it, t, 'json'), dict(ok=not why, why=why, asr=h.text, miss=miss, extra=extra, mishearing=only, spans=sp, dur=round(dur, 3)))
             if only: second.append((key, it, t))
             bad += bool(why)
         bad -= hear_again(second) if second else 0
-        print(f'  {i + len(part)}/{len(todo)}  rejected so far {bad}', flush=True)
+        print(f'  {min(i + 32, len(todo))}/{len(todo)}  rejected so far {bad}', flush=True)
 
 
 # ---------------------------------------------------------------- clips
-
-def beats(it):
-    """the scene's uniform beats, as beatTimes() in js/stage.js and buildIns() in js/player.js compute them"""
-    n1 = len(it['l'][0]); st = it['cps'] * (.7 if n1 > 9 else 1)
-    return .5, .5 + n1 * st + .3
 
 def pack_one(key, it, t, out):
     import numpy as np, soundfile as sf
@@ -328,23 +354,27 @@ def pack_one(key, it, t, out):
         a, b = F(sp[n1 - 1][1]) - 8, F(sp[n1][0]) + 6; a = max(1, min(a, len(env) - 8)); b = max(a + 7, min(b, len(env) - 1))
         sm = np.convolve(env[a:b], np.ones(6) / 6, mode='valid'); cut = a + int(np.argmin(sm)) + 3
     def segment(a, b, spans):
+        """the line between frames a and b, from just before its first sound to where its last has died away →
+        the samples, when each character starts in them, when the last sound ends in them"""
         on = first_above(a, b); off = last_above(a, b)
         if on is None: on, off = a, b - 1
-        s0 = max(a, on - 3); s1 = min(b, off + 9)
-        y = x[s0 * hop:s1 * hop + win].copy(); f = int(sr * .012)
-        if len(y) > 2 * f: ramp = .5 - .5 * np.cos(np.linspace(0, np.pi, f)); y[:f] *= ramp; y[-f:] *= ramp[::-1]
-        ts = [max(0., s - s0 * .01) for s, _ in spans]; ts[0] = (on - s0) * .01          # when each character starts in y
+        s0 = max(a, on - 3); s1 = min(b, off + 18)
+        y = x[s0 * hop:min(len(x), s1 * hop + win)].copy(); fi, fo = int(sr * .008), int(sr * .05)
+        if len(y) > fi + fo: y[:fi] *= np.linspace(0, 1, fi); y[-fo:] *= .5 + .5 * np.cos(np.linspace(0, np.pi, fo))
+        ts = [max(0., s - s0 * .01) for s, _ in spans]; ts[0] = (on - s0) * .01
         for j in range(1, len(ts)): ts[j] = max(ts[j], ts[j - 1] + .04)
-        return y, ts
-    y1, c1 = segment(0, cut, sp[:n1]); l1, l2 = beats(it)
-    t0 = l1 + ONSET - LEAD_IN - c1[0]                    # scene time at which the clip starts
-    parts = [np.zeros(int(sr * LEAD_IN), dtype='float32'), y1]; times = [[t0 + LEAD_IN + c for c in c1]]; e2 = None; late = 0.
+        return y, ts, (off + 1 - s0) * .01
+    # The clip is laid out on the voice's own clock, in seconds from the start of the scene: line 1's first sound at
+    # L1 + ONSET, then the speaker's own pause, then line 2. js/voice.js runs the scene's clock to these times.
+    y1, c1, e1 = segment(0, cut, sp[:n1])
+    t0 = L1 + ONSET - LEAD_IN - c1[0]                    # when the clip starts
+    parts = [np.zeros(int(sr * LEAD_IN), dtype='float32'), y1]; times = [[t0 + LEAD_IN + c for c in c1]]; e2 = None; pause = 0.
     if two:
-        y2, c2 = segment(cut, len(env), sp[n1:]); end1 = t0 + LEAD_IN + len(y1) / sr
-        on2 = max(l2 + ONSET, end1 + GAP + c2[0]); late = on2 - (l2 + ONSET)
-        start2 = on2 - c2[0]; parts += [np.zeros(max(0, int(round((start2 - end1) * sr))), dtype='float32'), y2]
-        e2 = start2 - t0; times.append([start2 + c for c in c2])
-    y = np.concatenate(parts + [np.zeros(int(sr * .06), dtype='float32')])
+        y2, c2, _ = segment(cut, len(env), sp[n1:]); a, b = last_above(0, cut), first_above(cut, len(env))
+        pause = min(PAUSE[1], max(PAUSE[0], (b - a) * .01 if a is not None and b is not None else PAUSE[0]))
+        gap = max(0., pause - (len(y1) / sr - e1) - c2[0]); start2 = t0 + LEAD_IN + len(y1) / sr + gap
+        parts += [np.zeros(int(round(gap * sr)), dtype='float32'), y2]; e2 = start2 - t0; times.append([start2 + c for c in c2])
+    y = np.concatenate(parts + [np.zeros(int(sr * CLOSE), dtype='float32')])
     y *= min(10 ** (-21 / 20) / loud, .89 / (np.abs(y).max() + 1e-9))
     d = len(y) / sr
     dst = out / str(it['n']) / f"{it['k']}.mp3"; dst.parent.mkdir(parents=True, exist_ok=True)
@@ -359,11 +389,11 @@ def pack_one(key, it, t, out):
             every.append(line[min(k, len(line) - 1)]); k += bool(r)
         times[li] = every
     return dict(e=[sha(it['h'], t, PACK_VERSION, n=4), cs(t0), cs(d), None if e2 is None else cs(e2)] + [[cs(v) for v in line] for line in times],
-                late=round(late, 2), end=round(t0 + d, 2), bytes=dst.stat().st_size)
+                pause=round(pause, 2), end=round(t0 + d, 2), bytes=dst.stat().st_size)
 
 def cmd_pack(a):
     out = pathlib.Path(a.out) if a.out else POEMS / 'voice'; out.mkdir(parents=True, exist_ok=True)
-    state = jload(WORK / f'packed-{out.name}.json', {})
+    memo = WORK / f'packed-{sha(str(out.resolve()), n=8)}.json'; state = jload(memo, {})      # what was packed into this folder
     its = items(a); jobs = []; missing = []
     for key, it in its.items():
         t = usable(key, it)
@@ -375,7 +405,7 @@ def cmd_pack(a):
         key, it, t, sig = j; r = pack_one(key, it, t, out); r['sig'] = sig; return key, r
     with ThreadPoolExecutor(8) as ex:
         for key, r in ex.map(run, jobs): state[key] = r
-    jdump(WORK / f'packed-{out.name}.json', state)
+    jdump(memo, state)
     # the index holds every couplet that has a clip on disk, whatever --poems said
     plan = jload(WORK / 'plan.json'); poems = collections.defaultdict(dict)
     for key, it in plan.items():
@@ -387,16 +417,15 @@ def cmd_pack(a):
             if not any(d.iterdir()): d.rmdir()
     body = ',\n'.join(f'{n}:' + json.dumps([poems[n].get(k) for k in range(1, max(poems[n]) + 1)], ensure_ascii=False, separators=(',', ':'))
                       for n in sorted(poems))
-    (out / 'index.js').write_text("// Written by tools/voice (voice.py pack): where each couplet's clip sits in its scene and when each character is spoken.\n"
-                                  "// p[poem][couplet-1] = [id, t0, d, e2, [line-1 times], [line-2 times]] in hundredths of a second; see js/voice.js.\n"
+    (out / 'index.js').write_text("// Written by tools/voice (voice.py pack): each couplet's clip on the voice's clock, hundredths of a second from the scene's start.\n"
+                                  "// p[poem][couplet-1] = [id, t0, d, e2, [line-1 times], [line-2 times]]: the clip starts at t0 and lasts d, line 2 starts e2 into it,\n"
+                                  "// and each character is spoken at its time. js/voice.js runs the scene's clock to these.\n"
                                   'Voice.def({p:{\n' + body + '\n}});\n', encoding='utf-8')
     done = [state[k] for k, it in plan.items() if it['n'] in poems and it['k'] in poems[it['n']]]
     if done:
-        size = sum(r['bytes'] for r in done); late = sorted(r['late'] for r in done)
-        over = [k for k, it in plan.items() if k in state and it['n'] in poems and state[k]['end'] > it['dur'] - .5]
-        print(f'index.js: {len(poems)} poems, {len(done)} clips, {size / 1e6:.1f} MB; line 2 later than its beat: '
-              f'median {late[len(late) // 2]:.2f} s, worst {late[-1]:.2f} s, {sum(v > .6 for v in late)} over 0.6 s; '
-              f'{len(over)} clips run past their scene {over[:8]}')
+        size = sum(r['bytes'] for r in done); end = sorted(r['end'] for r in done); pause = sorted(r['pause'] for r in done if r['pause'])
+        print(f'index.js: {len(poems)} poems, {len(done)} clips, {size / 1e6:.1f} MB; the voice ends {end[len(end) // 2]:.1f} s into its scene '
+              f'(median; shortest {end[0]:.1f}, longest {end[-1]:.1f}); pause between the lines: median {pause[len(pause) // 2]:.2f} s')
 
 def cmd_status(a):
     c = collections.Counter(); failed = []; doubts = []; hinted = 0

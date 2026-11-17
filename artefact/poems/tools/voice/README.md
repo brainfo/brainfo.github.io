@@ -1,8 +1,8 @@
 # The reading voice
 
-Makes `../../voice/`: one MP3 per couplet (`voice/N/K.mp3`: line 1, a pause, line 2) and `voice/index.js`, which tells
-`js/voice.js` where each clip sits on its scene's clock and when each character is spoken. The page only plays these
-files; nothing here runs in the browser.
+Makes `../../voice/`: one MP3 per couplet (`voice/N/K.mp3`: line 1, the speaker's pause, line 2) and
+`voice/index.js`, which tells `js/voice.js` when each clip starts and when each character is spoken. The page only
+plays these files; nothing here runs in the browser. While the voice reads, it leads the scene's clock (see Timing).
 
 ```bash
 tools/voice/build.sh                     # everything that is missing or out of date
@@ -25,8 +25,9 @@ It is incremental. A couplet is recorded again only when its text, its reading (
   uv venv --python 3.12 .venv-asr && uv pip install --python .venv-asr/bin/python torch torchaudio --index-url https://download.pytorch.org/whl/cu130
   uv pip install --python .venv-asr/bin/python qwen-asr pypinyin opencc-python-reimplemented soundfile numpy
   ```
-- Work files (recordings, verdicts, `plan.json`, `report.json`) go to `$VOICE_WORK` (default `$VOICE_ENV/work`). They
-  are a cache: deleting them only means recording again.
+- Work files (recordings as the model made them `*.raw.wav`, the first readings cut from them `*.wav`, verdicts,
+  `plan.json`, `report.json`) go to `$VOICE_WORK` (default `$VOICE_ENV/work`). They are a cache: deleting them only
+  means recording again.
 
 ## The steps (`voice.py <step>`)
 
@@ -34,15 +35,20 @@ It is incremental. A couplet is recorded again only when its text, its reading (
 |---|---|
 | `lines.mjs` | reads the poem data the way `prepare()` in `js/player.js` does → every couplet's lines, punctuation, `cps`, `dur` |
 | `plan` | the reading of every character, and the text sent to the model |
-| `synth` | records the couplets that have no accepted recording (Qwen3-TTS, a fixed preset voice, 16 couplets at a time) |
-| `check` | transcribes each recording and aligns it to the text; accepts or rejects it |
-| `pack` | cuts at the pause between the lines, places the lines on the scene's clock, evens out loudness, encodes, writes `index.js` |
+| `synth` | records the couplets that have no accepted recording (Qwen3-TTS, a fixed preset voice, 24 couplets at a time), each one said twice |
+| `check` | cuts the first reading out of each recording, transcribes it and aligns it to the text; accepts or rejects it |
+| `pack` | cuts at the pause between the lines, lays the two lines out with the speaker's own pause, evens out loudness, encodes, writes `index.js` |
 | `status` | counts, failures, and the readings that could not be forced → `report.json` |
 | `review` | prints every line with its reading and its English, for proof-reading |
 | `sounds` | rebuilds `sounds.json` (needs `wordfreq`; only when pypinyin is upgraded) |
 
 A rejected recording is made again, up to `tries` times: tries 0 and 1 with the planned text, later tries with the
 characters the transcript got wrong replaced by stand-ins (below). `build.sh` runs synth → check four times.
+
+Why twice: the model stops dead on its last syllable (the sound is still at full level 40 ms before the file ends),
+which is heard as every couplet being cut off. Said twice in one go, the first reading ends as speech does, dying away
+into the pause before the repeat; `check` keeps it up to the first 80 ms of silence and drops the rest. A recording
+whose first reading runs into the second without that silence is rejected.
 
 ## Readings
 
@@ -78,11 +84,19 @@ accepted. Anything with a syllable too many or too few is recorded again instead
 
 ## Timing
 
-The scene's uniform beats are `l1 = 0.5`, `l2 = l1 + n1·cps + 0.3` (`beatTimes()` in `js/stage.js`). `pack` puts the
-first sound of line 1 at `l1 + 0.12` and of line 2 at `l2 + 0.12`, or later if line 1 has not finished 0.28 s before
-that. Every clip opens with 0.10 s of silence. `index.js` holds, per couplet,
-`[id, t0, d, e2, [line-1 character times], [line-2 character times]]` in hundredths of a second: the scene time at
-which the clip starts, its length, the clip time at which line 2 starts, and the scene time of every character.
+A clip is laid out on the voice's own clock, in seconds from the start of its scene: 0.10 s of silence, line 1 with
+its first sound at 0.62 s (the scene starts writing line 1 at `l1 = 0.5`; a character begins to appear 0.12 s before it
+sounds), the speaker's own pause kept within 0.45–0.85 s, line 2, and 0.20 s of silence to close. `index.js` holds, per couplet,
+`[id, t0, d, e2, [line-1 character times], [line-2 character times]]` in hundredths of a second: when the clip starts,
+how long it is, how far into it line 2 starts, and when each character is spoken.
+
+`js/voice.js` then runs the scene's clock to the voice's. The scene has three beats of its own: its start, `l1`, and
+`l2 = l1 + n1·cps + 0.3` (line 2 begins; `beatTimes()` in `js/stage.js`). The voice's clock is matched to them where
+line 1 and line 2 are about to sound, and the scene ends about a second after the voice's last sound, at its staged end
+(`scene.end`: the moment line 2's staging is complete, or later if something is staged later). Between those moments
+scene time runs evenly, never faster than 1.5×; a scene with much staged after line 2 outlasts the voice instead.
+So line 1's picture plays while line 1 is read and line 2's while line 2 is read, and a couplet lasts about as long
+as its voice: 7–8 s for seven-character lines, where the scene alone takes 14 s.
 
 ## Changing the voice
 
