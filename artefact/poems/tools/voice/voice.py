@@ -6,7 +6,8 @@
     voice.py review   print every line with its reading, for proof-reading (corrections go into overrides.json)
     voice.py synth    record the couplets that have no good recording yet, each said twice      (needs qwen-tts)
     voice.py check    keep the first reading, transcribe and align it, accept or reject it      (needs qwen-asr)
-    voice.py pack     cut at the pause, lay the lines out on the voice's clock, encode → ../../voice/ (needs ffmpeg)
+    voice.py pack     cut at the pause, lay the lines out on the voice's clock (a line in metre on its beat),
+                      encode → ../../voice/                                                      (needs ffmpeg)
     voice.py status   what is recorded, what failed, which readings could not be forced
     voice.py sounds   rebuild sounds.json (needs wordfreq; only when pypinyin changes)
 
@@ -20,13 +21,15 @@ HERE = pathlib.Path(__file__).resolve().parent
 POEMS = HERE.parent.parent
 WORK = pathlib.Path(os.environ.get('VOICE_WORK') or POEMS.parent.parent / '.claude/scratch/voice/work')
 CFG = {}
-PACK_VERSION = 5
+PACK_VERSION = 5     # raise when pack lays clips out differently: every clip is then made again
+METRE_VERSION = 1    # the same for a line recited in metre: only the couplets that have one are made again
 RECORDING = 'twice'  # how a couplet is recorded (cmd_synth); part of every recording's identity
 LEAD_IN = .10        # silence at the head of every clip (js/voice.js starts a late clip from here)
 ONSET = .12          # a character's sound comes this long after it starts to appear (LEAD in js/voice.js)
 L1 = .5              # the scene begins to write line 1 at this time (beatTimes() in js/stage.js)
 PAUSE = (.45, .85)   # the silence between the two lines: the speaker's own, kept within these bounds
 CLOSE = .20          # silence that closes every clip, so that nothing which ends playback a little early touches the voice
+BEAT = [.40, .48]    # the bounds of the beat of a couplet recited in metre, when voice.json gives none (seconds)
 
 
 def sha(*parts, n=10):
@@ -54,6 +57,12 @@ def items(a):
     return {k: v for k, v in plan.items() if w is None or v['n'] in w}
 
 def base(r): return r.rstrip('012345')
+
+def metre(py):
+    """where the break falls in a line recited in metre (after this many characters), None for a line said as the speaker
+    says it; py = the line's readings, '' for anything in it that is not read. voice.json says which lines: "metre":
+    {"7": 4} = a line of seven characters, four and three."""
+    return CFG.get('metre', {}).get(str(len(py))) if all(py) else None
 
 def han(ch):
     """a character that is read aloud (anything else in a line, such as the wide space of a 3+3 line, is a pause)"""
@@ -126,6 +135,8 @@ def cmd_plan(a):
                     g, forced = spoken(ch, r[j]); out.append(g)
                     if g != ch: subs.append([li, j, line[j], g, r[j]])
                     if not forced: unforced.append([f'{key}.{li + 1}', line, line[j], r[j]])
+                at = metre(r)
+                if at: out.insert(at, '，')                # so that the speaker breaks the line there
                 py.append(r); say += ''.join(out) + c['p'][li]
             given = over.get(key, {}).get('say')            # the text to send, written out by hand
             if given:
@@ -152,6 +163,62 @@ def cmd_review(a):
             s = simp(line)
             py = ' '.join(r + ('*' if s[j] in dom else '') for j, r in enumerate(it['py'][li]))
             print(f'{key}.{li + 1}\t{line}\t{py}\t{(en[key] + ["", ""])[li]}')
+
+
+# ---------------------------------------------------------------- sound
+
+def envelope(x, sr):
+    """how loud the recording is, every 10 ms"""
+    import numpy as np
+    hop = int(sr * .01); win = 2 * hop
+    return np.array([np.sqrt(np.mean(x[i:i + win] ** 2) + 1e-12) for i in range(0, max(1, len(x) - win), hop)])
+
+def lines_of(env, thr, sp, n1, two):
+    """where the lines of a recording are → [(a, b, spans, on, off)]: the line lies in frames a..b, its sound runs from
+    frame on to frame off. Two lines are parted at the quietest moment between them."""
+    import numpy as np
+    F = lambda sec: int(round(sec / .01)); cut = len(env)
+    if two:
+        a, b = F(sp[n1 - 1][1]) - 8, F(sp[n1][0]) + 6; a = max(1, min(a, len(env) - 8)); b = max(a + 7, min(b, len(env) - 1))
+        cut = a + int(np.argmin(np.convolve(env[a:b], np.ones(6) / 6, mode='valid'))) + 3
+    out = []
+    for a, b, s in [(0, cut, sp[:n1])] + ([(cut, len(env), sp[n1:])] if two else []):
+        idx = np.nonzero(env[a:b] > thr)[0]
+        out.append((a, b, s) + ((a + int(idx[0]), a + int(idx[-1])) if len(idx) else (a, b - 1)))
+    return out
+
+def caesura(env, thr, on, off, spans, at):
+    """The break of a line recited in metre, whose sound runs from frame on to frame off: the longest silence (40 ms or
+    more) that falls between character `at` and the next → (its first frame, the frame after its last). None when there
+    is none there, or when the two groups it leaves are not plausibly `at` characters and the rest (the aligner's times
+    can be a character off around a pause; the lengths of the groups cannot)."""
+    F = lambda sec: int(round(sec / .01)); runs = []; st = None
+    for f in range(on, off + 2):
+        quiet = f <= off and env[f] < thr
+        if quiet and st is None: st = f
+        if not quiet and st is not None: runs.append((st, f)); st = None
+    near = [r for r in runs if r[1] - r[0] >= 4 and r[1] > F(spans[at - 1][0]) + 8 and r[0] < F(spans[at][1]) - 8]
+    if not near: return None
+    c = max(near, key=lambda r: r[1] - r[0]); each = ((c[0] - on) / at) / ((off + 1 - c[1]) / (len(spans) - at))
+    return c if .65 <= each <= 1.7 else None
+
+def wsola(y, sr, f, win=.028, tol=.010):
+    """y made f times as long at the same pitch: frames of it are overlap-added at a new spacing, each one taken, within
+    tol of where it belongs, at the place that best continues the frame before it (WSOLA). Compared on these recordings
+    with ffmpeg's atempo and rubberband, between x0.6 and x1.45 this stays closest to the recording's own spectrum."""
+    import numpy as np
+    N = int(sr * win) // 2 * 2; H = N // 2; K = int(sr * tol); w = np.hanning(N + 1)[:N].astype('float32'); ones = np.ones(N, 'float32')
+    x = np.concatenate([np.zeros(N + K, 'float32'), y.astype('float32'), np.zeros(int(N / f) + 3 * N + 2 * K, 'float32')])
+    n = int(round(len(y) * f)); out = np.zeros(n + 3 * N, 'float32'); k = 0; prev = None
+    while k * H < n + N:
+        ideal = int(round(k * H / f)) + H + K
+        if prev is None: p = ideal
+        elif abs(prev + H - ideal) <= K: p = prev + H       # the frame before simply goes on
+        else:
+            ref = x[prev + H:prev + H + N]; lo = ideal - K; cand = x[lo:lo + 2 * K + N]
+            p = lo + int(np.argmax(np.correlate(cand, ref, mode='valid') / np.sqrt(np.convolve(cand ** 2, ones, mode='valid') + 1e-9)))
+        out[k * H:k * H + N] += x[p:p + N] * w; prev = p; k += 1
+    return out[H:H + n]
 
 
 # ---------------------------------------------------------------- recordings
@@ -199,9 +266,9 @@ def text_for(key, it, t, homo):
     return ''.join(out)
 
 def cmd_synth(a):
-    """The model stops dead on its last syllable: the sound is still at full level 40 ms before the file ends. So every
-    couplet is said twice in one go and only the first reading is kept (cmd_check cuts it): its last syllable then dies
-    away as a spoken one does, into the pause before the repeat."""
+    """Said once, the model's file ends within 50 ms of its last loud moment, in one recording in five before the sound
+    has died away. So every couplet is said twice in one go and only the first reading is kept (cmd_check cuts it):
+    that one is followed by its own silence."""
     homo = jload(HERE / 'sounds.json')['homo']; todo = []
     for key, it in items(a).items():
         st, t = tries(key, it)
@@ -263,7 +330,7 @@ def cmd_check(a):
             if chk and not chk['ok'] and 'hinted' not in chk and chk.get('mishearing'): again.append((key, it, k))
     print(f'check: {len(todo)} recordings, {len(again)} earlier verdicts to hear again with the text', flush=True)
     if not todo and not again: return
-    import torch, soundfile as sf
+    import numpy as np, torch, soundfile as sf
     from qwen_asr import Qwen3ASRModel, Qwen3ForcedAligner
     all_of = reader()[0]
     asr = Qwen3ASRModel.from_pretrained(CFG['asr'], dtype=torch.bfloat16, device_map='cuda:0', max_inference_batch_size=32, max_new_tokens=128)
@@ -326,6 +393,11 @@ def cmd_check(a):
                 if max(e - s for s, e in sp) > 1.8: why.append('a character held too long')
                 if dur - sp[-1][1] > 1.2 or sp[0][0] > 1.2: why.append('noise before or after')
                 if len(it['l']) > 1 and sp[n1][0] - sp[n1 - 1][1] < .1: why.append('no pause between the lines')
+                if any(map(metre, it['py'])):               # a line recited in metre needs its break: pack lays the two groups out around it
+                    x = sf.read(wav, dtype='float32')[0]; env = envelope(x, sf.info(wav).samplerate); thr = np.percentile(env, 95) * 10 ** (-32 / 20)
+                    for li, (_, _, s, on, off) in enumerate(lines_of(env, thr, sp, n1, len(it['l']) > 1)):
+                        at = metre(it['py'][li])
+                        if at and not caesura(env, thr, on, off, s, at): why.append(f'no break after character {at} of line {li + 1}')
             only = len(why) == 1 and why[0].startswith('heard') and extra == 0 and len(miss) <= 2 and len(hans(h.text)) == len(want)
             jdump(take(key, it, t, 'json'), dict(ok=not why, why=why, asr=h.text, miss=miss, extra=extra, mishearing=only, spans=sp, dur=round(dur, 3)))
             if only: second.append((key, it, t))
@@ -336,42 +408,64 @@ def cmd_check(a):
 
 # ---------------------------------------------------------------- clips
 
+def metred(it):
+    """what, beyond the recording, decides the clip of a couplet with a line recited in metre (nothing for any other)"""
+    m = [metre(py) for py in it['py']]
+    return [m, CFG.get('beat', BEAT), METRE_VERSION] if any(m) else []
+
 def pack_one(key, it, t, out):
     import numpy as np, soundfile as sf
     chk = jload(take(key, it, t, 'json'))
     x, sr = sf.read(str(take(key, it, t, 'wav')), dtype='float32')
     if x.ndim > 1: x = x.mean(axis=1)
-    hop = int(sr * .01); win = 2 * hop
-    env = np.array([np.sqrt(np.mean(x[i:i + win] ** 2) + 1e-12) for i in range(0, max(1, len(x) - win), hop)])
+    hop = int(sr * .01); win = 2 * hop; env = envelope(x, sr)
     loud = np.percentile(env, 95); thr = loud * 10 ** (-32 / 20)
-    def first_above(a, b):
-        idx = np.nonzero(env[a:b] > thr)[0]; return a + int(idx[0]) if len(idx) else None
-    def last_above(a, b):
-        idx = np.nonzero(env[a:b] > thr)[0]; return a + int(idx[-1]) if len(idx) else None
-    F = lambda sec: int(round(sec / .01)); sp = chk['spans']; n1 = sum(map(bool, it['py'][0])); two = len(it['l']) > 1
-    cut = len(env)
-    if two:                                            # the quietest moment between the two lines
-        a, b = F(sp[n1 - 1][1]) - 8, F(sp[n1][0]) + 6; a = max(1, min(a, len(env) - 8)); b = max(a + 7, min(b, len(env) - 1))
-        sm = np.convolve(env[a:b], np.ones(6) / 6, mode='valid'); cut = a + int(np.argmin(sm)) + 3
-    def segment(a, b, spans):
-        """the line between frames a and b, from just before its first sound to where its last has died away →
-        the samples, when each character starts in them, when the last sound ends in them"""
-        on = first_above(a, b); off = last_above(a, b)
-        if on is None: on, off = a, b - 1
-        s0 = max(a, on - 3); s1 = min(b, off + 18)
+    sp = chk['spans']; n1 = sum(map(bool, it['py'][0])); two = len(it['l']) > 1
+    lines = lines_of(env, thr, sp, n1, two)
+    def piece(f0, f1, lo, hi, length=None):
+        """the sound from frame f0 to frame f1, with a little before it and its dying away after it (never outside
+        lo..hi); with length, made to last that many seconds from its first sound to its last → the samples, where
+        the first sound is in them"""
+        s0 = max(lo, f0 - 3); s1 = min(hi, f1 + 18)
         y = x[s0 * hop:min(len(x), s1 * hop + win)].copy(); fi, fo = int(sr * .008), int(sr * .05)
         if len(y) > fi + fo: y[:fi] *= np.linspace(0, 1, fi); y[-fo:] *= .5 + .5 * np.cos(np.linspace(0, np.pi, fo))
-        ts = [max(0., s - s0 * .01) for s, _ in spans]; ts[0] = (on - s0) * .01
+        f = 1 if length is None else length / ((f1 + 1 - f0) * .01)
+        return (y if f == 1 else wsola(y, sr, f)), (f0 - s0) * .01 * f
+    def spoken(a, b, s, on, off):
+        """a line as the speaker said it → its samples, when each character starts in them, when its last sound ends in them"""
+        y, pre = piece(on, off, a, b); s0 = on * .01 - pre
+        ts = [max(0., v - s0) for v, _ in s]; ts[0] = pre
         for j in range(1, len(ts)): ts[j] = max(ts[j], ts[j - 1] + .04)
-        return y, ts, (off + 1 - s0) * .01
+        return y, ts, pre + (off + 1 - on) * .01
+    def on_the_beat(a, b, s, on, off, br, at, beat):
+        """A line recited in metre → as spoken(). Its first `at` characters are made to last half a beat each, from their
+        first sound to their last; then a rest of one beat; then the others, a beat each. Each group is one piece of the
+        recording, cut in the silence of the break and changed in length as a whole, so what the speaker did inside a
+        group stays. The characters' times are the metre's own."""
+        k = len(s) - at; mid = (br[0] + br[1]) // 2
+        y1, p1 = piece(on, br[0] - 1, a, mid, at / 2 * beat)
+        y2, p2 = piece(br[1], off, mid, b, k * beat)
+        i = int(round((p1 + (at / 2 + 1) * beat - p2) * sr))
+        y = np.zeros(max(len(y1), i + len(y2)), 'float32'); y[:len(y1)] += y1; y[i:i + len(y2)] += y2
+        return y, [p1 + j * beat / 2 for j in range(at)] + [p1 + (at / 2 + 1 + j) * beat for j in range(k)], p1 + (at / 2 + 1 + k) * beat
+    # The couplet's beat, when it has a line in metre: the one that changes the speaker's pace least. Lengthening is heard
+    # sooner than shortening, so the group that is lengthened counts double.
+    brk = [caesura(env, thr, on, off, s, metre(py)) if metre(py) else None for (_, _, s, on, off), py in zip(lines, it['py'])]
+    beat = None
+    if any(brk):
+        v = [np.log((c[0] - on) * .01 / (metre(py) / 2)) + 2 * np.log((off + 1 - c[1]) * .01 / (len(s) - metre(py)))
+             for (_, _, s, on, off), py, c in zip(lines, it['py'], brk) if c]
+        lo, hi = CFG.get('beat', BEAT); beat = min(hi, max(lo, float(np.exp(sum(v) / (3 * len(v))))))
+    made = [on_the_beat(*ln, c, metre(py), beat) if c else spoken(*ln) for ln, py, c in zip(lines, it['py'], brk)]
     # The clip is laid out on the voice's own clock, in seconds from the start of the scene: line 1's first sound at
-    # L1 + ONSET, then the speaker's own pause, then line 2. js/voice.js runs the scene's clock to these times.
-    y1, c1, e1 = segment(0, cut, sp[:n1])
+    # L1 + ONSET, then the pause (the speaker's own; one beat after a line in metre), then line 2. js/voice.js runs the
+    # scene's clock to these times.
+    y1, c1, e1 = made[0]
     t0 = L1 + ONSET - LEAD_IN - c1[0]                    # when the clip starts
     parts = [np.zeros(int(sr * LEAD_IN), dtype='float32'), y1]; times = [[t0 + LEAD_IN + c for c in c1]]; e2 = None; pause = 0.
     if two:
-        y2, c2, _ = segment(cut, len(env), sp[n1:]); a, b = last_above(0, cut), first_above(cut, len(env))
-        pause = min(PAUSE[1], max(PAUSE[0], (b - a) * .01 if a is not None and b is not None else PAUSE[0]))
+        y2, c2, _ = made[1]
+        pause = beat if brk[0] else min(PAUSE[1], max(PAUSE[0], (lines[1][3] - lines[0][4]) * .01))
         gap = max(0., pause - (len(y1) / sr - e1) - c2[0]); start2 = t0 + LEAD_IN + len(y1) / sr + gap
         parts += [np.zeros(int(round(gap * sr)), dtype='float32'), y2]; e2 = start2 - t0; times.append([start2 + c for c in c2])
     y = np.concatenate(parts + [np.zeros(int(sr * CLOSE), dtype='float32')])
@@ -388,8 +482,9 @@ def pack_one(key, it, t, out):
         for r in it['py'][li]:
             every.append(line[min(k, len(line) - 1)]); k += bool(r)
         times[li] = every
-    return dict(e=[sha(it['h'], t, PACK_VERSION, n=4), cs(t0), cs(d), None if e2 is None else cs(e2)] + [[cs(v) for v in line] for line in times],
-                pause=round(pause, 2), end=round(t0 + d, 2), bytes=dst.stat().st_size)
+    return dict(e=[sha(it['h'], t, PACK_VERSION, *metred(it), n=4), cs(t0), cs(d), None if e2 is None else cs(e2)] + [[cs(v) for v in line] for line in times],
+                pause=round(pause, 2), end=round(t0 + d, 2), bytes=dst.stat().st_size, beat=beat and round(beat, 3),
+                unmetred=sum(1 for py, c in zip(it['py'], brk) if metre(py) and not c))
 
 def cmd_pack(a):
     out = pathlib.Path(a.out) if a.out else POEMS / 'voice'; out.mkdir(parents=True, exist_ok=True)
@@ -398,7 +493,7 @@ def cmd_pack(a):
     for key, it in its.items():
         t = usable(key, it)
         if t is None: missing.append(key); continue
-        sig = sha(it['h'], t, PACK_VERSION, CFG.get('mp3_q', 6), it['cps'])
+        sig = sha(it['h'], t, PACK_VERSION, CFG.get('mp3_q', 6), it['cps'], *metred(it))
         if state.get(key, {}).get('sig') != sig or not (out / str(it['n']) / f"{it['k']}.mp3").exists(): jobs.append((key, it, t, sig))
     print(f'pack: {len(jobs)} clips to make, {len(missing)} couplets without a good recording', flush=True)
     def run(j):
@@ -426,6 +521,9 @@ def cmd_pack(a):
         size = sum(r['bytes'] for r in done); end = sorted(r['end'] for r in done); pause = sorted(r['pause'] for r in done if r['pause'])
         print(f'index.js: {len(poems)} poems, {len(done)} clips, {size / 1e6:.1f} MB; the voice ends {end[len(end) // 2]:.1f} s into its scene '
               f'(median; shortest {end[0]:.1f}, longest {end[-1]:.1f}); pause between the lines: median {pause[len(pause) // 2]:.2f} s')
+        beats = sorted(r['beat'] for r in done if r.get('beat')); loose = [k for k, it in plan.items() if state.get(k, {}).get('unmetred')]
+        if beats: print(f'in metre: {len(beats)} couplets, beat {beats[0]:.2f}-{beats[-1]:.2f} s (median {beats[len(beats) // 2]:.2f}); '
+                        f'{len(loose)} couplets have a line left as spoken, for want of a break: {" ".join(loose[:40])}')
 
 def cmd_status(a):
     c = collections.Counter(); failed = []; doubts = []; hinted = 0

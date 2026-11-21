@@ -34,10 +34,10 @@ It is incremental. A couplet is recorded again only when its text, its reading (
 | step | what it does |
 |---|---|
 | `lines.mjs` | reads the poem data the way `prepare()` in `js/player.js` does → every couplet's lines, punctuation, `cps`, `dur` |
-| `plan` | the reading of every character, and the text sent to the model |
+| `plan` | the reading of every character, and the text sent to the model (a line recited in metre carries its break) |
 | `synth` | records the couplets that have no accepted recording (Qwen3-TTS, a fixed preset voice, 24 couplets at a time), each one said twice |
 | `check` | cuts the first reading out of each recording, transcribes it and aligns it to the text; accepts or rejects it |
-| `pack` | cuts at the pause between the lines, lays the two lines out with the speaker's own pause, evens out loudness, encodes, writes `index.js` |
+| `pack` | cuts at the pause between the lines, lays the two lines out (a line in metre on its beat), evens out loudness, encodes, writes `index.js` |
 | `status` | counts, failures, and the readings that could not be forced → `report.json` |
 | `review` | prints every line with its reading and its English, for proof-reading |
 | `sounds` | rebuilds `sounds.json` (needs `wordfreq`; only when pypinyin is upgraded) |
@@ -45,10 +45,10 @@ It is incremental. A couplet is recorded again only when its text, its reading (
 A rejected recording is made again, up to `tries` times: tries 0 and 1 with the planned text, later tries with the
 characters the transcript got wrong replaced by stand-ins (below). `build.sh` runs synth → check four times.
 
-Why twice: the model stops dead on its last syllable (the sound is still at full level 40 ms before the file ends),
-which is heard as every couplet being cut off. Said twice in one go, the first reading ends as speech does, dying away
-into the pause before the repeat; `check` keeps it up to the first 80 ms of silence and drops the rest. A recording
-whose first reading runs into the second without that silence is rejected.
+Why twice: said once, the model's file ends within 50 ms of its last loud moment, in one recording in five before the
+sound has died away. Said twice in one go, the first reading is followed by its own silence; `check` keeps it up to the
+first 80 ms of silence and drops the rest. A recording whose first reading runs into the second without that silence
+is rejected.
 
 ## Readings
 
@@ -82,11 +82,33 @@ with the right number of syllables, is heard again with the text as a hint; if t
 accepted. Anything with a syllable too many or too few is recorded again instead. If no try passes, the nearest miss
 (at most two syllables heard differently) is used and listed in `report.json` under `doubt`; listen to those.
 
+## Metre
+
+A line of seven characters is recited four and three, in beats `½ ½ ½ ½ · 1 1 1`: the first four characters half a beat
+each, a rest of one beat, the last three a beat each (six beats). `voice.json` says which lines are recited in metre and
+how fast: `"metre": {"7": 4}` = a line of seven characters breaks after its fourth, `"beat": [0.40, 0.48]` = the bounds
+of a beat in seconds. Every other line is left as the speaker says it. (`{"5": 2, "7": 4}` would lay a five-character
+line out as `½ ½ · 1 1 1` as well; its couplets are then recorded again, with their break.)
+
+The model reads all seven characters at one pace, whatever its instruction says about rhythm, so the metre is made in
+two steps:
+
+1. `plan` sends such a line with a comma after its fourth character, and the speaker breaks there. `check` rejects a
+   recording that has no silence at the break. (A `say` override for such a line must carry the comma itself.)
+2. `pack` cuts the line in that silence into its two groups and changes the length of each as a whole, at the same
+   pitch (`wsola()`): the first group to two beats from its first sound to its last, the second to three, a rest of one
+   beat between them; line 2 begins one beat after line 1 has ended. Within a group the speaker's own timing stays.
+
+The beat is chosen per couplet: the one that changes the speaker's pace least, within the bounds. In `index.js` the
+characters of such a line have the pattern's own times, so the inscription is written in the metre too. If no try gives
+a line its break, the line stays as spoken, and `pack` names the couplet.
+
 ## Timing
 
 A clip is laid out on the voice's own clock, in seconds from the start of its scene: 0.10 s of silence, line 1 with
 its first sound at 0.62 s (the scene starts writing line 1 at `l1 = 0.5`; a character begins to appear 0.12 s before it
-sounds), the speaker's own pause kept within 0.45–0.85 s, line 2, and 0.20 s of silence to close. `index.js` holds, per couplet,
+sounds), the pause between the lines (the speaker's own, kept within 0.45–0.85 s; one beat after a line in metre),
+line 2, and 0.20 s of silence to close. `index.js` holds, per couplet,
 `[id, t0, d, e2, [line-1 character times], [line-2 character times]]` in hundredths of a second: when the clip starts,
 how long it is, how far into it line 2 starts, and when each character is spoken.
 

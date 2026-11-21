@@ -2,6 +2,8 @@
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
   "speaker": "Uncle_Fu",
   "instruct": "用缓慢、庄重的语气吟诵古诗，语速很慢，每个字都念得清楚饱满，抑扬顿挫，两句之间稍作停顿。",
+  "metre": {"7": 4},
+  "beat": [0.40, 0.48],
   "asr": "Qwen/Qwen3-ASR-1.7B",
   "aligner": "Qwen/Qwen3-ForcedAligner-0.6B",
   "batch": 24,
