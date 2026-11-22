@@ -30,6 +30,7 @@ L1 = .5              # the scene begins to write line 1 at this time (beatTimes(
 PAUSE = (.45, .85)   # the silence between the two lines: the speaker's own, kept within these bounds
 CLOSE = .20          # silence that closes every clip, so that nothing which ends playback a little early touches the voice
 BEAT = [.40, .48]    # the bounds of the beat of a couplet recited in metre, when voice.json gives none (seconds)
+QUICK = .5           # how long each character before the break of such a line lasts, in beats, when voice.json does not say
 
 
 def sha(*parts, n=10):
@@ -411,7 +412,7 @@ def cmd_check(a):
 def metred(it):
     """what, beyond the recording, decides the clip of a couplet with a line recited in metre (nothing for any other)"""
     m = [metre(py) for py in it['py']]
-    return [m, CFG.get('beat', BEAT), METRE_VERSION] if any(m) else []
+    return [m, CFG.get('beat', BEAT), METRE_VERSION, CFG.get('quick', QUICK)] if any(m) else []
 
 def pack_one(key, it, t, out):
     import numpy as np, soundfile as sf
@@ -438,18 +439,19 @@ def pack_one(key, it, t, out):
         for j in range(1, len(ts)): ts[j] = max(ts[j], ts[j - 1] + .04)
         return y, ts, pre + (off + 1 - on) * .01
     def on_the_beat(a, b, s, on, off, br, at, beat):
-        """A line recited in metre → as spoken(). Its first `at` characters are made to last half a beat each, from their
-        first sound to their last; then a rest of one beat; then the others, a beat each. Each group is one piece of the
-        recording, cut in the silence of the break and changed in length as a whole, so what the speaker did inside a
-        group stays. The characters' times are the metre's own."""
-        k = len(s) - at; mid = (br[0] + br[1]) // 2
-        y1, p1 = piece(on, br[0] - 1, a, mid, at / 2 * beat)
+        """A line recited in metre → as spoken(). Its first `at` characters are made to last q of a beat each (QUICK),
+        from their first sound to their last; then a rest of one beat; then the others, a beat each. Each group is one
+        piece of the recording, cut in the silence of the break and changed in length as a whole, so what the speaker
+        did inside a group stays. The characters' times are the metre's own."""
+        k = len(s) - at; mid = (br[0] + br[1]) // 2; g = at * CFG.get('quick', QUICK)        # the first group, in beats
+        y1, p1 = piece(on, br[0] - 1, a, mid, g * beat)
         y2, p2 = piece(br[1], off, mid, b, k * beat)
-        i = int(round((p1 + (at / 2 + 1) * beat - p2) * sr))
+        i = int(round((p1 + (g + 1) * beat - p2) * sr))
         y = np.zeros(max(len(y1), i + len(y2)), 'float32'); y[:len(y1)] += y1; y[i:i + len(y2)] += y2
-        return y, [p1 + j * beat / 2 for j in range(at)] + [p1 + (at / 2 + 1 + j) * beat for j in range(k)], p1 + (at / 2 + 1 + k) * beat
-    # The couplet's beat, when it has a line in metre: the one that changes the speaker's pace least. Lengthening is heard
-    # sooner than shortening, so the group that is lengthened counts double.
+        return y, [p1 + j * g / at * beat for j in range(at)] + [p1 + (g + 1 + j) * beat for j in range(k)], p1 + (g + 1 + k) * beat
+    # The couplet's beat, when it has a line in metre: the one at which the strict pattern (half a beat for each of the
+    # first characters) changes the speaker's pace least. Lengthening is heard sooner than shortening, so the group that
+    # is lengthened counts double. QUICK does not move the beat: it only gives the first group more or less of it.
     brk = [caesura(env, thr, on, off, s, metre(py)) if metre(py) else None for (_, _, s, on, off), py in zip(lines, it['py'])]
     beat = None
     if any(brk):

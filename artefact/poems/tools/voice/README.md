@@ -84,11 +84,16 @@ accepted. Anything with a syllable too many or too few is recorded again instead
 
 ## Metre
 
-A line of seven characters is recited four and three, in beats `½ ½ ½ ½ · 1 1 1`: the first four characters half a beat
-each, a rest of one beat, the last three a beat each (six beats). `voice.json` says which lines are recited in metre and
-how fast: `"metre": {"7": 4}` = a line of seven characters breaks after its fourth, `"beat": [0.40, 0.48]` = the bounds
-of a beat in seconds. Every other line is left as the speaker says it. (`{"5": 2, "7": 4}` would lay a five-character
-line out as `½ ½ · 1 1 1` as well; its couplets are then recorded again, with their break.)
+A line of seven characters is recited four and three, on the pattern `½ ½ ½ ½ · 1 1 1` in beats: four quick
+characters, a rest of one beat, the last three a beat each. `voice.json` says which lines are recited in metre and how:
+
+- `"metre": {"7": 4}`: a line of seven characters breaks after its fourth. Every other line is left as the speaker
+  says it. (`{"5": 2, "7": 4}` would lay a five-character line out as `½ ½ · 1 1 1` as well; its couplets are then
+  recorded again, with their break.)
+- `"beat": [0.40, 0.48]`: the bounds of a beat in seconds.
+- `"quick": 0.6`: how long each character before the break lasts, in beats. The pattern says 0.5; at that the first
+  four came out at 0.61 of their recorded length and were heard as too short, so they get a little more. The rest
+  stays one beat and the last three a beat each: the line is 6.4 beats instead of 6. Changing it needs only `pack`.
 
 The model reads all seven characters at one pace, whatever its instruction says about rhythm, so the metre is made in
 two steps:
@@ -96,10 +101,12 @@ two steps:
 1. `plan` sends such a line with a comma after its fourth character, and the speaker breaks there. `check` rejects a
    recording that has no silence at the break. (A `say` override for such a line must carry the comma itself.)
 2. `pack` cuts the line in that silence into its two groups and changes the length of each as a whole, at the same
-   pitch (`wsola()`): the first group to two beats from its first sound to its last, the second to three, a rest of one
-   beat between them; line 2 begins one beat after line 1 has ended. Within a group the speaker's own timing stays.
+   pitch (`wsola()`): the first group to 4 × `quick` beats from its first sound to its last, the second to three, a
+   rest of one beat between them; line 2 begins one beat after line 1 has ended. Within a group the speaker's own
+   timing stays.
 
-The beat is chosen per couplet: the one that changes the speaker's pace least, within the bounds. In `index.js` the
+The beat is chosen per couplet, within the bounds: the one at which the strict pattern changes the speaker's pace
+least (`quick` does not move it). In `index.js` the
 characters of such a line have the pattern's own times, so the inscription is written in the metre too. If no try gives
 a line its break, the line stays as spoken, and `pack` names the couplet.
 
