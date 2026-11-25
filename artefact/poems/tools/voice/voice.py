@@ -5,7 +5,8 @@
                       of each character and the text sent to the speech model
     voice.py review   print every line with its reading, for proof-reading (corrections go into overrides.json)
     voice.py synth    record the couplets that have no good recording yet, each said twice      (needs qwen-tts)
-    voice.py check    keep the first reading, transcribe and align it, accept or reject it      (needs qwen-asr)
+    voice.py check    keep the first reading, transcribe and align it, accept or reject it; then reject the
+                      recordings whose voice is unlike all the others                           (needs qwen-asr)
     voice.py pack     cut at the pause, lay the lines out on the voice's clock (a line in metre on its beat),
                       encode → ../../voice/                                                      (needs ffmpeg)
     voice.py status   what is recorded, what failed, which readings could not be forced
@@ -64,6 +65,19 @@ def metre(py):
     says it; py = the line's readings, '' for anything in it that is not read. voice.json says which lines: "metre":
     {"7": 4} = a line of seven characters, four and three."""
     return CFG.get('metre', {}).get(str(len(py))) if all(py) else None
+
+def reference(py):
+    """The recording that every take of a couplet starts from, when voice.json names references: (file, the text spoken
+    in it) of the one whose line is nearest in length to the couplet's first line. None: the model's preset speaker."""
+    R = CFG.get('reference')
+    if not R: return None
+    n = len(py[0]); return R[min(R, key=lambda k: (abs(int(k) - n), -int(k)))]
+
+def voice_of(py):
+    """what, beyond its text, makes a couplet's recording what it is: a change here means recording again"""
+    r = reference(py)
+    who = [hashlib.sha1((HERE / r[0]).read_bytes()).hexdigest()[:10], r[1]] if r else [CFG['speaker'], CFG['instruct']]
+    return [CFG['model'], *who, RECORDING] + ([CFG['generate']] if CFG.get('generate') else [])
 
 def han(ch):
     """a character that is read aloud (anything else in a line, such as the wide space of a 3+3 line, is a pause)"""
@@ -145,7 +159,7 @@ def cmd_plan(a):
                 if sum(map(han, given)) != sum(bool(r) for line in py for r in line): sys.exit(f'overrides.json {key}: "say" must have one character per syllable')
                 say = given
             plan[key] = dict(n=p['n'], k=k, l=c['l'], cps=c['cps'], dur=c['dur'], py=py, say=say, subs=subs,
-                             h=sha(say, CFG['model'], CFG['speaker'], CFG['instruct'], RECORDING))
+                             h=sha(say, *voice_of(py)))
     stale = sorted(set(over) - used - {'_'})
     if stale: sys.exit('overrides.json names lines that do not exist: ' + ', '.join(stale[:10]))
     blank = [k for k, v in plan.items() if any(han(ch) and not r for line, rs in zip(v['l'], v['py']) for ch, r in zip(line, rs))]
@@ -198,7 +212,8 @@ def caesura(env, thr, on, off, spans, at):
         quiet = f <= off and env[f] < thr
         if quiet and st is None: st = f
         if not quiet and st is not None: runs.append((st, f)); st = None
-    near = [r for r in runs if r[1] - r[0] >= 4 and r[1] > F(spans[at - 1][0]) + 8 and r[0] < F(spans[at][1]) - 8]
+    # (the aligner now and then gives the character after the break no length at all: it is taken to last 120 ms at least)
+    near = [r for r in runs if r[1] - r[0] >= 4 and r[1] > F(spans[at - 1][0]) + 8 and r[0] < max(F(spans[at][1]) - 8, F(spans[at][0]) + 4)]
     if not near: return None
     c = max(near, key=lambda r: r[1] - r[0]); each = ((c[0] - on) / at) / ((off + 1 - c[1]) / (len(spans) - at))
     return c if .65 <= each <= 1.7 else None
@@ -226,14 +241,14 @@ def wsola(y, sr, f, win=.028, tol=.010):
 
 def take(key, it, t, ext):
     """the files of try t of a couplet: .raw.wav what the model said (the couplet twice), .wav the first reading cut
-    from it, .txt the couplet's text as sent, .json the check's verdict"""
+    from it, .txt the couplet's text as sent, .json the check's verdict, .npy its voice (cmd_check)"""
     return WORK / 'take' / f"{key}.{it['h']}.{t}.{ext}"
 
 HARD = ('alignment lost', 'no silence after', 'noise before', 's per character', 'held too long')
 def doubt(chk):
     """how far a rejected recording is from good: None = unusable (broken, or more than two syllables off), else smaller is better"""
     if any(h in w for w in chk['why'] for h in HARD) or len(chk['miss']) + chk['extra'] > 2: return None
-    return (len(chk['miss']) + chk['extra']) * 10 + sum(not w.startswith('heard') for w in chk['why'])
+    return (len(chk['miss']) + chk['extra']) * 10 + sum(not w.startswith('heard') for w in chk['why']) + min(.9, 1 - chk.get('like', 1))   # of equals, the voice most like the rest
 
 def tries(key, it):
     """the state of a couplet's recordings: ('ok', t) try t was accepted | ('check', t) a recording waits to be checked |
@@ -269,7 +284,12 @@ def text_for(key, it, t, homo):
 def cmd_synth(a):
     """Said once, the model's file ends within 50 ms of its last loud moment, in one recording in five before the sound
     has died away. So every couplet is said twice in one go and only the first reading is kept (cmd_check cuts it):
-    that one is followed by its own silence."""
+    that one is followed by its own silence.
+
+    One voice. A speech model draws every utterance afresh: left to its preset speaker, two takes of the same couplet
+    come out up to half an octave apart, brighter or darker, and a few in what is no longer the same voice, whatever
+    the sampling settings (measured; sampling less only breaks takes). With "reference" in voice.json every take
+    instead continues one fixed recording (the model is the voice-clone one): its pitch, pace and timbre carry over."""
     homo = jload(HERE / 'sounds.json')['homo']; todo = []
     for key, it in items(a).items():
         st, t = tries(key, it)
@@ -279,14 +299,16 @@ def cmd_synth(a):
     import torch, soundfile as sf
     from qwen_tts import Qwen3TTSModel
     model = Qwen3TTSModel.from_pretrained(CFG['model'], device_map='cuda:0', dtype=torch.bfloat16)
+    gen = dict(max_new_tokens=CFG.get('max_new_tokens', 520), **CFG.get('generate', {}))
+    start = {f: model.create_voice_clone_prompt(ref_audio=str(HERE / f), ref_text=said)[0] for f, said in CFG.get('reference', {}).values()}
     todo.sort(key=lambda x: len(x[3])); B = CFG['batch']; (WORK / 'take').mkdir(parents=True, exist_ok=True)
     for i in range(0, len(todo), B):
         part = todo[i:i + B]; n = len(part)
         torch.manual_seed(int(sha(part[0][0], part[0][1]['h'], part[0][2], n=8), 16))
-        # (a couplet that closes on a comma is given a full stop before the repeat when its first try ran the two together)
-        twice = [(x[3] if x[2] == 0 or x[3][-1] in '。？！' else x[3][:-1] + '。') + x[3] for x in part]
-        wavs, sr = model.generate_custom_voice(text=twice, language=['Chinese'] * n, speaker=[CFG['speaker']] * n,
-                                               instruct=[CFG['instruct']] * n, max_new_tokens=CFG.get('max_new_tokens', 520))
+        # (when a try has run the two readings together, the next parts them more firmly: a full stop, then a dash as well)
+        twice = [(x[3] if x[2] == 0 else x[3][:-1] + ('。' if x[2] == 1 else '。——')) + x[3] for x in part]
+        if start: wavs, sr = model.generate_voice_clone(text=twice, language=['Chinese'] * n, voice_clone_prompt=[start[reference(x[1]['py'])[0]] for x in part], **gen)
+        else: wavs, sr = model.generate_custom_voice(text=twice, language=['Chinese'] * n, speaker=[CFG['speaker']] * n, instruct=[CFG['instruct']] * n, **gen)
         for (key, it, t, text), w in zip(part, wavs):
             take(key, it, t, 'txt').write_text(text, encoding='utf-8'); sf.write(str(take(key, it, t, 'raw.wav')), w, sr)
         if (i // B) % 10 == 0: print(f'  {i + n}/{len(todo)}', flush=True)
@@ -315,6 +337,45 @@ def compare(want, heard):
         else: extra += 1; j -= 1
     return sorted(miss), extra
 
+def voice_listener():
+    """→ a function from recordings (files) to their voices: unit vectors that lie close together when one speaker is
+    heard (the x-vectors of a speaker-verification model)"""
+    import torch, torchaudio, soundfile as sf
+    from transformers import AutoFeatureExtractor, WavLMForXVector
+    name = CFG['voice']['model']; fe = AutoFeatureExtractor.from_pretrained(name); sv = WavLMForXVector.from_pretrained(name).eval().to('cuda:0')
+    def hear(files):
+        ys = []
+        for f in files:
+            x, sr = sf.read(f, dtype='float32'); ys.append(torchaudio.functional.resample(torch.from_numpy(x if x.ndim == 1 else x.mean(axis=1)), sr, 16000).numpy())
+        with torch.no_grad(): e = sv(**fe(ys, sampling_rate=16000, return_tensors='pt', padding=True).to('cuda:0')).embeddings
+        return torch.nn.functional.normalize(e, dim=-1).cpu().numpy()
+    return hear
+
+def one_voice(its):
+    """The voice of every recording in use is compared with the average voice of them all (of the whole plan, not only
+    of its), and with the average of the other couplets of its own poem (a poem of four couplets or more). One that is
+    too unlike either ("unlike", "apart" in voice.json) is rejected, so that it is recorded again. Every verdict gets
+    its likeness to the whole. → how many of its were rejected"""
+    import numpy as np
+    lim = CFG.get('voice', {}).get('unlike'); apart = CFG.get('voice', {}).get('apart', 0)
+    if not lim: return 0
+    used = []; poem = collections.defaultdict(list)
+    for key, it in jload(WORK / 'plan.json').items():
+        st, t = tries(key, it)
+        if st in ('ok', 'doubt') and take(key, it, t, 'npy').exists(): used.append((key, it, t, np.load(take(key, it, t, 'npy')))); poem[it['n']].append(used[-1][3])
+    if len(used) < 20: return 0                               # too few to say what the voice is
+    unit = lambda v: v / np.linalg.norm(v); mean = unit(np.mean([e for *_, e in used], axis=0)); out = 0
+    for key, it, t, e in used:
+        like = round(float(e @ mean), 3); chk = jload(take(key, it, t, 'json')); why = None; mates = poem[it['n']]
+        if like < lim: why = f'the voice is unlike the rest ({like:.2f})'
+        elif len(mates) >= 4:
+            own = float(e @ unit(np.sum(mates, axis=0) - e))
+            if own < apart: why = f'the voice is unlike the rest of its poem ({own:.2f})'
+        off = bool(why) and chk['ok'] and key in its
+        if off: chk.update(ok=False, why=[why]); out += 1
+        if off or chk.get('like') != like: chk['like'] = like; jdump(take(key, it, t, 'json'), chk)
+    return out
+
 def cmd_check(a):
     """Two hearings. The first is blind: the transcriber does not know the text. Verse is full of words it has never met,
     so it often writes a likelier word for a correct sound (蔡河 → 太和). A recording rejected only for that (the right
@@ -330,7 +391,10 @@ def cmd_check(a):
             chk = jload(take(key, it, k, 'json'))
             if chk and not chk['ok'] and 'hinted' not in chk and chk.get('mishearing'): again.append((key, it, k))
     print(f'check: {len(todo)} recordings, {len(again)} earlier verdicts to hear again with the text', flush=True)
-    if not todo and not again: return
+    if not todo and not again:
+        n = one_voice(items(a))
+        if n: print(f'  {n} recordings rejected for a voice unlike the rest', flush=True)
+        return
     import numpy as np, torch, soundfile as sf
     from qwen_asr import Qwen3ASRModel, Qwen3ForcedAligner
     all_of = reader()[0]
@@ -374,12 +438,14 @@ def cmd_check(a):
         return kept
     for i in range(0, len(again), 32):
         n = hear_again(again[i:i + 32]); print(f'  heard again {min(i + 32, len(again))}/{len(again)}, cleared {n} of this batch', flush=True)
-    bad = 0
+    bad = 0; voices = voice_listener() if CFG.get('voice') else None
     for i in range(0, len(todo), 32):
         part = first_reading(todo[i:i + 32]); bad += len(todo[i:i + 32]) - len(part)
         if not part: continue
         files = [str(take(k, it, t, 'wav')) for k, it, t in part]
         said = [take(k, it, t, 'txt').read_text(encoding='utf-8') for k, it, t in part]
+        if voices:
+            for (k, it, t), e in zip(part, voices(files)): np.save(take(k, it, t, 'npy'), e)
         heard = asr.transcribe(audio=files, language=['Chinese'] * len(part)); second = []
         spans = fa.align(audio=files, text=said, language=['Chinese'] * len(part))
         for (key, it, t), text, wav, h, al in zip(part, said, files, heard, spans):
@@ -405,14 +471,17 @@ def cmd_check(a):
             bad += bool(why)
         bad -= hear_again(second) if second else 0
         print(f'  {min(i + 32, len(todo))}/{len(todo)}  rejected so far {bad}', flush=True)
+    n = one_voice(items(a))
+    if n: print(f'  {n} recordings rejected for a voice unlike the rest', flush=True)
 
 
 # ---------------------------------------------------------------- clips
 
-def metred(it):
-    """what, beyond the recording, decides the clip of a couplet with a line recited in metre (nothing for any other)"""
+def laid(it):
+    """what, beyond the recording, decides a couplet's clip: the metre of its lines that are recited in metre, and the
+    slowing of those that are not (nothing for a couplet as spoken at its own pace)"""
     m = [metre(py) for py in it['py']]
-    return [m, CFG.get('beat', BEAT), METRE_VERSION, CFG.get('quick', QUICK)] if any(m) else []
+    return ([m, CFG.get('beat', BEAT), METRE_VERSION, CFG.get('quick', QUICK)] if any(m) else []) + ([CFG['slow']] if CFG.get('slow', 1) != 1 and not all(m) else [])
 
 def pack_one(key, it, t, out):
     import numpy as np, soundfile as sf
@@ -433,11 +502,13 @@ def pack_one(key, it, t, out):
         f = 1 if length is None else length / ((f1 + 1 - f0) * .01)
         return (y if f == 1 else wsola(y, sr, f)), (f0 - s0) * .01 * f
     def spoken(a, b, s, on, off):
-        """a line as the speaker said it → its samples, when each character starts in them, when its last sound ends in them"""
-        y, pre = piece(on, off, a, b); s0 = on * .01 - pre
-        ts = [max(0., v - s0) for v, _ in s]; ts[0] = pre
+        """a line as the speaker said it, at "slow" times its length when voice.json says so (the reference voice reads
+        faster than its recitation should go) → its samples, when each character starts in them, when its last sound
+        ends in them"""
+        f = CFG.get('slow', 1); y, pre = piece(on, off, a, b, None if f == 1 else (off + 1 - on) * .01 * f)
+        ts = [max(0., pre + (v - on * .01) * f) for v, _ in s]; ts[0] = pre
         for j in range(1, len(ts)): ts[j] = max(ts[j], ts[j - 1] + .04)
-        return y, ts, pre + (off + 1 - on) * .01
+        return y, ts, pre + (off + 1 - on) * .01 * f
     def on_the_beat(a, b, s, on, off, br, at, beat):
         """A line recited in metre → as spoken(). Its first `at` characters are made to last q of a beat each (QUICK),
         from their first sound to their last; then a rest of one beat; then the others, a beat each. Each group is one
@@ -484,7 +555,7 @@ def pack_one(key, it, t, out):
         for r in it['py'][li]:
             every.append(line[min(k, len(line) - 1)]); k += bool(r)
         times[li] = every
-    return dict(e=[sha(it['h'], t, PACK_VERSION, *metred(it), n=4), cs(t0), cs(d), None if e2 is None else cs(e2)] + [[cs(v) for v in line] for line in times],
+    return dict(e=[sha(it['h'], t, PACK_VERSION, *laid(it), n=4), cs(t0), cs(d), None if e2 is None else cs(e2)] + [[cs(v) for v in line] for line in times],
                 pause=round(pause, 2), end=round(t0 + d, 2), bytes=dst.stat().st_size, beat=beat and round(beat, 3),
                 unmetred=sum(1 for py, c in zip(it['py'], brk) if metre(py) and not c))
 
@@ -495,7 +566,7 @@ def cmd_pack(a):
     for key, it in its.items():
         t = usable(key, it)
         if t is None: missing.append(key); continue
-        sig = sha(it['h'], t, PACK_VERSION, CFG.get('mp3_q', 6), it['cps'], *metred(it))
+        sig = sha(it['h'], t, PACK_VERSION, CFG.get('mp3_q', 6), it['cps'], *laid(it))
         if state.get(key, {}).get('sig') != sig or not (out / str(it['n']) / f"{it['k']}.mp3").exists(): jobs.append((key, it, t, sig))
     print(f'pack: {len(jobs)} clips to make, {len(missing)} couplets without a good recording', flush=True)
     def run(j):
@@ -507,10 +578,11 @@ def cmd_pack(a):
     plan = jload(WORK / 'plan.json'); poems = collections.defaultdict(dict)
     for key, it in plan.items():
         if key in state and usable(key, it) is not None and (out / str(it['n']) / f"{it['k']}.mp3").exists(): poems[it['n']][it['k']] = state[key]['e']
-    for d in out.iterdir():                                 # clips of couplets that no longer exist
-        if d.is_dir() and d.name.isdigit():
+    known = {(it['n'], it['k']) for it in plan.values()}
+    for d in out.iterdir():                                 # clips of couplets that no longer exist (one that only waits to be
+        if d.is_dir() and d.name.isdigit():                 # recorded again keeps its file, and has no place in the index)
             for f in d.glob('*.mp3'):
-                if int(f.stem) not in poems.get(int(d.name), {}): f.unlink()
+                if (int(d.name), int(f.stem)) not in known: f.unlink()
             if not any(d.iterdir()): d.rmdir()
     body = ',\n'.join(f'{n}:' + json.dumps([poems[n].get(k) for k in range(1, max(poems[n]) + 1)], ensure_ascii=False, separators=(',', ':'))
                       for n in sorted(poems))
@@ -528,7 +600,7 @@ def cmd_pack(a):
                         f'{len(loose)} couplets have a line left as spoken, for want of a break: {" ".join(loose[:40])}')
 
 def cmd_status(a):
-    c = collections.Counter(); failed = []; doubts = []; hinted = 0
+    c = collections.Counter(); failed = []; doubts = []; unlike = []; hinted = 0
     for key, it in items(a).items():
         st, t = tries(key, it); c[st] += 1; c[f'{st} at try {t}'] += 1
         if st == 'failed':
@@ -536,10 +608,14 @@ def cmd_status(a):
         elif st == 'doubt':
             chk = jload(take(key, it, t, 'json')); doubts.append([key, '，'.join(it['l']), take(key, it, t, 'txt').read_text(encoding='utf-8'), chk['why']])
         elif st == 'ok': hinted += 'hinted' in jload(take(key, it, t, 'json'))
+        if st in ('ok', 'doubt'):
+            chk = jload(take(key, it, t, 'json'))
+            if any('voice' in w for w in chk['why']): unlike.append([key, '，'.join(it['l']), chk.get('like')])
     print(dict(c), f'; {hinted} accepted on the second hearing')
     for f in failed: print('FAILED', *f)
     for d in doubts: print('DOUBT', *d)
-    jdump(WORK / 'report.json', dict(counts=dict(c), failed=failed, doubt=doubts, unforced=jload(WORK / 'unforced.json', [])), indent=0)
+    if unlike: print(f'{len(unlike)} couplets are used although no try gave a voice like the rest:', ' '.join(f'{k} ({v})' for k, _, v in unlike[:40]))
+    jdump(WORK / 'report.json', dict(counts=dict(c), failed=failed, doubt=doubts, unlike=unlike, unforced=jload(WORK / 'unforced.json', [])), indent=0)
 
 def cmd_sounds(a):
     """sounds.json: homo = for each syllable, common characters that have only that sound (best first);

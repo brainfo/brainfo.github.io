@@ -1,13 +1,18 @@
 {
-  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
-  "speaker": "Uncle_Fu",
-  "instruct": "用缓慢、庄重的语气吟诵古诗，语速很慢，每个字都念得清楚饱满，抑扬顿挫，两句之间稍作停顿。",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "reference": {
+    "7": ["reference-7.wav", "帐下佳人，拭泪痕，门前壮士，气如云。"],
+    "5": ["reference-5.wav", "开元有东塔，摩诘留手痕。"]
+  },
+  "generate": {"temperature": 0.5, "subtalker_temperature": 0.5},
+  "voice": {"model": "microsoft/wavlm-base-plus-sv", "unlike": 0.90, "apart": 0.90},
+  "slow": 1.2,
   "metre": {"7": 4},
-  "beat": [0.40, 0.48],
+  "beat": [0.45, 0.45],
   "quick": 0.6,
   "asr": "Qwen/Qwen3-ASR-1.7B",
   "aligner": "Qwen/Qwen3-ForcedAligner-0.6B",
   "batch": 24,
-  "tries": 4,
+  "tries": 6,
   "mp3_q": 7
 }
