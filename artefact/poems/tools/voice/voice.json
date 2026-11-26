@@ -14,5 +14,6 @@
   "aligner": "Qwen/Qwen3-ForcedAligner-0.6B",
   "batch": 24,
   "tries": 6,
+  "standin": {"luan2": "峦鸾", "bu1": "晡", "qiang3": "抢"},
   "mp3_q": 7
 }

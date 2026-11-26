@@ -84,6 +84,13 @@ def han(ch):
     o = ord(ch)
     return 0x4E00 <= o <= 0x9FFF or 0x3400 <= o <= 0x4DBF or 0xF900 <= o <= 0xFAFF or 0x20000 <= o <= 0x3134F
 
+def level(ch):
+    """how well a model can be expected to know a character: 1 = one of the 3,755 common characters (GB2312 level 1),
+    2 = one of the 3,008 of level 2, 0 = outside GB2312"""
+    try: b = ch.encode('gb2312')
+    except UnicodeEncodeError: return 0
+    return 1 if 0xB0 <= b[0] <= 0xD7 else 2
+
 
 # ---------------------------------------------------------------- readings
 
@@ -248,7 +255,8 @@ HARD = ('alignment lost', 'no silence after', 'noise before', 's per character',
 def doubt(chk):
     """how far a rejected recording is from good: None = unusable (broken, or more than two syllables off), else smaller is better"""
     if any(h in w for w in chk['why'] for h in HARD) or len(chk['miss']) + chk['extra'] > 2: return None
-    return (len(chk['miss']) + chk['extra']) * 10 + sum(not w.startswith('heard') for w in chk['why']) + min(.9, 1 - chk.get('like', 1))   # of equals, the voice most like the rest
+    return ((len(chk['miss']) + chk['extra']) * 10 + 5 * len(chk.get('unsure', []))    # a guessed character is worse than a stand-in misheard
+            + sum(not w.startswith('heard') for w in chk['why']) + min(.9, 1 - chk.get('like', 1)))   # of equals, the voice most like the rest
 
 def tries(key, it):
     """the state of a couplet's recordings: ('ok', t) try t was accepted | ('check', t) a recording waits to be checked |
@@ -269,16 +277,22 @@ def usable(key, it):
     st, t = tries(key, it)
     return t if st in ('ok', 'doubt') else None
 
-def text_for(key, it, t, homo):
-    """tries 0 and 1 say the planned text; later tries also replace the characters the check heard wrong"""
+def text_for(key, it, t, S):
+    """Try 0 says the planned text. A later try keeps the last try's text and gives the model, for each character the
+    check heard wrong, a common character with the wanted sound that was not tried at that place before (S = the
+    stand-ins: sounds.json, then "standin" in voice.json). After try 0 that is done only where the check could not
+    vouch for the character sent (cmd_check); any other first failure is said again as it was."""
     say = it['say']
-    if t < 2: return say
+    if t == 0: return say
     chk = jload(take(key, it, t - 1, 'json')) or {}
-    flat = [r for line in it['py'] for r in line if r]; chars = [i for i, ch in enumerate(say) if han(ch)]
-    out = list(say)
-    for j in chk.get('miss', []):
-        h = homo.get(flat[j])
-        if h and j < len(chars): out[chars[j]] = h[1 % len(h)] if out[chars[j]] == h[0] else h[0]
+    texts = [p.read_text(encoding='utf-8') for p in (take(key, it, k, 'txt') for k in range(t)) if p.exists()]
+    flat = [r for line in it['py'] for r in line if r]
+    out = list(texts[-1] if texts else say); chars = [i for i, ch in enumerate(out) if han(ch)]
+    for j in (chk.get('miss', []) if t >= 2 else chk.get('unsure', [])):
+        if j >= len(chars) or j >= len(flat): continue
+        tried = {[ch for ch in x if han(ch)][j] for x in texts if sum(map(han, x)) == len(chars)}
+        new = [c for c in S['homo'].get(flat[j], '') + S['rare'].get(flat[j], '') + CFG.get('standin', {}).get(flat[j], '') if c not in tried]
+        if new: out[chars[j]] = new[0]
     return ''.join(out)
 
 def cmd_synth(a):
@@ -290,10 +304,10 @@ def cmd_synth(a):
     come out up to half an octave apart, brighter or darker, and a few in what is no longer the same voice, whatever
     the sampling settings (measured; sampling less only breaks takes). With "reference" in voice.json every take
     instead continues one fixed recording (the model is the voice-clone one): its pitch, pace and timbre carry over."""
-    homo = jload(HERE / 'sounds.json')['homo']; todo = []
+    S = jload(HERE / 'sounds.json'); todo = []
     for key, it in items(a).items():
         st, t = tries(key, it)
-        if st == 'need': todo.append((key, it, t, text_for(key, it, t, homo)))
+        if st == 'need': todo.append((key, it, t, text_for(key, it, t, S)))
     print(f'synth: {len(todo)} couplets to record', flush=True)
     if not todo: return
     import torch, soundfile as sf
@@ -336,6 +350,17 @@ def compare(want, heard):
         elif i and D[i][j] == D[i - 1][j] + 1: miss.append(i - 1); i -= 1
         else: extra += 1; j -= 1
     return sorted(miss), extra
+
+def unvouched(it, text, first, all_of):
+    """The second hearing is given the text, and a transcriber copies from it a character it hardly knows. So of the
+    syllables the first hearing (first) wrote differently it cannot vouch for those where the model was given (text) a
+    character outside the 3,755 common ones, whose sound the model may have guessed, or where the first hearing wrote
+    another reading of the very character sent: the model chose between its readings. → their positions"""
+    want = [fuzzy(base(r)) for line in it['py'] for r in line if r]
+    sent = [ch for ch in text if han(ch)]; got = [ch for ch in first if han(ch)]
+    if not len(sent) == len(got) == len(want): return []
+    snd = lambda ch: {fuzzy(base(r)) for r in all_of(ch)}
+    return [j for j, w in enumerate(want) if w not in snd(got[j]) and (level(sent[j]) != 1 or snd(got[j]) & (snd(sent[j]) - {w}))]
 
 def voice_listener():
     """→ a function from recordings (files) to their voices: unit vectors that lie close together when one speaker is
@@ -382,8 +407,16 @@ def cmd_check(a):
     number of syllables, one or two of them different) is heard again with the text as a hint: measured on this corpus,
     the hinted transcriber still reports 4 in 5 syllables that really differ, and stops mishearing the ones that do not.
     It is deaf to anything extra, though (it wrote the text and left out a burst of laughter between the lines), so a
-    recording with a syllable too many or too few is never given the second hearing."""
-    todo, again = [], []
+    recording with a syllable too many or too few is never given the second hearing. And it cannot vouch for a
+    character it may only have copied from the hint (unvouched): such a recording is sent back, and the next try gives
+    the model a common character with the wanted sound instead (text_for)."""
+    todo, again = [], []; all_of = reader()[0]; back = 0
+    for key, it in items(a).items():                           # verdicts given before the second hearing was held to that
+        st, t = tries(key, it); chk = jload(take(key, it, t, 'json')) or {}
+        if st != 'ok' or not chk.get('ok') or 'hinted' not in chk: continue
+        unsure = unvouched(it, take(key, it, t, 'txt').read_text(encoding='utf-8'), chk['asr'], all_of)
+        if unsure: chk.update(ok=False, why=[f'heard {chk["asr"]}'], miss=unsure, unsure=unsure); jdump(take(key, it, t, 'json'), chk); back += 1
+    if back: print(f'check: {back} recordings accepted on the second hearing are sent back: it could not vouch for a character in them', flush=True)
     for key, it in items(a).items():
         st, t = tries(key, it)
         if st == 'check': todo.append((key, it, t))
@@ -397,8 +430,7 @@ def cmd_check(a):
         return
     import numpy as np, torch, soundfile as sf
     from qwen_asr import Qwen3ASRModel, Qwen3ForcedAligner
-    all_of = reader()[0]
-    asr = Qwen3ASRModel.from_pretrained(CFG['asr'], dtype=torch.bfloat16, device_map='cuda:0', max_inference_batch_size=32, max_new_tokens=128)
+    asr =Qwen3ASRModel.from_pretrained(CFG['asr'], dtype=torch.bfloat16, device_map='cuda:0', max_inference_batch_size=32, max_new_tokens=128)
     fa = Qwen3ForcedAligner.from_pretrained(CFG['aligner'], dtype=torch.bfloat16, device_map='cuda:0')
     hans = lambda s: [ch for ch in s if han(ch)]
     wanted_of = lambda it: [fuzzy(base(r)) for line in it['py'] for r in line if r]
@@ -407,11 +439,12 @@ def cmd_check(a):
         """part = [(key, it, t)] of recordings rejected only for what was heard"""
         files = [str(take(k, it, t, 'wav')) for k, it, t in part]; said = [take(k, it, t, 'txt').read_text(encoding='utf-8') for k, it, t in part]
         cleared = 0
-        for (key, it, t), h in zip(part, asr.transcribe(audio=files, context=said, language=['Chinese'] * len(part))):
+        for (key, it, t), text, h in zip(part, said, asr.transcribe(audio=files, context=said, language=['Chinese'] * len(part))):
             chk = jload(take(key, it, t, 'json')); miss, extra = compare(wanted_of(it), sounds(h.text))
-            chk.update(hinted=h.text, miss=miss, extra=extra)
-            if not miss and not extra: chk.update(ok=True, why=[]); cleared += 1
-            else: chk['why'] = [f'heard {h.text}']
+            unsure = unvouched(it, text, chk['asr'], all_of)
+            chk.update(hinted=h.text, miss=sorted(set(miss) | set(unsure)), extra=extra, **({'unsure': unsure} if unsure else {}))
+            if not chk['miss'] and not extra: chk.update(ok=True, why=[]); cleared += 1
+            else: chk['why'] = [f'heard {h.text if miss or extra else chk["asr"]}']
             jdump(take(key, it, t, 'json'), chk)
         return cleared
     def first_reading(part):
@@ -637,10 +670,6 @@ def cmd_sounds(a):
         if len(w) > 1:
             for ch, r in zip(w, lazy_pinyin(w, style=Style.TONE3, neutral_tone_with_five=True)):
                 if r[-1:] in '1234': use[ch][r] += 1e-9
-    def level(ch):
-        try: b = ch.encode('gb2312')
-        except UnicodeEncodeError: return 0
-        return 1 if 0xB0 <= b[0] <= 0xD7 else 2
     dom = {}
     for ch, u in use.items():
         if len(u) < 2 and (not u or next(iter(u)) == primary(ch)): continue
