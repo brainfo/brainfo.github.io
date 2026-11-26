@@ -169,7 +169,8 @@ function setPoem(p){
   $('ptitle').className=p.title.length>18?'longt':''; $('penTitle').hidden=!p.enTitle;
   $('pnum').textContent=` No. ${p.n}`;
   if(idxBuilt) markIdx();
-  if(document.fonts&&document.fonts.load) document.fonts.load('32px "LXGW WenKai TC"',p.title+p.lines.join('')).then(()=>{ if(!running) render(); }).catch(()=>{});
+  // "Poems Kai Extra" (fonts/) holds the characters the first lacks; it is fetched only for a poem that has one
+  if(document.fonts&&document.fonts.load) ['LXGW WenKai TC','Poems Kai Extra'].forEach(f=>document.fonts.load(`32px "${f}"`,p.title+p.lines.join('')).then(()=>{ if(!running) render(); }).catch(()=>{}));
   if(W && was!==p.paper) paperC=makePaper(W,H,p.paper==='xuan');
   wrap.style.background=p.paper==='xuan'?'#f2efe7':'';
   $('ptitle').textContent=p.title;

@@ -9,7 +9,7 @@
   --cinnabar:#ad3420; --on-seal:#fbf3e8; --focus:#2d6a5a;
   /* the painting is a physical sheet of xuan paper: same in both themes */
   --paint-paper:#e9e1cc; --paint-ink:#1e1c19; --paint-ink-soft:rgba(30,28,25,.35); --paint-seal:#b5301c;
-  --f-brush:"LXGW WenKai TC","Kaiti TC","STKaiti","BiauKai","KaiTi","DFKai-SB","Noto Serif TC","Noto Serif CJK TC",serif;
+  --f-brush:"LXGW WenKai TC","Poems Kai Extra","Kaiti TC","STKaiti","BiauKai","KaiTi","DFKai-SB","Noto Serif TC","Noto Serif CJK TC",serif;
   --f-text:"Spectral","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
 }
 @media (prefers-color-scheme: dark){

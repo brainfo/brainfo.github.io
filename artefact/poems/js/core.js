@@ -2,7 +2,7 @@
 // Basics (colour, maths, noise), paper and grain, the first landscape kit and animated figures.
 
 /* ============ basics ============ */
-const BRUSH = '"LXGW WenKai TC","Kaiti TC","STKaiti","BiauKai","KaiTi","DFKai-SB","Noto Serif TC","Noto Serif CJK TC",serif';
+const BRUSH = '"LXGW WenKai TC","Poems Kai Extra","Kaiti TC","STKaiti","BiauKai","KaiTi","DFKai-SB","Noto Serif TC","Noto Serif CJK TC",serif';
 const C = {
   ink:[30,28,25], qing:[52,92,108], lv:[78,124,98], zhe:[146,100,60], zhu:[194,62,38],
   sky:[66,78,98], warm:[238,168,104], lamp:[244,196,112], paper:[233,225,204], hi:[247,242,228],
