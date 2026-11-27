@@ -165,8 +165,13 @@ def cmd_plan(a):
                 used.add(key)
                 if sum(map(han, given)) != sum(bool(r) for line in py for r in line): sys.exit(f'overrides.json {key}: "say" must have one character per syllable')
                 say = given
+            made = over.get(key, {}).get('take')            # a recording made by hand: the file is used, the model is not asked
+            if made:
+                used.add(key)
+                if not (HERE / made).exists(): sys.exit(f'overrides.json {key}: there is no {made}')
             plan[key] = dict(n=p['n'], k=k, l=c['l'], cps=c['cps'], dur=c['dur'], py=py, say=say, subs=subs,
-                             h=sha(say, *voice_of(py)))
+                             h=sha(say, 'take', hashlib.sha1((HERE / made).read_bytes()).hexdigest()[:10]) if made else sha(say, *voice_of(py)),
+                             **({'take': made} if made else {}))
     stale = sorted(set(over) - used - {'_'})
     if stale: sys.exit('overrides.json names lines that do not exist: ' + ', '.join(stale[:10]))
     blank = [k for k, v in plan.items() if any(han(ch) and not r for line, rs in zip(v['l'], v['py']) for ch, r in zip(line, rs))]
@@ -262,14 +267,14 @@ def tries(key, it):
     """the state of a couplet's recordings: ('ok', t) try t was accepted | ('check', t) a recording waits to be checked |
     ('need', t) try t is to be recorded | ('doubt', t) no try passed and t is the nearest miss (one or two syllables
     heard differently): it is used, and listed in report.json for a human ear | ('failed', last t) nothing usable"""
-    seen = []
-    for t in range(CFG['tries']):
+    seen = []; n = 1 if it.get('take') else CFG['tries']     # a recording made by hand is the one try there is
+    for t in range(n):
         chk = jload(take(key, it, t, 'json'))
         if chk is None: return ('check' if take(key, it, t, 'raw.wav').exists() else 'need'), t
         if chk['ok']: return 'ok', t
         seen.append(doubt(chk))
     best = [t for t, d in enumerate(seen) if d is not None]
-    if not best: return 'failed', CFG['tries'] - 1
+    if not best: return 'failed', n - 1
     t = min(best, key=lambda t: (seen[t], t))
     return ('ok' if seen[t] < 10 else 'doubt'), t           # under 10: every syllable right, only the pacing is off
 
@@ -303,11 +308,27 @@ def cmd_synth(a):
     One voice. A speech model draws every utterance afresh: left to its preset speaker, two takes of the same couplet
     come out up to half an octave apart, brighter or darker, and a few in what is no longer the same voice, whatever
     the sampling settings (measured; sampling less only breaks takes). With "reference" in voice.json every take
-    instead continues one fixed recording (the model is the voice-clone one): its pitch, pace and timbre carry over."""
+    instead continues one fixed recording (the model is the voice-clone one): its pitch, pace and timbre carry over.
+
+    A recording made by hand. The model reads characters, not pinyin, and a few syllables no character it knows
+    carries (ruán, ě, qūn, jiōng, cuán): whatever it is given, it says another tone or another syllable. For such a
+    couplet overrides.json names a file, {"150.1": {"say": ..., "take": "takes/150.1.flac"}}: one reading of the
+    couplet, made elsewhere (by a model that takes pinyin and imitates the same reference, or by this model saying a
+    word in which the sound comes out right, with the extra syllable cut off). It is laid down here as the couplet's
+    only try, twice with silence between, which is the form the check expects; "say" stays the text the check aligns
+    and compares. The check then judges it as it does any recording, its voice included."""
     S = jload(HERE / 'sounds.json'); todo = []
     for key, it in items(a).items():
         st, t = tries(key, it)
         if st == 'need': todo.append((key, it, t, text_for(key, it, t, S)))
+    made = [x for x in todo if x[1].get('take')]; todo = [x for x in todo if not x[1].get('take')]
+    if made:
+        import numpy as np, soundfile as sf
+        (WORK / 'take').mkdir(parents=True, exist_ok=True)
+        for key, it, t, text in made:
+            y, sr = sf.read(str(HERE / it['take']), dtype='float32'); gap = np.zeros(int(sr * .6), 'float32')
+            take(key, it, t, 'txt').write_text(text, encoding='utf-8'); sf.write(str(take(key, it, t, 'raw.wav')), np.concatenate([y, gap, y, gap]), sr)
+        print(f'synth: {len(made)} couplets have a recording made by hand', flush=True)
     print(f'synth: {len(todo)} couplets to record', flush=True)
     if not todo: return
     import torch, soundfile as sf
