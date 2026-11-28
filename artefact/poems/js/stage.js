@@ -3,7 +3,7 @@
 
 /* ============ directed scenes: the stage ============ */
 // figure kinds that have a walk (or run) cycle of their own; the rest step with a bob when they walk
-const WALKS=Object.fromEntries('scholar villager child rider horse woman archer official elder zhaojun maid granny farmwife mother girl angler woodcutter farmer peddler servant youngsch daoist oldfarmer schb herdboy toddler mournerw schweep spademan tattered monkwood monkwater mason'.split(' ').map(k=>[k,1]));
+const WALKS=Object.fromEntries('scholar villager child rider horse woman archer official elder zhaojun maid granny farmwife mother girl angler woodcutter farmer peddler servant youngsch daoist oldfarmer schb herdboy toddler mournerw schweep spademan tattered monkwood monkwater mason monkhe monkbowl'.split(' ').map(k=>[k,1]));
 const SKY_T={moon:1,sun:1,stars:1,clouds:1,rays:1,birds:1,rainbow:1};
 const SWAY={tree:1,pine:.55,willow:1,bamboo:1.5,plum:.5};
 function stars(g,W,H,t,P,y1){ for(const [x,y,s,sp,ph] of P){ const a=.5+.5*Math.sin(t*(1+sp*2)+ph*6); g.fillStyle=rgba(P2,.5+.5*a); g.beginPath(); g.arc(x*W,y*H*y1,(.6+s*1.4)*H/600,0,6.283); g.fill(); } }
@@ -37,7 +37,7 @@ function resolveBeats(sp){ const B=sp.__B=beatTimes(sp), T=v=>beatTime(B,v);
   for(const [,o] of sp.a||[]){ if(!o) continue;
     if(o.at===1&&!o.t) o.t=[-1,T('l2+.6')]; else if(o.at===2&&!o.t) o.t=[T('l2-.3'),B.end+2];
     if(o.mv&&!o.m) o.m=o.mv===1?[B.l1,T('l1e')]:o.mv===2?[B.l2,T('l2e+1')]:[B.l1,T('l2e+1')];
-    for(const k of ['t','m','say','low']) if(Array.isArray(o[k])) o[k]=o[k].map(T);
+    for(const k of ['t','m','say','low','bow','ring']) if(Array.isArray(o[k])) o[k]=o[k].map(T);
     if(Array.isArray(o.act)) o.act=[o.act[0],T(o.act[1]),o.act[2]!=null?T(o.act[2]):B.end+5]; }
   for(const k of ['cm','wxt']) if(Array.isArray(sp[k])) sp[k]=sp[k].map(T);
   return B; }
@@ -79,7 +79,9 @@ function wallFoot(g,x,y,s,L,H){ const hw=s*1.2675, N=24, P=[], ch=s*.0546; let d
   g.stroke(); g.restore();
   g.strokeStyle=rgba(K,.8); g.lineWidth=Math.max(1,s*.0058); g.lineCap='round'; g.beginPath(); g.moveTo(x-hw,y-1); g.lineTo(x-hw,P[0][1]); g.moveTo(x+hw,y-1); g.lineTo(x+hw,P[N][1]); g.stroke(); }
 function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
-  const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, x=V(o.x??.5)*W, y=(o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):V(o.y??.8)*H)+H*(o.dy||0), dir=o.dir||1, sz=V(o.s??.2)*W, h=V(o.h??.12)*H;
+  // rel:j = this actor stands on the composed site that is actor j: its x and y are then measured from the site's origin in site heights
+  // (1 = the site's ss; y negative upward), so it keeps its place on the site whatever the shape of the frame
+  const V=v=>Array.isArray(v)?lerp(v[0],v[1],u):v, RS=o.rel!=null&&L.acts&&L.acts[o.rel]?L.acts[o.rel][1]:null, rs=RS?H*(RS.ss??.5):0, x=RS?RS.x*W+V(o.x??0)*rs:V(o.x??.5)*W, y=RS?RS.y*H+V(o.y??0)*rs:(o.y==='g'?(L.ground?L.ground(x):H*.9):o.y==='r'?(L.ridge?L.ridge(x):H*.6):V(o.y??.8)*H)+H*(o.dy||0), dir=o.dir||1, sz=V(o.s??.2)*W, h=V(o.h??.12)*H;
   const c=L.spr[i]; if(c){ const z=V(o.zoom??1);
     if(o.sink){ // standing in floodwater: only the part above the water shows, the water laps across it
       if(c._top===undefined){ const dd=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let r=0; scan: for(;r<c.height;r++) for(let q=0;q<c.width;q++) if(dd[(r*c.width+q)*4+3]>40) break scan; c._top=r*c.ch/c.height; }
@@ -149,7 +151,7 @@ function drawActor(g,ty,o,t,L,W,H,Dur,i,u){
     case 'fish': fishes(g,W,y,V(o.y1??.95)*H,t,o.n||3,7+i,L.hasBank?(xx=>L.ground(xx)-H*.035):null); break;
     case 'banner': stroke(g,[[x,y],[x,y+H*(o.pole||.3)]],{w:Math.max(1.5,H*.005),k:.85,h:1,e:.9,tp:1,seed:i}); flagW(g,x,y,H*(o.fs||.14),t,o.char||'',o.wind??1); break;
     case 'seal': sealStamp(g,x,y,H*(o.ss||.1),u); break;
-    case 'say': sayMarks(g,x,y,H*.03,t); break;
+    case 'say': sayMarks(g,x,y,H*(o.ss||.03),t); break;
     case 'pot': cookPot(g,x,y,H*(o.ss||.08),t); break;
     case 'jade': jadePend(g,x,y,H*(o.ss||.1),t); break;
     case 'drum': drumSet(g,x,y,H*(o.ss||.1),t); break;

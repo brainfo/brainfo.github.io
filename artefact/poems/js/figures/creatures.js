@@ -160,8 +160,12 @@ function hawkItems(wing){ const ink=.88, it=[], up=wing?1:-1;
 XACT.path=(g,c)=>{ const {o,t,x,y,W,H,u}=c, x1=c.V(o.x1??o.x)*W, y1=c.V(o.y1??.3)*H, n=o.turns||5, P=[];
   for(let k=0;k<=n;k++){ const f=k/n, xx=lerp(x,x1,f)+(k%2?1:-1)*W*(o.sw||.05)*(1-f*.4), yy=lerp(y,y1,f); P.push([xx,yy]); }
   const pts=crPts(P,10), rr=mulberry(7+c.i); for(let k=0;k<pts.length-1;){ const L_=1+Math.floor(rr()*3); stroke(g,pts.slice(k,Math.min(pts.length,k+L_+1)),{w:Math.max(1,H*.0042),k:.7,h:1,e:.4,tp:1,prof:'c',seed:k}); k+=L_+1; }
-  const f=o.walkU?u:((t*.035)%1), idx=Math.min(pts.length-1,Math.floor(f*(pts.length-1))), p=pts[idx], q=pts[Math.min(pts.length-1,idx+1)];
-  const hh=H*(o.fh||.035); if(o.fig!==false) figCycle(g,o.load?'porter2':'walker2',WK4,t*1.5,p[0],p[1],hh,q[0]>=p[0]?1:-1); };
+  const f=o.walkU?lerp(o.u0??0,o.u1??1,u):((t*.035)%1), fi=f*(pts.length-1), idx=Math.min(pts.length-1,Math.floor(fi)), p=pts[idx], q=pts[Math.min(pts.length-1,idx+1)];
+  const hh=H*(o.fh||.035);
+  if(o.fig==='sedan'){ // the poet's carrying chair on the thread of a path: it follows the path between its points and tilts with it
+    const fr=fi-idx, px=lerp(p[0],q[0],fr), py=lerp(p[1],q[1],fr), a=pts[Math.max(0,idx-2)], b=pts[Math.min(pts.length-1,idx+3)], d=b[0]>=a[0]?1:-1, k=clamp((b[1]-a[1])/((b[0]-a[0])||1e-6),-.7,.7), mv=o.walkU&&u>0&&u<1;
+    g.save(); g.transform(1,k,0,1,0,-k*px); figCycle(g,'sedanP',['A','B'],mv?t*2.2:0,px,py,hh,d); g.restore(); return; }
+  if(o.fig!==false) figCycle(g,o.load?'porter2':'walker2',WK4,t*1.5,p[0],p[1],hh,q[0]>=p[0]?1:-1); };
 // peaks racing past a boat like galloping horses (painted once, slid across the frame)
 const RUSHC=new Map();
 XACT.rush=(g,c)=>{ const {o,t,W,H,i}=c, n=o.n||6, speed=o.speed||.18, key=Math.round(H)+'|'+i;
@@ -525,20 +529,25 @@ for(const k in ELD) ELD[k].push(['s',cr([[152,-680],[140,-720],[160,-740],[176,-
 defFig('elder',ELD);
 XFIG.elder=(g,c)=>{ if(c.walking) figCycle(g,'elder',['walkA','walkB','walkC','walkD'],c.ph/6.283*4*.5,c.x,c.y,c.h,c.dir); else figSprite(g,'elder','stand',c.x,c.y,c.h,c.dir); if(c.o.say&&c.t>c.o.say[0]&&c.t<c.o.say[1]) sayMarks(g,c.x+c.dir*c.h*.16,c.y-c.h*.84,c.h*.25,c.t); };
 // sedan chair of bamboo: a seat with a back, two long poles, carried by two porters; the scholar sits in it
-function sedanItems(k){ const ink=.85, it=[], bob=k?-8:0, PY=-770+bob;
+function sedanItems(k,v){ const ink=.85, it=[], bob=k?-8:0, PY=-770+bob; // v: 'poet' = the man in the chair wears the poet's blue-grey, 'empty' = nobody in it
   const pole=[[-760,PY],[760,PY]]; const front=Object.assign({},PWALK[k?'C':'A']), back=Object.assign({},PWALK[k?'A':'C']);
   const man=(dx,legs)=>xf(workerItems(Object.assign({head:[44,-862],tilt:.06,N:[24,-792],shN:[-20,-760],shF:[70,-766],H:[0,-494],elN:[60,-660],wrN:[40,-790],elF:[110,-660],wrF:[90,-790],handN:'fist',handF:'fist'},legs),{scarf:1,tone:.1}),1,dx,0);
   it.push(...man(-600,back));
   // the chair: a seat plank lashed across the poles, a woven back, a footrest hung on cords
   const back_=wob([[-160,PY,1],[-120,PY-300,1],[-60,PY-300,1],[-90,PY,1]],3,3); it.push(['o',cr(back_,true),1],['f',cr(back_,true),.5,COL.straw,3],['s',cr(back_.concat([back_[0]])),2.6,ink,'i']);
   let wv=''; for(let y=PY-20;y>PY-290;y-=26) wv+=cr([[-150+(PY-y)*.13,y],[-86+(PY-y)*.1,y]])+' '; it.push(['s',wv,1.2,ink*.5,'i',1]);
-  it.push(...xf(sitterItems(RIG.sitLap,{beard:2,hs:1.1}),.6,0,PY+26));
+  if(v==='poet') it.push(...paintFig(xf(sitterItems(RIG.sitLap,{beard:2,hs:1.1}),.66,-6,PY+30),COL.bluegrey)); else if(v!=='empty') it.push(...xf(sitterItems(RIG.sitLap,{beard:2,hs:1.1}),.6,0,PY+26));
   it.push(['s',cr([[-140,PY+10],[140,PY+10]]),7,ink,'n'],['s',cr([[90,PY],[110,PY+200]])+' '+cr([[150,PY],[170,PY+200]]),1.4,ink*.7,'i'],['s',cr([[90,PY+200],[190,PY+196]]),6,ink,'n']);
   it.push(['s',cr(pole),10,ink,'n']);
   it.push(...man(500,front));
   return paintFig(it,COL.sienna); }
-defFig('sedan',{A:sedanItems(0),B:sedanItems(1)});
-XACT.sedan=(g,c)=>{ const {o,t,x,y,dir,H}=c, s=H*(o.h||.2); figCycle(g,'sedan',['A','B'],t*2.2,x,y,s,dir); };
+defFig('sedan',{A:sedanItems(0),B:sedanItems(1)}); defFig('sedanP',{A:sedanItems(0,'poet'),B:sedanItems(1,'poet')});
+// slope:1 = the chair follows the ground it is carried over (the ridge for y:'r', the bank for y:'g'): the bearers stay upright, the
+// poles tilt with the slope between their feet; while it stands still the bearers stand (no step). poet:1 = the poet's blue-grey robe
+XACT.sedan=(g,c)=>{ const {o,t,x,y,dir,H,L}=c, s=H*(o.h||.2), F=o.poet?'sedanP':'sedan', still=o.m&&(t<=o.m[0]||t>=o.m[1])||(!o.m&&!Array.isArray(o.x)), G=o.slope?(o.y==='r'?L.ridge:o.y==='g'?L.ground:null):null;
+  if(!G){ figCycle(g,F,['A','B'],still&&o.slope!=null?0:t*2.2,x,y,s,dir); return; }
+  const xb=x-dir*s*.6, xf_=x+dir*s*.5, yb=G(xb), yf=G(xf_), k=clamp((yf-yb)/(xf_-xb),-.75,.75), y0=yb+(x-xb)*k;
+  g.save(); g.transform(1,k,0,1,0,y0-y-k*x); figCycle(g,F,['A','B'],still?0:t*2.2,x,y,s,dir); g.restore(); };
 // a plate of frosted oranges with leaves
 XACT.oranges=(g,c)=>{ const {o,x,y,H}=c, s=H*(o.ss||.05), plate=wob([[x-s*1.4,y],[x,y+s*.2],[x+s*1.4,y],[x+s*1.2,y-s*.25],[x-s*1.2,y-s*.25]],s*.03,3);
   g.fillStyle=rgba(COL.teal,.5); g.fill(new Path2D(cr(plate,true))); g.strokeStyle=rgba(K,.7); g.lineWidth=Math.max(1,s*.04); g.stroke(new Path2D(cr(plate,true)));

@@ -456,6 +456,7 @@ function siteItems(sp,P){ const it=[]; if(sp.rock) it.push(...siteRock(sp.rock,s
   for(const w of sp.walls||[]) parts.push([Math.max(...w.map(p=>p[1]))-1,P?cwallItemsP(w,sp.wallH||55,P):cwallItems(w,sp.wallH||55)]);
   for(const u of sp.units||[]){ let items; if(P){ const cam={vx:(P.vx-u.x)/u.s*(u.flip?-1:1),vy:(P.vy-u.y)/u.s,f:P.f/u.s,z0:0}; TCAM=cam; try{ items=UNIT[u.t](Object.assign({},u.o||{},{cam})); } finally{ TCAM=null; } } else items=UNIT[u.t](u.o||{});
     parts.push([u.y+(u.z||0),u.flip?xf2(items,-u.s,u.s,u.x,u.y):xf(items,u.s,u.x,u.y)]); }
+  for(const f of sp.custom||[]) if(P) parts.push(...f(P)); // (a site's own drawings: P => [[height key, items], …], through the site's camera)
   parts.sort((a,b)=>a[0]-b[0]); for(const [,p] of parts) it.push(...p);
   return paintFig(it); }
 const SITES={};

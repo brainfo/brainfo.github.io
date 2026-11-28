@@ -7,7 +7,7 @@ function figMid(name,a,b){ const F=FIG[name], id=a+'>'+b; if(!F[id]){ const A=F[
 function figCycle(g,name,keys,p,x,y,h,dir){ const n=keys.length, f=((p%n)+n)%n, i0=Math.floor(f), u=f-i0, a=keys[i0], b=keys[(i0+1)%n];
   const key=u<.25?a:u<.75?figMid(name,a,b):b; figSprite(g,name,key,x,y,h,dir); }
 const WK4=['A','B','C','D'];
-function scholar(g,x,y,h,ph,walk,dir=1,pose){ if(walk) figCycle(g,'sch2',['walkA','walkB','walkC','walkD'],ph/6.283*4*.8,x,y,h,dir); else figSprite(g,'sch2',pose==='wave'||pose==='point'||pose==='bow'?pose:'stand',x,y,h,dir); }
+function scholar(g,x,y,h,ph,walk,dir=1,pose){ if(walk) figCycle(g,'sch2',['walkA','walkB','walkC','walkD'],ph/6.283*4*.8,x,y,h,dir); else figSprite(g,'sch2',pose&&pose!=='stand'&&FIG.sch2[pose]&&!/^walk/.test(pose)?pose:'stand',x,y,h,dir); }
 function sleeper(g,x,y,w,t){ figSprite(g,'sleep2','a',x,y,w*.9,1); }
 function monkStand(g,x,y,h,dir=1){ figSprite(g,'monk2','stand',x,y,h,dir); }
 function warrior(g,x,y,h,t,o={}){ figSprite(g,'general',o.big?'big':'stand',x,y,h,o.dir||1); }
@@ -1762,8 +1762,9 @@ SPRITES.bathtub=[1.2,1.3,(g,s,o,env)=>{ const C=perspCam(s,o,env), R=s*.42, Ht=s
   const ctr=C.P(0,Ht,R); return (g2,t)=>{ for(let k=0;k<4;k++){ const ph=(t*.25+k*.25)%1, x0=ctr[0]+(k-1.5)*R*.35, P=[]; for(let q=0;q<=8;q++){ const u=q/8; P.push([x0+Math.sin(u*5+t*.9+k)*R*.15*u,ctr[1]-u*s*.8*(.4+ph*.6)]); } // steam rising
     stroke(g2,P,{w:Math.max(.8,s*.02),k:.18*(1-ph)+.05,col:P2,h:.5,e:.1,tp:1,seed:k}); stroke(g2,P.map(p=>[p[0]+s*.012,p[1]]),{w:Math.max(.5,s*.004),k:.12*(1-ph),h:.5,e:.2,tp:1,seed:k+9}); } }; }];
 // -- a fir trough (杉槽): a long open channel of fir planks on trestles, carrying water from the spring; it pours from its spout end in a
-// clear stream (live). y = foot of the trestles; x..x1 its length (of W), the spout at x1; th = trestle height (of H)
-XACT.trough=(g,c)=>{ const {o,t,x,W,H,i}=c, y=c.y, x1=(o.x1??o.x+.3)*W, th=(o.th??.12)*H, ty=y-th, w=H*.03, lw=Math.max(.7,H*.0018), WD=[150,110,64], WDd=[104,72,40], sd=x1>x?1:-1, drop=(o.drop??.1)*H, sl=w*.6;
+// clear stream (live). y = foot of the trestles; x..x1 its length (of W), the spout at x1; th = trestle height (of H); flood:1 = it pours
+// in a broad white sheet that bursts into foam (flood:n = its breadth in channel widths); wide:n = a channel n times as broad
+XACT.trough=(g,c)=>{ const {o,t,x,W,H,i}=c, y=c.y, x1=(o.x1??o.x+.3)*W, th=(o.th??.12)*H, ty=y-th, w=H*.03*(o.wide||1), lw=Math.max(.7,H*.0018), WD=[150,110,64], WDd=[104,72,40], sd=x1>x?1:-1, drop=(o.drop??.1)*H, sl=w*.6;
   for(const f of [.12,.5,.86]){ const px=lerp(x,x1,f), py=lerp(ty,ty+sl,f)+w; // X-shaped trestles under the channel
     stroke(g,[[px-w*1.1,y],[px+w*.5,py]],{w:lw*2.4,k:.85,col:[70,48,28],h:1,e:.8,tp:1,seed:(f*10|0)}); stroke(g,[[px+w*1.1,y],[px-w*.5,py]],{w:lw*2.4,k:.85,col:[70,48,28],h:1,e:.8,tp:1,seed:(f*10+1|0)}); }
   // the channel: two fir planks on edge and one beneath, seen a little from above, water running in it
@@ -1772,6 +1773,13 @@ XACT.trough=(g,c)=>{ const {o,t,x,W,H,i}=c, y=c.y, x1=(o.x1??o.x+.3)*W, th=(o.th
   g.fillStyle=rgba([150,180,186],.8); g.beginPath(); g.moveTo(A[0],A[1]-w*.22); g.lineTo(B[0],B[1]-w*.22); g.lineTo(B[0],B[1]-w*.05); g.lineTo(A[0],A[1]-w*.05); g.closePath(); g.fill();
   g.strokeStyle=rgba(P2,.7); g.lineWidth=lw; for(let k=0;k<5;k++){ const f=((t*.5+k/5)%1), px=lerp(A[0],B[0],f), py=lerp(A[1],B[1],f)-w*.14; g.beginPath(); g.moveTo(px,py); g.lineTo(px+sd*w*1.4,py+sl*.03); g.stroke(); }
   g.strokeStyle=rgba(K,.4); g.lineWidth=lw*.7; g.beginPath(); for(let k=1;k<8;k++){ const px=lerp(A[0],B[0],k/8), py=lerp(A[1],B[1],k/8); g.moveTo(px,py+w*.15); g.lineTo(px,py+w*.85); } g.stroke(); // the plank joints
+  if(o.flood){ // 江河傾: the water comes down in a sheet as broad as the channel, white where it breaks, and bursts into foam where it lands
+    const fw=w*(o.flood===true?1.25:o.flood), x0=B[0], y0=B[1]-w*.2, xe=B[0]+sd*w*2.1, ye=B[1]+drop, N=9; g.save(); g.lineCap='round';
+    for(let k=0;k<N;k++){ const f=k/(N-1)-.5, wb=Math.sin(t*11+k*1.7)*lw*.9, cx=x0+sd*w*(1.5+f*.5), ex=xe+f*fw+wb, sy=y0+(f+.5)*w*.34; g.strokeStyle=k%2?rgba(P2,.92):rgba([150,184,196],.85); g.lineWidth=fw/N*1.5;
+      g.beginPath(); g.moveTo(x0,sy); g.quadraticCurveTo(cx,sy+drop*.08,ex,ye); g.stroke(); }
+    g.strokeStyle=rgba(K,.22); g.lineWidth=lw; for(let k=0;k<4;k++){ const f=(k+.5)/4-.5, L=drop*1.2; g.setLineDash([L*.12,L*.14]); g.lineDashOffset=-t*L*(.9+k*.13); g.beginPath(); g.moveTo(x0,y0+(f+.5)*w*.34); g.quadraticCurveTo(x0+sd*w*(1.5+f*.5),y0+drop*.08,xe+f*fw,ye); g.stroke(); } g.setLineDash([]);
+    for(let k=0;k<12;k++){ const f=((t*1.3+k/12)%1), a=-Math.PI*(.1+.8*((k*37)%12)/11), rr=fw*(.3+f*1.5); g.fillStyle=rgba(P2,.9*(1-f)); g.beginPath(); g.arc(xe+Math.cos(a)*rr,ye+Math.sin(a)*rr*.8,lw*(1.2+f*2.4),0,6.283); g.fill(); }
+    const mg=g.createRadialGradient(xe,ye,0,xe,ye,fw*2.4); mg.addColorStop(0,rgba(P2,.6)); mg.addColorStop(1,rgba(P2,0)); g.fillStyle=mg; g.fillRect(xe-fw*2.4,ye-fw*2.4,fw*4.8,fw*4.8); g.restore(); return; }
   // the stream pouring from the spout
   for(let k=0;k<3;k++){ const yy=B[1]-w*.15+k*1.4, wb=Math.sin(t*14+k)*lw*.6; g.strokeStyle=rgba([164,192,200],.8-k*.18); g.lineWidth=lw*(3-k*.7); g.beginPath(); g.moveTo(B[0],yy); g.quadraticCurveTo(B[0]+sd*w*.9,yy+drop*.15,B[0]+sd*w*1.3+wb,yy+drop); g.stroke(); }
   const q=(t*1.6)%1; for(let k=0;k<5;k++){ const f=(q+k/5)%1; g.fillStyle=rgba(P2,.85*(1-f)); g.beginPath(); g.arc(B[0]+sd*w*1.3+Math.sin(k*2.3)*w*f*1.4,B[1]+drop-f*w*.8,lw*(1+f*1.8),0,6.283); g.fill(); } };
@@ -1839,7 +1847,7 @@ const SLEEPC=new WeakMap();
   const key=Math.round(x)+'|'+Math.round(y)+'|'+Math.round(w); let c=M.get(key);
   if(!c){ const s=w*.9*.94, o={x:x/env.W,y:y/env.H}, [cv,cg]=mk(s*1.7,s*1.1), ox=s*.85, oy=s*.8; cg.translate(ox,oy); SPRITES.couch[2](cg,s,Object.assign({},o,{mat:false}),env); const C=perspCam(s,o,env), top=C.P(0,s*.15,s*.17);
     c={cv,ox,oy,ty:top[1],tx:top[0]}; M.set(key,c); }
-  g.drawImage(c.cv,x-c.ox,y-c.oy,c.cv.cw,c.cv.ch); figSprite(g,'sleep3','a',x+c.tx,y+c.ty+w*.9*.118,w*.9,1); }; }
+  g.drawImage(c.cv,x-c.ox,y-c.oy,c.cv.cw,c.cv.ch); figSprite(g,env.o&&env.o.sprawl&&FIG.sleep3s?'sleep3s':'sleep3','a',x+c.tx,y+c.ty+w*.9*.118,w*.9,1); }; }
 // -- the chest (箱): a wooden clothes chest, its lid standing open on its back hinge, folded clothes of indigo, rose and teal inside,
 // a brass lock plate; a box model through the camera. y = foot; s as before (the old front view was .36 s wide, .28 s high)
 SPRITES.chest=[1.1,.8,(g,s,o,env)=>{ const C=perspCam(s,o,env), a=s*.18, h=s*.156, D=s*.2, lw=Math.max(.7,s*.007), WD=[150,104,60], WDd=[104,70,40];
@@ -1862,3 +1870,238 @@ SPRITES.dais=[1.3,.5,(g,s,o,env)=>{ const C=perspCam(s,o,env), lw=Math.max(.8,s*
   const a=s*.53, D=a*2*dp, z0=(s*.6*2*dp-D)/2, Y=s*.28; for(let k=0;k<9;k++){ const x=-a+(k+.5)*a*2/9, w=a/9*.95, P=[C.P(x-w,Y,z0),C.P(x-w*.75,Y+s*.03,z0),C.P(x,Y+s*.06,z0),C.P(x+w*.75,Y+s*.03,z0),C.P(x+w,Y,z0)];
     const p=pathOf2(P); g.fillStyle=rgba(P2,1); g.fill(p); g.fillStyle=rgba(st,.95); g.fill(p); stroke(g,crPts(P,3),{w:lw*.9,k:.8,h:.9,e:.5,tp:1,prof:'c',seed:k+40}); }
   farVeil(g,C,-s,-s,s*2,s*2); }];
+
+// ===== No. 441, a night at the Haihui monastery
+// days: the sun crosses the sky n times while the actor's motion window runs (三日: n:3) and stands in the afternoon of the last day.
+// x → x1 = where it rises and sets (of W), y = the line it rises from, arc = how high it climbs (of H), r = its size. veil:1 (a second
+// actor, listed last with z:'fg') = the dusk that falls over the whole picture between the days
+CELEST.days=1;
+XACT.days=(g,c)=>{ const {o,W,H,u}=c, n=o.n||3, f=Math.min(n-.001,.2+u*(n-.62)), v=f-Math.floor(f), s=clamp((v-.05)/.8), up=Math.sin(s*Math.PI);
+  if(o.veil){ const a=1-clamp(up*2.6); if(a>.01){ const NI=[30,36,56], gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,rgba(NI,.44*a)); gr.addColorStop(1,rgba(NI,.28*a)); g.fillStyle=gr; g.fillRect(-W,0,W*3,H); } return; }
+  if(s<=0||s>=1) return; const x=lerp(o.x??.1,o.x1??.9,s)*W, y=(o.y??.5)*H-up*H*(o.arc??.38), ga=g.globalAlpha; g.globalAlpha=ga*clamp(up*3); sunDisc(g,x,y,H*(o.r??.04)); g.globalAlpha=ga; };
+// scene option cliffs:[[x, top, width, {pillar options}], …] (of W, H, W): great rock walls painted into the middle layer, for a setting
+// that has none of its own (a mountain face in 'mist', the walls of a ravine); they stand to below the frame and fade into the mist
+SETX.push((g,W,H,sp,L,ph)=>{ if(ph!=='mid'||!sp.cliffs) return; sp.cliffs.forEach(([x,ty,w,o],k)=>{ const px=W*x, pw=W*w, top=H*ty;
+  place(g,pillar(Object.assign({x:px,ty:top,by:H*1.08,w:pw,seed:(sp.seed||7)+k*13+41,dark:.9,tex:.32,top:.72,dome:.18,fade:.3},o||{})));
+  (L.lands||(L.lands=[])).push({f:xx=>Math.abs(xx-px)<pw*.4?top+H*.012:H*2,layer:'mid'}); }); });
+// a ring wall like a city's (繚垣): coursed grey stone through the site's camera (its top where the eye is above it), battlements along
+// the top, an arched gate at gx. (x0..x1, yb = its foot, h = its height; site units)
+function ringWallItems(x0,x1,yb,h,P,gx){ const ink=.85, it=[], yt=yb-h, mw=24, mh=22, gap=18; it.push(...terraceItemsP(x0,x1,yt,h,Object.assign({D:46},P)));
+  let m=''; for(let x=x0+6;x<x1-mw;x+=mw+gap){ const q=[[x,yt+2],[x,yt-mh],[x+mw,yt-mh],[x+mw,yt+2]]; it.push(['o',poly(q),1],['f',poly(q),.42,COL.grey,2]); m+=cr(sharpPts(q))+' '; } it.push(['s',m,1.6,ink,'i']);
+  if(gx!=null){ const gw=34, gh=70, a=[[gx-gw,yb],[gx-gw,yb-gh*.62],[gx-gw*.7,yb-gh*.9],[gx,yb-gh],[gx+gw*.7,yb-gh*.9],[gx+gw,yb-gh*.62],[gx+gw,yb]]; it.push(['o',cr(a,true),1],['f',cr(a,true),.8,K,2],['s',cr(a),2.6,ink,'i']); }
+  return it; }
+// a flying bridge (飛橋) seen from afar: a timber arch with no pier, from a to b, rising rise above their line; a rail on posts
+function farBridgeItems(a,b,rise){ const ink=.85, it=[], N=12, at=u=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u)-Math.sin(u*Math.PI)*rise], D=[], U=[], R=[];
+  for(let k=0;k<=N;k++){ const p=at(k/N); D.push(p); U.push([p[0],p[1]+16+Math.sin(k/N*Math.PI)*10]); R.push([p[0],p[1]-24]); }
+  const rib=[...D,...U.slice().reverse()]; it.push(['o',cr(rib,true),1],['f',cr(rib,true),.6,WOOD,2],['s',cr(D),3,ink,'i'],['s',cr(U),2.2,ink*.8,'i']);
+  let st=''; for(let k=1;k<N;k++) st+=cr([D[k],U[k]])+' '+cr([D[k],R[k]])+' '; it.push(['s',st,1.3,ink*.6,'i'],['s',cr(R),1.8,ink*.8,'i']);
+  return it; }
+// water falling down a gully from a to b (site units), w0 wide at the lip and w1 at the foot: white against the shadowed rock, a few ink threads
+function gullyFallItems(a,b,w0,w1,seed){ const r=mulberry(seed||3), S=[a,[lerp(a[0],b[0],.3)+(r()-.5)*w0,lerp(a[1],b[1],.3)],[lerp(a[0],b[0],.7)+(r()-.5)*w0,lerp(a[1],b[1],.7)],b], rb=ribbon(S,w0,w1,6), it=[['o',rb,.96],['f',rb,.1,[120,150,170],3]];
+  let th=''; for(let k=0;k<5;k++){ const u0=r()*.5, u1=u0+.2+r()*.3, f=(k+.5)/5-.5, q=u=>[lerp(a[0],b[0],u)+f*lerp(w0,w1,u)*.8,lerp(a[1],b[1],u)]; th+=cr([q(u0),q((u0+u1)/2),q(Math.min(1,u1))])+' '; }
+  it.push(['s',th,1.3,.35,'l',1],...mistItems(b[0]-w1*3.4,b[0]+w1*3.4,b[1]-6,w1*2.2,(seed||3)+5,.9)); return it; }
+// the Haihui monastery as the traveller first sees it across the ravine: storeyed halls packed together on a shelf of rock that drops
+// sheer into the gully, the ring wall along its edge like the wall of an old city, the flying bridge over the gully to its gate, the road's
+// last spur on the near side. Its foot is far below: place it with the foot under the frame or behind the near bank
+defSite('haihui',{rock:[[-430,-545],[-200,-552],[300,-556],[800,-552],[1250,-548]],rockO:{seed:441,n:150,shrubs:8},
+  ledges:[{k:-470,top:[[-1010,-430],[-930,-468],[-860,-472],[-800,-466]],foot:0,o:{seed:442}}],
+  trees:[[-930,-470,200,4411,.2],[1080,-600,260,4413,-.2,-90],[200,-600,250,4414,.1,-95],[930,-600,230,4415,-.1,-96]],
+  units:[{t:'tower',x:-200,y:-552,s:.4},{t:'tower',x:40,y:-556,s:.56,z:-60,o:{roof2:'pyr'}},{t:'main',x:350,y:-556,s:.44,z:-12},{t:'pagoda',x:575,y:-556,s:.3,z:-70},{t:'side',x:560,y:-553,s:.26,z:8},{t:'tower',x:770,y:-552,s:.42},{t:'pagoda',x:1010,y:-556,s:.26,z:-60}],
+  custom:[P=>[[-2000,[['f',poly([[-800,-452],[-600,-500],[-432,-530],[-470,-40],[-560,60],[-660,-40]]),.5,K,14],['f',poly([[-720,-400],[-500,-440],[-500,-60],[-640,-60]]),.3,K,18]]]], // the gully between them, in shadow
+    P=>[[-1990,gullyFallItems([-630,-486],[-596,-190],18,40,7)]],
+    P=>[[-540,ringWallItems(-425,1300,-546,104,P,-330)]],P=>[[-539,farBridgeItems([-810,-464],[-418,-548],56)]]]});
+// -- the chair set down (sedan rest:1): the bamboo chair standing on its legs, the poles through it, nobody in it; one bearer wipes his
+// brow, the other bends with his hands on his knees. And the poet out of it, bent, his hands on his aching thighs (scholar pose:'ache')
+{ const ink=.85, PY=-300, it=[], man=(dx,P)=>xf(workerItems(P,{scarf:1,tone:.1}),1,dx,0);
+  const stand={head:[40,-864],tilt:.02,N:[22,-794],shN:[-24,-762],shF:[66,-768],H:[0,-494],elN:[-30,-620],wrN:[-10,-500],handN:'fist',elF:[130,-700],wrF:[86,-846],handF:'open',knN:[6,-266],anN:[0,-46],toeN:[110,-10],knF:[36,-266],anF:[44,-46],toeF:[150,-10]};
+  const bent={head:[150,-720],tilt:.55,N:[112,-672],shN:[60,-664],shF:[150,-648],H:[0,-470],elN:[100,-520],wrN:[86,-390],handN:'fist',elF:[176,-520],wrF:[150,-396],handF:'fist',knN:[60,-250],anN:[10,-46],toeN:[120,-10],knF:[96,-250],anF:[60,-46],toeF:[170,-10]};
+  it.push(...man(-640,stand));
+  it.push(['s',cr([[-150,PY],[-158,0]])+' '+cr([[-96,PY],[-90,0]])+' '+cr([[96,PY],[92,0]])+' '+cr([[150,PY],[158,0]]),6,ink,'n'],['s',cr([[-156,-110],[156,-110]]),2.4,ink*.7,'i']);
+  const back_=wob([[-160,PY,1],[-120,PY-300,1],[-60,PY-300,1],[-90,PY,1]],3,3); it.push(['o',cr(back_,true),1],['f',cr(back_,true),.5,COL.straw,3],['s',cr(back_.concat([back_[0]])),2.6,ink,'i']);
+  let wv=''; for(let y=PY-20;y>PY-290;y-=26) wv+=cr([[-150+(PY-y)*.13,y],[-86+(PY-y)*.1,y]])+' '; it.push(['s',wv,1.2,ink*.5,'i',1]);
+  const seat=[[-150,PY-8],[150,PY-8],[150,PY+14],[-150,PY+14]]; it.push(['o',poly(seat),1],['f',poly(seat),.55,COL.straw,2],['s',cr(sharpPts([...seat,seat[0]])),2.2,ink,'i']);
+  it.push(['s',cr([[-760,PY+2],[760,PY]]),10,ink,'n']);
+  it.push(...man(540,bent));
+  defFig('sedanR',{a:paintFig(it,COL.sienna)});
+  const sed0=XACT.sedan; XACT.sedan=(g,c)=>{ if(!c.o.rest) return sed0(g,c); figSprite(g,'sedanR','a',c.x,c.y,c.H*(c.o.h||.2),c.dir); };
+  RIG.schAche=Object.assign({},RIG.stand,{head:[120,-838],tilt:.5,N:[80,-780],shN:[22,-760],shF:[114,-744],elN:[40,-620],wrN:[58,-480],handN:'open',elF:[130,-610],wrF:[124,-476],handF:'open'});
+  FIG.sch2.ache=figCompile(paintFig(personItems(RIG.schAche,{beard:2,tone:.06,hs:1.1,bag:150,sway:0}),COL.bluegrey)); }
+// the same gate corner seen close, from the road (No. 441 c4; 1000 units = the picture's height when ss is 1, the origin under the middle
+// of the picture): the road's last ledge on the left, the gully, the shelf on the right with the ring wall and its gate, the storeyed
+// halls looming over the wall. The bridge itself is the actor feiqiao, laid from (-580,-352) to (110,-412)
+defSite('haihuigate',{rock:[[96,-410],[300,-414],[700,-412],[1150,-408]],rockO:{seed:443,n:120,shrubs:6},
+  ledges:[{k:-352,top:[[-1150,-330],[-900,-352],[-700,-356],[-574,-350]],foot:0,o:{seed:444}}],
+  trees:[[-800,-354,300,4421,.2],[-930,-350,200,4422,-.15],[880,-470,330,4423,-.15,-90]],
+  units:[{t:'tower',x:520,y:-414,s:.74,z:-30},{t:'pagoda',x:800,y:-414,s:.5,z:-80},{t:'main',x:1010,y:-414,s:.7,z:-40}],
+  custom:[P=>[[-2000,[['f',poly([[-574,-340],[-200,-380],[100,-400],[70,-20],[-120,80],[-380,80],[-520,-20]]),.34,K,22],['f',poly([[-420,-260],[-60,-300],[-40,-30],[-380,-30]]),.2,K,26]]]],
+    P=>[[-1990,gullyFallItems([-250,-330],[-200,-40],34,70,11)]],P=>[[-405,ringWallItems(102,1160,-410,290,P)]],
+    P=>{ const gx=290, gw=70, gh=186, yb=-410, a=[[gx-gw,yb],[gx-gw,yb-gh*.62],[gx-gw*.7,yb-gh*.9],[gx,yb-gh],[gx+gw*.7,yb-gh*.9],[gx+gw,yb-gh*.62],[gx+gw,yb]], b=a.map(p=>[gx+(p[0]-gx)*1.22,yb+(p[1]-yb)*1.12]);
+      const lf=[[gx-gw,yb],[gx-gw,yb-gh*.62],[gx-gw*.7,yb-gh*.9],[gx-gw*.34,yb-gh*.97],[gx-gw*.3,yb]], rt=lf.map(p=>[2*gx-p[0],p[1]]); // the two leaves standing open inside the arch
+      let st=''; for(const L of [lf,rt]) for(let r=0;r<4;r++) for(let k=0;k<2;k++){ const sx=L===lf?-1:1; st+=cr(blob(gx+sx*(gw*.44+k*gw*.24),yb-30-r*34,4,4,r*3+k,.1,6),true)+' '; }
+      return [[-404,[['o',cr(b,true),1],['f',cr(b,true),.5,COL.grey,2],['s',cr(b),2.6,.85,'i'],['o',cr(a,true),1],['f',cr(a,true),.82,K,2],['f',cr(lf,true),.5,COL.verm,2],['f',cr(rt,true),.5,COL.verm,2],['s',cr(lf)+' '+cr(rt),2,.8,'i'],['f',st,.7,COL.ochre,1],['s',cr(a),2.8,.85,'i']]]]; }]});
+// feiqiao (飛橋): a timber arch bridge with no pier, flying from (x,y) to (x1,y1) (of W, H), the crown rise (of H) above their line: ribs
+// of great logs butted end to end in a broken arch, cross logs at the joints, a plank deck, rails on posts. cross:'sedan' = the poet's
+// chair is carried over it with the actor's motion (u0..u1 along the deck; past the ends it goes on along the road at their level),
+// fh = its size; each footfall on the planks booms (彭鏗): rings spread from under the deck while they are on it. rel:j = its ends are given
+// on the site that is actor j (in site heights from its origin), so that it lands on that site's ledges in a frame of any shape
+const FEIQ=new Map();
+XACT.feiqiao=(g,c)=>{ const {o,t,W,H,u,i,L}=c, RS=o.rel!=null&&L.acts[o.rel]?L.acts[o.rel][1]:null, rs=RS?H*(RS.ss??.5):0, x0=RS?RS.x*W+o.x*rs:(o.x??.2)*W, y0=RS?RS.y*H+o.y*rs:(o.y??.6)*H, x1=RS?RS.x*W+o.x1*rs:(o.x1??.6)*W, y1=RS?RS.y*H+o.y1*rs:(o.y1??.6)*H, R=H*(o.rise??.1), key=[i,Math.round(W),Math.round(H)].join('|');
+  const deck=f=>f<=0?[x0+f*(x1-x0),y0]:f>=1?[x1+(f-1)*(x1-x0),y1]:[lerp(x0,x1,f),lerp(y0,y1,f)-Math.sin(f*Math.PI)*R];
+  let S=FEIQ.get(key); if(!S||S.L!==L){ const pad=H*.14, bx=Math.min(x0,x1)-pad, by=Math.min(y0,y1)-R-pad, [cv,cg]=mk(Math.abs(x1-x0)+pad*2,Math.abs(y1-y0)+R+pad*2.6); cg.translate(-bx,-by); cg.lineCap='round';
+    const lw=Math.max(1,H*.0032), WD=[124,82,52], WDd=[92,58,36], N=5, th=H*.03, low=f=>{ const p=deck(f); return [p[0],p[1]+th+Math.sin(f*Math.PI)*H*.012]; };
+    // the ribs: N straight logs under the deck, and a second run a half-log out of step with them, as the woven arch is built
+    for(const [off,dy] of [[0,0],[.5,H*.012]]) for(let k=-1;k<=N;k++){ const f0=clamp((k+off)/N), f1=clamp((k+1+off)/N); if(f1<=f0) continue; const a=low(f0), b=low(f1); a[1]+=dy; b[1]+=dy;
+        stroke(cg,[a,b],{w:H*.017,k:.95,col:off?WDd:WD,h:1,e:.95,tp:1,seed:k+9}); stroke(cg,[[a[0],a[1]+H*.008],[b[0],b[1]+H*.008]],{w:lw,k:.75,h:1,e:.9,tp:1,seed:k+3}); }
+    for(let k=0;k<=N*2;k++){ const p=low(k/(N*2)); cg.fillStyle=rgba(P2,1); cg.beginPath(); cg.arc(p[0],p[1]+H*.006,H*.0085,0,6.283); cg.fill(); cg.fillStyle=rgba(WD,.75); cg.fill(); cg.strokeStyle=rgba(K,.75); cg.lineWidth=lw; cg.stroke(); }
+    // the deck: planks laid across, seen edge on
+    const M=44, D=[], U=[]; for(let k=0;k<=M;k++){ const p=deck(k/M); D.push(p); U.push([p[0],p[1]+th*.42]); }
+    const dp=new Path2D(); D.forEach((p,k)=>k?dp.lineTo(p[0],p[1]):dp.moveTo(p[0],p[1])); for(let k=M;k>=0;k--) dp.lineTo(U[k][0],U[k][1]); dp.closePath(); cg.fillStyle=rgba(P2,1); cg.fill(dp); cg.fillStyle=rgba([170,128,84],.8); cg.fill(dp);
+    cg.strokeStyle=rgba(K,.4); cg.lineWidth=Math.max(.6,lw*.6); cg.beginPath(); for(let k=1;k<M;k++){ cg.moveTo(D[k][0],D[k][1]); cg.lineTo(U[k][0],U[k][1]); } cg.stroke();
+    stroke(cg,D,{w:lw*1.6,k:.9,h:1,e:.9,tp:1,seed:5}); stroke(cg,U,{w:lw*1.2,k:.8,h:1,e:.9,tp:1,seed:6});
+    S={cv,bx,by,L,rail(gg){ const rh=H*.05, P=14, T=[], Md=[]; for(let k=0;k<=P;k++){ const p=deck(k/P); T.push([p[0],p[1]-rh]); Md.push([p[0],p[1]-rh*.5]); stroke(gg,[p,[p[0],p[1]-rh*1.12]],{w:Math.max(1.2,H*.0045),k:.9,col:[150,62,44],h:1,e:.9,tp:1,seed:k+20}); }
+      stroke(gg,T,{w:Math.max(1.2,H*.005),k:.9,col:[150,62,44],h:1,e:.9,tp:1,seed:40}); stroke(gg,Md,{w:Math.max(.8,H*.0028),k:.8,col:[150,62,44],h:1,e:.9,tp:1,seed:41}); }}; FEIQ.set(key,S); if(FEIQ.size>12) FEIQ.delete(FEIQ.keys().next().value);
+    S.rc=mk(cv.cw,cv.ch); S.rc[1].translate(-bx,-by); S.rc[1].lineCap='round'; S.rail(S.rc[1]); }
+  put(g,S.cv,S.bx,S.by);
+  if(o.cross){ const f=lerp(o.u0??-.25,o.u1??1.25,u), hh=H*(o.fh||.13), df=hh/(x1-x0), pb=deck(f-.6*df), pf=deck(f+.5*df), k=clamp((pf[1]-pb[1])/(pf[0]-pb[0]),-.6,.6), px=lerp(pb[0],pf[0],.6/1.1), py=pb[1]+(px-pb[0])*k, mv=u>0&&u<1, on=f>-.04&&f<1.04;
+    if(mv&&on){ g.save(); g.lineCap='round'; for(let q=0;q<3;q++){ const ph=((t*2.2+q/3)%1), rr=H*(.03+ph*.1), al=(1-ph)*.62; for(const [bx_,by_] of [pb,pf]){ g.strokeStyle=rgba(K,al); g.lineWidth=Math.max(1,H*.0036)*(1.5-ph);
+          g.beginPath(); g.arc(bx_,by_+H*.058,rr,Math.PI*.2,Math.PI*.8); g.stroke(); } } g.restore(); }
+    g.save(); g.transform(1,k,0,1,0,-k*px); figCycle(g,'sedanP',['A','B'],mv?t*2.2:0,px,py,hh,1); g.restore(); }
+  put(g,S.rc[0],S.bx,S.by); };
+// -- monks without a staff: fig k:'monkhe' = standing with the palms joined before the chest (合十), pose:'bow' (or act:['bow',…]) = bowing so,
+// walk:1 = walking with the palms joined; k:'monkbowl' = carrying an alms bowl in both hands (the walk to the morning gruel)
+{ const HE={elN:[6,-636],wrN:[84,-690],handN:'open',elF:[92,-648],wrF:[98,-694],handF:'hidden'}, BW={elN:[8,-626],wrN:[86,-648],handN:'fist',elF:[96,-636],wrF:[104,-652],handF:'hidden'};
+  RIG.heshi=Object.assign({},RIG.stand,HE);
+  RIG.heshiBow=Object.assign({},RIG.stand,{head:[88,-844],tilt:.42,N:[54,-786],shN:[-2,-764],shF:[90,-756],elN:[40,-640],wrN:[124,-688],handN:'open',elF:[118,-648],wrF:[136,-692],handF:'hidden'});
+  menFig('monkhe',P=>monkItems(P,{hs:1.08}),{stand:RIG.heshi,bow:RIG.heshiBow},COL.grey,HE,'walk');
+  const bowl=P=>{ const c=v_add(P.wrN,[34,-26]), b=[[c[0]-44,c[1]-16],[c[0]+44,c[1]-16],[c[0]+36,c[1]+12],[c[0]+16,c[1]+26],[c[0]-16,c[1]+26],[c[0]-36,c[1]+12]]; return [['o',cr(b,true),1],['f',cr(b,true),.72,[58,52,48],1],['s',cr(b,true),2.2,.9,'i'],['s',cr([[c[0]-44,c[1]-16],[c[0],c[1]-24],[c[0]+44,c[1]-16]]),1.6,.7,'i',1]]; };
+  RIG.bowlHold=Object.assign({},RIG.stand,BW);
+  menFig('monkbowl',P=>personItems(P,{bald:1,tone:.07,hs:1.08,over:Q=>[...kasayaItems(Q,{}),...bowl(Q)]}),{stand:RIG.bowlHold},COL.grey,BW,'walk');
+  SCALEK['fig:monkhe']=['h','H',.95,1.65,'hum']; SCALEK['fig:monkbowl']=['h','H',.95,1.65,'hum'];
+  // the ringer: drawing the log back (B) and letting it go (A)
+  RIG.ringA=Object.assign({},RIG.stand,{head:[60,-858],tilt:.2,N:[36,-790],shN:[-18,-760],shF:[74,-762],elN:[70,-650],wrN:[170,-640],handN:'fist',elF:[130,-660],wrF:[196,-650],handF:'fist',knN:[40,-262],anN:[60,-44],toeN:[120,-10],knF:[-30,-266],anF:[-70,-44],toeF:[-10,-10]});
+  RIG.ringB=Object.assign({},RIG.stand,{head:[-36,-852],tilt:-.14,N:[-44,-782],shN:[-90,-744],shF:[2,-760],H:[-10,-486],elN:[-40,-640],wrN:[60,-640],handN:'fist',elF:[30,-656],wrF:[92,-650],handF:'fist',knN:[36,-270],anN:[70,-44],toeN:[130,-10],knF:[-50,-250],anF:[-80,-44],toeF:[-20,-10]});
+  defFig('monkring',{A:paintFig(monkItems(RIG.ringA,{hs:1.08}),COL.grey),B:paintFig(monkItems(RIG.ringB,{hs:1.08}),COL.grey)}); }
+// monks: a company of monks in ranks, palms joined (千指, a hundred men): n of them in rows ranks, the front rank's feet along y from x to x1
+// (of W), each rank behind standing higher and smaller toward the horizon; with dx they walk in from that far off (of W) to their places
+// over the motion window and then stand; bow:[t0,t1] = they bow together; dir = the way they face; h = a front man's height;
+// kind:'monkbowl' = carrying their bowls; steps:1 = each footfall is heard (履聲): a small ring at the heel as it lands. (One sprite per rank and pose.)
+XACT.monks=(g,c)=>{ const {o,t,W,H,u,L,i}=c, n=o.n||18, rows=o.rows||3, per=Math.ceil(n/rows), x0=(o.x??.4)*W, x1=(o.x1??.8)*W, yF=(typeof o.y==='number'?o.y:.93)*H, h0=H*(o.h||.17), dir=o.dir||-1, hz=(L.hz??.52)*H, vp=W/2,
+    off=(o.dx||0)*W*(1-u), moving=!!o.dx&&u>0&&u<1, kind=o.kind||'monkhe', B=o.bow, bw=B?sstep(B[0],B[0]+.5,t)*(B[1]>=c.Dur?1:1-sstep(B[1]-.5,B[1],t)):0, key=bw<.25?'stand':bw<.75?figMid(kind,'stand','bow'):'bow';
+  for(let rw=rows-1;rw>=0;rw--){ const yy=yF-rw*(o.gap??.03)*H, sc=(yy-hz)/(yF-hz), hh=Math.round(h0*sc), r=mulberry(31+i*7+rw);
+    for(let k=0;k<per;k++){ if(rw*per+k>=n) break; const fx=(k+.5+(rw%2)*.5)/(per+.5)+(r()-.5)*.3/per, xx=vp+(lerp(x0,x1,fx)-vp)*sc+off*(1+.12*rw), ph=r()*4;
+      if(moving){ figCycle(g,kind,['walkA','walkB','walkC','walkD'],t*1.55+ph,xx,yy,hh,dir);
+        if(o.steps){ const f=((t*1.55+ph)%2)/2; if(f<.6){ const v=f/.6; g.save(); g.lineCap='round'; for(let q=0;q<3;q++){ const rr=hh*(.07+v*.3+q*.07); g.strokeStyle=rgba(K,.7*(1-v)*(1-q*.25)); g.lineWidth=Math.max(1,hh*.02*(1-v*.5)); for(const sg of [-1,1]){ g.beginPath(); g.ellipse(xx+dir*hh*.1,yy+hh*.01,rr,rr*.3,0,sg<0?Math.PI*.62:-Math.PI*.38,sg<0?Math.PI*1.38:Math.PI*.38); g.stroke(); } } g.restore(); } } }
+      else figSprite(g,kind,FIG[kind].bow?key:'stand',xx,yy,hh,dir); } } };
+// greatbell (大鐘橫撞): the great bell in a timber frame, struck crosswise by a log hung on two ropes; a monk draws the log back and lets it
+// swing into the bell's side; at each stroke the bell shudders and its sound spreads in rings. (x,y) = the frame's foot under the bell;
+// ss = the bell's height (of H); dir:1 = the log and its ringer on the right; period = seconds between strokes; ring:[t0,t1] = when it
+// is rung (beat names allowed; the ringer then stands by); ringer:false = no monk; mh = the ringer's height (of H)
+XACT.greatbell=(g,c)=>{ const {o,t,x,y,H,i}=c, d=o.dir||1, s=H*(o.ss||.2), T=o.period||1.9, R=Array.isArray(o.ring)?o.ring:[0,1e9], st=R[1], tt=Math.max(0,Math.min(t,st)-R[0]), nB=Math.floor(tt/T), u=tt/T-nB, rim=y-s*.5, top=rim-s*1.56, WDc=[112,72,46], lw=Math.max(1,s*.014);
+  const live=t<st&&t>=R[0], over=Math.max(0,t-st), back=!live?0:u<.55?ease(u/.55):u<.72?1-Math.pow((u-.55)/.17,2):0, since=u>=.72?(u-.72)*T+over:nB>0?(u+.28)*T+over:99; // seconds since the last blow
+  const sw=since<8?Math.exp(-since*1.5)*Math.sin(since*10)*.05*d:0;
+  // the frame: two posts, the beam, braces
+  const pL=x-d*s*.82, pR=x+d*s*2.05; for(const [px,sd] of [[pL,1],[pR,2]]){ stroke(g,[[px,y],[px+d*s*.01,top-s*.06]],{w:Math.max(2,s*.085),k:.9,col:WDc,h:1,e:.85,tp:1,seed:20+sd}); stroke(g,[[px-s*.16,y],[px+s*.16,y]],{w:Math.max(1.5,s*.05),k:.85,col:WDc,h:1,e:.8,tp:1,seed:24+sd}); }
+  stroke(g,[[pL-d*s*.22,top],[pR+d*s*.22,top-s*.01]],{w:Math.max(2,s*.1),k:.92,col:WDc,h:1,e:.85,tp:1,seed:22}); stroke(g,[[pL,top+s*.34],[pL+d*s*.3,top+s*.05]],{w:Math.max(1.2,s*.04),k:.8,col:WDc,h:1,e:.8,tp:1,seed:27}); stroke(g,[[pR,top+s*.34],[pR-d*s*.3,top+s*.05]],{w:Math.max(1.2,s*.04),k:.8,col:WDc,h:1,e:.8,tp:1,seed:28});
+  // the bell, hung from the beam, shuddering after a blow
+  g.save(); g.translate(x,top); g.rotate(sw); g.translate(-x,-top); XACT.bell(g,Object.assign({},c,{y:rim,o:{ss:o.ss||.2}})); g.restore();
+  // the log on its two ropes
+  const ly=rim-s*.3, Ln=s*1.12, nx=x+d*(s*.455+back*s*.42), fx=nx+d*Ln, r1=[x+d*s*.9,top], r2=[x+d*s*1.62,top], a1=[nx+d*Ln*.22,ly-s*.045-back*s*.03], a2=[nx+d*Ln*.8,ly-s*.045-back*s*.03];
+  g.strokeStyle=rgba(K,.7); g.lineWidth=lw; g.beginPath(); g.moveTo(...r1); g.lineTo(...a1); g.moveTo(...r2); g.lineTo(...a2); g.stroke();
+  stroke(g,[[nx,ly-back*s*.03],[fx,ly-back*s*.03]],{w:Math.max(3,s*.1),k:.95,col:[134,92,58],h:1,e:1,tp:1,seed:31}); stroke(g,[[nx,ly+s*.045-back*s*.03],[fx,ly+s*.05-back*s*.03]],{w:lw,k:.8,h:1,e:.9,tp:1,seed:32});
+  g.fillStyle=rgba([150,108,70],1); g.strokeStyle=rgba(K,.8); g.beginPath(); g.ellipse(nx,ly-back*s*.03,s*.022,s*.05,0,0,6.283); g.fill(); g.stroke();
+  if(o.ringer!==false){ const hh=o.mh?H*o.mh:s*1.02, mx=fx+d*s*.42-d*back*s*.06, hand=[mx-d*hh*(.19-.13*back),y-hh*.645]; g.strokeStyle=rgba(K,.75); g.lineWidth=lw; g.beginPath(); g.moveTo(fx,ly-back*s*.03); g.quadraticCurveTo((fx+hand[0])/2,ly+s*.1*(1-back),hand[0],hand[1]); g.stroke();
+    figSprite(g,'monkring',!live?'A':back<.3?'A':back<.7?figMid('monkring','A','B'):'B',mx,y,hh,-d); }
+  // the sound: rings spreading from the bell after each blow
+  if(since<6) for(let k=0;k<3;k++){ const age=since+k*T; if(k>nB||age>4.2) break; const rr=s*(.55+age*.95), al=.5*Math.max(0,1-age/4.2)*(live||k===0?1:.6); g.strokeStyle=rgba(K,al); g.lineWidth=Math.max(.8,s*.016)*(1.2-age/6);
+      for(const sg of [-1,1]){ g.beginPath(); g.arc(x,rim-s*.55,rr,sg<0?Math.PI*.78:-Math.PI*.22,sg<0?Math.PI*1.22:Math.PI*.22); g.stroke(); } } };
+// a door standing open on a lamplit room (site units): the opening from a to c, sill y0, head tp, warm within; its two leaves swung out;
+// what = 'buddha' (the image glimpsed within) or 'gruel' (the great pot steaming on its stove)
+function litDoorItems(a,c,y0,tp,what,k=.9){ const m=(a+c)/2, WARM=[240,198,118], Q=[[a,y0],[c,y0],[c,tp],[a,tp]], it=[['o',poly(Q),1],['f',poly(Q),k,WARM,1],['f',poly([[a,y0],[c,y0],[c,y0-30],[a,y0-30]]),.3,[150,100,50],6]], w=c-a;
+  if(what==='buddha') it.push(['f',cr(blob(m,y0-62,26,40,5,.08,12),true),.42,[140,96,50],3],['f',cr(blob(m,y0-116,13,15,6,.06,10),true),.42,[140,96,50],2],['f',cr(blob(m,y0-18,40,8,7,.05,10),true),.4,[120,70,40],2]);
+  if(what==='gruel'){ const st=[[m-w*.34,y0],[m+w*.34,y0],[m+w*.3,y0-w*.36],[m-w*.3,y0-w*.36]], pot=[[m-w*.3,y0-w*.36],[m-w*.33,y0-w*.5],[m+w*.33,y0-w*.5],[m+w*.3,y0-w*.36]], rim=blob(m,y0-w*.5,w*.34,w*.05,4,.03,14);
+    it.push(['f',poly(st),.55,[150,110,84],2],['s',cr(sharpPts([...st,st[0]])),1.6,.7,'i'],['s',cr([[m-w*.3,y0-w*.18],[m+w*.3,y0-w*.18]]),1.2,.4,'i',1],['f',poly(pot),.8,[46,44,44],1],['f',cr(rim,true),.85,[70,66,62],1],['s',cr(rim,true),1.8,.8,'i']);
+    let sm=''; for(let q=0;q<4;q++){ const x=m+(q-1.5)*w*.14; sm+=cr([[x,y0-w*.56],[x+w*.08,y0-w*.84],[x-w*.06,y0-w*1.12],[x+w*.06,y0-w*1.42],[x-w*.02,y0-w*1.66]])+' '; } it.push(['s',sm,2.6,.9,'w']); }
+  for(const [h,sx] of [[a,-1],[c,1]]){ const L=[[h,y0],[h+sx*w*.34,y0+w*.14],[h+sx*w*.34,tp+w*.05],[h,tp]]; it.push(['o',poly(L),1],['f',poly(L),.5,WOOD,2],['s',cr(sharpPts([...L,L[0]])),1.8,.8,'i']); let lt=''; for(let k=1;k<4;k++) lt+=cr([[h+sx*w*.34*k/4,lerp(y0,y0+w*.14,k/4)-w*.45],[h+sx*w*.34*k/4,lerp(tp,tp+w*.05,k/4)+w*.09]])+' '; it.push(['s',lt,1.1,.5,'i',1]); }
+  it.push(['s',cr(sharpPts([[a,y0],[a,tp],[c,tp],[c,y0]])),2.4,.85,'i']); return it; }
+// the high hall inside the wall (高堂延客夜不扃; 1000 units = the picture's height when ss is 1): a tall terrace of squared stone with a stair up
+// its middle, the double-eaved hall on it, the leaves of its middle door standing open on the lamplit room, the Buddha glimpsed within
+defSite('haihuihall',{terr:[[-600,900,-240,240]],stairs:[[[-80,0],[-70,-238],170,1]],
+  trees:[[-470,-250,360,4431,.12,-60],[640,-250,330,4432,-.1,-60]],
+  units:[{t:'main',x:36,y:-242,s:.66},{t:'side',x:760,y:-242,s:.5,z:-30}],
+  custom:[P=>{ const s=.66, ux=36, uy=-242, X=x=>ux+s*x, Y=y=>uy+s*y, tp=Y(-354), it=[];
+    for(const [p,q] of [[X(-276),X(-141)],[X(58),X(193)]]){ const Q=[[p,Y(-190)],[q,Y(-190)],[q,tp],[p,tp]]; it.push(['f',poly(Q),.34,[240,198,118],2]); } // the lattices either side, lit from within
+    it.push(...litDoorItems(X(-109),X(26),Y(-80),tp,'buddha')); return [[-241,it]]; }]});
+// glow: lamplight from an open door or a window after dark: the opening bright and warm ((x,y) = its middle; w, h of W, H), the light spilling
+// down before it (spill, of H) and a soft halo round it (wh = its width as a fraction of H instead of w); al = its strength (an array: it comes up with the motion window). List it after
+// the 'dark' that brings the night on, with z:'fg'
+XACT.glow=(g,c)=>{ const {o,t,x,y,W,H,i}=c, w=o.wh?H*o.wh:W*(o.w||.05), h=H*(o.h||.16), al=c.V(o.al??1)*(1+Math.sin(t*5+i)*.04+Math.sin(t*11.3)*.03), sp=H*(o.spill??.2); if(al<=.005) return;
+  g.save(); g.globalCompositeOperation='lighter'; const R=Math.max(w,h)*2.4, hg=g.createRadialGradient(x,y,Math.min(w,h)*.3,x,y,R); hg.addColorStop(0,`rgba(255,214,140,${.3*al})`); hg.addColorStop(1,'rgba(255,200,120,0)'); g.fillStyle=hg; g.fillRect(x-R,y-R,R*2,R*2);
+  g.fillStyle=`rgba(255,226,160,${.2*al})`; g.fillRect(x-w/2,y-h/2,w,h);
+  if(sp>0){ const y0=y+h/2, sg=g.createLinearGradient(0,y0,0,y0+sp); sg.addColorStop(0,`rgba(255,214,140,${.36*al})`); sg.addColorStop(1,'rgba(255,200,120,0)'); g.fillStyle=sg; g.beginPath(); g.moveTo(x-w/2,y0); g.lineTo(x+w/2,y0); g.lineTo(x+w*1.7,y0+sp); g.lineTo(x-w*1.7,y0+sp); g.closePath(); g.fill(); }
+  g.restore(); };
+// -- the bath (No. 441 c6): bathtub bather:'wash' = the poet in the tub washing: he dips a gourd ladle and pours it over his shoulder, again and
+// again (live); over:1 = the tub brims over: water runs down its staves and spreads on the floor (live)
+{ RIG.batheB=Object.assign({},RIG.bathe,{head:[36,-866],tilt:.1,elN:[112,-800],wrN:[92,-960],handN:'fist'});
+  const ladle=(P,d)=>{ const h=P.wrN, c=v_add(h,d), b=[[c[0]-34,c[1]-12],[c[0]+34,c[1]-12],[c[0]+24,c[1]+16],[c[0],c[1]+24],[c[0]-24,c[1]+16]]; return [['s',cr([h,v_lerp(h,c,.5),c]),5,.85,'n'],['o',cr(b,true),1],['f',cr(b,true),.6,[170,128,70],1],['s',cr(b,true),2,.85,'i']]; };
+  const body=P=>{ const it=riderBody(P,{}).filter(x=>!(x[0]==='f'&&x[3]&&x[3].join&&(x[3].join(',')==='150,60,40'||x[3]===IND))), c=v_add(P.head,[6,-14]), ho={tilt:P.tilt||0,ink:.9,s:1.02,hat:'loose'}, h1=headItems(c,Object.assign({young:1},ho)), k=it.findIndex(x=>x[1]===h1[0][1]&&x[0]===h1[0][0]);
+    if(k>=0) it.splice(k,h1.length,...headItems(c,Object.assign({beard:2},ho))); return it; }; // the poet, not a tide-rider: no tattoos, no waist cloth, his beard
+  defFig('bather2',{a:paintFig([...body(Object.assign({},RIG.bathe,{handN:'fist'})),...ladle(RIG.bathe,[52,30])],COL.bluegrey),b:paintFig([...body(RIG.batheB),...ladle(RIG.batheB,[-74,-2])],COL.bluegrey)});
+  const bp=SPRITES.bathtub[2]; SPRITES.bathtub[2]=(g,s,o,env)=>{ const wash=o.bather==='wash', live0=bp(g,s,wash?Object.assign({},o,{bather:0}):o,env); if(!wash&&!o.over) return live0;
+    const C=perspCam(s,o,env), R=s*.42, Ht=s*.5, c=C.P(0,Ht,R), hh=s*.92, d=o.dir||1, lw=Math.max(.7,s*.006), near=camRing(C,0,Ht,R,R,32).slice(16).concat([camRing(C,0,Ht,R,R,32)[0]]), foot=camRing(C,0,0,R,R*.96,32).slice(16);
+    return (g2,t,wd,wn)=>{
+      if(o.over){ g2.save(); g2.lineCap='round'; for(let k=2;k<near.length-2;k+=2){ const a=near[k], b=foot[Math.min(foot.length-1,k)], L=b[1]-a[1]; g2.strokeStyle=rgba([196,214,220],.5); g2.lineWidth=lw*2.2; g2.beginPath(); g2.moveTo(a[0],a[1]); g2.lineTo(b[0],b[1]); g2.stroke();
+          g2.strokeStyle=rgba(P2,.85); g2.lineWidth=lw*1.3; g2.setLineDash([L*.16,L*.2]); g2.lineDashOffset=-t*L*(.8+(k%3)*.2)-k*7; g2.beginPath(); g2.moveTo(a[0],a[1]); g2.lineTo(b[0],b[1]); g2.stroke(); g2.setLineDash([]); }
+        for(let k=0;k<3;k++){ const f=((t*.35+k/3)%1), rx=R*(1.05+f*.5), ry=rx*.2; g2.strokeStyle=rgba([150,176,184],.45*(1-f)); g2.lineWidth=lw; g2.beginPath(); g2.ellipse(0,-ry*.2,rx,ry,0,Math.PI*.05,Math.PI*.95); g2.stroke(); } g2.restore(); }
+      if(wash){ const ph=((t/3.6)%1), up=ph<.2?0:ph<.36?(ph-.2)/.16:ph<.8?1:ph<.92?1-(ph-.8)/.12:0, key=up<.25?'a':up<.75?figMid('bather2','a','b'):'b', fy=c[1]+hh*.55;
+        g2.save(); g2.beginPath(); g2.rect(c[0]-s,c[1]-s*2,s*2,s*2); g2.clip(); figSprite(g2,'bather2',key,c[0],fy,hh,d); g2.restore();
+        if(up>=1&&ph>.42){ const lx=c[0]+d*hh*.006, ly=fy-hh*.95, f0=(ph-.42)/.38, ga=g2.globalAlpha; g2.save(); g2.lineCap='round'; for(let k=0;k<4;k++){ const xx=lx+(k-1.5)*hh*.012, L=hh*.2; g2.strokeStyle=k%2?rgba(P2,.9):rgba([150,184,196],.85); g2.lineWidth=Math.max(1,hh*.008);
+            g2.setLineDash([L*.3,L*.12]); g2.lineDashOffset=-t*L*2-k*5; g2.globalAlpha=ga*Math.min(1,f0*6)*Math.min(1,(1-f0)*5); g2.beginPath(); g2.moveTo(xx,ly); g2.quadraticCurveTo(xx+d*hh*.02,ly+L*.5,xx+d*hh*.03+(k-1.5)*hh*.01,ly+L); g2.stroke(); } g2.setLineDash([]); g2.restore(); } }
+      live0(g2,t,wd,wn); }; }; }
+// -- the night in the guest room (No. 441 c7). sleeper sprawl:1 = flat out as he fell (倒床): an arm thrown out of the quilt and hanging over
+// the couch's edge, a foot out at the far end, the mouth open
+{ const base=sleeperItems(), k0=base.findIndex(x=>x[0]==='o'&&x[1].includes('-440')), it=base.slice(Math.max(0,k0)), ink=.9, arm=[[-236,-168],[-204,-120],[-192,-50],[-198,6]], foot=[[396,-150],[450,-168],[488,-194],[474,-216],[442,-200],[408,-178]];
+  it.push(...paintFig([['o',ribbon(arm,36,28,5),1],['f',ribbon(arm,36,28,5),.12,K,2],['s',ribbon(arm,36,28,5),2.4,ink,'l'],...handItems([-198,8],[0,1],'open',ink,.85),['o',cr(foot,true),1],['f',cr(foot,true),.05,OCH],['s',cr(foot,true),2,ink,'i']],COL.bluegrey));
+  FIG.sleep3s={a:figCompile(it)}; }
+// snore (鼻息): a sleeper's snores rolling out of him: with every breath out a burst of widening strokes from (x,y), up and away to dir; ss =
+// how far they reach (of H); period = seconds per breath; pale:1 = drawn light, for a dark room
+XACT.snore=(g,c)=>{ const {o,t,x,y,H,dir}=c, s=H*(o.ss||.2), T=o.period||2.3, u=(t/T)%1, out=clamp((u-.3)/.7); if(u<.3) return; const col=o.pale?P2:K, a0=-Math.PI/2+dir*Math.PI*.2;
+  for(let k=0;k<4;k++){ const f=clamp(out*1.2-k*.14); if(f<=0||f>=1) continue; const rr=s*(.14+f*.86), P=[]; for(let q=0;q<=12;q++){ const a=a0+(q/12-.5)*Math.PI*.5; P.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr]); }
+    stroke(g,P,{w:Math.max(1.2,s*.045*(1-f*.5)),k:(o.pale?.9:.65)*(1-f)*Math.min(1,f*8),col,h:.5,e:.5,tp:1,prof:'l',seed:k+2}); } };
+// beat: a sound heard from somewhere (a drum beyond the window: 紞如五鼓): pairs of rings spreading from (x,y); ss = how far (of H); period =
+// seconds between strokes; a0, a1 = the arc they fill (radians; default the half below and to the left); pale:1 for a dark room
+XACT.beat=(g,c)=>{ const {o,t,x,y,H}=c, s=H*(o.ss||.3), T=o.period||.95, col=o.pale?P2:K, a0=o.a0??Math.PI*.55, a1=o.a1??Math.PI*1.05; g.save(); g.lineCap='round';
+  for(let k=0;k<3;k++){ const age=((t/T)%1+k)*T, f=age/(3*T), rr=s*(.16+f*.84), al=(o.pale?.75:.5)*(1-f)*Math.min(1,f*7); g.strokeStyle=rgba(col,al); g.lineWidth=Math.max(1,H*.0045*(1.3-f)); g.beginPath(); g.arc(x,y,rr,a0,a1); g.stroke();
+    g.strokeStyle=rgba(col,al*.55); g.beginPath(); g.arc(x,y,rr*.93,a0+.1,a1-.1); g.stroke(); } g.restore(); };
+// the neighbours woken by it: fig k:'monkwake' = a monk with his hands over his ears; pose:'lantern' = holding out a stick for a lantern (hang
+// a one-lantern ['lamps',{n:1}] at its end, .225 h ahead of him and .7 h up: that is the light)
+{ RIG.ears=Object.assign({},RIG.stand,{head:[34,-864],tilt:.1,elN:[52,-760],wrN:[14,-852],handN:'open',elF:[112,-764],wrF:[70,-858],handF:'open'});
+  RIG.lanternHold=Object.assign({},RIG.stand,{head:[40,-864],tilt:.12,elN:[40,-650],wrN:[136,-690],handN:'fist',elF:[96,-636],wrF:[112,-580],handF:'hidden'});
+  const stick=P=>[['s',cr([v_add(P.wrN,[-30,26]),v_add(P.wrN,[92,-74])]),6,.9,'n'],['s',cr([v_add(P.wrN,[90,-72]),v_add(P.wrN,[90,-36])]),1.6,.7,'i']];
+  menFig('monkwake',(P,k)=>monkItems(P,k==='lantern'?{hs:1.08,over:Q=>[...kasayaItems(Q,{}),...stick(Q)]}:{hs:1.08}),{stand:RIG.ears,lantern:RIG.lanternHold},COL.grey);
+  SCALEK['fig:monkwake']=['h','H',.95,1.65,'hum']; }
+// lantern: a paper lantern hung from a stick's end (a hand lantern): (x,y) = where its cord is tied, the globe r (of H) below; in a room
+// at night it is a light: ss = how far its light reaches (of H, about half as far as ss × 2.2)
+LIGHT_T.lantern=1;
+XACT.lantern=(g,c)=>{ const {o,t,x,y,H,i}=c, r=H*(o.r||.024), cy=y+r*1.9, fl=1+Math.sin(t*6+i)*.06; g.save(); g.strokeStyle=rgba(K,.8); g.lineWidth=Math.max(.8,r*.08); g.beginPath(); g.moveTo(x,y); g.lineTo(x,cy-r*1.05); g.stroke();
+  const gl=g.createRadialGradient(x,cy,0,x,cy,r*3.2); gl.addColorStop(0,`rgba(255,214,150,${.5*fl})`); gl.addColorStop(1,'rgba(255,200,120,0)'); g.fillStyle=gl; g.fillRect(x-r*3.2,cy-r*3.2,r*6.4,r*6.4);
+  g.fillStyle=rgba(P2,1); g.beginPath(); g.ellipse(x,cy,r*.82,r,0,0,6.283); g.fill(); g.fillStyle=`rgba(250,206,130,${.92})`; g.fill(); g.strokeStyle=rgba(K,.7); g.stroke();
+  g.strokeStyle=rgba(K,.3); for(const f of [-.45,0,.45]){ g.beginPath(); g.ellipse(x,cy,r*.82*Math.abs(Math.cos(f*1.6)),r,0,0,6.283); g.stroke(); }
+  g.fillStyle=rgba([70,50,34],.95); g.fillRect(x-r*.42,cy-r*1.12,r*.84,r*.2); g.fillRect(x-r*.42,cy+r*.92,r*.84,r*.2); g.restore(); };
+// -- the morning (No. 441 c8): the refectory, the wooden fish hung under its eaves, a monk striking it
+// fig k:'monkmallet' = a monk with a wooden mallet striking something before him; sync:j = in time with the wooden fish that is actor j
+{ const mal=P=>{ const h=P.wrN, d=v_nrm(v_sub(P.wrN,P.elN)), e=v_add(h,v_mul(d,150)), n=[-d[1],d[0]], hd=[v_add(e,v_mul(n,-34)),v_add(e,v_mul(n,34)),v_add(v_add(e,v_mul(d,52)),v_mul(n,34)),v_add(v_add(e,v_mul(d,52)),v_mul(n,-34))];
+    return [['s',cr([v_add(h,v_mul(d,-30)),e]),7,.9,'n'],['o',poly(hd),1],['f',poly(hd),.6,[150,104,60],1],['s',cr(sharpPts([...hd,hd[0]])),2.2,.85,'i']]; };
+  RIG.malletA=Object.assign({},RIG.stand,{head:[30,-866],tilt:.02,elN:[40,-700],wrN:[10,-830],handN:'fist',elF:[96,-636],wrF:[112,-580],handF:'hidden'});
+  RIG.malletB=Object.assign({},RIG.stand,{head:[40,-862],tilt:-.06,N:[22,-794],elN:[84,-760],wrN:[128,-884],handN:'fist',elF:[96,-636],wrF:[112,-580],handF:'hidden'});
+  const mk_=P=>paintFig(personItems(P,{bald:1,tone:.07,hs:1.08,over:Q=>[...kasayaItems(Q,{}),...mal(Q)]}),COL.grey);
+  defFig('monkmallet',{A:mk_(RIG.malletA),B:mk_(RIG.malletB)});
+  XFIG.monkmallet=(g,c)=>{ const {o,t,x,y,h,dir}=c, v=o.still?-1:Math.sin(t*2.2+(o.sync??0)+.5); figSprite(g,'monkmallet',v>.5?'B':v>-.1?figMid('monkmallet','A','B'):'A',x,y,h,dir); };
+  SCALEK['fig:monkmallet']=['h','H',.95,1.65,'hum']; }
+// the refectory (齋堂; 1000 units = the picture's height when ss is 1): a long plain hall on a low platform, its middle door open on the lit
+// room where the gruel steams. The wooden fish hangs in its right bay (actor muyu, hung at the lintel)
+defSite('haihuizhai',{trees:[[-700,-10,400,4441,.15,-60]],units:[{t:'hall',x:46,y:0,s:1.2,o:{}}],
+  custom:[P=>{ const s=1.2, ux=46, X=x=>ux+s*x, Y=y=>s*y; return [[1,litDoorItems(X(-110),X(34),Y(-50),Y(-300),'gruel',.62)]]; }]});
+// rumble (饑腸鳴): an empty belly growling: a few short wavering strokes beside it at (x,y), coming and going; ss = their size (of H); dir
+XACT.rumble=(g,c)=>{ const {o,t,x,y,H,dir}=c, s=H*(o.ss||.05), ph=(t*1.1)%1, a=Math.sin(ph*Math.PI); if(a<.05) return;
+  for(let k=0;k<3;k++){ const an=(k-1)*.5, P=[]; for(let q=0;q<=8;q++){ const r=s*(.25+q/8*(.6+ph*.3)), w=Math.sin(q*1.9+t*9+k)*s*.07; P.push([x+dir*(Math.cos(an)*r-Math.sin(an)*w),y+Math.sin(an)*r+Math.cos(an)*w]); }
+    stroke(g,P,{w:Math.max(1,s*.07),k:.7*a,h:.6,e:.3,tp:1,prof:'l',seed:k+4}); } };
