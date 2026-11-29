@@ -2105,3 +2105,41 @@ defSite('haihuizhai',{trees:[[-700,-10,400,4441,.15,-60]],units:[{t:'hall',x:46,
 XACT.rumble=(g,c)=>{ const {o,t,x,y,H,dir}=c, s=H*(o.ss||.05), ph=(t*1.1)%1, a=Math.sin(ph*Math.PI); if(a<.05) return;
   for(let k=0;k<3;k++){ const an=(k-1)*.5, P=[]; for(let q=0;q<=8;q++){ const r=s*(.25+q/8*(.6+ph*.3)), w=Math.sin(q*1.9+t*9+k)*s*.07; P.push([x+dir*(Math.cos(an)*r-Math.sin(an)*w),y+Math.sin(an)*r+Math.cos(an)*w]); }
     stroke(g,P,{w:Math.max(1,s*.07),k:.7*a,h:.6,e:.3,tp:1,prof:'l',seed:k+4}); } };
+// -- the round wooden fish (團魚形木魚), as the user ruled for No. 441 c8 ("木鱼 is not fish shaped … the way of using it is not hanging"):
+// muyu round:1 = a hollow block of wood carved round, lacquered red, a slit mouth across its front, scales in gold on its back, a handle
+// of two fish heads meeting over a pearl; it rests on an embroidered cushion on a small table and is struck from above with a mallet.
+// (x,y) = the table's foot; ss = the fish's breadth (of H); th = the table's height (of H); ring:1 = it sounds on each beat; rate = the
+// beat (radians a second, 5 = a stroke every 1.26 s). The striker is fig k:'monkmallet' with tap:1 and the same rate, sync:j
+{ const base=XACT.muyu, RC=new WeakMap();
+  XACT.muyu=(g,c)=>{ if(!c.o.round) return base(g,c); const {o,t,x,y,H,i,L}=c, s=H*(o.ss||.09), th=H*(o.th??.085), rate=o.rate||5, key=Math.round(s)+'|'+Math.round(th); let M=RC.get(L); if(!M) RC.set(L,M=new Map()); let C=M.get(key);
+    if(!C){ const [cv,cg]=mk(s*2.2,th+s*1.6), ox=s*1.1, oy=th+s*1.5; cg.translate(ox,oy); cg.lineCap='round'; cg.lineJoin='round'; const lw=Math.max(.7,s*.016), RED=[168,50,38], GOLD=[216,172,84], WD=[112,70,46], ty=-th;
+      // the table: a top on four legs, a stretcher between them
+      for(const sx of [-1,1]){ stroke(cg,[[sx*s*.62,0],[sx*s*.58,ty]],{w:Math.max(1.4,s*.07),k:.9,col:WD,h:1,e:.9,tp:1,seed:sx+3}); } stroke(cg,[[-s*.6,-th*.35],[s*.6,-th*.35]],{w:Math.max(1,s*.035),k:.8,col:WD,h:1,e:.9,tp:1,seed:6});
+      const top=new Path2D(); top.rect(-s*.78,ty-s*.07,s*1.56,s*.08); cg.fillStyle=rgba(P2,1); cg.fill(top); cg.fillStyle=rgba(WD,.85); cg.fill(top); cg.strokeStyle=rgba(K,.85); cg.lineWidth=lw; cg.stroke(top);
+      // the cushion: a flat round pad, ochre with a red border
+      const cy=ty-s*.11, cu=new Path2D(); cu.ellipse(0,cy,s*.56,s*.085,0,0,6.283); cg.fillStyle=rgba(P2,1); cg.fill(cu); cg.fillStyle=rgba([214,176,96],.9); cg.fill(cu); cg.strokeStyle=rgba([150,54,40],.9); cg.lineWidth=lw*2; cg.stroke(cu); cg.strokeStyle=rgba(K,.6); cg.lineWidth=lw*.7; cg.stroke(cu);
+      // the fish: a round body a little fuller behind, the handle of two heads over a pearl
+      const by=cy-s*.05, bc=by-s*.36, body=new Path2D(); body.moveTo(-s*.46,bc+s*.06); body.bezierCurveTo(-s*.5,bc-s*.32,-s*.2,bc-s*.44,s*.04,bc-s*.42); body.bezierCurveTo(s*.34,bc-s*.4,s*.52,bc-s*.2,s*.48,bc+s*.08); body.bezierCurveTo(s*.44,bc+s*.3,s*.2,bc+s*.37,0,bc+s*.37); body.bezierCurveTo(-s*.24,bc+s*.37,-s*.43,bc+s*.3,-s*.46,bc+s*.06); body.closePath();
+      const hd=new Path2D(); hd.moveTo(-s*.2,bc-s*.36); hd.bezierCurveTo(-s*.2,bc-s*.66,s*.24,bc-s*.66,s*.24,bc-s*.36); hd.lineTo(s*.13,bc-s*.38); hd.bezierCurveTo(s*.12,bc-s*.54,-s*.09,bc-s*.54,-s*.1,bc-s*.38); hd.closePath();
+      for(const p of [hd,body]){ cg.fillStyle=rgba(P2,1); cg.fill(p); cg.fillStyle=rgba(RED,.92); cg.fill(p); }
+      const sh=cg.createLinearGradient(-s*.5,0,s*.5,0); sh.addColorStop(0,'rgba(255,236,210,.28)'); sh.addColorStop(.45,'rgba(0,0,0,0)'); sh.addColorStop(1,'rgba(30,10,8,.34)'); cg.fillStyle=sh; cg.fill(body);
+      cg.save(); cg.clip(body); cg.strokeStyle=rgba(GOLD,.9); cg.lineWidth=lw*1.1; for(let r=0;r<3;r++) for(let k=-4;k<=4;k++){ const sx=k*s*.11+(r%2)*s*.055, sy=bc-s*.3+r*s*.085; cg.beginPath(); cg.arc(sx,sy,s*.06,Math.PI*.1,Math.PI*.9); cg.stroke(); } cg.restore(); // scales on its back
+      const my=bc+s*.1; cg.strokeStyle=rgba([30,14,12],.95); cg.lineWidth=Math.max(1.2,s*.05); cg.beginPath(); cg.moveTo(-s*.36,my); cg.quadraticCurveTo(0,my+s*.06,s*.38,my); cg.stroke(); // the mouth: a slit with a round hole at each end
+      for(const sx of [-.36,.38]){ cg.fillStyle=rgba([30,14,12],.95); cg.beginPath(); cg.arc(sx*s,my,s*.045,0,6.283); cg.fill(); }
+      cg.strokeStyle=rgba(GOLD,.85); cg.lineWidth=lw; cg.beginPath(); cg.moveTo(-s*.4,my+s*.075); cg.quadraticCurveTo(0,my+s*.14,s*.42,my+s*.075); cg.stroke();
+      cg.strokeStyle=rgba(K,.85); cg.lineWidth=lw*1.3; cg.stroke(body); cg.stroke(hd);
+      cg.fillStyle=rgba(GOLD,1); cg.beginPath(); cg.arc(s*.02,bc-s*.6,s*.05,0,6.283); cg.fill(); cg.strokeStyle=rgba(K,.8); cg.lineWidth=lw; cg.stroke(); // the pearl
+      for(const sx of [-.13,.17]){ cg.fillStyle=rgba(GOLD,1); cg.beginPath(); cg.arc(sx*s,bc-s*.47,s*.022,0,6.283); cg.fill(); cg.fillStyle=rgba(K,.9); cg.beginPath(); cg.arc(sx*s,bc-s*.47,s*.01,0,6.283); cg.fill(); } // the two heads' eyes
+      C={c:cv,ox,oy,hit:[0,bc-s*.3]}; M.set(key,C); }
+    const ph=(t*rate+i)/6.283, f=ph-Math.floor(ph-.25)-.25, jt=o.ring&&f<.12?Math.sin(f/.12*Math.PI)*s*.012:0; // f = how far past the stroke (the stroke falls where sin peaks)
+    g.drawImage(C.c,x-C.ox,y-C.oy+jt,C.c.cw,C.c.ch);
+    if(o.ring) for(let k=0;k<2;k++){ const q=f+k*.5; if(q>1) continue; const R=s*(.5+q*1.5), al=.5*(1-q); g.strokeStyle=rgba(K,al); g.lineWidth=Math.max(.7,s*.02)*(1.2-q*.5); for(const sg of [-1,1]){ g.beginPath(); g.arc(x,y+C.hit[1],R,sg<0?Math.PI*.82:-Math.PI*.18,sg<0?Math.PI*1.18:Math.PI*.18); g.stroke(); } } };
+  // the striker for it: the mallet (魚椎, an olive-shaped head on a stick) lifted and brought down on the fish's back
+  const mal=P=>{ const h=P.wrN, d=v_nrm(v_sub(P.wrN,P.elN)), e=v_add(h,v_mul(d,150)), n=[-d[1],d[0]], hd=[v_add(e,v_mul(d,-34)),v_add(v_add(e,v_mul(d,-6)),v_mul(n,26)),v_add(e,v_mul(d,34)),v_add(v_add(e,v_mul(d,-6)),v_mul(n,-26))];
+    return [['s',cr([v_add(h,v_mul(d,-36)),e]),6,.9,'n'],['o',cr(hd,true),1],['f',cr(hd,true),.62,[200,176,130],1],['s',cr(hd,true),2,.85,'i']]; };
+  RIG.tapA=Object.assign({},RIG.stand,{head:[34,-864],tilt:.1,elN:[36,-690],wrN:[110,-770],handN:'fist',elF:[96,-636],wrF:[112,-580],handF:'hidden'});
+  RIG.tapB=Object.assign({},RIG.stand,{head:[46,-856],tilt:.24,N:[26,-790],elN:[64,-644],wrN:[150,-604],handN:'fist',elF:[96,-636],wrF:[112,-580],handF:'hidden'});
+  const mk_=P=>figCompile(paintFig(personItems(P,{bald:1,tone:.07,hs:1.08,over:Q=>[...kasayaItems(Q,{}),...mal(Q)]}),COL.grey));
+  FIG.monkmallet.TA=mk_(RIG.tapA); FIG.monkmallet.TB=mk_(RIG.tapB);
+  const xm=XFIG.monkmallet; XFIG.monkmallet=(g,c)=>{ if(!c.o.tap) return xm(g,c); const {o,t,x,y,h,dir}=c, ph=(t*(o.rate||5)+(o.sync??0))/6.283, f=ph-Math.floor(ph-.25)-.25, down=o.still?0:f<.1?1:f>.72?(f-.72)/.28:0; // lifted most of the beat, down just before the stroke
+    figSprite(g,'monkmallet',down>.66?'TB':down>.33?figMid('monkmallet','TA','TB'):'TA',x,y,h,dir); }; }
