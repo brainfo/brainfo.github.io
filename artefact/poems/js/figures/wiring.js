@@ -2061,12 +2061,14 @@ XACT.glow=(g,c)=>{ const {o,t,x,y,W,H,i}=c, w=o.wh?H*o.wh:W*(o.w||.05), h=H*(o.h
 // on the couch through the scene's camera. Model units: 1000 = the sleeper's box (the couch is 940 long, 320 deep, its top 141 up);
 // X along the couch from its middle (head end -), Y up from the floor, Z into the picture from the couch's near edge. The man is 7.5 heads
 // of 100: crown 0, chin 1, pit of the neck 1.33, shoulder joint 1.5, nipples 2, navel 3, hip joint 3.9, knee 5.55, ankle 7.16; upper arm
-// 1.4, forearm 1.1, hand .78, foot 1.04. He lies on the couch's mid line (Z 160): the back of his head and his nape on the ceramic pillow,
-// shoulder blades, seat, calves and heels on the mat; his right side is the near one. The right arm lies out over the near edge, its
-// elbow past it, the forearm hanging, the hand on the floor on its back; the left arm lies along his far side, out of sight; the feet
-// fall apart, toes up and away. br (0..1) = how full his lungs are: belly and chest rise, the jaw drops a little more
+// 1.4, forearm 1.1, hand .78, foot 1.04. He lies along the couch's near edge (his mid line at Z 112): the back of his head and his nape
+// on the ceramic pillow, shoulder blades, seat, calves and heels on the mat; his right side is the near one, its shoulder at the edge.
+// The right arm has slid off: from the shoulder joint it slopes down and out, toward his feet, as far as a shoulder lets an arm go
+// behind the body (34 degrees); an elbow bends only forward, so the arm is all but straight; the wrist is limp, the fingers on the floor.
+// The left arm lies along his far side, out of sight; the feet fall apart, toes up and away; the quilt hangs over the couch's edge.
+// br (0..1) = how full his lungs are: belly and chest rise, the jaw drops a little more
 let sleeperSprawl=null;
-{ const HL=100, T=141, ZM=160, X0=-418, ink=.9, ROBE=[150,160,176];
+{ const HL=100, T=141, ZM=112, X0=-418, ink=.9, ROBE=[150,160,176];
   const sprawlItems=(P3,m,br)=>{ const M=(xh,y,z=ZM)=>P3(X0+xh*HL,T+y,z), it=[];
     // the front of the body from the pit of the neck to the ankles, as heights above the mat (under the quilt from the hips down)
     const top=[[1.33,62],[1.5,80],[1.72,88+br],[1.95,96+4*br],[2.45,97+5*br],[3,106+8*br],[3.45,95+5*br],[3.9,74+br],[4.5,70],[5,66],[5.5,65],[5.9,56],[6.4,50],[6.9,45]];
@@ -2082,7 +2084,7 @@ let sleeperSprawl=null;
         ['s',cr([Q(.74,-.2+.6*wd),Q(.63,-.2+.55*wd)])+' '+cr([Q(.71,-.15+.9*wd),Q(.6,-.15+.9*wd)])+' '+cr([Q(.5,-.3),Q(.56,-.25),Q(.66,-.25)]),1.3,ink*.55*k,'i',1]]; };
     it.push(...foot([7.14,31,ZM+44],.5,.42,1,.07,.03,.75),...foot([7.17,27,ZM-44],.62,.7,-1,.02,.1,1));
     // the ceramic pillow (瓷枕): a low box with a saddle top, under the back of the head and the nape
-    { const x0=X0+8, x1=X0+98, z0=92, z1=228, Pq=(X,Y,Z)=>P3(X,T+Y,Z), nf=[[...Pq(x0,0,z0),1],[...Pq(x1,0,z0),1],[...Pq(x1,46,z0),1],Pq((x0+x1)/2,38,z0),[...Pq(x0,46,z0),1]],
+    { const x0=X0+8, x1=X0+98, z0=ZM-68, z1=ZM+68, Pq=(X,Y,Z)=>P3(X,T+Y,Z), nf=[[...Pq(x0,0,z0),1],[...Pq(x1,0,z0),1],[...Pq(x1,46,z0),1],Pq((x0+x1)/2,38,z0),[...Pq(x0,46,z0),1]],
         tp=[[...Pq(x0,46,z0),1],Pq((x0+x1)/2,38,z0),[...Pq(x1,46,z0),1],[...Pq(x1,46,z1),1],Pq((x0+x1)/2,38,z1),[...Pq(x0,46,z1),1]], sd=[Pq(x1,0,z0),Pq(x1,0,z1),Pq(x1,46,z1),Pq(x1,46,z0)].map(p=>[...p,1]);
       for(const [q,a] of [[sd,.6],[tp,.3],[nf,.45]]) it.push(['o',cr(q,true),1],['f',cr(q,true),a,COL.teal,3],['s',cr([...q,q[0]]),2.6,ink,'i']); }
     // the head: face up, the chin a little toward the chest (the pillow lifts it), the mouth fallen open
@@ -2092,12 +2094,12 @@ let sleeperSprawl=null;
       it.push(['o',cr(nk,true),1],['f',cr(nk,true),.05,OCH],['s',cr([...TP(JW([[14,58]])),M(1.13,72),M(1.24,68),M(1.34,63)]),2.2,ink*.85,'i'],['s',cr([Th(-28,26),M(1,48),M(1.24,30)]),2.2,ink*.8,'i',1]); }
     // the trunk in his inner robe: chest and belly on top, on the mat the line where his near side lies; the left lapel crossing to
     // the right side, where it is tied; the collar round the neck
-    { const col=[M(1.25,28),M(1.36,50,ZM-14),M(1.52,74,ZM-6),M(1.74,89+br)], sideL=[M(4.3,0,78),M(3.8,0,74),M(3,0,80),M(2.3,0,80),M(1.75,0,70),M(1.45,4,64),M(1.3,14,110)];
+    { const col=[M(1.25,28),M(1.36,50,ZM-14),M(1.52,74,ZM-6),M(1.74,89+br)], sideL=[M(4.3,0,ZM-82),M(3.8,0,ZM-86),M(3,0,ZM-80),M(2.3,0,ZM-80),M(1.75,0,ZM-90),M(1.45,4,ZM-96),M(1.3,14,ZM-50)];
       const tr=[...col,...top.slice(3,9).map(p=>M(p[0],p[1])),M(4.3,71),...sideL];
       it.push(['o',cr(tr,true),1],['f',cr(tr,true),.3,ROBE,3],['s',cr([M(1.74,89+br),...top.slice(3,8).map(p=>M(p[0],p[1]))]),3.4,ink,'l'],['s',cr(sideL.slice(1,5)),2.2,ink*.7,'i'],
         ['s',cr(col),3.2,ink,'i'],['s',cr([M(1.31,26),M(1.43,48,ZM-14),M(1.6,70,ZM-6),M(1.83,86+br)]),1.6,ink*.6,'i',1],
-        ['s',cr([M(1.83,90+2*br),M(2.2,74+2*br,112),M(2.62,34,90),M(2.86,8,82)]),2.4,ink*.8,'l'],['s',cr([M(2.86,8,82),M(2.98,-4,60),M(3.12,2,50)])+' '+cr([M(2.86,8,82),M(2.82,-2,58)]),1.8,ink*.7,'l',1],
-        ['s',cr([M(2.3,90+4*br,150),M(2.5,60,104),M(2.56,24,88)])+' '+cr([M(1.98,70,100),M(2.08,36,86)])+' '+cr([M(2.9,96+7*br,146),M(3.02,60,100)]),1.6,ink*.4,'l',1]); }
+        ['s',cr([M(1.83,90+2*br),M(2.2,74+2*br,ZM-48),M(2.62,34,ZM-70),M(2.86,8,ZM-78)]),2.4,ink*.8,'l'],['s',cr([M(2.86,8,ZM-78),M(2.98,0,ZM-94),M(3.1,2,ZM-104)])+' '+cr([M(2.86,8,ZM-78),M(2.82,0,ZM-98)]),1.8,ink*.7,'l',1],
+        ['s',cr([M(2.3,90+4*br,ZM-10),M(2.5,60,ZM-56),M(2.56,24,ZM-72)])+' '+cr([M(2.9,96+7*br,ZM-14),M(3.02,60,ZM-60)]),1.6,ink*.4,'l',1]); }
     // the head itself
     { const up=[[32,-48],[42,-20],[40,-8],[50,6],[44,14],[46,21]], lo=JW([[44,27],[42,34],[40,46],[28,58],[8,58],[-10,46]]), bk=[[-26,20],[-40,-6],[-44,-32],[-30,-56],[-4,-66],[18,-62]], face=TP([...up,[31,25],...lo,...bk]);
       const hair=[[30,-46],[16,-48],[2,-42],[-12,-32],[-22,-20],[-32,-8],[-42,-8],[-46,-28],[-38,-50],[-14,-66],[12,-64]], knot=[[-16,-60],[-18,-82],[-6,-96],[10,-92],[14,-74],[8,-60]], ear=[[-8,-12],[-17,-13],[-23,-3],[-20,10],[-12,17],[-7,9],[-6,-3]];
@@ -2105,27 +2107,30 @@ let sleeperSprawl=null;
         ['s',cr(TP([[19,-13],[25,-10],[32,-13]])),2.2,ink*.9,'i',1],['s',cr(TP([[21,-23],[29,-26],[36,-23]])),1.5,ink*.6,'i',1],['s',cr(TP(ear),true),1.9,ink*.8,'i',1],['s',cr(TP([[-11,-7],[-17,-2],[-15,7]])),1.3,ink*.6,'i',1],
         ['o',cr(TP(hair),true),1],['f',cr(TP(hair),true),.8,K,2],['s',cr(TP([[30,-46],[14,-62],[-14,-68],[-38,-52],[-46,-28],[-44,-6]])),1.8,ink,'l'],['s',cr(TP([[-44,-8],[-42,10],[-32,28]])),1.8,ink,'l'],
         ['o',cr(TP(knot),true),1],['f',cr(TP(knot),true),.85,K,2],['s',cr(TP(knot.slice(0,5))),1.6,ink,'l'],['s',cr(TP([[-20,-86],[22,-82]])),1.8,ink*.8,'i',1]); }
-    // the quilt, thrown over him from the hips to the shins: it lies on thighs, knees and shins, falls to the mat on the near side, a
-    // corner of it over the couch's edge
-    { const qt=[M(3.22,topY(3.22)+2),M(3.45,topY(3.45)+3),M(3.9,78+br),M(4.5,74,ZM+10),M(5,70,ZM+24),M(5.5,69,ZM+36),M(5.9,61,ZM+42),M(6.4,56,ZM+44),M(6.86,54,ZM+44)], end=[M(6.97,34,ZM+24),M(7,3,108),M(6.95,0,52),M(6.78,0,24)],
-        hem=[M(6.3,0,30),M(5.92,0,12),M(5.78,-3,0),M(5.68,-30,-3),[...M(5.44,-54,-3),1],M(5.14,-32,-3),M(4.98,-3,0),M(4.6,0,20),M(3.8,0,36),M(3.36,0,42)], hd=[M(3.2,32,74),M(3.17,72+3*br,112)], q=[...qt,...end,...hem,...hd];
-      it.push(['o',cr(q,true),1],['f',cr(q,true),.55,COL.indigo,3],['s',cr(qt),4,ink,'l'],['s',cr([qt[qt.length-1],...end]),3,ink,'l'],['s',cr([end[end.length-1],...hem]),2.8,ink*.9,'l'],['s',cr([hem[hem.length-1],...hd,qt[0]]),3,ink,'l'],
-        ['s',cr([M(3.42,topY(3.42)+3),M(3.38,70,112),M(3.42,30,74),M(3.6,0,40)]),1.6,ink*.5,'l',1],
+    // the quilt, thrown over him from the hips to the shins: it lies on thighs, knees and shins and hangs over the couch's near edge, its
+    // corner lowest at the foot end
+    { const qt=[M(3.22,topY(3.22)+2),M(3.45,topY(3.45)+3),M(3.9,78+br),M(4.5,74,ZM+10),M(5,70,ZM+24),M(5.5,69,ZM+36),M(5.9,61,ZM+42),M(6.4,56,ZM+44),M(6.86,54,ZM+44)], end=[M(6.97,34,ZM+24),M(7,3,ZM-52),M(6.95,0,10),M(6.9,-5,-1)],
+        hem=[[...M(6.84,-72,-3),1],M(6.3,-52,-3),M(5.6,-58,-3),M(4.9,-48,-3),M(4.2,-56,-3),M(3.72,-44,-3),M(3.46,-14,-2)], hd=[M(3.32,6,ZM-94),M(3.2,34,ZM-84),M(3.17,72+3*br,ZM-48)], q=[...qt,...end,...hem,...hd];
+      it.push(['o',cr(q,true),1],['f',cr(q,true),.55,COL.indigo,3],['s',cr(qt),4,ink,'l'],['s',cr([qt[qt.length-1],...end,hem[0]]),3,ink,'l'],['s',cr(hem),2.8,ink*.9,'l'],['s',cr([hem[hem.length-1],...hd,qt[0]]),3,ink,'l'],
+        ['s',cr([M(3.42,topY(3.42)+3),M(3.38,70,ZM-48),M(3.42,30,ZM-86),M(3.58,2,3),M(3.64,-34,-3)]),1.6,ink*.5,'l',1],['s',cr([M(3.6,2,0),M(5,1,0),M(6.84,2,0)]),1.4,ink*.3,'l',1],
         ['s',cr([M(4.25,62,ZM-46),M(5,57,ZM-48),M(5.56,57,ZM-50),M(6.2,42,ZM-46),M(6.84,40,ZM-44)]),2,ink*.5,'l',1],
-        ['s',cr([M(3.95,70,150),M(4.1,38,100),M(4.34,4,48)])+' '+cr([M(5.5,60,140),M(5.46,28,96),M(5.42,-8,10),M(5.43,-44,-3)])+' '+cr([M(5.95,52,140),M(6.1,24,96),M(6.2,2,44)]),1.8,ink*.5,'l',1]); }
-    // the right arm: shoulder S, elbow E past the couch's edge, wrist W; the sleeve falls with the forearm to its cuff, the hand lies on
-    // the floor on its back, the fingers curling up, the thumb across the palm
-    { const S=[X0+150,T+38,65], E=[X0+192,T-6,-59], W=[X0+202,29,-81], Pv=p=>P3(p[0],p[1],p[2]), L3=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];
-      const ctr=[Pv([S[0]-14,S[1]+2,S[2]+30]),Pv(S),Pv(L3(S,E,.5)),Pv(L3(S,E,.88)),Pv(E),Pv(L3(E,W,.2)),Pv(L3(E,W,.5)),Pv(L3(E,W,.8))], wd=[26,56,50,46,47,44,44,50], ed=limbEdges(ctr,wd), wp=Pv(W), cf=Pv(L3(E,W,.8));
-      const hm=m(W[2]), Hq=(p,q)=>[wp[0]+p*hm,wp[1]-q*hm], hand=[Hq(2,9),Hq(12,5),Hq(28,-6),Hq(46,-14),Hq(60,-16),Hq(70,-11),Hq(76,-10),Hq(77,-17),Hq(70,-25),Hq(56,-28),Hq(38,-27),Hq(16,-19),Hq(-6,-10)];
-      const thumb=[Hq(8,7),Hq(22,11),Hq(38,6),Hq(45,0),Hq(40,-5),Hq(26,-1),Hq(12,-3)], wr=[[cf[0]-13,cf[1]-4],[cf[0]+13,cf[1]-4],Hq(10,7),Hq(-7,-11)], sdw=[Hq(-14,-30),Hq(34,-26.5),Hq(88,-30),Hq(36,-35)];
+        ['s',cr([M(3.95,70,ZM-10),M(4.1,38,ZM-60),M(4.3,2,3),M(4.34,-44,-3)])+' '+cr([M(4.8,66,ZM),M(4.86,30,ZM-62),M(4.92,0,3),M(4.94,-40,-3)])+' '+cr([M(5.5,60,ZM-20),M(5.48,28,ZM-64),M(5.52,0,3),M(5.5,-48,-3)])+' '+cr([M(5.95,52,ZM-20),M(6.1,24,ZM-64),M(6.2,0,3),M(6.24,-44,-3)]),1.8,ink*.5,'l',1]); }
+    // the right arm, off the couch: shoulder joint S at the edge, the round of the shoulder about it one cloth with the trunk; hv = the way
+    // the upper arm goes (down, out and toward his feet), fv = the forearm (a little less steep: the elbow bends toward his feet), E elbow,
+    // W wrist; the sleeve to its cuff, then the wrist and the hand hanging from it, back toward the eye, fingers folded under on the floor
+    { const S=[X0+150,T+38,ZM-95], hv=[.555,-.559,-.616], fv=[.716,-.469,-.518], A3=(p,v,k)=>[p[0]+v[0]*k,p[1]+v[1]*k,p[2]+v[2]*k], E=A3(S,hv,140), W=A3(E,fv,110), Pv=p=>P3(p[0],p[1],p[2]);
+      const ctr=[Pv(S),Pv(A3(S,hv,45)),Pv(A3(S,hv,95)),Pv(A3(S,hv,128)),Pv(E),Pv(A3(E,fv,14)),Pv(A3(E,fv,52)),Pv(A3(E,fv,98))], wd=[60,53,48,45,45,43,40,46], ed=limbEdges(ctr,wd), n=ctr.length-1;
+      const d0=v_nrm(v_sub(ctr[1],ctr[0])), n0=[-d0[1],d0[0]], capP=a=>{ const r=a*Math.PI/180; return v_add(ctr[0],v_add(v_mul(d0,-Math.cos(r)*33),v_mul(n0,Math.sin(r)*31))); }, cap=[-62,-30,0,30,62].map(capP);
+      const sl=[...ed.L,...ed.R.slice().reverse(),...cap], wp=Pv(W), fl=P3(W[0]+8,0,W[2]-8)[1], hm=m(W[2]), ky=(fl-wp[1])/(53*hm), Hq=(p,q)=>[wp[0]+p*hm,wp[1]+q*hm*ky];
+      const hand=[Hq(9,-8),Hq(20,8),Hq(27,30),Hq(26,44),Hq(20,52),Hq(8,53),Hq(-2,50),Hq(-5,42),Hq(-6,25),Hq(-9,8)], thumb=[Hq(15,1),Hq(28,13),Hq(34,27),Hq(30,33),Hq(25,27),Hq(22,15)];
+      const wr=[v_lerp(ed.L[n],ed.R[n],.22),v_lerp(ed.L[n],ed.R[n],.78),Hq(9,-8),Hq(-9,8)], sdw=[Hq(-26,54),Hq(6,51),Hq(44,54),Hq(6,58)], cm=v_add(v_lerp(ed.L[n],ed.R[n],.5),v_mul(v_nrm(v_sub(ctr[n],ctr[n-1])),7));
       it.push(['f',cr(sdw,true),.22,K,3],['o',cr(wr,true),1],['f',cr(wr,true),.05,OCH],['s',cr([wr[0],wr[3]])+' '+cr([wr[1],wr[2]]),2,ink*.85,'i'],
-        ['o',cr(hand,true),1],['f',cr(hand,true),.05,OCH],['s',cr([...hand.slice(2),hand[0]]),2,ink*.9,'i'],['s',cr([Hq(45,-20),Hq(60,-22),Hq(71,-18)]),1.2,ink*.6,'i',1],
-        ['o',cr(thumb,true),1],['f',cr(thumb,true),.05,OCH],['s',cr([...thumb,thumb[0]]),1.7,ink*.85,'i']);
-      const n=ctr.length-1, cuff=[ed.L[n],[cf[0],cf[1]+7],ed.R[n],[cf[0],cf[1]-5]];
-      it.push(['o',ed.sh,1],['f',ed.sh,.3,ROBE,3],['f',cr(cuff,true),.3,K,1],['s',cr(ed.L),3.2,ink,'l'],['s',cr(ed.R),3.4,ink,'n'],['s',cr([ed.L[n],[cf[0],cf[1]+7],ed.R[n]]),2.4,ink,'i'],
-        ['s',cr([v_lerp(ed.L[4],ed.R[4],.15),v_lerp(ed.L[4],ed.R[4],.55),v_lerp(ed.L[3],ed.R[3],.85)])+' '+cr([v_lerp(ed.L[5],ed.R[5],.2),v_lerp(ed.L[5],ed.R[5],.6)]),1.8,ink*.6,'l',1],
-        ['s',cr([v_lerp(ed.L[5],ed.R[5],.62),v_lerp(ed.L[6],ed.R[6],.58),v_lerp(ed.L[7],ed.R[7],.6)])+' '+cr([v_lerp(ed.L[1],ed.R[1],.5),v_lerp(ed.L[2],ed.R[2],.45)]),1.6,ink*.45,'l',1]); }
+        ['o',cr(hand,true),1],['f',cr(hand,true),.05,OCH],['s',cr(hand),2,ink*.9,'i'],['s',cr([Hq(21,33),Hq(20,44),Hq(17,51)])+' '+cr([Hq(14,36),Hq(13,46),Hq(10,52)])+' '+cr([Hq(7,39),Hq(6,47),Hq(3,51)]),1.2,ink*.6,'i',1],
+        ['o',cr(thumb,true),1],['f',cr(thumb,true),.05,OCH],['s',cr([...thumb,thumb[0]]),1.7,ink*.85,'i'],
+        ['o',cr(sl,true),1],['f',cr(sl,true),.3,ROBE,3],['f',cr([ed.L[n],cm,ed.R[n],v_lerp(ed.L[n],ed.R[n],.5)],true),.3,K,1],
+        ['s',cr([capP(-95),...cap,capP(95),...ed.L.slice(1)]),3.2,ink,'l'],['s',cr([...ed.R.slice(1).reverse(),v_lerp(ed.R[0],ed.R[1],.75)]),3,ink,'l'],['s',cr([v_lerp(ed.R[0],ed.R[1],.75),v_lerp(ed.R[0],ed.R[1],.3),capP(-95)]),1.6,ink*.45,'l',1],['s',cr([ed.L[n],cm,ed.R[n]]),2.4,ink,'i'],
+        ['s',cr([v_lerp(ed.L[4],ed.R[4],.9),v_lerp(ed.L[4],ed.R[4],.55),v_lerp(ed.L[3],ed.R[3],.3)])+' '+cr([v_lerp(ed.L[5],ed.R[5],.85),v_lerp(ed.L[5],ed.R[5],.5)]),1.8,ink*.6,'l',1],
+        ['s',cr([v_lerp(ed.L[5],ed.R[5],.4),v_lerp(ed.L[6],ed.R[6],.45),v_lerp(ed.L[7],ed.R[7],.4)])+' '+cr([v_lerp(ed.L[1],ed.R[1],.55),v_lerp(ed.L[2],ed.R[2],.5),v_lerp(ed.L[3],ed.R[3],.55)])+' '+cr([capP(-40),v_lerp(ctr[0],ctr[1],.3),v_lerp(ed.L[1],ed.R[1],.25)]),1.6,ink*.45,'l',1]); }
     return paintFig(it); };
   const CACHE=new WeakMap();
   sleeperSprawl=(g,x,y,w,t,env)=>{ const T_=env.o.period||2.3, ph=((t/T_)%1+1)%1, br=ph<.3?sstep(0,.3,ph):1-sstep(.3,1,ph), lv=Math.round(br*4);
