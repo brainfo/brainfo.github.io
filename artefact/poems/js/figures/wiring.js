@@ -1847,7 +1847,7 @@ const SLEEPC=new WeakMap();
   const key=Math.round(x)+'|'+Math.round(y)+'|'+Math.round(w); let c=M.get(key);
   if(!c){ const s=w*.9*.94, o={x:x/env.W,y:y/env.H}, [cv,cg]=mk(s*1.7,s*1.1), ox=s*.85, oy=s*.8; cg.translate(ox,oy); SPRITES.couch[2](cg,s,Object.assign({},o,{mat:false}),env); const C=perspCam(s,o,env), top=C.P(0,s*.15,s*.17);
     c={cv,ox,oy,ty:top[1],tx:top[0]}; M.set(key,c); }
-  g.drawImage(c.cv,x-c.ox,y-c.oy,c.cv.cw,c.cv.ch); if(env.o&&env.o.sprawl&&sleeperSprawl) sleeperSprawl(g,x,y,w,t,env); else figSprite(g,'sleep3','a',x+c.tx,y+c.ty+w*.9*.118,w*.9,1); }; }
+  g.drawImage(c.cv,x-c.ox,y-c.oy,c.cv.cw,c.cv.ch); if(env.o&&env.o.side&&sleeperSide) sleeperSide(g,x,y,w,t,env); else figSprite(g,'sleep3','a',x+c.tx,y+c.ty+w*.9*.118,w*.9,1); }; }
 // -- the chest (箱): a wooden clothes chest, its lid standing open on its back hinge, folded clothes of indigo, rose and teal inside,
 // a brass lock plate; a box model through the camera. y = foot; s as before (the old front view was .36 s wide, .28 s high)
 SPRITES.chest=[1.1,.8,(g,s,o,env)=>{ const C=perspCam(s,o,env), a=s*.18, h=s*.156, D=s*.2, lw=Math.max(.7,s*.007), WD=[150,104,60], WDd=[104,70,40];
@@ -2057,86 +2057,69 @@ XACT.glow=(g,c)=>{ const {o,t,x,y,W,H,i}=c, w=o.wh?H*o.wh:W*(o.w||.05), h=H*(o.h
         if(up>=1&&ph>.42){ const lx=c[0]+d*hh*.006, ly=fy-hh*.95, f0=(ph-.42)/.38, ga=g2.globalAlpha; g2.save(); g2.lineCap='round'; for(let k=0;k<4;k++){ const xx=lx+(k-1.5)*hh*.012, L=hh*.2; g2.strokeStyle=k%2?rgba(P2,.9):rgba([150,184,196],.85); g2.lineWidth=Math.max(1,hh*.008);
             g2.setLineDash([L*.3,L*.12]); g2.lineDashOffset=-t*L*2-k*5; g2.globalAlpha=ga*Math.min(1,f0*6)*Math.min(1,(1-f0)*5); g2.beginPath(); g2.moveTo(xx,ly); g2.quadraticCurveTo(xx+d*hh*.02,ly+L*.5,xx+d*hh*.03+(k-1.5)*hh*.01,ly+L); g2.stroke(); } g2.setLineDash([]); g2.restore(); } }
       live0(g2,t,wd,wn); }; }; }
-// -- the night in the guest room (No. 441 c7). sleeper sprawl:1 = flat out on his back as he fell (倒床), built from the bones out and laid
-// on the couch through the scene's camera. Model units: 1000 = the sleeper's box (the couch is 940 long, 320 deep, its top 141 up);
-// X along the couch from its middle (head end -), Y up from the floor, Z into the picture from the couch's near edge. The man is 7.5 heads
-// of 100: crown 0, chin 1, pit of the neck 1.33, shoulder joint 1.5, nipples 2, navel 3, hip joint 3.9, knee 5.55, ankle 7.16; upper arm
-// 1.4, forearm 1.1, hand .78, foot 1.04. He lies along the couch's near edge (his mid line at Z 112): the back of his head and his nape
-// on the ceramic pillow, shoulder blades, seat, calves and heels on the mat; his right side is the near one, its shoulder at the edge.
-// The right arm has slid off: from the shoulder joint it slopes down and out, toward his feet, as far as a shoulder lets an arm go
-// behind the body (34 degrees); an elbow bends only forward, so the arm is all but straight; the wrist is limp, the fingers on the floor.
-// The left arm lies along his far side, out of sight; the feet fall apart, toes up and away; the quilt hangs over the couch's edge.
-// br (0..1) = how full his lungs are: belly and chest rise, the jaw drops a little more
-let sleeperSprawl=null;
-{ const HL=100, T=141, ZM=112, X0=-418, ink=.9, ROBE=[150,160,176];
-  const sprawlItems=(P3,m,br)=>{ const M=(xh,y,z=ZM)=>P3(X0+xh*HL,T+y,z), it=[];
-    // the front of the body from the pit of the neck to the ankles, as heights above the mat (under the quilt from the hips down)
-    const top=[[1.33,62],[1.5,80],[1.72,88+br],[1.95,96+4*br],[2.45,97+5*br],[3,106+8*br],[3.45,95+5*br],[3.9,74+br],[4.5,70],[5,66],[5.5,65],[5.9,56],[6.4,50],[6.9,45]];
-    const topY=x=>{ let k=0; while(k<top.length-2&&x>top[k+1][0]) k++; const a=top[k], b=top[k+1]; return a[1]+(b[1]-a[1])*sstep(a[0],b[0],x); };
-    // a bare foot about its ankle joint J [xh, y, Z]: al = how far the toes have dropped away from the shin, ph = how far the foot has rolled
-    // outward (zs: -1 toward the eye, +1 away), ar = depth of the arch (the inner side of a foot shows it), wd = how much of the foot's top shows
-    const foot=(J,al,ph,zs,ar,wd,k)=>{ const FL=104, u=[Math.sin(al),Math.cos(al)], v=[-Math.cos(al),Math.sin(al)], c=Math.cos(ph), s_=Math.sin(ph);
-      const Q=(a,b)=>{ const dx=(a*u[0]+b*v[0])*FL, dy=(a*u[1]+b*v[1])*FL; return P3(X0+J[0]*HL+dx,T+J[1]+dy*c,J[2]+zs*dy*s_); };
-      const out=[Q(-.21,.13),Q(-.25,-.2),Q(-.17,-.3),Q(.18,-.3+ar),Q(.47,-.3),Q(.67,-.285),Q(.76,-.25+.4*wd),Q(.72,-.19+.8*wd),Q(.56,-.15+wd),Q(.36,-.09+.6*wd),Q(.16,.03+.2*wd),Q(.05,.17)];
-      const sh=[...out,M(J[0]-.3,J[1]+16,J[2]),M(J[0]-.56,J[1]+20,J[2]),M(J[0]-.56,J[1]-16,J[2]),M(J[0]-.3,J[1]-17,J[2])];
-      return [['o',cr(sh,true),1],['f',cr(sh,true),.05,OCH],['s',cr([M(J[0]-.5,J[1]-16,J[2]),M(J[0]-.3,J[1]-17,J[2]),...out,M(J[0]-.3,J[1]+16,J[2]),M(J[0]-.5,J[1]+19,J[2])]),2.3,ink*k,'i'],
-        ['s',cr([Q(-.05,-.01),Q(-.04,.06),Q(.02,.08),Q(.06,.03)]),1.5,ink*.55*k,'i',1],
-        ['s',cr([Q(.74,-.2+.6*wd),Q(.63,-.2+.55*wd)])+' '+cr([Q(.71,-.15+.9*wd),Q(.6,-.15+.9*wd)])+' '+cr([Q(.5,-.3),Q(.56,-.25),Q(.66,-.25)]),1.3,ink*.55*k,'i',1]]; };
-    it.push(...foot([7.14,31,ZM+44],.5,.42,1,.07,.03,.75),...foot([7.17,27,ZM-44],.62,.7,-1,.02,.1,1));
-    // the ceramic pillow (瓷枕): a low box with a saddle top, under the back of the head and the nape
+// -- the night in the guest room (No. 441 c7). sleeper side:1 = asleep on his right side under a duvet, facing the eye, built from the
+// bones out and laid on the couch through the scene's camera. Model units: 1000 = the sleeper's box (the couch is 940 long, 320 deep,
+// its top 141 up); X along the couch from its middle (head end -), Y up from the floor, Z into the picture from the couch's near edge.
+// The man is 7.5 heads of 100 (crown 0, chin 1, shoulder joint 1.5, navel 3, hip joint 3.95, knee 5.5, ankle 7.15). On his side his
+// breadth stands upright: the head (.72 wide) lies on the ceramic pillow, which keeps the neck level; the upper shoulder is the high
+// point (1.5 up), the waist dips, the hip rises again (1.4), the upper thigh comes forward so its knee rests on the mat before the
+// lower leg, and the line falls from hip to feet. The upper arm lies along his side, its forearm fallen before the belly; the lower
+// arm reaches forward from under him, its forearm turned toward his head (the way an elbow bends) and lying before the pillow, the
+// hand on its back. The duvet covers him from the shoulder to past the feet. br (0..1) = how full his lungs are: the ribs' upper
+// side rises, the mouth opens a little more
+let sleeperSide=null;
+{ const HL=100, T=141, ZM=185, X0=-418, ink=.9, ROBE=[150,160,176], LINE=[168,176,188];
+  const sideItems=(P3,m,br)=>{ const M=(xh,y,z=ZM)=>P3(X0+xh*HL,T+y,z), Mz=p=>M(p[0],p[1],ZM+p[2]), it=[], b=5*br;
+    // the ceramic pillow (瓷枕): a low box with a saddle top, under his cheek
     { const x0=X0+8, x1=X0+98, z0=ZM-68, z1=ZM+68, Pq=(X,Y,Z)=>P3(X,T+Y,Z), nf=[[...Pq(x0,0,z0),1],[...Pq(x1,0,z0),1],[...Pq(x1,46,z0),1],Pq((x0+x1)/2,38,z0),[...Pq(x0,46,z0),1]],
         tp=[[...Pq(x0,46,z0),1],Pq((x0+x1)/2,38,z0),[...Pq(x1,46,z0),1],[...Pq(x1,46,z1),1],Pq((x0+x1)/2,38,z1),[...Pq(x0,46,z1),1]], sd=[Pq(x1,0,z0),Pq(x1,0,z1),Pq(x1,46,z1),Pq(x1,46,z0)].map(p=>[...p,1]);
       for(const [q,a] of [[sd,.6],[tp,.3],[nf,.45]]) it.push(['o',cr(q,true),1],['f',cr(q,true),a,COL.teal,3],['s',cr([...q,q[0]]),2.6,ink,'i']); }
-    // the head: face up, the chin a little toward the chest (the pillow lifts it), the mouth fallen open
-    const hs=.8*m(ZM), hc=M(.52,77), tl=-1.4, Th=(x,y)=>{ const r=v_rot([x*hs,y*hs],tl); return [hc[0]+r[0],hc[1]+r[1]]; }, TP=a=>a.map(p=>Th(p[0],p[1])), jaw=.2+.08*br, JW=a=>rotAbout(a,[-12,6],jaw);
-    // the neck: nape over the pillow's edge to the seventh vertebra, throat from under the chin to the pit of the neck
-    { const nk=[Th(-28,26),M(1,48),M(1.27,27),M(1.31,46),M(1.35,62),M(1.14,71),...TP(JW([[20,57]])),Th(0,48)];
-      it.push(['o',cr(nk,true),1],['f',cr(nk,true),.05,OCH],['s',cr([...TP(JW([[14,58]])),M(1.13,72),M(1.24,68),M(1.34,63)]),2.2,ink*.85,'i'],['s',cr([Th(-28,26),M(1,48),M(1.24,30)]),2.2,ink*.8,'i',1]); }
-    // the trunk in his inner robe: chest and belly on top, on the mat the line where his near side lies; the left lapel crossing to
-    // the right side, where it is tied; the collar round the neck
-    { const col=[M(1.25,28),M(1.36,50,ZM-14),M(1.52,74,ZM-6),M(1.74,89+br)], sideL=[M(4.3,0,ZM-82),M(3.8,0,ZM-86),M(3,0,ZM-80),M(2.3,0,ZM-80),M(1.75,0,ZM-90),M(1.45,4,ZM-96),M(1.3,14,ZM-50)];
-      const tr=[...col,...top.slice(3,9).map(p=>M(p[0],p[1])),M(4.3,71),...sideL];
-      it.push(['o',cr(tr,true),1],['f',cr(tr,true),.3,ROBE,3],['s',cr([M(1.74,89+br),...top.slice(3,8).map(p=>M(p[0],p[1]))]),3.4,ink,'l'],['s',cr(sideL.slice(1,5)),2.2,ink*.7,'i'],
-        ['s',cr(col),3.2,ink,'i'],['s',cr([M(1.31,26),M(1.43,48,ZM-14),M(1.6,70,ZM-6),M(1.83,86+br)]),1.6,ink*.6,'i',1],
-        ['s',cr([M(1.83,90+2*br),M(2.2,74+2*br,ZM-48),M(2.62,34,ZM-70),M(2.86,8,ZM-78)]),2.4,ink*.8,'l'],['s',cr([M(2.86,8,ZM-78),M(2.98,0,ZM-94),M(3.1,2,ZM-104)])+' '+cr([M(2.86,8,ZM-78),M(2.82,0,ZM-98)]),1.8,ink*.7,'l',1],
-        ['s',cr([M(2.3,90+4*br,ZM-10),M(2.5,60,ZM-56),M(2.56,24,ZM-72)])+' '+cr([M(2.9,96+7*br,ZM-14),M(3.02,60,ZM-60)]),1.6,ink*.4,'l',1]); }
-    // the head itself
-    { const up=[[32,-48],[42,-20],[40,-8],[50,6],[44,14],[46,21]], lo=JW([[44,27],[42,34],[40,46],[28,58],[8,58],[-10,46]]), bk=[[-26,20],[-40,-6],[-44,-32],[-30,-56],[-4,-66],[18,-62]], face=TP([...up,[31,25],...lo,...bk]);
-      const hair=[[30,-46],[16,-48],[2,-42],[-12,-32],[-22,-20],[-32,-8],[-42,-8],[-46,-28],[-38,-50],[-14,-66],[12,-64]], knot=[[-16,-60],[-18,-82],[-6,-96],[10,-92],[14,-74],[8,-60]], ear=[[-8,-12],[-17,-13],[-23,-3],[-20,10],[-12,17],[-7,9],[-6,-3]];
-      it.push(['o',cr(face,true),1],['f',cr(face,true),.06,OCH,2],['f',cr(TP([[46,21],[31,25],lo[0],[40,25]]),true),.75,K,.6],['s',cr(TP(up)),2.1,ink,'i'],['s',cr(TP(lo)),2.1,ink,'i'],
-        ['s',cr(TP([[19,-13],[25,-10],[32,-13]])),2.2,ink*.9,'i',1],['s',cr(TP([[21,-23],[29,-26],[36,-23]])),1.5,ink*.6,'i',1],['s',cr(TP(ear),true),1.9,ink*.8,'i',1],['s',cr(TP([[-11,-7],[-17,-2],[-15,7]])),1.3,ink*.6,'i',1],
-        ['o',cr(TP(hair),true),1],['f',cr(TP(hair),true),.8,K,2],['s',cr(TP([[30,-46],[14,-62],[-14,-68],[-38,-52],[-46,-28],[-44,-6]])),1.8,ink,'l'],['s',cr(TP([[-44,-8],[-42,10],[-32,28]])),1.8,ink,'l'],
-        ['o',cr(TP(knot),true),1],['f',cr(TP(knot),true),.85,K,2],['s',cr(TP(knot.slice(0,5))),1.6,ink,'l'],['s',cr(TP([[-20,-86],[22,-82]])),1.8,ink*.8,'i',1]); }
-    // the quilt, thrown over him from the hips to the shins: it lies on thighs, knees and shins and hangs over the couch's near edge, its
-    // corner lowest at the foot end
-    { const qt=[M(3.22,topY(3.22)+2),M(3.45,topY(3.45)+3),M(3.9,78+br),M(4.5,74,ZM+10),M(5,70,ZM+24),M(5.5,69,ZM+36),M(5.9,61,ZM+42),M(6.4,56,ZM+44),M(6.86,54,ZM+44)], end=[M(6.97,34,ZM+24),M(7,3,ZM-52),M(6.95,0,10),M(6.9,-5,-1)],
-        hem=[[...M(6.84,-72,-3),1],M(6.3,-52,-3),M(5.6,-58,-3),M(4.9,-48,-3),M(4.2,-56,-3),M(3.72,-44,-3),M(3.46,-14,-2)], hd=[M(3.32,6,ZM-94),M(3.2,34,ZM-84),M(3.17,72+3*br,ZM-48)], q=[...qt,...end,...hem,...hd];
-      it.push(['o',cr(q,true),1],['f',cr(q,true),.55,COL.indigo,3],['s',cr(qt),4,ink,'l'],['s',cr([qt[qt.length-1],...end,hem[0]]),3,ink,'l'],['s',cr(hem),2.8,ink*.9,'l'],['s',cr([hem[hem.length-1],...hd,qt[0]]),3,ink,'l'],
-        ['s',cr([M(3.42,topY(3.42)+3),M(3.38,70,ZM-48),M(3.42,30,ZM-86),M(3.58,2,3),M(3.64,-34,-3)]),1.6,ink*.5,'l',1],['s',cr([M(3.6,2,0),M(5,1,0),M(6.84,2,0)]),1.4,ink*.3,'l',1],
-        ['s',cr([M(4.25,62,ZM-46),M(5,57,ZM-48),M(5.56,57,ZM-50),M(6.2,42,ZM-46),M(6.84,40,ZM-44)]),2,ink*.5,'l',1],
-        ['s',cr([M(3.95,70,ZM-10),M(4.1,38,ZM-60),M(4.3,2,3),M(4.34,-44,-3)])+' '+cr([M(4.8,66,ZM),M(4.86,30,ZM-62),M(4.92,0,3),M(4.94,-40,-3)])+' '+cr([M(5.5,60,ZM-20),M(5.48,28,ZM-64),M(5.52,0,3),M(5.5,-48,-3)])+' '+cr([M(5.95,52,ZM-20),M(6.1,24,ZM-64),M(6.2,0,3),M(6.24,-44,-3)]),1.8,ink*.5,'l',1]); }
-    // the right arm, off the couch: shoulder joint S at the edge, the round of the shoulder about it one cloth with the trunk; hv = the way
-    // the upper arm goes (down, out and toward his feet), fv = the forearm (a little less steep: the elbow bends toward his feet), E elbow,
-    // W wrist; the sleeve to its cuff, then the wrist and the hand hanging from it, back toward the eye, fingers folded under on the floor
-    { const S=[X0+150,T+38,ZM-95], hv=[.555,-.559,-.616], fv=[.716,-.469,-.518], A3=(p,v,k)=>[p[0]+v[0]*k,p[1]+v[1]*k,p[2]+v[2]*k], E=A3(S,hv,140), W=A3(E,fv,110), Pv=p=>P3(p[0],p[1],p[2]);
-      const ctr=[Pv(S),Pv(A3(S,hv,45)),Pv(A3(S,hv,95)),Pv(A3(S,hv,128)),Pv(E),Pv(A3(E,fv,14)),Pv(A3(E,fv,52)),Pv(A3(E,fv,98))], wd=[60,53,48,45,45,43,40,46], ed=limbEdges(ctr,wd), n=ctr.length-1;
-      const d0=v_nrm(v_sub(ctr[1],ctr[0])), n0=[-d0[1],d0[0]], capP=a=>{ const r=a*Math.PI/180; return v_add(ctr[0],v_add(v_mul(d0,-Math.cos(r)*33),v_mul(n0,Math.sin(r)*31))); }, cap=[-62,-30,0,30,62].map(capP);
-      const sl=[...ed.L,...ed.R.slice().reverse(),...cap], wp=Pv(W), fl=P3(W[0]+8,0,W[2]-8)[1], hm=m(W[2]), ky=(fl-wp[1])/(53*hm), Hq=(p,q)=>[wp[0]+p*hm,wp[1]+q*hm*ky];
-      const hand=[Hq(9,-8),Hq(20,8),Hq(27,30),Hq(26,44),Hq(20,52),Hq(8,53),Hq(-2,50),Hq(-5,42),Hq(-6,25),Hq(-9,8)], thumb=[Hq(15,1),Hq(28,13),Hq(34,27),Hq(30,33),Hq(25,27),Hq(22,15)];
-      const wr=[v_lerp(ed.L[n],ed.R[n],.22),v_lerp(ed.L[n],ed.R[n],.78),Hq(9,-8),Hq(-9,8)], sdw=[Hq(-26,54),Hq(6,51),Hq(44,54),Hq(6,58)], cm=v_add(v_lerp(ed.L[n],ed.R[n],.5),v_mul(v_nrm(v_sub(ctr[n],ctr[n-1])),7));
-      it.push(['f',cr(sdw,true),.22,K,3],['o',cr(wr,true),1],['f',cr(wr,true),.05,OCH],['s',cr([wr[0],wr[3]])+' '+cr([wr[1],wr[2]]),2,ink*.85,'i'],
-        ['o',cr(hand,true),1],['f',cr(hand,true),.05,OCH],['s',cr(hand),2,ink*.9,'i'],['s',cr([Hq(21,33),Hq(20,44),Hq(17,51)])+' '+cr([Hq(14,36),Hq(13,46),Hq(10,52)])+' '+cr([Hq(7,39),Hq(6,47),Hq(3,51)]),1.2,ink*.6,'i',1],
+    // what the duvet leaves of his robe: the lower shoulder and the top of the chest, under the neck
+    { const rb=[M(1.18,102),M(1.26,116),M(1.3,86,ZM-52),M(1.3,46,ZM-84),M(1.2,6,ZM-96),M(1.16,12,ZM-44),M(1.14,48,ZM-10)];
+      it.push(['o',cr(rb,true),1],['f',cr(rb,true),.3,ROBE,3],['s',cr([M(1.14,48,ZM-10),M(1.16,12,ZM-44),M(1.2,6,ZM-96)]),2.4,ink*.8,'l']); }
+    // the head, lying on its right cheek, the face to the eye: local x runs from crown (-50) to chin (50), y across the face
+    const hc=M(.5,74), tl=.05, hs=m(ZM), Th=(x,y)=>{ const r=v_rot([x*hs,y*hs],tl); return [hc[0]+r[0],hc[1]+r[1]]; }, TP=a=>a.map(p=>Th(p[0],p[1]));
+    // the neck, and the collar crossing at the throat
+    { const nk=[Th(28,-19),M(1.2,98),M(1.3,78),M(1.2,57),Th(28,21)];
+      it.push(['o',cr(nk,true),1],['f',cr(nk,true),.05,OCH],['s',cr([Th(38,-19),M(1.1,96),M(1.2,99)]),2,ink*.8,'i',1],['s',cr([Th(36,21),M(1.1,58),M(1.19,56)]),2,ink*.8,'i',1],
+        ['s',cr([M(1.17,106),M(1.26,90,ZM-14),M(1.36,74,ZM-32)]),3,ink,'i'],['s',cr([M(1.15,48),M(1.25,62,ZM-14),M(1.36,74,ZM-32)]),3,ink,'i']); }
+    { const face=[[-50,0],[-43,-25],[-22,-36],[8,-35],[30,-27],[44,-13],[50,0],[45,13],[31,25],[8,32],[-22,34],[-43,24]], hair=[[-50,0],[-43,-25],[-27,-35],[-24,-18],[-28,0],[-24,18],[-27,33],[-43,24]],
+        knot=[[-47,-11],[-60,-14],[-69,-3],[-62,9],[-48,9]], ear=[[-6,-33],[-7,-40],[2,-43],[10,-39],[9,-32]], mo=6+2*br;
+      it.push(['o',cr(TP(ear),true),1],['f',cr(TP(ear),true),.05,OCH],['s',cr(TP(ear)),1.9,ink*.8,'i',1],
+        ['o',cr(TP(knot),true),1],['f',cr(TP(knot),true),.85,K,2],['s',cr(TP(knot)),1.6,ink,'l'],
+        ['o',cr(TP(face),true),1],['f',cr(TP(face),true),.06,OCH,2],['s',cr(TP(face.slice(2,11))),2.1,ink,'i'],
+        ['s',cr(TP([[-3,-23],[2,-15],[-3,-7]]))+' '+cr(TP([[-3,7],[2,15],[-3,23]])),2,ink*.9,'i',1],
+        ['s',cr(TP([[-5,1],[8,1],[16,0],[19,-3],[16,-7]])),1.6,ink*.75,'i',1],['f',cr(TP([[26,1],[28,-mo+1],[33,-mo],[37,1],[33,mo+1],[28,mo+1]]),true),.75,K,.6],
+        ['o',cr(TP(hair),true),1],['f',cr(TP(hair),true),.8,K,2],['s',cr(TP([[-27,-35],[-43,-25],[-50,0],[-43,24],[-27,33]])),1.8,ink,'l'],['s',cr(TP([[-58,-13],[-56,8]])),1.8,ink*.8,'i',1]); }
+    // the lower (right) arm: its forearm comes out from under the duvet and lies before the pillow, the hand palm up, fingers curling
+    { const EL=[X0+172,T+14,ZM-120], WR=[X0+64,T+13,ZM-100], pe=P3(EL[0],EL[1],EL[2]), wp=P3(WR[0],WR[1],WR[2]), ctr=[pe,v_lerp(pe,wp,.35),v_lerp(pe,wp,.7),v_lerp(pe,wp,.9)], ed=limbEdges(ctr,[46,42,40,45]), n=3;
+      const hm=m(WR[2]), Hq=(p,q)=>[wp[0]-p*hm,wp[1]-q*hm], hand=[Hq(0,10),Hq(14,12),Hq(30,6),Hq(46,4),Hq(58,8),Hq(67,16),Hq(72,13),Hq(71,3),Hq(60,-8),Hq(40,-12),Hq(18,-12),Hq(0,-10)];
+      const thumb=[Hq(8,10),Hq(20,18),Hq(34,20),Hq(42,15),Hq(38,9),Hq(26,10),Hq(14,6)], wr=[v_lerp(ed.L[n],ed.R[n],.2),v_lerp(ed.L[n],ed.R[n],.8),Hq(0,10),Hq(0,-10)], cm=v_add(v_lerp(ed.L[n],ed.R[n],.5),[-6,0]);
+      it.push(['f',cr([Hq(-150,-13),Hq(-40,-10),Hq(80,-13),Hq(-40,-17)],true),.16,K,3],
+        ['o',cr(wr,true),1],['f',cr(wr,true),.05,OCH],['s',cr([wr[0],wr[3]])+' '+cr([wr[1],wr[2]]),2,ink*.85,'i'],
         ['o',cr(thumb,true),1],['f',cr(thumb,true),.05,OCH],['s',cr([...thumb,thumb[0]]),1.7,ink*.85,'i'],
-        ['o',cr(sl,true),1],['f',cr(sl,true),.3,ROBE,3],['f',cr([ed.L[n],cm,ed.R[n],v_lerp(ed.L[n],ed.R[n],.5)],true),.3,K,1],
-        ['s',cr([capP(-95),...cap,capP(95),...ed.L.slice(1)]),3.2,ink,'l'],['s',cr([...ed.R.slice(1).reverse(),v_lerp(ed.R[0],ed.R[1],.75)]),3,ink,'l'],['s',cr([v_lerp(ed.R[0],ed.R[1],.75),v_lerp(ed.R[0],ed.R[1],.3),capP(-95)]),1.6,ink*.45,'l',1],['s',cr([ed.L[n],cm,ed.R[n]]),2.4,ink,'i'],
-        ['s',cr([v_lerp(ed.L[4],ed.R[4],.9),v_lerp(ed.L[4],ed.R[4],.55),v_lerp(ed.L[3],ed.R[3],.3)])+' '+cr([v_lerp(ed.L[5],ed.R[5],.85),v_lerp(ed.L[5],ed.R[5],.5)]),1.8,ink*.6,'l',1],
-        ['s',cr([v_lerp(ed.L[5],ed.R[5],.4),v_lerp(ed.L[6],ed.R[6],.45),v_lerp(ed.L[7],ed.R[7],.4)])+' '+cr([v_lerp(ed.L[1],ed.R[1],.55),v_lerp(ed.L[2],ed.R[2],.5),v_lerp(ed.L[3],ed.R[3],.55)])+' '+cr([capP(-40),v_lerp(ctr[0],ctr[1],.3),v_lerp(ed.L[1],ed.R[1],.25)]),1.6,ink*.45,'l',1]); }
+        ['o',cr(hand,true),1],['f',cr(hand,true),.05,OCH],['s',cr([...hand,hand[0]]),2,ink*.9,'i'],['s',cr([Hq(46,-2),Hq(60,1),Hq(68,9)])+' '+cr([Hq(14,4),Hq(28,1),Hq(42,-2)]),1.2,ink*.6,'i',1],
+        ['o',ed.sh,1],['f',ed.sh,.3,ROBE,3],['f',cr([ed.L[n],cm,ed.R[n],v_lerp(ed.L[n],ed.R[n],.5)],true),.3,K,1],['s',cr(ed.L),3,ink,'l'],['s',cr(ed.R),3,ink,'l'],['s',cr([ed.L[n],cm,ed.R[n]]),2.4,ink,'i'],
+        ['s',cr([v_lerp(ed.L[0],ed.R[0],.35),v_lerp(ed.L[1],ed.R[1],.4),v_lerp(ed.L[2],ed.R[2],.35)]),1.6,ink*.45,'l',1]); }
+    // the duvet: its upper line is the body's upper side (shoulder, the arm along it, waist, hip, the thigh coming forward, shins, feet);
+    // it falls down his front to the mat; its top edge, turned down, runs from behind the neck round the shoulder to the mat
+    { const rg=[[1.26,116,0],[1.38,141+b,-4],[1.54,155+b,-8],[1.9,149+1.5*b,-6],[2.4,138+1.5*b,-4],[2.85,126+b,0],[3.15,120+b,0],[3.55,133,0],[3.95,146,0],[4.4,133,-14],[4.9,106,-40],[5.3,84,-62],[5.7,68,-30],[6.2,60,0],[6.7,54,0],[7.15,52,0],[7.42,58,-6],[7.62,40,-6]].map(Mz),
+        end=[[7.74,8,-10],[7.8,0,-40]].map(Mz), hem=[[7.72,0,-80],[7.3,0,-92],[6.6,0,-100],[6,0,-122],[5.5,0,-150],[5,0,-152],[4.4,0,-130],[3.8,0,-120],[3.2,0,-124],[2.6,0,-120],[2,0,-126],[1.62,0,-131]].map(Mz),
+        top=[[1.1,0,-129],[1.13,16,-116],[1.25,44,-90],[1.3,86,-52]].map(Mz), q=[...rg,...end,...hem,...top], inn=[[1.45,149+b,-5],[1.48,98,-58],[1.5,52,-90],[1.36,22,-116],[1.3,0,-131]].map(Mz), band=[rg[0],rg[1],...inn,...top];
+      it.push(['o',cr(q,true),1],['f',cr(q,true),.55,COL.indigo,3],['o',cr(band,true),1],['f',cr(band,true),.4,LINE,2],
+        ['s',cr(rg),4,ink,'l'],['s',cr([rg[rg.length-1],...end,hem[0]]),3,ink,'l'],['s',cr([...hem,top[0]]),2.8,ink*.9,'l'],['s',cr([rg[0],...top.slice().reverse()]),3,ink,'l'],['s',cr(inn),2,ink*.6,'l'],
+        // the arm along his side and its forearm fallen before the belly
+        ['s',cr([[1.7,122+b,-46],[2.2,112+b,-50],[2.8,100+b,-48]].map(Mz))+' '+cr([[2.86,98+b,-48],[2.8,64,-78],[2.62,28,-100],[2.5,6,-112]].map(Mz)),1.9,ink*.45,'l',1],
+        // the round of the hip, the thigh's under side to the knee, the shin of that leg
+        ['s',cr([[3.78,120,-30],[4,97,-52],[4.5,66,-84],[5.1,40,-118],[5.42,27,-128],[5.62,35,-112]].map(Mz))+' '+cr([[5.62,41,-104],[6.2,36,-84],[6.9,34,-58],[7.2,37,-44]].map(Mz)),1.9,ink*.45,'l',1],
+        // the cloth sagging at the waist, and over the toes
+        ['s',cr([[3.15,116+b,-2],[3.22,80,-56],[3.34,32,-100]].map(Mz))+' '+cr([[7.3,50,-4],[7.44,44,-30],[7.5,18,-56]].map(Mz)),1.6,ink*.4,'l',1]); }
     return paintFig(it); };
   const CACHE=new WeakMap();
-  sleeperSprawl=(g,x,y,w,t,env)=>{ const T_=env.o.period||2.3, ph=((t/T_)%1+1)%1, br=ph<.3?sstep(0,.3,ph):1-sstep(.3,1,ph), lv=Math.round(br*4);
+  sleeperSide=(g,x,y,w,t,env)=>{ const T_=env.o.period||2.3, ph=((t/T_)%1+1)%1, br=ph<.3?sstep(0,.3,ph):1-sstep(.3,1,ph), lv=Math.round(br*4);
     let Mc=CACHE.get(env.L); if(!Mc) CACHE.set(env.L,Mc=new Map()); const key=Math.round(x)+'|'+Math.round(y)+'|'+Math.round(w)+'|'+lv; let c=Mc.get(key);
     if(!c){ const u=w*.9/1000, C=perspCam(w*.9*.94,{x:x/env.W,y:y/env.H},env), P3=(X,Y,Z)=>{ const p=C.P(X*u,Y*u,Z*u); return [p[0]/u,p[1]/u]; };
-      FIG.__sprawl={a:figCompile(sprawlItems(P3,Z=>C.m(Z*u),lv/4))}; const [cv,cg]=mk(u*1240,u*520), ox=u*620, oy=u*420; figDraw(cg,'__sprawl',ox,oy,u*1000,1,{a:'a',paint:true}); delete FIG.__sprawl; c={cv,ox,oy}; Mc.set(key,c); }
+      FIG.__side={a:figCompile(sideItems(P3,Z=>C.m(Z*u),lv/4))}; const [cv,cg]=mk(u*1240,u*520), ox=u*620, oy=u*420; figDraw(cg,'__side',ox,oy,u*1000,1,{a:'a',paint:true}); delete FIG.__side; c={cv,ox,oy}; Mc.set(key,c); }
     g.drawImage(c.cv,x-c.ox,y-c.oy,c.cv.cw,c.cv.ch); }; }
 // snore (鼻息): a sleeper's snores rolling out of him: with every breath out a burst of widening strokes from (x,y), up and away to dir; ss =
 // how far they reach (of H); period = seconds per breath; pale:1 = drawn light, for a dark room
