@@ -516,7 +516,7 @@ function perchSprite(g,o,x,y,h,env){ const key=[o.b,o.kind,o.view,o.seed,o.side]
   g.drawImage(c,x-c.ax,y-c.ay,c.cw,c.ch); }
 XACT.seat=(g,c)=>{ const {o,x,y,H,W,L}=c; perchSprite(g,o,x,y,H*c.V(o.ss??.5),{W,H,hz:L&&L.hz!=null?L.hz:.52}); };
 // a composed site on a ridge: mist gathers where it meets the hill
-XACT.site=(g,c)=>{ const {o,x,y,H,W,dir,L}=c, h=H*c.V(o.ss??.5); siteSprite(g,o.v,x,y,h,dir,{W,H,hz:L&&L.hz!=null?L.hz:.52}); if(!o.foot) return;
+XACT.site=(g,c)=>{ const {o,x,y,H,W,dir,L}=c, h=H*c.V(o.ss??.5); siteSprite(g,o.v,x,y,h,dir,{W,H,L,hz:L&&L.hz!=null?L.hz:.52}); if(!o.foot) return;
   g.save(); g.translate(x,y-h*.04); g.scale(1,.18); const rr=h*1.6, gr=g.createRadialGradient(0,0,0,0,0,rr); gr.addColorStop(0,rgba(P2,.95)); gr.addColorStop(.55,rgba(P2,.75)); gr.addColorStop(1,rgba(P2,0)); g.fillStyle=gr; g.fillRect(-rr,-rr,rr*2,rr*2); g.restore(); };
 // ---- every building set on a mountain in a scene is given its perch when the scene is built
 const MTN_SET={valley:1,peaks:1,gorge:1,mist:1}, PERCH_B={pav:1,pavilion:1,temple:1,pagoda:1,stupa:1,hut:1,tower:1,ge:1,gatehouse:1}, PERCH_SITE={hermit:['hall','ledge'],cloister:['temple','ledge'],qupagoda:['pagoda','summit'],village:['village','hill'],palace:['temple','ledge']};
@@ -1897,7 +1897,11 @@ function farBridgeItems(a,b,rise){ const ink=.85, it=[], N=12, at=u=>[lerp(a[0],
   let st=''; for(let k=1;k<N;k++) st+=cr([D[k],U[k]])+' '+cr([D[k],R[k]])+' '; it.push(['s',st,1.3,ink*.6,'i'],['s',cr(R),1.8,ink*.8,'i']);
   return it; }
 // water falling down a gully from a to b (site units), w0 wide at the lip and w1 at the foot: white against the shadowed rock, a few ink threads
-function gullyFallItems(a,b,w0,w1,seed){ const r=mulberry(seed||3), S=[a,[lerp(a[0],b[0],.3)+(r()-.5)*w0,lerp(a[1],b[1],.3)],[lerp(a[0],b[0],.7)+(r()-.5)*w0,lerp(a[1],b[1],.7)],b], rb=ribbon(S,w0,w1,6), it=[['o',rb,.96],['f',rb,.1,[120,150,170],3]];
+function gullyFallItems(a,b,w0,w1,seed,lip){ const r=mulberry(seed||3), S=[a,[lerp(a[0],b[0],.3)+(r()-.5)*w0,lerp(a[1],b[1],.3)],[lerp(a[0],b[0],.7)+(r()-.5)*w0,lerp(a[1],b[1],.7)],b];
+  // lip = [left, right]: the heights of the two corners of its upper end, where it comes over a crest that is not level
+  let rb=ribbon(S,w0,w1,6); if(lip){ const C=crPts(S,6), n=C.length, E=sg=>C.slice(2).map((q,i)=>[q[0]+sg*lerp(w0,w1,(i+2)/(n-1))/2,q[1]]);
+    rb='M '+[[a[0]+w0/2,lip[1]],...E(1),...E(-1).reverse(),[a[0]-w0/2,lip[0]]].map(q=>n1(q[0])+' '+n1(q[1])).join(' L ')+' Z'; }
+  const it=[['o',rb,.96],['f',rb,.1,[120,150,170],3]];
   let th=''; for(let k=0;k<5;k++){ const u0=r()*.5, u1=u0+.2+r()*.3, f=(k+.5)/5-.5, q=u=>[lerp(a[0],b[0],u)+f*lerp(w0,w1,u)*.8,lerp(a[1],b[1],u)]; th+=cr([q(u0),q((u0+u1)/2),q(Math.min(1,u1))])+' '; }
   it.push(['s',th,1.3,.35,'l',1],...mistItems(b[0]-w1*3.4,b[0]+w1*3.4,b[1]-6,w1*2.2,(seed||3)+5,.9)); return it; }
 // the Haihui monastery as the traveller first sees it across the ravine: storeyed halls packed together on a shelf of rock that drops
@@ -1929,12 +1933,13 @@ defSite('haihui',{rock:[[-430,-545],[-200,-552],[300,-556],[800,-552],[1250,-548
 // the same gate corner seen close, from the road (No. 441 c4; 1000 units = the picture's height when ss is 1, the origin under the middle
 // of the picture): the road's last ledge on the left, the gully, the shelf on the right with the ring wall and its gate, the storeyed
 // halls looming over the wall. The bridge itself is the actor feiqiao, laid from (-580,-352) to (110,-412)
-defSite('haihuigate',{rock:[[96,-410],[300,-414],[700,-412],[1150,-408]],rockO:{seed:443,n:120,shrubs:6},
+defSite('haihuigate',{rock:[[96,-410],[300,-414],[700,-412],[1150,-408]],rockO:{seed:443,n:120,shrubs:6},ridgeAt:[-267,-233],
   ledges:[{k:-352,top:[[-1150,-330],[-900,-352],[-700,-356],[-574,-350]],foot:0,o:{seed:444}}],
   trees:[[-800,-354,300,4421,.2],[-930,-350,200,4422,-.15],[880,-470,330,4423,-.15,-90]],
   units:[{t:'tower',x:520,y:-414,s:.74,z:-30},{t:'pagoda',x:800,y:-414,s:.5,z:-80},{t:'main',x:1010,y:-414,s:.7,z:-40}],
   custom:[P=>[[-2000,[['f',poly([[-574,-340],[-200,-380],[100,-400],[70,-20],[-120,80],[-380,80],[-520,-20]]),.34,K,22],['f',poly([[-420,-260],[-60,-300],[-40,-30],[-380,-30]]),.2,K,26]]]],
-    P=>[[-1990,gullyFallItems([-250,-330],[-200,-40],34,70,11)]],P=>[[-405,ringWallItems(102,1160,-410,290,P)]],
+    P=>{ const r=P.ridge||[-308,-320]; return [[-1990,gullyFallItems([-250,(r[0]+r[1])/2+2],[-200,-40],34,70,11,[r[0]+2,r[1]+2])]]; }, // the stream comes over the crest of the hill behind the gully
+    P=>[[-405,ringWallItems(102,1160,-410,290,P)]],
     P=>{ const gx=290, gw=70, gh=186, yb=-410, a=[[gx-gw,yb],[gx-gw,yb-gh*.62],[gx-gw*.7,yb-gh*.9],[gx,yb-gh],[gx+gw*.7,yb-gh*.9],[gx+gw,yb-gh*.62],[gx+gw,yb]], b=a.map(p=>[gx+(p[0]-gx)*1.22,yb+(p[1]-yb)*1.12]);
       const lf=[[gx-gw,yb],[gx-gw,yb-gh*.62],[gx-gw*.7,yb-gh*.9],[gx-gw*.34,yb-gh*.97],[gx-gw*.3,yb]], rt=lf.map(p=>[2*gx-p[0],p[1]]); // the two leaves standing open inside the arch
       let st=''; for(const L of [lf,rt]) for(let r=0;r<4;r++) for(let k=0;k<2;k++){ const sx=L===lf?-1:1; st+=cr(blob(gx+sx*(gw*.44+k*gw*.24),yb-30-r*34,4,4,r*3+k,.1,6),true)+' '; }
@@ -2131,6 +2136,12 @@ XACT.snore=(g,c)=>{ const {o,t,x,y,H,dir}=c, s=H*(o.ss||.2), T=o.period||2.3, u=
 XACT.beat=(g,c)=>{ const {o,t,x,y,H}=c, s=H*(o.ss||.3), T=o.period||.95, col=o.pale?P2:K, a0=o.a0??Math.PI*.55, a1=o.a1??Math.PI*1.05; g.save(); g.lineCap='round';
   for(let k=0;k<3;k++){ const age=((t/T)%1+k)*T, f=age/(3*T), rr=s*(.16+f*.84), al=(o.pale?.75:.5)*(1-f)*Math.min(1,f*7); g.strokeStyle=rgba(col,al); g.lineWidth=Math.max(1,H*.0045*(1.3-f)); g.beginPath(); g.arc(x,y,rr,a0,a1); g.stroke();
     g.strokeStyle=rgba(col,al*.55); g.beginPath(); g.arc(x,y,rr*.93,a0+.1,a1-.1); g.stroke(); } g.restore(); };
+// watchdrum (更鼓): the drum of the night watches on its stand, nobody at it (it is heard, not seen beaten): at each stroke its skin
+// flashes and a ring runs out over it; ss = its height (of H); period = seconds between strokes (the `beat`'s)
+XACT.watchdrum=(g,c)=>{ const {o,t,x,y,H,dir}=c, s=H*(o.ss||.12), T=o.period||.95, f=((t/T)%1+1)%1, hit=f<.3?1-f/.3:0, cx=x, cy=y-s*.52+Math.sin(f*40)*hit*s*.006;
+  figSprite(g,'drum2','a',x,y+Math.sin(f*40)*hit*s*.006,s,dir);
+  g.save(); g.fillStyle=rgba(P2,.5*hit); g.beginPath(); g.ellipse(cx,cy,s*.15,s*.21,0,0,6.283); g.fill();
+  if(f<.6){ const q=f/.6; g.strokeStyle=rgba(K,.5*(1-q)); g.lineWidth=Math.max(.8,s*.012); g.beginPath(); g.ellipse(cx,cy,s*.17*(.25+q*.75),s*.23*(.25+q*.75),0,0,6.283); g.stroke(); } g.restore(); };
 // the neighbours woken by it: fig k:'monkwake' = a monk with his hands over his ears; pose:'lantern' = holding out a stick for a lantern (hang
 // a one-lantern ['lamps',{n:1}] at its end, .225 h ahead of him and .7 h up: that is the light)
 { RIG.ears=Object.assign({},RIG.stand,{head:[34,-864],tilt:.1,elN:[52,-760],wrN:[14,-852],handN:'open',elF:[112,-764],wrF:[70,-858],handF:'open'});

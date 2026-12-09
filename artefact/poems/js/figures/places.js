@@ -464,7 +464,10 @@ function defSite(name,sp){ SITES[name]=sp; defFig('site_'+name,{a:siteItems(sp)}
 const SITEC=new Map();
 // env = {W,H,hz} of the scene: a composed site (defSite) is then built for this placement, in perspective; without it, the old figure
 function siteSprite(g,name,x,y,h,dir,env){ const sp=env&&SITES[name], sc=h/1000, P=sp?{vx:(env.W/2-x)/sc*(dir<0?-1:1),vy:(env.hz*env.H-y)/sc,f:env.W/sc,z0:0}:null;
-  const id=name+'|'+Math.round(h)+'|'+dir+(P?'|'+[x,y,env.W,env.H,env.hz].map(v=>Math.round(v*100)/100).join(','):''); let c=SITEC.get(id);
+  // a site that must meet the hill behind it names the places (ridgeAt: x's in its own units) and is given the crest's heights there
+  // (P.ridge, in its own units): the hill is the scene's, laid out by the picture's width, the site by its height
+  if(P&&sp.ridgeAt&&env.L&&env.L.ridge) P.ridge=sp.ridgeAt.map(xu=>Math.round((env.L.ridge(x+xu*sc*(dir<0?-1:1))-y)/sc));
+  const id=name+'|'+Math.round(h)+'|'+dir+(P?'|'+[x,y,env.W,env.H,env.hz].map(v=>Math.round(v*100)/100).join(','):'')+(P&&P.ridge?'|r'+P.ridge.join(','):''); let c=SITEC.get(id);
   if(!c){ const fn=P?'site_'+name+'_'+id:'site_'+name; if(P) defFig(fn,{a:siteItems(sp,P)});
     const F=FIG[fn], b=figBounds(fn,F?Object.keys(F)[0]:'a'), w=(b[1]-b[0])*sc, hh=(b[3]-b[2])*sc, ax=(dir<0?b[1]:-b[0])*sc, ay=-b[2]*sc; [c]=mk(Math.max(1,w),Math.max(1,hh)); const cg=c.getContext('2d'); figDraw(cg,fn,ax,ay,h,dir,{paint:true}); c.ax=ax; c.ay=ay;
     if(P){ delete FIG[fn]; FIGB.delete(fn+'|a'); } if(SITEC.size>30) SITEC.delete(SITEC.keys().next().value); SITEC.set(id,c); }
