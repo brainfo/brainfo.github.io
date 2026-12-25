@@ -1,8 +1,5 @@
 *These are supported by variety of funding sources, supervisors, collaborators and fellow students.*
 
-* TOC
-{:toc}
-
 ## DNA nanostructure
 
 <div class="row">
@@ -31,24 +28,27 @@
 ## Women's Health
 
 <div class="row">
-  <div class="col-md-8" markdown="1">
+  <div class="col-md-5" markdown="1">
   <img height="300px" class="center-block" src="/content/images/pcos.png">
   <figcaption style="text-align:center;"><a href="https://cellxgene.cziscience.com/e/fc5a6e0a-419e-44c4-b42c-eb7d702117c8.cxg/">PCOS placenta snRNA-seq cxg</a><a href="https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD3632">PCOS placenta Stereoseq zarr</a></figcaption>
   </div>
-  <div class="col-md-8" markdown="1">
+  <div class="col-md-5" markdown="1">
   <img height="300px" class="center-block" src="/content/images/ToC.png">
   <figcaption style="text-align:center;"><a href="https://ega-archive.org/studies/EGAS50000000834">Obese placenta snRNA-seq</a></figcaption>
   </div>
-  <div class="col-md-8" markdown="1">
+</div>
+<div class="row">
+  <div class="col-md-5" markdown="1">
   <img height="300px" class="center-block" src="/content/images/scverse.png">
   <figcaption style="text-align:center;">Obesity placenta and C-score. Presented at SRP, deNBI, scverse, ECCB, EPG, SCG</figcaption>
   </div>
-  <div class="col-md-8" markdown="1">
+  <div class="col-md-5" markdown="1">
   <img height="300px" class="center-block" src="/content/images/WomensDay.png">
   <figcaption style="text-align:center;">Popular science. Presented at Women's Health Day.</figcaption>
   </div>
 </div>
 
+### pdf arxiv
 * *Thesis*: [Not just a barrier deciphering molecular and Cellular signatures of placental villi in health and endocrine diseases](https://openarchive.ki.se/articles/thesis/Not_just_a_barrier_deciphering_molecular_and_cellular_signatures_of_placental_villi_in_health_and_endocrine_diseases/31388527)
 * *Half-time*:[Literature review on placenta pathology](/content/publications/pdfs/halftime%20report.pdf)
 * *Half-time*:[Literature review on single cell RNA-seq analysis](/content/publications/pdfs/snRNAseqPrinciple.pdf)
