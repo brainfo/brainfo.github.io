@@ -20,10 +20,14 @@
   <video controls width="640">
   <source src="/content/images/stardesign.mp4" type="video/mp4">
   </video>
-  <figcaption>StarDesign agentic workflow, which designs multivalent aptamers.</figcaption>
+  <figcaption>StarDesign agentic workflow, which designs multivalent aptamers. <a href="https://github.com/brainfo/stardesign">Codebase</a></figcaption>
   </figure>
   </div>
 </div>
+
+### Codebase
+- [Structural genome decode](https://github.com/BensonGroup/cONcat)
+- [Structural genome quantification](https://github.com/BensonGroup/ONT_ssDNA_frags)
 
 ## Women's Health
 
@@ -52,6 +56,12 @@
 * *Thesis*: [Not just a barrier deciphering molecular and Cellular signatures of placental villi in health and endocrine diseases](https://openarchive.ki.se/articles/thesis/Not_just_a_barrier_deciphering_molecular_and_cellular_signatures_of_placental_villi_in_health_and_endocrine_diseases/31388527)
 * *Half-time*:[Literature review on placenta pathology](/content/publications/pdfs/halftime%20report.pdf)
 * *Half-time*:[Literature review on single cell RNA-seq analysis](/content/publications/pdfs/snRNAseqPrinciple.pdf)
+
+### Codebase
+- [scRNA-seq](https://github.com/brainfo/scutil)
+- [spatial transcriptomics](https://github.com/brainfo/ezsp)
+- [Histological vision model fine tuning](https://github.com/brainfo/histogpt-lh)
+- [agentic loop](https://github.com/brainfo/autoreview)
 
 ## Genetics
 
