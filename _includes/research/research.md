@@ -5,34 +5,39 @@ Here you find the collection of my production
 * TOC
 {:toc}
 
-## Abstracts
+## Data
+
+<div class="row">
+  <div class="col-md-8" markdown="1">
+  <img height="300px" class="center-block" src="/content/images/graphical_abstract.png">
+  <figcaption style="text-align:center;"><a href="https://aptagraph.serve.scilifelab.se/">AptaGraph</a></figcaption>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-8" markdown="1">
+  <img height="300px" class="center-block" src="/content/images/pcos.png">
+  <figcaption style="text-align:center;"><a href="https://cellxgene.cziscience.com/e/fc5a6e0a-419e-44c4-b42c-eb7d702117c8.cxg/">PCOS placenta snRNA-seq cxg</a><a href="https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD3632">PCOS placenta Stereoseq zarr</a></figcaption>
+  </div>
+</div>
+
 <div class="row">
   <div class="col-md-8" markdown="1">
   <img height="300px" class="center-block" src="/content/images/ToC.png">
-  <figcaption style="text-align:center;">Obesity abstract</figcaption>
+  <figcaption style="text-align:center;"><a href="https://ega-archive.org/studies/EGAS50000000834">Obese placenta snRNA-seq</a></figcaption>
   </div>
 </div>
 
 ## Posters
-<div class="row">
-  <div class="col-md-4" markdown="1">
-  <img height="600px" class="center-block" src="/content/images/SRP.png">
-  <figcaption style="text-align:center;">Concepts instantiation in result, ppi with compartments</figcaption>
-  </div>
-  <div class="col-md-4" markdown="1">
-  <img height="600px" class="center-block" src="/content/images/deNBI_Hong_poster.png">
-  <figcaption style="text-align:center;">Concept kept, preliminary CCC</figcaption>
-  </div>
-</div>
 
 <div class="row">
   <div class="col-md-4" markdown="1">
-  <img height="600px" class="center-block" src="/content/images/scverse.png">
-  <figcaption style="text-align:center;">Dev and spatial featured</figcaption>
+  <img height="600px" class="center-block" src="/content/images/summit_poster_preview.png">
+  <figcaption style="text-align:center;">AptaGraph (obsolete poster)</figcaption>
   </div>
   <div class="col-md-4" markdown="1">
-  <img height="600px" class="center-block" src="/content/images/su.png">
-  <figcaption style="text-align:center;">Final</figcaption>
+  <img height="600px" class="center-block" src="/content/images/scverse.png">
+  <figcaption style="text-align:center;">Obesity placenta and C-score. Presented at SRP, deNBI, scverse, ECCB, EPG, SCG</figcaption>
   </div>
   <div class="col-md-4" markdown="1">
   <img height="600px" class="center-block" src="/content/images/WomensDay.png">
@@ -40,12 +45,18 @@ Here you find the collection of my production
   </div>
 </div>
 
-## Stickers
+## Agentic workflow
 <div class="row">
   <div class="col-md-3" markdown="1">
-  <img height="300px" class="center-block" src="/content/images/scpolarity_solar.png">
-  <figcaption style="text-align:center;">scPolar solar</figcaption>
+  <video controls width="640">
+  <source src="/content/images/stardesign.mp4" type="video/mp4">
+  StarDesign workflow, which designs multivalent aptamers.
+</video>
   </div>
+</div>
+
+## Stickers
+<div class="row">
   <div class="col-md-3" markdown="1">
   <img height="300px" class="center-block" src="/content/images/scpolarity.png">
   <figcaption style="text-align:center;">scPolar ship</figcaption>
@@ -72,18 +83,8 @@ The following thesis projects were complted with the help of Song Lab and BioSta
 
 ### PhD thesis
 
-On going.
+* *Thesis*: [Not just a barrier deciphering molecular and Cellular signatures of placental villi in health and endocrine diseases](https://openarchive.ki.se/articles/thesis/Not_just_a_barrier_deciphering_molecular_and_cellular_signatures_of_placental_villi_in_health_and_endocrine_diseases/31388527)
+* *Half-time*:[Literature review on placenta pathology](/content/publications/pdfs/halftime%20report.pdf)
+* *Half-time*:[Literature review on single cell RNA-seq analysis](/content/publications/pdfs/snRNAseqPrinciple.pdf)
 
-* *English*:[Literature review on placenta pathology](/content/publications/pdfs/halftime%20report.pdf)
-* *English*:[Literature review on single cell RNA-seq analysis](/content/publications/pdfs/snRNAseqPrinciple.pdf)
-* *R book*:[Bookdown discussing topics of single cell RNA-seq analysis](/book/)
-
-## Publication list
-
-1. [piRDisease v1. 0: a manually curated database for piRNA associated diseases](https://academic.oup.com/database/article-abstract/doi/10.1093/database/baz052/5527147)
-2. [Epigenomic profiling identifies the role of Nr5a2 and CYP1B1 in hepatocellular carcinoma stemness maintenance](https://www.researchgate.net/profile/Jun-Cao-14/publication/334005286_Epigenomic_profiling_identifies_the_role_of_Nr5a2_and_CYP1B1_in_hepatocellular_carcinoma_stemness_maintenance/links/5e44d5a7458515072d96e180/Epigenomic-profiling-identifies-the-role-of-Nr5a2-and-CYP1B1-in-hepatocellular-carcinoma-stemness-maintenance.pdf)
-3. [Rearrangement of macronucleus chromosomes correspond to TAD-like structures of micronucleus chromosomes in Tetrahymena thermophila](https://genome.cshlp.org/content/30/3/406.short)
-4. [Reorganized 3D genome structures support transcriptional regulation in mouse spermatogenesis](https://www.cell.com/iscience/pdf/S2589-0042(20)30218-2.pdf)
-5. [Transcriptomic survey of key reproductive and metabolic tissues in mouse models of polycystic ovary syndrome](https://www.nature.com/articles/s42003-022-04362-0)
-6. [Appropriate glycemic management protects the germline but not uterine environment in type 1 diabetes](https://www.biorxiv.org/content/10.1101/2024.01.09.574805.abstract)
-7. [Revealing the molecular landscape of human placenta: a systematic review and meta-analysis of single-cell RNA sequencing studies](https://academic.oup.com/humupd/advance-article-abstract/doi/10.1093/humupd/dmae006/7628277)
+### [Google Scholar](https://scholar.google.com/citations?user=RCPCK7cAAAAJ)
