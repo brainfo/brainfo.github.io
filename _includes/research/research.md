@@ -9,7 +9,7 @@
   </div>
 </div>
 <div class="row">
-  <div class="col-md-4" markdown="1">
+  <div class="col-md-5" markdown="1">
   <img height="300px" class="center-block" src="/content/images/summit_poster_preview.png">
   <figcaption style="text-align:center;">AptaGraph (obsolete poster). Presented at ESS/MAX IV/SciLifeLab Summit.</figcaption>
   </div>
