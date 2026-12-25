@@ -8,7 +8,7 @@ Here you find the collection of my production
 ## DNA nanostructure
 
 <div class="row">
-  <div class="col-md-1" markdown="1">
+  <div class="col-md-16" markdown="1">
   <img height="300px" class="center-block" src="/content/images/graphical_abstract.png">
   <figcaption style="text-align:center;"><a href="https://aptagraph.serve.scilifelab.se/">AptaGraph Serve</a></figcaption>
   </div>
@@ -20,7 +20,7 @@ Here you find the collection of my production
   </div>
 </div>
 <div class="row">
-  <div class="col-md-1" markdown="1">
+  <div class="col-md-16" markdown="1">
   <figure>
   <video controls width="640">
   <source src="/content/images/stardesign.mp4" type="video/mp4">
