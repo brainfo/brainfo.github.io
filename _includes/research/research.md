@@ -8,12 +8,12 @@ Here you find the collection of my production
 ## DNA nanostructure
 
 <div class="row">
-  <div class="col-md-8" markdown="1">
-  <img height="600px" class="center-block" src="/content/images/graphical_abstract.png">
-  <figcaption style="text-align:center;"><a href="https://aptagraph.serve.scilifelab.se/">AptaGraph</a></figcaption>
+  <div class="col-md-3" markdown="1">
+  <img height="300px" class="center-block" src="/content/images/graphical_abstract.png">
+  <figcaption style="text-align:center;"><a href="https://aptagraph.serve.scilifelab.se/">AptaGraph Serve</a></figcaption>
   </div>
-    <div class="col-md-4" markdown="1">
-  <img height="600px" class="center-block" src="/content/images/summit_poster_preview.png">
+  <div class="col-md-4" markdown="1">
+  <img height="300px" class="center-block" src="/content/images/summit_poster_preview.png">
   <figcaption style="text-align:center;">AptaGraph (obsolete poster). Presented at ESS/MAX IV/SciLifeLab Summit.</figcaption>
   </div>
   <div class="col-md-3" markdown="1">
@@ -22,7 +22,7 @@ Here you find the collection of my production
   <source src="/content/images/stardesign.mp4" type="video/mp4">
   </video>
   <figcaption>StarDesign agentic workflow, which designs multivalent aptamers.</figcaption>
-</video>
+  <figure>
   </div>
 </div>
 
