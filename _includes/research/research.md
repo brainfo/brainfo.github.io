@@ -1,5 +1,3 @@
-Here you find the collection of my production
-
 *These are supported by variety of funding sources, supervisors, collaborators and fellow students.*
 
 * TOC
@@ -33,20 +31,20 @@ Here you find the collection of my production
 ## Women's Health
 
 <div class="row">
-  <div class="col-md-4" markdown="1">
+  <div class="col-md-8" markdown="1">
   <img height="300px" class="center-block" src="/content/images/pcos.png">
   <figcaption style="text-align:center;"><a href="https://cellxgene.cziscience.com/e/fc5a6e0a-419e-44c4-b42c-eb7d702117c8.cxg/">PCOS placenta snRNA-seq cxg</a><a href="https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD3632">PCOS placenta Stereoseq zarr</a></figcaption>
   </div>
-  <div class="col-md-4" markdown="1">
+  <div class="col-md-8" markdown="1">
   <img height="300px" class="center-block" src="/content/images/ToC.png">
   <figcaption style="text-align:center;"><a href="https://ega-archive.org/studies/EGAS50000000834">Obese placenta snRNA-seq</a></figcaption>
   </div>
-  <div class="col-md-4" markdown="1">
-  <img height="600px" class="center-block" src="/content/images/scverse.png">
+  <div class="col-md-8" markdown="1">
+  <img height="300px" class="center-block" src="/content/images/scverse.png">
   <figcaption style="text-align:center;">Obesity placenta and C-score. Presented at SRP, deNBI, scverse, ECCB, EPG, SCG</figcaption>
   </div>
-  <div class="col-md-4" markdown="1">
-  <img height="600px" class="center-block" src="/content/images/WomensDay.png">
+  <div class="col-md-8" markdown="1">
+  <img height="300px" class="center-block" src="/content/images/WomensDay.png">
   <figcaption style="text-align:center;">Popular science. Presented at Women's Health Day.</figcaption>
   </div>
 </div>
