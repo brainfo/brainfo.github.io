@@ -30,7 +30,7 @@
 <div class="row">
   <div class="col-md-5" markdown="1">
   <img height="300px" class="center-block" src="/content/images/pcos.png">
-  <figcaption style="text-align:center;"><a href="https://cellxgene.cziscience.com/e/fc5a6e0a-419e-44c4-b42c-eb7d702117c8.cxg/">PCOS placenta snRNA-seq cxg</a><a href="https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD3632">PCOS placenta Stereoseq zarr</a></figcaption>
+  <figcaption style="text-align:center;"><a href="https://cellxgene.cziscience.com/e/fc5a6e0a-419e-44c4-b42c-eb7d702117c8.cxg/">PCOS placenta snRNA-seq cxg</a>. <a href="https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD3632">PCOS placenta Stereoseq zarr</a></figcaption>
   </div>
   <div class="col-md-5" markdown="1">
   <img height="300px" class="center-block" src="/content/images/ToC.png">
